@@ -1,0 +1,472 @@
+{
+ "note": "scripts/build_public.py が data/raw/ から作る。手で編集しない。",
+ "years": {
+  "sna_fiscal_year": 2025,
+  "local_detail_fiscal_year": 2022,
+  "population_year": 2025
+ },
+ "population": {
+  "national": 122972528
+ },
+ "direct_spending": {
+  "definition": "支出(2) + 非金融資産の純取得(31) − その他の一般政府に対する交付金(263)。GFS の分類コード。",
+  "central_yen": 45253900000000,
+  "local_yen": 87830600000000,
+  "social_security_funds_yen": 120393700000000,
+  "general_government_yen": 253478200000000
+ },
+ "central": {
+  "common_cost_total_yen": 45253900000000,
+  "common_cost_per_capita_yen": 368000,
+  "pending": "国立大学と私立大学への支出を個人に帰属させる分は、まだ引いていない。"
+ },
+ "local": {
+  "direct_spending_yen": 87830600000000,
+  "school_total_yen": 12030890526844,
+  "welfare_total_yen": 3914669364000,
+  "common_cost_total_yen": 71885040109156,
+  "common_cost_per_capita_national_yen": 584562,
+  "pref_index_definition": "人口1人当たり歳出決算総額(県・市町村財政合計)を、人口で加重した全国平均で割った値。",
+  "by_pref": {
+   "01000": {
+    "name": "北海道",
+    "index": 1.313,
+    "common_cost_per_capita_yen": 767512
+   },
+   "02000": {
+    "name": "青森県",
+    "index": 1.263,
+    "common_cost_per_capita_yen": 738308
+   },
+   "03000": {
+    "name": "岩手県",
+    "index": 1.3287,
+    "common_cost_per_capita_yen": 776701
+   },
+   "04000": {
+    "name": "宮城県",
+    "index": 1.0378,
+    "common_cost_per_capita_yen": 606669
+   },
+   "05000": {
+    "name": "秋田県",
+    "index": 1.3126,
+    "common_cost_per_capita_yen": 767286
+   },
+   "06000": {
+    "name": "山形県",
+    "index": 1.2783,
+    "common_cost_per_capita_yen": 747272
+   },
+   "07000": {
+    "name": "福島県",
+    "index": 1.3406,
+    "common_cost_per_capita_yen": 783635
+   },
+   "08000": {
+    "name": "茨城県",
+    "index": 0.9242,
+    "common_cost_per_capita_yen": 540257
+   },
+   "09000": {
+    "name": "栃木県",
+    "index": 0.9692,
+    "common_cost_per_capita_yen": 566529
+   },
+   "10000": {
+    "name": "群馬県",
+    "index": 0.9476,
+    "common_cost_per_capita_yen": 553957
+   },
+   "11000": {
+    "name": "埼玉県",
+    "index": 0.6931,
+    "common_cost_per_capita_yen": 405179
+   },
+   "12000": {
+    "name": "千葉県",
+    "index": 0.7579,
+    "common_cost_per_capita_yen": 443064
+   },
+   "13000": {
+    "name": "東京都",
+    "index": 1.0834,
+    "common_cost_per_capita_yen": 633335
+   },
+   "14000": {
+    "name": "神奈川県",
+    "index": 0.7314,
+    "common_cost_per_capita_yen": 427560
+   },
+   "15000": {
+    "name": "新潟県",
+    "index": 1.1107,
+    "common_cost_per_capita_yen": 649290
+   },
+   "16000": {
+    "name": "富山県",
+    "index": 1.0791,
+    "common_cost_per_capita_yen": 630798
+   },
+   "17000": {
+    "name": "石川県",
+    "index": 1.0993,
+    "common_cost_per_capita_yen": 642637
+   },
+   "18000": {
+    "name": "福井県",
+    "index": 1.2871,
+    "common_cost_per_capita_yen": 752403
+   },
+   "19000": {
+    "name": "山梨県",
+    "index": 1.2909,
+    "common_cost_per_capita_yen": 754601
+   },
+   "20000": {
+    "name": "長野県",
+    "index": 1.1264,
+    "common_cost_per_capita_yen": 658479
+   },
+   "21000": {
+    "name": "岐阜県",
+    "index": 0.9739,
+    "common_cost_per_capita_yen": 569291
+   },
+   "22000": {
+    "name": "静岡県",
+    "index": 0.8341,
+    "common_cost_per_capita_yen": 487602
+   },
+   "23000": {
+    "name": "愛知県",
+    "index": 0.8315,
+    "common_cost_per_capita_yen": 486079
+   },
+   "24000": {
+    "name": "三重県",
+    "index": 0.9402,
+    "common_cost_per_capita_yen": 549616
+   },
+   "25000": {
+    "name": "滋賀県",
+    "index": 0.9325,
+    "common_cost_per_capita_yen": 545106
+   },
+   "26000": {
+    "name": "京都府",
+    "index": 1.0194,
+    "common_cost_per_capita_yen": 595901
+   },
+   "27000": {
+    "name": "大阪府",
+    "index": 0.9508,
+    "common_cost_per_capita_yen": 555817
+   },
+   "28000": {
+    "name": "兵庫県",
+    "index": 0.9825,
+    "common_cost_per_capita_yen": 574309
+   },
+   "29000": {
+    "name": "奈良県",
+    "index": 0.9193,
+    "common_cost_per_capita_yen": 537382
+   },
+   "30000": {
+    "name": "和歌山県",
+    "index": 1.2797,
+    "common_cost_per_capita_yen": 748062
+   },
+   "31000": {
+    "name": "鳥取県",
+    "index": 1.3514,
+    "common_cost_per_capita_yen": 789949
+   },
+   "32000": {
+    "name": "島根県",
+    "index": 1.5408,
+    "common_cost_per_capita_yen": 900673
+   },
+   "33000": {
+    "name": "岡山県",
+    "index": 0.9545,
+    "common_cost_per_capita_yen": 557960
+   },
+   "34000": {
+    "name": "広島県",
+    "index": 0.9729,
+    "common_cost_per_capita_yen": 568727
+   },
+   "35000": {
+    "name": "山口県",
+    "index": 1.0822,
+    "common_cost_per_capita_yen": 632602
+   },
+   "36000": {
+    "name": "徳島県",
+    "index": 1.2959,
+    "common_cost_per_capita_yen": 757533
+   },
+   "37000": {
+    "name": "香川県",
+    "index": 1.0261,
+    "common_cost_per_capita_yen": 599791
+   },
+   "38000": {
+    "name": "愛媛県",
+    "index": 1.053,
+    "common_cost_per_capita_yen": 615520
+   },
+   "39000": {
+    "name": "高知県",
+    "index": 1.4027,
+    "common_cost_per_capita_yen": 819942
+   },
+   "40000": {
+    "name": "福岡県",
+    "index": 1.0083,
+    "common_cost_per_capita_yen": 589418
+   },
+   "41000": {
+    "name": "佐賀県",
+    "index": 1.3665,
+    "common_cost_per_capita_yen": 798801
+   },
+   "42000": {
+    "name": "長崎県",
+    "index": 1.2325,
+    "common_cost_per_capita_yen": 720493
+   },
+   "43000": {
+    "name": "熊本県",
+    "index": 1.1876,
+    "common_cost_per_capita_yen": 694222
+   },
+   "44000": {
+    "name": "大分県",
+    "index": 1.1698,
+    "common_cost_per_capita_yen": 683792
+   },
+   "45000": {
+    "name": "宮崎県",
+    "index": 1.2626,
+    "common_cost_per_capita_yen": 738083
+   },
+   "46000": {
+    "name": "鹿児島県",
+    "index": 1.2245,
+    "common_cost_per_capita_yen": 715814
+   },
+   "47000": {
+    "name": "沖縄県",
+    "index": 1.2192,
+    "common_cost_per_capita_yen": 712713
+   }
+  }
+ },
+ "school": {
+  "elementary": {
+   "per_pupil_yen": 1005551,
+   "public_pupils": 6035384,
+   "total_yen": 6068886416584
+  },
+  "junior_high": {
+   "per_pupil_yen": 1161618,
+   "public_pupils": 2931722,
+   "total_yen": 3405541046196
+  },
+  "high": {
+   "per_pupil_yen": 1322148,
+   "public_pupils": 1933568,
+   "total_yen": 2556463064064
+  }
+ },
+ "social_security_funds": {
+  "direct_spending_per_capita_yen": 979029,
+  "use": "検算用。社会保険の受け取りは年齢別の給付から計算する。"
+ },
+ "sources": [
+  {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "2025年度国民経済計算(年次推計)",
+   "table": "６（２）．一般政府の部門別勘定（ＧＦＳ）",
+   "sheet": "経常・資本取引",
+   "unit": "（単位：１０億円）",
+   "fetched": "2026-12-25",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/2025/tables/2025s6_2_jp.xlsx",
+   "notes": [
+    "（注）１．IMF「政府財政統計マニュアル2014」に準拠した分類としている。",
+    "２．「部門間調整」については、把握可能な項目についてのみ計上している。",
+    "３．FISIMの計数は除いている。",
+    "４．「2721 現金による社会扶助給付」には、一部現物含む。"
+   ]
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "0201010000000010000",
+   "indicator_name": "総人口（総数）",
+   "unit": [
+    "人"
+   ],
+   "stat_name": [
+    "World Population Prospects（世界推計人口）",
+    "国勢調査",
+    "国勢調査／人口推計"
+   ],
+   "definition": [
+    "\"本邦に常住する人口（当該住居に3か月以上にわたって住んでいるか、又は住むことになっている者）。人口推計は国勢調査による人口を基準人口とし、その後の人口動向を他の人口関連資料から得て、毎月１日現在の人口を算出したもの。\n各国のデータについては出典参照。\""
+   ],
+   "cycle": "暦年",
+   "fetched": "2026-12-25",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=0201010000000010000"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201400103000010010",
+   "indicator_name": "在学者１人当たり学校教育費（小学校）",
+   "unit": [
+    "円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "消費的支出、資本的支出、債務償還などの学校教育活動のために支出された、在学者１人当たりの公立学校の経費"
+   ],
+   "cycle": "年度",
+   "fetched": "2026-12-25",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201400103000010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201050300020010010",
+   "indicator_name": "小学校児童数（公立）",
+   "unit": [
+    "人"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "５月１日現在、当該学校の在学者（ただし、１年以上居所不明の者を除く。）として指導要録が作成されている者の数"
+   ],
+   "cycle": "暦年",
+   "fetched": "2026-12-25",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201050300020010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201400104000010010",
+   "indicator_name": "在学者１人当たり学校教育費（中学校）",
+   "unit": [
+    "円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "消費的支出、資本的支出、債務償還などの学校教育活動のために支出された、在学者１人当たりの公立学校の経費"
+   ],
+   "cycle": "年度",
+   "fetched": "2026-12-25",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201400104000010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201050400020010010",
+   "indicator_name": "中学校生徒数（公立）",
+   "unit": [
+    "人"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "５月１日現在、当該学校の在学者（ただし、１年以上居所不明の者を除く。）として指導要録が作成されている者の数"
+   ],
+   "cycle": "暦年",
+   "fetched": "2026-12-25",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201050400020010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201400105000010010",
+   "indicator_name": "在学者１人当たり学校教育費（高等学校・全日制）",
+   "unit": [
+    "円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "消費的支出、資本的支出、債務償還などの学校教育活動のために支出された、在学者１人当たりの公立学校の経費"
+   ],
+   "cycle": "年度",
+   "fetched": "2026-12-25",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201400105000010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201050500020010010",
+   "indicator_name": "高等学校生徒数（公立）",
+   "unit": [
+    "人"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "５月１日現在、当該学校の在学者（ただし、１年以上居所不明の者を除く。）として指導要録が作成されている者の数"
+   ],
+   "cycle": "暦年",
+   "fetched": "2026-12-25",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201050500020010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1302040202010010034",
+   "indicator_name": "生活保護費（都道府県財政）",
+   "unit": [
+    "千円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [],
+   "cycle": "年度",
+   "fetched": "2026-12-25",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1302040202010010034"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1302050202010010034",
+   "indicator_name": "生活保護費（市町村財政）",
+   "unit": [
+    "千円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [],
+   "cycle": "年度",
+   "fetched": "2026-12-25",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1302050202010010034"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1302060202000110000",
+   "indicator_name": "人口1人当たり歳出決算総額（県・市町村財政合計）",
+   "unit": [
+    "千円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [],
+   "cycle": "年度",
+   "fetched": "2026-12-25",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1302060202000110000"
+  }
+ ]
+}
