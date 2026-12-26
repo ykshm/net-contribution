@@ -1,0 +1,9 @@
+{
+ "source": {
+  "provider": "e-Stat API getStatsList",
+  "fetched": "2026-12-26",
+  "url": "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsList?statsCode=00450091&updatedDate=20250101-20261231&limit=500"
+ },
+ "count": 0,
+ "tables": []
+}

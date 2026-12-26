@@ -1,0 +1,9 @@
+{
+ "source": {
+  "provider": "e-Stat API getStatsList",
+  "fetched": "2026-12-26",
+  "url": "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsList?searchWord=%E4%BB%8B%E8%AD%B7%E4%BF%9D%E9%99%BA+AND+%E5%B9%B4%E9%BD%A2%E9%9A%8E%E7%B4%9A+AND+%E7%B5%A6%E4%BB%98%E8%B2%BB&limit=200"
+ },
+ "count": 0,
+ "tables": []
+}
