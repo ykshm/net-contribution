@@ -128,7 +128,7 @@ def job_meta(job):
 def job_data(job):
     sid = job["id"]
     params = {"statsDataId": sid, "metaGetFlg": "Y", "cntGetFlg": "N", "limit": 100000, **job.get("params", {})}
-    values, classes, table, first_url = [], None, None, None
+    values, classes, table, first_url, columns = [], None, None, None, None
     start = None
     while True:
         p = dict(params)
@@ -148,14 +148,16 @@ def job_data(job):
                      "title": text(t.get("TITLE")), "survey_date": text(t.get("SURVEY_DATE")),
                      "updated": text(t.get("UPDATED_DATE"))}
         for v in as_list(sd["DATA_INF"].get("VALUE")):
-            row = {k.lstrip("@"): val for k, val in v.items() if k != "$"}
-            row["value"] = v.get("$")
+            if columns is None:
+                columns = [k.lstrip("@") for k in v if k != "$"] + ["value"]
+            row = [v.get("@" + c) for c in columns[:-1]] + [v.get("$")]
             values.append(row)
         start = sd["RESULT_INF"].get("NEXT_KEY")
         if not start:
             break
+    # 数値は「列名の一覧」と「行の一覧」に分けて保存する(ファイルを小さくするため)
     out = {"source": {"provider": "e-Stat API getStatsData", "fetched": TODAY, "url": first_url},
-           "table": table, "classes": classes, "values": values}
+           "table": table, "classes": classes, "columns": columns, "rows": values}
     path = OUT / f"{job['name']}.json"
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"data {job['name']}: {len(values)}件 -> {path.name}")

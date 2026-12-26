@@ -1,9 +1,78 @@
 [
-  {"type": "meta", "id": "0003060791"},
-  {"type": "list", "name": "wage_structure_2025", "params": {"statsCode": "00450091", "surveyYears": "2025", "limit": 1000}},
-  {"type": "list", "name": "wage_structure_2024", "params": {"statsCode": "00450091", "surveyYears": "2024", "limit": 1000}},
-  {"type": "list", "name": "medical_expenditure", "params": {"statsCode": "00450032", "limit": 1000}},
-  {"type": "list", "name": "care_benefit", "params": {"searchWord": "介護給付費等実態統計 AND 年齢階級", "limit": 300}},
-  {"type": "list", "name": "ssds_pref", "params": {"statsCode": "00200502", "limit": 300}},
-  {"type": "list", "name": "household_income_class", "params": {"statsCode": "00200561", "searchWord": "年間収入階級 AND 勤労者世帯", "surveyYears": "2025", "limit": 300}}
+ {
+  "type": "data",
+  "name": "corporate_value_added",
+  "id": "0003060791",
+  "params": {
+   "cdCat01": "065,057,066,235,067,068,069,070,073,074,072,048",
+   "cdCat03": "26,25,24,21,18,16",
+   "cdTimeFrom": "20160"
+  }
+ },
+ {
+  "type": "meta",
+  "id": "0003356094"
+ },
+ {
+  "type": "meta",
+  "id": "0003378212"
+ },
+ {
+  "type": "meta",
+  "id": "0003353850"
+ },
+ {
+  "type": "meta",
+  "id": "0003356115"
+ },
+ {
+  "type": "meta",
+  "id": "0000010204"
+ },
+ {
+  "type": "meta",
+  "id": "0000010104"
+ },
+ {
+  "type": "list",
+  "name": "wage_structure_any",
+  "params": {
+   "statsCode": "00450091",
+   "limit": 200
+  }
+ },
+ {
+  "type": "list",
+  "name": "wage_structure_age",
+  "params": {
+   "statsCode": "00450091",
+   "searchWord": "年齢階級別きまって支給する現金給与額",
+   "limit": 500
+  }
+ },
+ {
+  "type": "list",
+  "name": "wage_search",
+  "params": {
+   "searchWord": "賃金構造基本統計調査 AND 年齢階級 AND 年間賞与",
+   "limit": 300
+  }
+ },
+ {
+  "type": "list",
+  "name": "care_benefit",
+  "params": {
+   "searchWord": "介護給付費等実態統計",
+   "limit": 500
+  }
+ },
+ {
+  "type": "list",
+  "name": "household_income_class",
+  "params": {
+   "statsCode": "00200561",
+   "searchWord": "年間収入階級",
+   "limit": 300
+  }
+ }
 ]
