@@ -13,7 +13,7 @@
    "５月１日現在、当該学校の在学者（ただし、１年以上居所不明の者を除く。）として指導要録が作成されている者の数"
   ],
   "cycle": "暦年",
-  "fetched": "2026-12-25",
+  "fetched": "2026-12-26",
   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201050400020010010"
  },
  "values": [

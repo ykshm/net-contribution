@@ -1,5 +1,5 @@
 {
- "note": "scripts/build_public.py が data/raw/ から作る。手で編集しない。",
+ "note": "scripts/build_public.py が data/raw/ と data/params/ から作る。手で編集しない。",
  "years": {
   "sna_fiscal_year": 2025,
   "local_detail_fiscal_year": 2022,
@@ -16,9 +16,10 @@
   "general_government_yen": 253478200000000
  },
  "central": {
-  "common_cost_total_yen": 45253900000000,
-  "common_cost_per_capita_yen": 368000,
-  "pending": "国立大学と私立大学への支出を個人に帰属させる分は、まだ引いていない。"
+  "direct_spending_yen": 45253900000000,
+  "university_total_yen": 1395800000000,
+  "common_cost_total_yen": 43858100000000,
+  "common_cost_per_capita_yen": 356650
  },
  "local": {
   "direct_spending_yen": 87830600000000,
@@ -282,6 +283,24 @@
    "total_yen": 2556463064064
   }
  },
+ "university": {
+  "students_year": 2024,
+  "national": {
+   "grant_yen": 1097100000000,
+   "students": 433387,
+   "per_student_yen": 2531456
+  },
+  "private": {
+   "subsidy_yen": 298700000000,
+   "students": 2122001,
+   "per_student_yen": 140763
+  }
+ },
+ "consumption_propensity": {
+  "year": 2025,
+  "value": 0.65,
+  "basis": "二人以上の世帯のうち勤労者世帯の平均消費性向(消費支出 ÷ 可処分所得)"
+ },
  "social_security_funds": {
   "direct_spending_per_capita_yen": 979029,
   "use": "検算用。社会保険の受け取りは年齢別の給付から計算する。"
@@ -318,7 +337,7 @@
     "\"本邦に常住する人口（当該住居に3か月以上にわたって住んでいるか、又は住むことになっている者）。人口推計は国勢調査による人口を基準人口とし、その後の人口動向を他の人口関連資料から得て、毎月１日現在の人口を算出したもの。\n各国のデータについては出典参照。\""
    ],
    "cycle": "暦年",
-   "fetched": "2026-12-25",
+   "fetched": "2026-12-26",
    "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=0201010000000010000"
   },
   {
@@ -335,7 +354,7 @@
     "消費的支出、資本的支出、債務償還などの学校教育活動のために支出された、在学者１人当たりの公立学校の経費"
    ],
    "cycle": "年度",
-   "fetched": "2026-12-25",
+   "fetched": "2026-12-26",
    "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201400103000010010"
   },
   {
@@ -352,7 +371,7 @@
     "５月１日現在、当該学校の在学者（ただし、１年以上居所不明の者を除く。）として指導要録が作成されている者の数"
    ],
    "cycle": "暦年",
-   "fetched": "2026-12-25",
+   "fetched": "2026-12-26",
    "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201050300020010010"
   },
   {
@@ -369,7 +388,7 @@
     "消費的支出、資本的支出、債務償還などの学校教育活動のために支出された、在学者１人当たりの公立学校の経費"
    ],
    "cycle": "年度",
-   "fetched": "2026-12-25",
+   "fetched": "2026-12-26",
    "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201400104000010010"
   },
   {
@@ -386,7 +405,7 @@
     "５月１日現在、当該学校の在学者（ただし、１年以上居所不明の者を除く。）として指導要録が作成されている者の数"
    ],
    "cycle": "暦年",
-   "fetched": "2026-12-25",
+   "fetched": "2026-12-26",
    "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201050400020010010"
   },
   {
@@ -403,7 +422,7 @@
     "消費的支出、資本的支出、債務償還などの学校教育活動のために支出された、在学者１人当たりの公立学校の経費"
    ],
    "cycle": "年度",
-   "fetched": "2026-12-25",
+   "fetched": "2026-12-26",
    "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201400105000010010"
   },
   {
@@ -420,7 +439,7 @@
     "５月１日現在、当該学校の在学者（ただし、１年以上居所不明の者を除く。）として指導要録が作成されている者の数"
    ],
    "cycle": "暦年",
-   "fetched": "2026-12-25",
+   "fetched": "2026-12-26",
    "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201050500020010010"
   },
   {
@@ -435,7 +454,7 @@
    ],
    "definition": [],
    "cycle": "年度",
-   "fetched": "2026-12-25",
+   "fetched": "2026-12-26",
    "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1302040202010010034"
   },
   {
@@ -450,7 +469,7 @@
    ],
    "definition": [],
    "cycle": "年度",
-   "fetched": "2026-12-25",
+   "fetched": "2026-12-26",
    "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1302050202010010034"
   },
   {
@@ -465,8 +484,75 @@
    ],
    "definition": [],
    "cycle": "年度",
-   "fetched": "2026-12-25",
+   "fetched": "2026-12-26",
    "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1302060202000110000"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201051000010010010",
+   "indicator_name": "大学学生数（国立）",
+   "unit": [
+    "人"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "学部学生のほか、別科の学生及び科目等履修生・聴講生・研究生を含む。"
+   ],
+   "cycle": "暦年",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201051000010010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201051000030010010",
+   "indicator_name": "大学学生数（私立）",
+   "unit": [
+    "人"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "学部学生のほか、別科の学生及び科目等履修生・聴講生・研究生を含む。"
+   ],
+   "cycle": "暦年",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201051000030010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201050900000010000",
+   "indicator_name": "短期大学学生数",
+   "unit": [
+    "人"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [],
+   "cycle": "暦年",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201050900000010000"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "0704010230000020010",
+   "indicator_name": "二人以上の世帯のうち勤労者世帯　平均消費性向",
+   "unit": [
+    "%"
+   ],
+   "stat_name": [
+    "家計調査"
+   ],
+   "definition": [
+    "世帯主が会社、官公庁、学校、工場、商店などに勤めている世帯",
+    "可処分所得に対する消費支出の割合"
+   ],
+   "cycle": "暦年",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=0704010230000020010"
   }
  ]
 }

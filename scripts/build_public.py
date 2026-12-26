@@ -118,8 +118,41 @@ def main():
             "common_cost_per_capita_yen": round(local_pool_pc * index),
         }
 
+    # --- 大学 -------------------------------------------------------------------
+    # 国の予算額を学生数で割る。国立大学は運営費交付金、私立大学は経常費補助。
+    params = json.loads((ROOT / "data" / "params" / "2026.json").read_text(encoding="utf-8"))["education"]
+    UNIV_YEAR = 2024
+    nat, s1 = series("university_students_national", f"{UNIV_YEAR}CY00")
+    prv, s2 = series("university_students_private", f"{UNIV_YEAR}CY00")
+    jc, s3 = series("junior_college_students", f"{UNIV_YEAR}CY00")
+    for s_ in (s1, s2, s3):
+        unit_factor(s_, "人")
+    sources += [s1, s2, s3]
+    national_students = nat[NATIONAL]
+    private_students = prv[NATIONAL] + jc[NATIONAL]  # 経常費補助は短期大学も対象。短期大学はほぼ私立
+    university = {
+        "students_year": UNIV_YEAR,
+        "national": {
+            "grant_yen": params["national_university_grant_yen"],
+            "students": round(national_students),
+            "per_student_yen": round(params["national_university_grant_yen"] / national_students),
+        },
+        "private": {
+            "subsidy_yen": params["private_university_subsidy_yen"],
+            "students": round(private_students),
+            "per_student_yen": round(params["private_university_subsidy_yen"] / private_students),
+        },
+    }
+    central_attributed = params["national_university_grant_yen"] + params["private_university_subsidy_yen"]
+    central_pool = d_central * billion - central_attributed
+
+    # --- 消費の割合 -------------------------------------------------------------
+    cp = load("dashboard_consumption_propensity_workers.json")
+    cp_latest = max(cp["values"], key=lambda v: v["time"])
+    sources.append(cp["source"])
+
     out = {
-        "note": "scripts/build_public.py が data/raw/ から作る。手で編集しない。",
+        "note": "scripts/build_public.py が data/raw/ と data/params/ から作る。手で編集しない。",
         "years": {
             "sna_fiscal_year": SNA_YEAR,
             "local_detail_fiscal_year": LOCAL_YEAR,
@@ -134,9 +167,10 @@ def main():
             "general_government_yen": round(total_gg * billion),
         },
         "central": {
-            "common_cost_total_yen": round(d_central * billion),
-            "common_cost_per_capita_yen": round(d_central * billion / pop_now[NATIONAL]),
-            "pending": "国立大学と私立大学への支出を個人に帰属させる分は、まだ引いていない。",
+            "direct_spending_yen": round(d_central * billion),
+            "university_total_yen": round(central_attributed),
+            "common_cost_total_yen": round(central_pool),
+            "common_cost_per_capita_yen": round(central_pool / pop_now[NATIONAL]),
         },
         "local": {
             "direct_spending_yen": round(d_local * billion),
@@ -148,6 +182,12 @@ def main():
             "by_pref": by_pref,
         },
         "school": school,
+        "university": university,
+        "consumption_propensity": {
+            "year": int(cp_latest["time"][:4]),
+            "value": round(cp_latest["value"] / 100, 4),
+            "basis": "二人以上の世帯のうち勤労者世帯の平均消費性向(消費支出 ÷ 可処分所得)",
+        },
         "social_security_funds": {
             "direct_spending_per_capita_yen": round(d_ssf * billion / pop_now[NATIONAL]),
             "use": "検算用。社会保険の受け取りは年齢別の給付から計算する。",
@@ -160,7 +200,10 @@ def main():
     man = 10_000
     print(f"人口({SNA_YEAR}年): {pop_now[NATIONAL]:,.0f}人")
     print(f"直接支払った額({SNA_YEAR}年度): 国 {d_central/1000:.1f}兆円、自治体 {d_local/1000:.1f}兆円、社会保険 {d_ssf/1000:.1f}兆円")
-    print(f"国 1人当たり: {out['central']['common_cost_per_capita_yen']/man:.1f}万円")
+    print(f"国 個人に切り分けられない分 1人当たり: {out['central']['common_cost_per_capita_yen']/man:.1f}万円")
+    print(f"大学 学生1人当たり: 国立 {university['national']['per_student_yen']/man:.1f}万円({university['national']['students']:,}人)、"
+          f"私立 {university['private']['per_student_yen']/man:.1f}万円({university['private']['students']:,}人)")
+    print(f"平均消費性向({out['consumption_propensity']['year']}年): {out['consumption_propensity']['value']}")
     for k, v in school.items():
         print(f"学校 {k}: 1人当たり {v['per_pupil_yen']/man:.1f}万円 × {v['public_pupils']:,}人 = {v['total_yen']/1e12:.2f}兆円")
     print(f"生活保護費({LOCAL_YEAR}年度): {welfare_total/1e12:.2f}兆円")

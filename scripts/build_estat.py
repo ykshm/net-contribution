@@ -73,8 +73,29 @@ def build_labor_share():
                 "rent_million_yen": round(rent),
             }
         out[ind] = {"name": names["cat02"][ind], "by_size": row}
+    # 金融業、保険業は法人企業統計のこの統計表の対象外なので、国民経済計算から求める
+    sna = json.loads((ROOT / "data" / "raw" / "sna_industry.json").read_text(encoding="utf-8"))
+    col = {n: i for i, n in enumerate(sna["columns"])}
+    sna_years = [t[:4] for t in SHARE_YEARS]  # 暦年
+    def sna_share(name):
+        comp = sum(sna["years"][y][name][col["compensation_of_employees"]] for y in sna_years)
+        income = sum(sna["years"][y][name][col["factor_income"]] for y in sna_years)
+        return comp / income
+    finance = {
+        "name": "金融業、保険業",
+        "share": round(sna_share("金融・保険業"), 4),
+        "definition": "雇用者報酬 ÷ 国内要素所得(雇用者報酬 + 営業余剰・混合所得)。2021〜2025暦年の合算。規模別の値はない。",
+        "source": sna["source"],
+    }
+    crosscheck = {
+        "sna_market_producers": round(sna_share("市場生産者"), 4),
+        "corporate_statistics_all": out["104"]["by_size"]["26"]["share"],
+        "note": "国民経済計算の市場生産者全体の値と、法人企業統計の全産業・全規模の値の比較。定義は違うが近い値になる。",
+    }
     obj = {
         "note": NOTE,
+        "finance_insurance": finance,
+        "crosscheck": crosscheck,
         "definition": "労働分配率 = 人件費 ÷ (付加価値 − 動産・不動産賃借料)。"
                       "人件費は役員給与、役員賞与、従業員給与、従業員賞与、福利厚生費の合計。"
                       "2021〜2025年度の5年分を合算して比を取る。",
@@ -195,6 +216,7 @@ def main():
     for code in ["104", "108", "123", "128", "142", "139", "152"]:
         row = ind[code]["by_size"]
         print("  ", ind[code]["name"][:14], {ls["sizes"][s][:9]: (row[s]["share"] if row[s] else None) for s in SIZES})
+    print("  金融業、保険業(国民経済計算):", ls["finance_insurance"]["share"], " 検算:", ls["crosscheck"])
     over = [(i["name"], ls["sizes"][s], v["share"]) for i in ind.values() for s, v in i["by_size"].items() if v and v["share"] >= 1]
     print(f"  分配率が100%以上の区分: {len(over)}", over[:6])
 

@@ -28,6 +28,9 @@ SERIES = {
     "pupils_high_public": ("1201050500020010010", "3"),           # 高等学校生徒数(公立)
     "welfare_cost_prefectures": ("1302040202010010034", "4"),     # 生活保護費(都道府県財政)
     "welfare_cost_municipalities": ("1302050202010010034", "4"),  # 生活保護費(市町村財政)
+    "university_students_national": ("1201051000010010010", "3"),    # 大学学生数(国立)
+    "university_students_private": ("1201051000030010010", "3"),     # 大学学生数(私立)
+    "junior_college_students": ("1201050900000010000", "3"),         # 短期大学学生数
     "consumption_propensity_workers": ("0704010230000020010", "3"),  # 二人以上の世帯のうち勤労者世帯 平均消費性向
 }
 

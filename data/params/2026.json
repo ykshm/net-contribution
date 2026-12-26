@@ -1,0 +1,292 @@
+{
+ "note": "手で記入する値。計算に使う年は2026年(所得税は令和8年分、社会保険料は令和8年度)。値ごとに出典と確認の状態を書く。",
+ "income_tax": {
+  "brackets": [
+   [
+    1950000,
+    0.05,
+    0
+   ],
+   [
+    3300000,
+    0.1,
+    97500
+   ],
+   [
+    6950000,
+    0.2,
+    427500
+   ],
+   [
+    9000000,
+    0.23,
+    636000
+   ],
+   [
+    18000000,
+    0.33,
+    1536000
+   ],
+   [
+    40000000,
+    0.4,
+    2796000
+   ],
+   [
+    null,
+    0.45,
+    4796000
+   ]
+  ],
+  "brackets_format": "[課税所得の上限, 税率, 控除額]。税額 = 課税所得 × 税率 − 控除額",
+  "brackets_status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+  "brackets_source": "国税庁 タックスアンサー No.2260 所得税の税率",
+  "reconstruction_surtax_rate": 0.021,
+  "reconstruction_surtax_status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+  "reconstruction_surtax_note": "2027年1月から復興特別所得税は1.1%になり、防衛特別所得税1%が加わる(合計は2.1%のまま)",
+  "employment_income_deduction": {
+   "min": 740000,
+   "min_note": "本則69万円 + 令和8年分・9年分の特例5万円",
+   "table": [
+    [
+     1800000,
+     0.4,
+     -100000
+    ],
+    [
+     3600000,
+     0.3,
+     80000
+    ],
+    [
+     6600000,
+     0.2,
+     440000
+    ],
+    [
+     8500000,
+     0.1,
+     1100000
+    ],
+    [
+     null,
+     0,
+     1950000
+    ]
+   ],
+   "table_format": "[給与収入の上限, 率, 加算額]。控除額 = max(min, 収入 × 率 + 加算額)",
+   "table_status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+   "min_status": "2026-12-26 に出典のページで確認"
+  },
+  "basic_deduction": [
+   [
+    4890000,
+    1040000
+   ],
+   [
+    6550000,
+    670000
+   ],
+   [
+    23500000,
+    620000
+   ],
+   [
+    24000000,
+    480000
+   ],
+   [
+    24500000,
+    320000
+   ],
+   [
+    25000000,
+    160000
+   ],
+   [
+    null,
+    0
+   ]
+  ],
+  "basic_deduction_format": "[合計所得金額の上限, 控除額]。令和8年分・9年分。本則62万円に、489万円以下は42万円、489万円超655万円以下は5万円を加算",
+  "basic_deduction_status": "2026-12-26 に出典のページで確認",
+  "source": [
+   "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_01.htm",
+   "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm"
+  ]
+ },
+ "resident_tax": {
+  "income_rate": 0.1,
+  "prefecture_rate": 0.04,
+  "municipal_rate": 0.06,
+  "per_capita_yen": 4000,
+  "forest_environment_tax_yen": 1000,
+  "forest_environment_tax_note": "国税。住民税と一緒に徴収される。国に渡した額に入れる",
+  "basic_deduction": 430000,
+  "employment_income_deduction_min": 740000,
+  "employment_income_deduction_note": "2026年の所得にかかる令和9年度分。本則69万円 + 特例5万円",
+  "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)。給与所得控除の最低保障額だけ確認済み",
+  "source": [
+   "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm"
+  ]
+ },
+ "consumption_tax": {
+  "standard": {
+   "total": 0.1,
+   "national": 0.078,
+   "local": 0.022
+  },
+  "reduced": {
+   "total": 0.08,
+   "national": 0.0624,
+   "local": 0.0176
+  },
+  "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+  "assumed_spending_shares": {
+   "standard": 0.65,
+   "reduced": 0.2,
+   "non_taxable": 0.15
+  },
+  "assumed_spending_shares_status": "仮の値。家計調査の支出の内訳から求めた値に置き換える"
+ },
+ "financial_income_tax": {
+  "national": 0.15315,
+  "local": 0.05,
+  "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)"
+ },
+ "business_tax": {
+  "rate": 0.05,
+  "owner_deduction": 2900000,
+  "note": "第1種事業(物品販売業など)の税率",
+  "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)"
+ },
+ "employee_social_insurance": {
+  "pension": {
+   "rate": 0.183,
+   "split": "労使折半",
+   "monthly_cap": 650000,
+   "bonus_cap_per_payment": 1500000,
+   "status": "標準報酬月額の上限65万円は確認済み。料率と賞与の上限は未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+   "source": [
+    "https://www.nenkin.go.jp/service/kounen/hokenryo/ryogaku/ryogakuhyo/20200825.html"
+   ]
+  },
+  "health": {
+   "rate": 0.099,
+   "split": "労使折半",
+   "basis": "協会けんぽの全国平均(令和8年度)。都道府県別は9.21%〜10.28%",
+   "monthly_cap": 1390000,
+   "annual_bonus_cap": 5730000,
+   "status": "料率は確認済み(令和7年度の10.0%から0.1ポイント引下げ)。上限は未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+   "source": [
+    "https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08/index.html",
+    "https://www.kyoukaikenpo.or.jp/shibu/hiroshima/assets/2026050702.pdf"
+   ]
+  },
+  "care": {
+   "rate": 0.0162,
+   "split": "労使折半",
+   "ages": [
+    40,
+    64
+   ],
+   "status": "2026-12-26 に出典のページで確認",
+   "source": [
+    "https://www.kyoukaikenpo.or.jp/shibu/chiba/public_relations/002"
+   ]
+  },
+  "child_support": {
+   "rate": 0.0023,
+   "split": "労使折半",
+   "note": "子ども・子育て支援金。令和8年4月分から",
+   "status": "2026-12-26 に出典のページで確認",
+   "source": [
+    "https://www.kyoukaikenpo.or.jp/shibu/chiba/public_relations/002"
+   ]
+  },
+  "employment": {
+   "employee_rate": 0.005,
+   "employer_rate": 0.0085,
+   "basis": "一般の事業(令和8年度)",
+   "status": "2026-12-26 に出典のページで確認",
+   "source": [
+    "https://www.mhlw.go.jp/content/001692566.pdf"
+   ]
+  },
+  "child_contribution": {
+   "employer_rate": 0.0036,
+   "note": "子ども・子育て拠出金。事業主だけが負担",
+   "status": "2026-12-26 に出典のページで確認",
+   "source": [
+    "https://www.nenkin.go.jp/service/kounen/hokenryo/ryogaku/ryogakuhyo/20200825.html"
+   ]
+  },
+  "workers_compensation": {
+   "employer_rate": 0.0044,
+   "basis": "全業種の平均",
+   "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)。令和8年度に労災保険率の変更がないことは確認済み"
+  }
+ },
+ "national_pension": {
+  "monthly_yen": 17920,
+  "ages": [
+   20,
+   59
+  ],
+  "status": "2026-12-26 に出典のページで確認",
+  "source": [
+   "https://www.city.hiroshima.lg.jp/living/hoken-nenkin/1021145/1006017/1025571/1048233.html"
+  ]
+ },
+ "national_health_insurance": {
+  "basis": "横浜市の令和8年度の料率を代表値として使う。料率は市区町村ごとに違う",
+  "income_rate": {
+   "medical": 0.0833,
+   "support": 0.0262,
+   "care": 0.0284,
+   "child": 0.0034
+  },
+  "per_capita_yen": {
+   "medical": 40870,
+   "support": 13380,
+   "care": 16200,
+   "child": 1770
+  },
+  "cap_yen": {
+   "medical": 670000,
+   "support": 260000,
+   "care": 170000,
+   "child": 30000
+  },
+  "base_deduction": 430000,
+  "care_ages": [
+   40,
+   64
+  ],
+  "status": "2026-12-26 に出典のページで確認",
+  "source": [
+   "https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/kokuho/hokenryo/r7hokennryouritu.html",
+   "https://www.mhlw.go.jp/content/12401000/001768124.pdf"
+  ]
+ },
+ "education": {
+  "national_university_grant_yen": 1097100000000,
+  "national_university_grant_note": "国立大学法人運営費交付金(令和8年度予算)。研究と附属病院の分を含む",
+  "private_university_subsidy_yen": 298700000000,
+  "private_university_subsidy_note": "私立大学等経常費補助(令和8年度予算)。短期大学と高等専門学校を含む",
+  "private_high_school_subsidy_per_student_yen": 363708,
+  "private_high_school_subsidy_note": "愛知県の令和8年度の一般補助の単価(全日制・定時制)を代表値として使う。都道府県ごとに違う",
+  "private_junior_high_subsidy_per_student_yen": 361480,
+  "private_junior_high_subsidy_note": "青森県の令和8年度の補助単価を代表値として使う。私立小学校にも同じ値を使う",
+  "high_school_tuition_support_cap_yen": 457000,
+  "high_school_tuition_support_note": "高等学校等就学支援金。私立全日制の支給上限(令和8年度)。所得による制限はない",
+  "status": "2026-12-26 に出典のページで確認",
+  "source": [
+   "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_12.pdf",
+   "https://www.mext.go.jp/content/20260317-mxt_sigsanji-000048293_2.pdf",
+   "https://www.pref.aichi.jp/uploaded/attachment/569791.pdf",
+   "https://www.pref.aomori.lg.jp/soshiki/kodomo/kenmin/files/R8shigakujosei.pdf",
+   "https://www.mof.go.jp/public_relations/finance/202604/202604g.pdf"
+  ]
+ }
+}

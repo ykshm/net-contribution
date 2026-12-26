@@ -13,7 +13,7 @@
    "消費的支出、資本的支出、債務償還などの学校教育活動のために支出された、在学者１人当たりの公立学校の経費"
   ],
   "cycle": "年度",
-  "fetched": "2026-12-25",
+  "fetched": "2026-12-26",
   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201400104000010010"
  },
  "values": [

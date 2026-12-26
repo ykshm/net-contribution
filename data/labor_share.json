@@ -1,5 +1,23 @@
 {
  "note": "scripts/build_estat.py が data/raw/estat/ から作る。手で編集しない。",
+ "finance_insurance": {
+  "name": "金融業、保険業",
+  "share": 0.4584,
+  "definition": "雇用者報酬 ÷ 国内要素所得(雇用者報酬 + 営業余剰・混合所得)。2021〜2025暦年の合算。規模別の値はない。",
+  "source": {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "2025年度国民経済計算(年次推計)",
+   "table": "２．経済活動別の国内総生産・要素所得(名目、暦年)",
+   "unit": "10億円",
+   "fetched": "2026-12-26",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/2025/tables/2025s2n_jp.xlsx"
+  }
+ },
+ "crosscheck": {
+  "sna_market_producers": 0.7271,
+  "corporate_statistics_all": 0.7207,
+  "note": "国民経済計算の市場生産者全体の値と、法人企業統計の全産業・全規模の値の比較。定義は違うが近い値になる。"
+ },
  "definition": "労働分配率 = 人件費 ÷ (付加価値 − 動産・不動産賃借料)。人件費は役員給与、役員賞与、従業員給与、従業員賞与、福利厚生費の合計。2021〜2025年度の5年分を合算して比を取る。",
  "years": [
   2021,
