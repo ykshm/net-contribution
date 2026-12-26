@@ -16,18 +16,79 @@
   const tone = (yen) => (Math.round(yen / 10000) > 0 ? "pos" : Math.round(yen / 10000) < 0 ? "neg" : "zero");
   const pct = (x) => (x * 100).toFixed(1) + "%";
 
+  const yenText = (n) => Math.round(n).toLocaleString("ja-JP") + "円";
+  // 年ごとの表は万円、小数1桁
+  const man1 = (yen) => (yen ? (yen / 10000).toFixed(1) : "0");
+
   function itemsTable(title, items) {
     const rows = Object.entries(items);
     if (!rows.length) return "";
+    const sum = (k) => rows.reduce((t, [, v]) => t + v[k], 0);
     return `<table><thead><tr><th scope="col">${esc(title)}</th><th scope="col">累計</th><th scope="col">直近1年</th></tr></thead><tbody>`
       + rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${man(v.total)}</td><td>${man(v.latest)}</td></tr>`).join("")
-      + "</tbody></table>";
+      + `</tbody><tfoot><tr><th scope="row">計</th><td>${man(sum("total"))}</td><td>${man(sum("latest"))}</td></tr></tfoot></table>`;
+  }
+
+  // 直近1年の計算式。項目ごとに式と金額(円)を並べる。
+  function stepsTable(res, key) {
+    const rows = res.steps.filter((x) => x.ledger === key);
+    if (!rows.length) return "";
+    const part = (side, title) => {
+      const r = rows.filter((x) => x.side === side);
+      if (!r.length) return "";
+      return `<tr class="group"><th colspan="2" scope="colgroup">${title}</th></tr>` + r.map((x) =>
+        `<tr><th scope="row">${esc(x.label)}<span class="formula">${esc(x.formula)}</span></th><td>${x.amount ? yenText(x.amount) : ""}</td></tr>`).join("");
+    };
+    return `<details><summary>直近1年の計算式</summary><div class="scroll"><table class="steps"><tbody>${part("paid", "渡した額")}${part("received", "受け取り")}</tbody></table></div></details>`;
+  }
+
+  // 年ごとの表では、保険料の項目を「本人分」「会社分」などにまとめる
+  function shortLabel(label) {
+    const m = label.match(/\((本人分|会社分)\)$/);
+    if (m && !label.startsWith("給与")) return `保険料(${m[1]})`;
+    if (label.startsWith("国民健康保険")) return "国民健康保険";
+    return label;
+  }
+
+  function yearlyTable(res, key) {
+    const cols = { paid: [], received: [] };
+    for (const side of ["paid", "received"]) {
+      for (const label of Object.keys(res.books[key][side])) {
+        const s = shortLabel(label);
+        if (!cols[side].includes(s)) cols[side].push(s);
+      }
+    }
+    if (!cols.paid.length && !cols.received.length) return "";
+    const head = `<tr><th scope="col">年齢</th><th scope="col">西暦</th>`
+      + cols.paid.map((c) => `<th scope="col">渡:${esc(c)}</th>`).join("")
+      + cols.received.map((c) => `<th scope="col">受:${esc(c)}</th>`).join("") + `<th scope="col">収支</th></tr>`;
+    const body = res.byAge.map((r) => {
+      const cell = (side, c) => {
+        let v = 0;
+        for (const [label, amount] of Object.entries(r[key][side])) if (shortLabel(label) === c) v += amount;
+        return `<td>${man1(v)}</td>`;
+      };
+      return `<tr><th scope="row">${r.age}</th><td>${r.year}</td>${cols.paid.map((c) => cell("paid", c)).join("")}`
+        + `${cols.received.map((c) => cell("received", c)).join("")}<td class="${tone(r.balance[key])}">${man1(r.balance[key])}</td></tr>`;
+    }).join("");
+    return `<details><summary>年ごとの明細(万円)</summary><p class="caption">「渡」は渡した額、「受」は受け取り。</p><div class="scroll tall"><table class="yearly"><thead>${head}</thead><tbody>${body}</tbody></table></div></details>`;
   }
 
   function breakdown(res, key) {
     const b = res.books[key];
     const body = itemsTable("渡した額", b.paid) + itemsTable("受け取り", b.received);
-    return body ? `<details><summary>内訳を見る</summary><div class="scroll">${body}</div></details>` : "";
+    if (!body) return "";
+    return `<details open><summary>内訳(累計と直近1年)</summary><div class="scroll">${body}</div></details>`
+      + stepsTable(res, key) + yearlyTable(res, key);
+  }
+
+  // 全体の年ごとの表: 年収と、所属先ごとの収支
+  function overallYearly(res) {
+    const body = res.byAge.map((r) => `<tr><th scope="row">${r.age}</th><td>${r.year}</td><td>${man1(r.base)}</td>`
+      + ["work", "national", "local", "social", "public"].map((k) => `<td class="${tone(r.balance[k])}">${man1(r.balance[k])}</td>`).join("") + "</tr>").join("");
+    return `<details><summary>年ごとの収支の一覧(万円)</summary>
+      <p class="caption">年収は、現在の額から賃金統計の比で推計した各年齢の額(自営業は付加価値)。</p>
+      <div class="scroll tall"><table class="yearly"><thead><tr><th scope="col">年齢</th><th scope="col">西暦</th><th scope="col">年収</th><th scope="col">勤め先</th><th scope="col">国</th><th scope="col">自治体</th><th scope="col">社会保険</th><th scope="col">公的部門の合計</th></tr></thead><tbody>${body}</tbody></table></div></details>`;
   }
 
   function balanceCard(res, peer, key, note) {
@@ -79,24 +140,13 @@
     return `<article class="card"><h3>勤め先</h3>${body}${breakdown(res, "work")}</article>`;
   }
 
-  function formulas(res, input) {
-    const d = res.detail, L = [];
-    const P = D.params;
+  function notes(res, input) {
+    const L = [];
     L.push(`年齢は${res.age}歳。${res.age + 1}年分(0歳の年から現在の年まで)を合計した。`);
-    L.push(`国の個人に切り分けられない支出: 1人当たり年${man(D.public.central_common_per_capita)}(${D.public.years.sna_fiscal_year}年度)。`);
-    L.push(`自治体の個人に切り分けられない支出: ${esc(res.prefName)}で1人当たり年${man(res.localCommon)}。`);
-    if (d.salary) {
-      L.push(`直近1年の人件費 = 給与${man(d.salary)} + 会社負担の社会保険料${man(d.employer)} = ${man(d.personnel)}。`);
-      if (res.share) L.push(`直近1年の寄与 = ${man(d.personnel)} ÷ ${pct(res.share)} = ${man(d.contribution)}。`);
-      if (input.filed) L.push(`給与所得 = ${man(d.employmentIncome)}(給与所得控除の後)。課税所得 = ${man(d.taxable)}(社会保険料${man(d.insurance)}と基礎控除を引いた額)。`);
-    }
-    if (d.valueAdded) {
-      L.push(`直近1年の付加価値 = ${man(d.valueAdded)}。この額を事業の所得として税と保険料を計算した。`);
-      if (input.filed) L.push(`課税所得 = ${man(d.taxable)}(国民年金と国民健康保険の保険料${man(d.insurance)}と基礎控除を引いた額)。国民健康保険は横浜市の料率を使った。`);
-    }
-    if (!input.filed) L.push("所得を申告していないので、所得税、住民税、個人事業税、社会保険料を0とした。");
-    L.push(`消費税: 手取り${man(d.disposable)} × 消費の割合${pct(D.public.consumption_propensity)} = 消費${man(d.spending)}。そのうち標準税率の対象を${pct(P.consumption_tax.assumed_spending_shares.standard)}、軽減税率の対象を${pct(P.consumption_tax.assumed_spending_shares.reduced)}と仮定した。`);
     L.push(`過去の年収は、現在の額に賃金統計(${D.wage.year}年)の年齢別平均年収の比をかけて推計した。${res.startAge}歳より前は0とした。`);
+    L.push("過去の各年も、現在の税率、保険料率、給付の水準で計算した。");
+    if (!input.filed) L.push("所得を申告していないので、所得税、住民税、個人事業税、社会保険料を0とした。");
+    if (res.kind === "self") L.push("付加価値の全額を事業の所得として、税と保険料を計算した。国民健康保険は横浜市の料率を使った。");
     L.push(`医療の給付は、各年齢の1人当たりの平均額(${D.medical.year}年度)。本人が実際に使った額ではない。`);
     return `<ul class="plain">${L.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   }
@@ -116,9 +166,10 @@
         <p class="big ${tone(pub.total)}">${man(pub.total, true)}</p>
         <p class="caption">累計の収支。直近1年は ${man(pub.latest, true)}。同い年の平均的な会社員は累計 ${man(ppub.total, true)}。</p>
         <p class="note">勤め先の数字は、この合計に足せない。勤め先から受け取った給与の一部が税と保険料になるので、同じ金が両方に出てくる。</p>
+        ${overallYearly(res)}
       </article>
-      <h3 class="sub">この数字の出し方</h3>
-      ${formulas(res, input)}`;
+      <h3 class="sub">計算の前提</h3>
+      ${notes(res, input)}`;
   }
 
   root.NCApp = { render, man };

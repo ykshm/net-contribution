@@ -38,6 +38,11 @@ def latest(res, ledger, side, label):
     return res["books"][ledger][side].get(label, {"latest": 0})["latest"]
 
 
+def latest_sum(res, ledger, side, word):
+    """項目名に word を含むものの、直近1年の合計"""
+    return sum(v["latest"] for k, v in res["books"][ledger][side].items() if word in k)
+
+
 def bracket(taxable):
     for top, rate, sub in P["income_tax"]["brackets"]:
         if top is None or taxable <= top:
@@ -84,8 +89,8 @@ def check_employee():
     age = 2026 - 1980
     share = LAB["industries"]["123"]["by_size"]["25"]["share"]
     e = employee_expected(12000000, age, share)
-    close("社会保険料(本人分)", latest(res, "social", "paid", "保険料(本人分)"), e["employee"])
-    close("社会保険料(会社分)", latest(res, "social", "paid", "保険料(会社分)"), e["employer"])
+    close("社会保険料(本人分)", latest_sum(res, "social", "paid", "(本人分)"), e["employee"])
+    close("社会保険料(会社分)", latest_sum(res, "social", "paid", "(会社分)"), e["employer"])
     close("所得税", latest(res, "national", "paid", "所得税"), e["income_tax"])
     close("住民税", latest(res, "local", "paid", "住民税"), e["resident"])
     close("消費税(国の分)", latest(res, "national", "paid", "消費税(国の分)"), e["ct_national"])
@@ -100,7 +105,7 @@ def check_employee():
     # 累計: 学校と大学の受け取り
     sc = PUB["school"]
     school = 6 * sc["elementary"]["per_pupil_yen"] + 3 * sc["junior_high"]["per_pupil_yen"] + 3 * sc["high"]["per_pupil_yen"]
-    close("公立学校の経費(累計)", res["books"]["local"]["received"]["公立学校の経費"]["total"], school)
+    close("公立学校の経費(累計)", sum(v["total"] for k, v in res["books"]["local"]["received"].items() if k.startswith("公立")), school)
     close("私立大学への補助(累計)", res["books"]["national"]["received"]["私立大学への補助"]["total"],
           4 * PUB["university"]["private"]["per_student_yen"])
     close("国の個人に切り分けられない支出(累計)", res["books"]["national"]["received"]["個人に切り分けられない支出"]["total"],
@@ -114,6 +119,13 @@ def check_employee():
             if lo <= a <= hi: return name
     total_salary = sum(12000000 * w[grp(a)] / w[grp(age)] for a in range(22, age + 1))
     close("給与(額面)の累計", res["books"]["work"]["received"]["給与(額面)"]["total"], total_salary, tol=5)
+    # 整合: 年齢ごとの額の合計が累計と一致し、計算式の金額が内訳の直近1年と一致する
+    for k, name in (("work", "勤め先"), ("national", "国"), ("local", "自治体"), ("social", "社会保険")):
+        close(f"年ごとの収支の合計({name})", sum(r["balance"][k] for r in res["byAge"]), res["totals"][k]["balance"]["total"])
+    step_tax = next(x["amount"] for x in res["steps"] if x["label"] == "所得税")
+    close("計算式の所得税", step_tax, latest(res, "national", "paid", "所得税"))
+    step_ins = sum(x["amount"] for x in res["steps"] if x["ledger"] == "social" and x["side"] == "paid")
+    close("計算式の保険料の合計", step_ins, res["totals"]["social"]["paid"]["latest"])
     # 整合: 公的部門の合計
     pub = sum(res["totals"][k]["balance"]["total"] for k in ("national", "local", "social"))
     close("公的部門の収支(累計)", res["publicBalance"]["total"], pub)
@@ -131,8 +143,8 @@ def check_self():
     health = sum(min(n["cap_yen"][k], base * n["income_rate"][k] + n["per_capita_yen"][k])
                  for k in ("medical", "support", "child", "care"))  # 51歳なので介護分あり
     pension = 17920 * 12
-    close("国民健康保険の保険料", latest(res, "social", "paid", "国民健康保険の保険料"), health)
-    close("国民年金の保険料", latest(res, "social", "paid", "国民年金の保険料"), pension)
+    close("国民健康保険の保険料", latest_sum(res, "social", "paid", "国民健康保険"), health)
+    close("国民年金の保険料", latest(res, "social", "paid", "国民年金"), pension)
     ins = health + pension
     basic = next(a for top, a in P["income_tax"]["basic_deduction"] if top is None or 5000000 <= top)
     taxable = math.floor((5000000 - ins - basic) / 1000) * 1000

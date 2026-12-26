@@ -43,10 +43,10 @@
       ]
      ],
      "brackets_format": "[課税所得の上限, 税率, 控除額]。税額 = 課税所得 × 税率 − 控除額",
-     "brackets_status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+     "brackets_status": "2026-12-26 に出典のページで確認(令和8年4月1日現在法令等)",
      "brackets_source": "国税庁 タックスアンサー No.2260 所得税の税率",
      "reconstruction_surtax_rate": 0.021,
-     "reconstruction_surtax_status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+     "reconstruction_surtax_status": "2026-12-26 に出典のページで確認",
      "reconstruction_surtax_note": "2027年1月から復興特別所得税は1.1%になり、防衛特別所得税1%が加わる(合計は2.1%のまま)",
      "employment_income_deduction": {
       "min": 740000,
@@ -79,7 +79,7 @@
        ]
       ],
       "table_format": "[給与収入の上限, 率, 加算額]。控除額 = max(min, 収入 × 率 + 加算額)",
-      "table_status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+      "table_status": "2026-12-26 に出典のページで確認。国税庁の表では収入220万円までが74万円で、この表の計算結果と一致する",
       "min_status": "2026-12-26 に出典のページで確認"
      },
      "basic_deduction": [
@@ -116,7 +116,9 @@
      "basic_deduction_status": "2026-12-26 に出典のページで確認",
      "source": [
       "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_01.htm",
-      "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm"
+      "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm",
+      "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm",
+      "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm"
      ]
     },
     "resident_tax": {
@@ -129,9 +131,10 @@
      "basic_deduction": 430000,
      "employment_income_deduction_min": 740000,
      "employment_income_deduction_note": "2026年の所得にかかる令和9年度分。本則69万円 + 特例5万円",
-     "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)。給与所得控除の最低保障額だけ確認済み",
+     "status": "税率、均等割、森林環境税、給与所得控除の最低保障額は2026-12-26 に出典のページで確認。基礎控除43万円は未確認",
      "source": [
-      "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm"
+      "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm",
+      "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/150790_06.html"
      ]
     },
     "consumption_tax": {
@@ -145,24 +148,33 @@
       "national": 0.0624,
       "local": 0.0176
      },
-     "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+     "status": "2026-12-26 に出典のページで確認",
      "assumed_spending_shares": {
       "standard": 0.65,
       "reduced": 0.2,
       "non_taxable": 0.15
      },
-     "assumed_spending_shares_status": "仮の値。家計調査の支出の内訳から求めた値に置き換える"
+     "assumed_spending_shares_status": "仮の値。家計調査の支出の内訳から求めた値に置き換える",
+     "source": [
+      "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6303.htm"
+     ]
     },
     "financial_income_tax": {
      "national": 0.15315,
      "local": 0.05,
-     "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)"
+     "status": "2026-12-26 に出典のページで確認(所得税15%に復興特別所得税2.1%を加えて15.315%、住民税5%)",
+     "source": [
+      "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1463.htm"
+     ]
     },
     "business_tax": {
      "rate": 0.05,
      "owner_deduction": 2900000,
      "note": "第1種事業(物品販売業など)の税率",
-     "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)"
+     "status": "2026-12-26 に出典のページで確認",
+     "source": [
+      "https://www.tax.metro.tokyo.lg.jp/kazei/work/kojin_ji"
+     ]
     },
     "employee_social_insurance": {
      "pension": {
@@ -170,9 +182,10 @@
       "split": "労使折半",
       "monthly_cap": 650000,
       "bonus_cap_per_payment": 1500000,
-      "status": "標準報酬月額の上限65万円は確認済み。料率と賞与の上限は未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+      "status": "2026-12-26 に出典のページで確認",
       "source": [
-       "https://www.nenkin.go.jp/service/kounen/hokenryo/ryogaku/ryogakuhyo/20200825.html"
+       "https://www.nenkin.go.jp/service/kounen/hokenryo/ryogaku/ryogakuhyo/20200825.html",
+       "https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20150515-01.html"
       ]
      },
      "health": {
@@ -181,7 +194,7 @@
       "basis": "協会けんぽの全国平均(令和8年度)。都道府県別は9.21%〜10.28%",
       "monthly_cap": 1390000,
       "annual_bonus_cap": 5730000,
-      "status": "料率は確認済み(令和7年度の10.0%から0.1ポイント引下げ)。上限は未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+      "status": "2026-12-26 に出典のページで確認(標準報酬月額の上限は50等級の139万円、標準賞与額の上限は年度の累計573万円)",
       "source": [
        "https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08/index.html",
        "https://www.kyoukaikenpo.or.jp/shibu/hiroshima/assets/2026050702.pdf"
@@ -228,7 +241,10 @@
      "workers_compensation": {
       "employer_rate": 0.0044,
       "basis": "全業種の平均",
-      "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)。令和8年度に労災保険率の変更がないことは確認済み"
+      "status": "未確認。全業種の平均として記憶から記入した値。令和8年度に労災保険率の変更がないことは確認済み。料率は業種ごとに違う",
+      "source": [
+       "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/rousai/rousaihoken06/rousai_hokenritsu_kaitei.html"
+      ]
      }
     },
     "national_pension": {
@@ -308,195 +324,244 @@
      "local_detail_fiscal_year": 2022,
      "population_year": 2025
     },
+    "population": 122972528,
+    "central_common_total": 43858100000000,
     "central_common_per_capita": 356650,
     "local_common_per_capita_national": 584562,
     "pref": {
      "01000": {
       "name": "北海道",
+      "index": 1.313,
       "common": 767512
      },
      "02000": {
       "name": "青森県",
+      "index": 1.263,
       "common": 738308
      },
      "03000": {
       "name": "岩手県",
+      "index": 1.3287,
       "common": 776701
      },
      "04000": {
       "name": "宮城県",
+      "index": 1.0378,
       "common": 606669
      },
      "05000": {
       "name": "秋田県",
+      "index": 1.3126,
       "common": 767286
      },
      "06000": {
       "name": "山形県",
+      "index": 1.2783,
       "common": 747272
      },
      "07000": {
       "name": "福島県",
+      "index": 1.3406,
       "common": 783635
      },
      "08000": {
       "name": "茨城県",
+      "index": 0.9242,
       "common": 540257
      },
      "09000": {
       "name": "栃木県",
+      "index": 0.9692,
       "common": 566529
      },
      "10000": {
       "name": "群馬県",
+      "index": 0.9476,
       "common": 553957
      },
      "11000": {
       "name": "埼玉県",
+      "index": 0.6931,
       "common": 405179
      },
      "12000": {
       "name": "千葉県",
+      "index": 0.7579,
       "common": 443064
      },
      "13000": {
       "name": "東京都",
+      "index": 1.0834,
       "common": 633335
      },
      "14000": {
       "name": "神奈川県",
+      "index": 0.7314,
       "common": 427560
      },
      "15000": {
       "name": "新潟県",
+      "index": 1.1107,
       "common": 649290
      },
      "16000": {
       "name": "富山県",
+      "index": 1.0791,
       "common": 630798
      },
      "17000": {
       "name": "石川県",
+      "index": 1.0993,
       "common": 642637
      },
      "18000": {
       "name": "福井県",
+      "index": 1.2871,
       "common": 752403
      },
      "19000": {
       "name": "山梨県",
+      "index": 1.2909,
       "common": 754601
      },
      "20000": {
       "name": "長野県",
+      "index": 1.1264,
       "common": 658479
      },
      "21000": {
       "name": "岐阜県",
+      "index": 0.9739,
       "common": 569291
      },
      "22000": {
       "name": "静岡県",
+      "index": 0.8341,
       "common": 487602
      },
      "23000": {
       "name": "愛知県",
+      "index": 0.8315,
       "common": 486079
      },
      "24000": {
       "name": "三重県",
+      "index": 0.9402,
       "common": 549616
      },
      "25000": {
       "name": "滋賀県",
+      "index": 0.9325,
       "common": 545106
      },
      "26000": {
       "name": "京都府",
+      "index": 1.0194,
       "common": 595901
      },
      "27000": {
       "name": "大阪府",
+      "index": 0.9508,
       "common": 555817
      },
      "28000": {
       "name": "兵庫県",
+      "index": 0.9825,
       "common": 574309
      },
      "29000": {
       "name": "奈良県",
+      "index": 0.9193,
       "common": 537382
      },
      "30000": {
       "name": "和歌山県",
+      "index": 1.2797,
       "common": 748062
      },
      "31000": {
       "name": "鳥取県",
+      "index": 1.3514,
       "common": 789949
      },
      "32000": {
       "name": "島根県",
+      "index": 1.5408,
       "common": 900673
      },
      "33000": {
       "name": "岡山県",
+      "index": 0.9545,
       "common": 557960
      },
      "34000": {
       "name": "広島県",
+      "index": 0.9729,
       "common": 568727
      },
      "35000": {
       "name": "山口県",
+      "index": 1.0822,
       "common": 632602
      },
      "36000": {
       "name": "徳島県",
+      "index": 1.2959,
       "common": 757533
      },
      "37000": {
       "name": "香川県",
+      "index": 1.0261,
       "common": 599791
      },
      "38000": {
       "name": "愛媛県",
+      "index": 1.053,
       "common": 615520
      },
      "39000": {
       "name": "高知県",
+      "index": 1.4027,
       "common": 819942
      },
      "40000": {
       "name": "福岡県",
+      "index": 1.0083,
       "common": 589418
      },
      "41000": {
       "name": "佐賀県",
+      "index": 1.3665,
       "common": 798801
      },
      "42000": {
       "name": "長崎県",
+      "index": 1.2325,
       "common": 720493
      },
      "43000": {
       "name": "熊本県",
+      "index": 1.1876,
       "common": 694222
      },
      "44000": {
       "name": "大分県",
+      "index": 1.1698,
       "common": 683792
      },
      "45000": {
       "name": "宮崎県",
+      "index": 1.2626,
       "common": 738083
      },
      "46000": {
       "name": "鹿児島県",
+      "index": 1.2245,
       "common": 715814
      },
      "47000": {
       "name": "沖縄県",
+      "index": 1.2192,
       "common": 712713
      }
     },
@@ -1343,26 +1408,102 @@
    },
    "medical": {
     "year": 2023,
-    "benefit": {
-     "0～4歳": 216254,
-     "5～9歳": 127121,
-     "10～14歳": 106603,
-     "15～19歳": 89728,
-     "20～24歳": 78949,
-     "25～29歳": 95526,
-     "30～34歳": 116490,
-     "35～39歳": 128608,
-     "40～44歳": 140279,
-     "45～49歳": 162952,
-     "50～54歳": 201163,
-     "55～59歳": 251268,
-     "60～64歳": 316092,
-     "65～69歳": 394446,
-     "70～74歳": 492426,
-     "75～79歳": 718562,
-     "80～84歳": 853163,
-     "85～89歳": 973028,
-     "90歳以上": 1075371
+    "by_age": {
+     "0～4歳": {
+      "per_capita": 290900,
+      "share": 0.7434,
+      "benefit": 216254
+     },
+     "5～9歳": {
+      "per_capita": 171000,
+      "share": 0.7434,
+      "benefit": 127121
+     },
+     "10～14歳": {
+      "per_capita": 143400,
+      "share": 0.7434,
+      "benefit": 106603
+     },
+     "15～19歳": {
+      "per_capita": 120700,
+      "share": 0.7434,
+      "benefit": 89728
+     },
+     "20～24歳": {
+      "per_capita": 106200,
+      "share": 0.7434,
+      "benefit": 78949
+     },
+     "25～29歳": {
+      "per_capita": 128500,
+      "share": 0.7434,
+      "benefit": 95526
+     },
+     "30～34歳": {
+      "per_capita": 156700,
+      "share": 0.7434,
+      "benefit": 116490
+     },
+     "35～39歳": {
+      "per_capita": 173000,
+      "share": 0.7434,
+      "benefit": 128608
+     },
+     "40～44歳": {
+      "per_capita": 188700,
+      "share": 0.7434,
+      "benefit": 140279
+     },
+     "45～49歳": {
+      "per_capita": 219200,
+      "share": 0.7434,
+      "benefit": 162952
+     },
+     "50～54歳": {
+      "per_capita": 270600,
+      "share": 0.7434,
+      "benefit": 201163
+     },
+     "55～59歳": {
+      "per_capita": 338000,
+      "share": 0.7434,
+      "benefit": 251268
+     },
+     "60～64歳": {
+      "per_capita": 425200,
+      "share": 0.7434,
+      "benefit": 316092
+     },
+     "65～69歳": {
+      "per_capita": 530600,
+      "share": 0.7434,
+      "benefit": 394446
+     },
+     "70～74歳": {
+      "per_capita": 662400,
+      "share": 0.7434,
+      "benefit": 492426
+     },
+     "75～79歳": {
+      "per_capita": 799700,
+      "share": 0.8985,
+      "benefit": 718562
+     },
+     "80～84歳": {
+      "per_capita": 949500,
+      "share": 0.8985,
+      "benefit": 853163
+     },
+     "85～89歳": {
+      "per_capita": 1082900,
+      "share": 0.8985,
+      "benefit": 973028
+     },
+     "90歳以上": {
+      "per_capita": 1196800,
+      "share": 0.8985,
+      "benefit": 1075371
+     }
     }
    }
   };

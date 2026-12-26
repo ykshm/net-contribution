@@ -39,10 +39,10 @@
    ]
   ],
   "brackets_format": "[課税所得の上限, 税率, 控除額]。税額 = 課税所得 × 税率 − 控除額",
-  "brackets_status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+  "brackets_status": "2026-12-26 に出典のページで確認(令和8年4月1日現在法令等)",
   "brackets_source": "国税庁 タックスアンサー No.2260 所得税の税率",
   "reconstruction_surtax_rate": 0.021,
-  "reconstruction_surtax_status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+  "reconstruction_surtax_status": "2026-12-26 に出典のページで確認",
   "reconstruction_surtax_note": "2027年1月から復興特別所得税は1.1%になり、防衛特別所得税1%が加わる(合計は2.1%のまま)",
   "employment_income_deduction": {
    "min": 740000,
@@ -75,7 +75,7 @@
     ]
    ],
    "table_format": "[給与収入の上限, 率, 加算額]。控除額 = max(min, 収入 × 率 + 加算額)",
-   "table_status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+   "table_status": "2026-12-26 に出典のページで確認。国税庁の表では収入220万円までが74万円で、この表の計算結果と一致する",
    "min_status": "2026-12-26 に出典のページで確認"
   },
   "basic_deduction": [
@@ -112,7 +112,9 @@
   "basic_deduction_status": "2026-12-26 に出典のページで確認",
   "source": [
    "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_01.htm",
-   "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm"
+   "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm",
+   "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm",
+   "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm"
   ]
  },
  "resident_tax": {
@@ -125,9 +127,10 @@
   "basic_deduction": 430000,
   "employment_income_deduction_min": 740000,
   "employment_income_deduction_note": "2026年の所得にかかる令和9年度分。本則69万円 + 特例5万円",
-  "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)。給与所得控除の最低保障額だけ確認済み",
+  "status": "税率、均等割、森林環境税、給与所得控除の最低保障額は2026-12-26 に出典のページで確認。基礎控除43万円は未確認",
   "source": [
-   "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm"
+   "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm",
+   "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/150790_06.html"
   ]
  },
  "consumption_tax": {
@@ -141,24 +144,33 @@
    "national": 0.0624,
    "local": 0.0176
   },
-  "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+  "status": "2026-12-26 に出典のページで確認",
   "assumed_spending_shares": {
    "standard": 0.65,
    "reduced": 0.2,
    "non_taxable": 0.15
   },
-  "assumed_spending_shares_status": "仮の値。家計調査の支出の内訳から求めた値に置き換える"
+  "assumed_spending_shares_status": "仮の値。家計調査の支出の内訳から求めた値に置き換える",
+  "source": [
+   "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6303.htm"
+  ]
  },
  "financial_income_tax": {
   "national": 0.15315,
   "local": 0.05,
-  "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)"
+  "status": "2026-12-26 に出典のページで確認(所得税15%に復興特別所得税2.1%を加えて15.315%、住民税5%)",
+  "source": [
+   "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1463.htm"
+  ]
  },
  "business_tax": {
   "rate": 0.05,
   "owner_deduction": 2900000,
   "note": "第1種事業(物品販売業など)の税率",
-  "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)"
+  "status": "2026-12-26 に出典のページで確認",
+  "source": [
+   "https://www.tax.metro.tokyo.lg.jp/kazei/work/kojin_ji"
+  ]
  },
  "employee_social_insurance": {
   "pension": {
@@ -166,9 +178,10 @@
    "split": "労使折半",
    "monthly_cap": 650000,
    "bonus_cap_per_payment": 1500000,
-   "status": "標準報酬月額の上限65万円は確認済み。料率と賞与の上限は未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+   "status": "2026-12-26 に出典のページで確認",
    "source": [
-    "https://www.nenkin.go.jp/service/kounen/hokenryo/ryogaku/ryogakuhyo/20200825.html"
+    "https://www.nenkin.go.jp/service/kounen/hokenryo/ryogaku/ryogakuhyo/20200825.html",
+    "https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20150515-01.html"
    ]
   },
   "health": {
@@ -177,7 +190,7 @@
    "basis": "協会けんぽの全国平均(令和8年度)。都道府県別は9.21%〜10.28%",
    "monthly_cap": 1390000,
    "annual_bonus_cap": 5730000,
-   "status": "料率は確認済み(令和7年度の10.0%から0.1ポイント引下げ)。上限は未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)",
+   "status": "2026-12-26 に出典のページで確認(標準報酬月額の上限は50等級の139万円、標準賞与額の上限は年度の累計573万円)",
    "source": [
     "https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08/index.html",
     "https://www.kyoukaikenpo.or.jp/shibu/hiroshima/assets/2026050702.pdf"
@@ -224,7 +237,10 @@
   "workers_compensation": {
    "employer_rate": 0.0044,
    "basis": "全業種の平均",
-   "status": "未確認(長く変わっていない値を記憶から記入。実装前に出典のページで確認する)。令和8年度に労災保険率の変更がないことは確認済み"
+   "status": "未確認。全業種の平均として記憶から記入した値。令和8年度に労災保険率の変更がないことは確認済み。料率は業種ごとに違う",
+   "source": [
+    "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/rousai/rousaihoken06/rousai_hokenritsu_kaitei.html"
+   ]
   }
  },
  "national_pension": {

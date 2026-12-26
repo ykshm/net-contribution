@@ -92,7 +92,7 @@ form details fieldset{margin-top:12px}
 #resultSection{display:grid;gap:16px}
 #resultSection>h2{font-size:1.5rem}
 #result{display:grid;gap:16px}
-.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:6px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
 .card h3{font-size:1.1rem}
 .big{font:700 clamp(1.7rem,6vw,2.2rem)/1.2 var(--display)}
@@ -109,6 +109,15 @@ table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px}
 th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 tbody th,thead th:first-child{text-align:left;font-weight:400;white-space:normal}
 thead th{color:var(--muted);font-weight:500}
+tfoot th,tfoot td{font-weight:600;border-top:1px solid var(--ink);border-bottom:0}
+tfoot th{text-align:left}
+.steps .group th{color:var(--muted);font-weight:500;padding-top:12px}
+.formula{display:block;color:var(--muted);font-size:.82rem;line-height:1.5;margin-top:2px}
+.steps td{vertical-align:top}
+.tall{max-height:420px;overflow:auto}
+.yearly thead th{position:sticky;top:0;background:var(--surface);white-space:normal;min-width:4.5em;vertical-align:bottom;text-align:right}
+.yearly tbody th{text-align:right}
+.total details summary{cursor:pointer;color:var(--accent);font-size:.9rem;font-weight:500}
 .sub{font-size:1.15rem;margin-top:8px}
 .plain{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:.92rem;max-width:46em}
 </style>

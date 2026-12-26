@@ -27,9 +27,11 @@ def main():
         },
         "public": {
             "years": public["years"],
+            "population": public["population"]["national"],
+            "central_common_total": public["central"]["common_cost_total_yen"],
             "central_common_per_capita": public["central"]["common_cost_per_capita_yen"],
             "local_common_per_capita_national": public["local"]["common_cost_per_capita_national_yen"],
-            "pref": {c: {"name": v["name"], "common": v["common_cost_per_capita_yen"]}
+            "pref": {c: {"name": v["name"], "index": v["index"], "common": v["common_cost_per_capita_yen"]}
                      for c, v in public["local"]["by_pref"].items()},
             "school": {k: v["per_pupil_yen"] for k, v in public["school"].items()},
             "university": {k: public["university"][k]["per_student_yen"] for k in ("national", "private")},
@@ -49,7 +51,8 @@ def main():
         },
         "wage": {"year": wage["year"], "income": wage["annual_income_yen"]},
         "medical": {"year": medical["fiscal_year"],
-                    "benefit": {a: v["benefit_per_capita_yen"] for a, v in medical["by_age"].items()}},
+                    "by_age": {a: {"per_capita": v["per_capita_yen"], "share": v["insurance_share"],
+                                   "benefit": v["benefit_per_capita_yen"]} for a, v in medical["by_age"].items()}},
     }
     body = json.dumps(data, ensure_ascii=False, indent=1)
     text = ("// scripts/build_site.py が data/ から作る。手で編集しない。\n"
