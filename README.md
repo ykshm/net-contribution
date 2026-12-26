@@ -4,7 +4,8 @@
 
 - 計算方法: [docs/method.md](docs/method.md)
 - 統計の集め方: [docs/data-sources.md](docs/data-sources.md)
-- 状態: 統計を集めている段階。計算ツールは未実装。
+- 計算ツール: `site/`(`index.html` をブラウザで開くと動く)
+- 状態: 最初の版。計算方法の説明にある「後の版で検討する項目」は未実装。
 
 ## データの取得
 
@@ -13,6 +14,13 @@ python3 scripts/fetch_dashboard.py   # 統計ダッシュボード API(登録不
 python3 scripts/fetch_sna.py         # 内閣府 国民経済計算(openpyxl が必要)
 python3 scripts/build_public.py      # data/raw/ から data/public.json を作る
 python3 scripts/build_estat.py       # data/raw/estat/ から労働分配率、年齢別年収、医療費のファイルを作る
+```
+
+サイトが読むデータと検算:
+
+```
+python3 scripts/build_site.py        # data/ から site/data.js を作る
+python3 tests/check_calc.py          # 計算ツールの結果を、別に書いた計算と突き合わせる(node が必要)
 ```
 
 e-Stat API からの取得(`scripts/fetch_estat.py`)は GitHub Actions で走る。アプリケーションIDはリポジトリのシークレット `ESTAT_APP_ID` に登録してある。

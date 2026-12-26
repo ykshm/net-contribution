@@ -286,7 +286,11 @@
    "https://www.mext.go.jp/content/20260317-mxt_sigsanji-000048293_2.pdf",
    "https://www.pref.aichi.jp/uploaded/attachment/569791.pdf",
    "https://www.pref.aomori.lg.jp/soshiki/kodomo/kenmin/files/R8shigakujosei.pdf",
-   "https://www.mof.go.jp/public_relations/finance/202604/202604g.pdf"
-  ]
+   "https://www.mof.go.jp/public_relations/finance/202604/202604g.pdf",
+   "https://www.pref.toyama.jp/documents/49886/r7_zuhyo42-43.pdf"
+  ],
+  "national_university_students": 608869,
+  "private_university_students": 2193170,
+  "university_students_note": "令和7年度学校基本調査(2025年5月1日現在)。学部、大学院、専攻科などの合計。私立には別に短期大学の学生数を足す"
  }
 }

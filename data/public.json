@@ -287,13 +287,13 @@
   "students_year": 2024,
   "national": {
    "grant_yen": 1097100000000,
-   "students": 433387,
-   "per_student_yen": 2531456
+   "students": 608869,
+   "per_student_yen": 1801865
   },
   "private": {
    "subsidy_yen": 298700000000,
-   "students": 2122001,
-   "per_student_yen": 140763
+   "students": 2267902,
+   "per_student_yen": 131708
   }
  },
  "consumption_propensity": {
@@ -486,40 +486,6 @@
    "cycle": "年度",
    "fetched": "2026-12-26",
    "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1302060202000110000"
-  },
-  {
-   "provider": "統計ダッシュボード(総務省統計局)",
-   "indicator_code": "1201051000010010010",
-   "indicator_name": "大学学生数（国立）",
-   "unit": [
-    "人"
-   ],
-   "stat_name": [
-    "社会・人口統計体系"
-   ],
-   "definition": [
-    "学部学生のほか、別科の学生及び科目等履修生・聴講生・研究生を含む。"
-   ],
-   "cycle": "暦年",
-   "fetched": "2026-12-26",
-   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201051000010010010"
-  },
-  {
-   "provider": "統計ダッシュボード(総務省統計局)",
-   "indicator_code": "1201051000030010010",
-   "indicator_name": "大学学生数（私立）",
-   "unit": [
-    "人"
-   ],
-   "stat_name": [
-    "社会・人口統計体系"
-   ],
-   "definition": [
-    "学部学生のほか、別科の学生及び科目等履修生・聴講生・研究生を含む。"
-   ],
-   "cycle": "暦年",
-   "fetched": "2026-12-26",
-   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201051000030010010"
   },
   {
    "provider": "統計ダッシュボード(総務省統計局)",

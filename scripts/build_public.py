@@ -121,15 +121,12 @@ def main():
     # --- 大学 -------------------------------------------------------------------
     # 国の予算額を学生数で割る。国立大学は運営費交付金、私立大学は経常費補助。
     params = json.loads((ROOT / "data" / "params" / "2026.json").read_text(encoding="utf-8"))["education"]
-    UNIV_YEAR = 2024
-    nat, s1 = series("university_students_national", f"{UNIV_YEAR}CY00")
-    prv, s2 = series("university_students_private", f"{UNIV_YEAR}CY00")
+    UNIV_YEAR = 2024  # 短期大学の学生数の年
     jc, s3 = series("junior_college_students", f"{UNIV_YEAR}CY00")
-    for s_ in (s1, s2, s3):
-        unit_factor(s_, "人")
-    sources += [s1, s2, s3]
-    national_students = nat[NATIONAL]
-    private_students = prv[NATIONAL] + jc[NATIONAL]  # 経常費補助は短期大学も対象。短期大学はほぼ私立
+    unit_factor(s3, "人")
+    sources.append(s3)
+    national_students = params["national_university_students"]          # 学部と大学院の合計
+    private_students = params["private_university_students"] + jc[NATIONAL]  # 経常費補助は短期大学も対象
     university = {
         "students_year": UNIV_YEAR,
         "national": {

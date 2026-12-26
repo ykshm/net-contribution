@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あなたの価値は?</title>
+<meta name="claude:search" content="生まれ年、学歴、働き方、年収などを入れると、勤め先、国、自治体、社会保険のそれぞれについて、受け取った額と渡した額の収支を計算する日本向けの計算ツール。公的統計の値を使い、累計と直近1年の収支、同い年の平均的な会社員との比較、内訳と計算の根拠を表示する。生涯収支や世代会計の個人版に当たる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* 配色と書体。帳簿の体裁: 白い紙面、濃い墨色の文字、数字は等幅。1列の入力の下に結果の表を並べる。 */
+:root{--bg:#f4f6f4;--surface:#fff;--ink:#1b2422;--muted:#5a6663;--line:#d3dad7;--accent:#0b5d57;--pos:#1d6b3c;--neg:#a5322b;
+ --display:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--body:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111615;--surface:#1a211f;--ink:#e5ebe9;--muted:#9aa7a3;--line:#2d3936;--accent:#5cc3b6;--pos:#72cf98;--neg:#f08d83}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111615;--surface:#1a211f;--ink:#e5ebe9;--muted:#9aa7a3;--line:#2d3936;--accent:#5cc3b6;--pos:#72cf98;--neg:#f08d83}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 var(--body);font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px;display:grid;gap:32px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.35}
+p{margin:0}a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header h1{font-size:clamp(1.9rem,6vw,2.8rem);letter-spacing:.02em}
+header p{max-width:40em;color:var(--muted);margin-top:8px}
+</style>
+<header>
+  <h1>あなたの価値は?</h1>
+  <p>勤め先、国、自治体、社会保険のそれぞれについて、あなたが受け取った額と渡した額を計算し、差し引きを出す。出てくる数字は金額の収支で、人の価値を測るものではない。</p>
+</header>
+
+<style>
+form{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px 16px;display:grid;gap:20px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+legend{font:600 1.05rem var(--display);padding:0;margin-bottom:8px}
+label{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
+input,select{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%;min-width:0}
+[hidden]{display:none!important}
+form details summary{cursor:pointer;color:var(--accent);font-weight:500}
+form details fieldset{margin-top:12px}
+.flag{font-size:.85rem;color:var(--muted);border-left:3px solid var(--accent);padding-left:10px}
+</style>
+<form autocomplete="off">
+  <p class="flag" id="exampleFlag">入力例を表示している。自分の値に書き換えると結果が変わる。</p>
+  <fieldset>
+    <legend>本人</legend>
+    <label>生まれ年(西暦)<input id="birthYear" type="number" inputmode="numeric" min="1900" max="2026" value="1985"></label>
+    <label>住んでいる都道府県<select id="pref"></select></label>
+    <label>所得を申告しているか<select id="filed"><option value="yes">申告している(会社の年末調整を含む)</option><option value="no">申告していない</option></select></label>
+  </fieldset>
+  <fieldset>
+    <legend>学校</legend>
+    <label>最終学歴<select id="education"><option>中学</option><option>高校</option><option>専門学校</option><option>高専・短大</option><option selected>大学</option><option>大学院</option></select></label>
+    <label>小学校<select id="elementary"><option value="public">公立</option><option value="private">私立</option></select></label>
+    <label>中学校<select id="juniorHigh"><option value="public">公立</option><option value="private">私立</option></select></label>
+    <label id="highField">高校<select id="high"><option value="public">公立</option><option value="private">私立</option></select></label>
+    <label id="universityField">大学<select id="university"><option value="private">私立</option><option value="national">国立</option><option value="public">公立(未計上)</option></select></label>
+  </fieldset>
+  <fieldset>
+    <legend>仕事</legend>
+    <label>働き方<select id="work"><option value="employee">会社員</option><option value="public">公務員</option><option value="self">自営業</option><option value="none">働いていない</option></select></label>
+    <label data-work="employee public">現在の年収(額面、万円)<input id="income" type="number" inputmode="decimal" min="0" value="600"></label>
+    <label data-work="employee">業種<select id="industry"></select></label>
+    <label data-work="employee" id="sizeField">勤め先の資本金<select id="size"></select></label>
+    <label data-work="self">売上(年、万円)<input id="sales" type="number" inputmode="decimal" min="0" value="1500"></label>
+    <label data-work="self">仕入(年、万円)<input id="purchases" type="number" inputmode="decimal" min="0" value="800"></label>
+    <label data-work="self">外部に支払った経費(家賃など、年、万円)<input id="expenses" type="number" inputmode="decimal" min="0" value="250"></label>
+    <label data-work="self">減価償却費(年、万円)<input id="depreciation" type="number" inputmode="decimal" min="0" value="30"></label>
+    <label data-work="none">働くのをやめた年齢(働いたことがなければ空欄)<input id="stopAge" type="number" inputmode="numeric" min="15" max="100"></label>
+    <label data-work="none">やめる直前の年収(額面、万円)<input id="lastIncome" type="number" inputmode="decimal" min="0" value="0"></label>
+    <label data-work="none">支払っている社会保険料(年、万円)<input id="premiums" type="number" inputmode="decimal" min="0" value="0"></label>
+  </fieldset>
+  <details>
+    <summary>年金、生活保護、金融所得、固定資産税を入力する</summary>
+    <fieldset>
+      <label>公的年金の受給額(年、万円)<input id="pensionAnnual" type="number" inputmode="decimal" min="0" value="0"></label>
+      <label>年金を受け始めた年齢<input id="pensionStart" type="number" inputmode="numeric" min="0" max="100" value="65"></label>
+      <label>生活保護の受給額(年、万円)<input id="welfareAnnual" type="number" inputmode="decimal" min="0" value="0"></label>
+      <label>生活保護を受け始めた年齢<input id="welfareStart" type="number" inputmode="numeric" min="0" max="100" value="0"></label>
+      <label>金融所得(配当、利子、売却益。年、万円)<input id="financialIncome" type="number" inputmode="decimal" min="0" value="0"></label>
+      <label>固定資産税(年、万円)<input id="propertyTax" type="number" inputmode="decimal" min="0" value="0"></label>
+    </fieldset>
+  </details>
+</form>
+
+<style>
+#resultSection{display:grid;gap:16px}
+#resultSection>h2{font-size:1.5rem}
+#result{display:grid;gap:16px}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:6px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.card h3{font-size:1.1rem}
+.big{font:700 clamp(1.7rem,6vw,2.2rem)/1.2 var(--display)}
+.sign{font-family:var(--body);font-weight:500;margin-right:.05em}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.zero{color:var(--muted)}
+.caption,.note{font-size:.85rem;color:var(--muted)}
+.note{border-left:3px solid var(--line);padding-left:10px}
+dl{margin:4px 0 0;display:grid;gap:2px}
+dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:5px 0;font-size:.92rem}
+dt{color:var(--muted)}dd{margin:0;white-space:nowrap;font-weight:500}
+.card details summary{cursor:pointer;color:var(--accent);font-size:.9rem;font-weight:500}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tbody th,thead th:first-child{text-align:left;font-weight:400;white-space:normal}
+thead th{color:var(--muted);font-weight:500}
+.sub{font-size:1.15rem;margin-top:8px}
+.plain{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:.92rem;max-width:46em}
+</style>
+<section id="resultSection" aria-live="polite">
+  <h2>結果</h2>
+  <div id="result"></div>
+</section>
+
+<style>
+#about{display:grid;gap:12px;max-width:46em;font-size:.92rem}
+#about h2{font-size:1.3rem}#about h3{font-size:1.02rem;margin-top:8px}
+#about ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.credit{color:var(--muted);font-size:.82rem}
+</style>
+<section id="about">
+  <h2>読み方と限界</h2>
+  <h3>累計の意味</h3>
+  <p>過去の各年も、現在の税率、保険料率、給付の水準、物価で計算している。累計は「現在の制度のもとで、同じ経歴の人が、生まれてから現在の年齢までに受け取る額と渡す額」である。実際に過去に受け取った額、払った額とは一致しない。</p>
+  <h3>計上していないもの</h3>
+  <ul>
+    <li>家事、育児、介護、地域の活動など、金銭の支払いを伴わない寄与</li>
+    <li>本人の仕事や消費が、他の事業者に生じさせた生産(波及分)</li>
+    <li>行政が企業活動を支えている分など、公務員の間接的な寄与</li>
+    <li>取引の当事者以外に生じる損害や利益</li>
+    <li>酒税、たばこ税、自動車にかかる税、相続税、退職金、介護の給付、失業給付、傷病手当金</li>
+    <li>勤め先が原因の病気や離職によって生じた公的な費用を、勤め先の側に計上すること</li>
+    <li>公立大学、短期大学、専門学校への公的な支出</li>
+  </ul>
+  <h3>仮定</h3>
+  <ul>
+    <li>国と自治体の支出のうち、防衛、警察、道路など個人に切り分けられない分は、人口で均等に割っている。</li>
+    <li>会社員の寄与は、業種と資本金の区分ごとの労働分配率から出している。同じ区分なら、寄与は人件費に比例する。</li>
+    <li>金融所得と固定資産税は、直近1年にだけ計上している。</li>
+    <li>住民税の調整控除、配偶者控除や扶養控除などの所得控除は入れていない。</li>
+  </ul>
+  <h3>使っている統計</h3>
+  <p id="dataYears"></p>
+  <p>計算方法の全文と統計の出典は、<a href="https://github.com/ykshm/net-contribution">リポジトリ</a>の docs/method.md と docs/data-sources.md にある。</p>
+  <p class="credit">このサービスは、政府統計総合窓口(e-Stat)のAPI機能を使用していますが、サービスの内容は国によって保証されたものではありません。</p>
+</section>
+
+</main>
+<script src="data.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
