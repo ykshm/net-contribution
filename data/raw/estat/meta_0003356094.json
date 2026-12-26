@@ -1,0 +1,306 @@
+{
+ "source": {
+  "provider": "e-Stat API getMetaInfo",
+  "fetched": "2026-12-26",
+  "url": "https://api.e-stat.go.jp/rest/3.0/app/json/getMetaInfo?statsDataId=0003356094"
+ },
+ "table": {
+  "id": "0003356094",
+  "stat": "国民医療費",
+  "statistics_name": "国民医療費",
+  "title": "国民医療費・構成割合・人口一人当たり国民医療費，診療種類・性・年齢階級別",
+  "survey_date": "0",
+  "total": 14256,
+  "updated": "2026-02-20"
+ },
+ "classes": {
+  "tab": {
+   "name": "表章項目",
+   "items": [
+    {
+     "code": "100",
+     "name": "国民医療費",
+     "level": "",
+     "unit": "億円"
+    },
+    {
+     "code": "140",
+     "name": "国民医療費構成割合",
+     "level": "",
+     "unit": "％"
+    },
+    {
+     "code": "180",
+     "name": "人口一人当たり・国民医療費",
+     "level": "",
+     "unit": "千円"
+    }
+   ]
+  },
+  "cat01": {
+   "name": "性",
+   "items": [
+    {
+     "code": "100",
+     "name": "総数",
+     "level": "1"
+    },
+    {
+     "code": "110",
+     "name": "男",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "120",
+     "name": "女",
+     "level": "2",
+     "parentCode": "100"
+    }
+   ]
+  },
+  "cat02": {
+   "name": "診療種類",
+   "items": [
+    {
+     "code": "100",
+     "name": "総数",
+     "level": "1"
+    },
+    {
+     "code": "110",
+     "name": "医科診療医療費",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "140",
+     "name": "医科診療医療費_入院医療費",
+     "level": "3",
+     "parentCode": "110"
+    },
+    {
+     "code": "170",
+     "name": "医科診療医療費_入院外医療費",
+     "level": "3",
+     "parentCode": "110"
+    },
+    {
+     "code": "200",
+     "name": "歯科診療医療費",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "210",
+     "name": "薬局調剤医療費",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "220",
+     "name": "入院時食事・生活医療費",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "230",
+     "name": "訪問看護医療費",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "240",
+     "name": "療養費等",
+     "level": "2",
+     "parentCode": "100"
+    }
+   ]
+  },
+  "cat03": {
+   "name": "年齢階級",
+   "items": [
+    {
+     "code": "100",
+     "name": "総数",
+     "level": "1"
+    },
+    {
+     "code": "110",
+     "name": "0～4歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "120",
+     "name": "5～9歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "130",
+     "name": "10～14歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "140",
+     "name": "15～19歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "150",
+     "name": "20～24歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "160",
+     "name": "25～29歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "170",
+     "name": "30～34歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "180",
+     "name": "35～39歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "190",
+     "name": "40～44歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "200",
+     "name": "45～49歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "210",
+     "name": "50～54歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "220",
+     "name": "55～59歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "230",
+     "name": "60～64歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "240",
+     "name": "65～69歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "250",
+     "name": "70～74歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "260",
+     "name": "75～79歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "270",
+     "name": "80～84歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "280",
+     "name": "85歳以上",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "282",
+     "name": "85～89歳",
+     "level": "2",
+     "parentCode": "100"
+    },
+    {
+     "code": "284",
+     "name": "90歳以上",
+     "level": "2",
+     "parentCode": "100"
+    }
+   ]
+  },
+  "time": {
+   "name": "時間軸（年度次）",
+   "items": [
+    {
+     "code": "2023100000",
+     "name": "2023年度",
+     "level": "1"
+    },
+    {
+     "code": "2022100000",
+     "name": "2022年度",
+     "level": "1"
+    },
+    {
+     "code": "2021100000",
+     "name": "2021年度",
+     "level": "1"
+    },
+    {
+     "code": "2020100000",
+     "name": "2020年度",
+     "level": "1"
+    },
+    {
+     "code": "2019100000",
+     "name": "2019年度",
+     "level": "1"
+    },
+    {
+     "code": "2018100000",
+     "name": "2018年度",
+     "level": "1"
+    },
+    {
+     "code": "2017100000",
+     "name": "2017年度",
+     "level": "1"
+    },
+    {
+     "code": "2016100000",
+     "name": "2016年度",
+     "level": "1"
+    },
+    {
+     "code": "2015100000",
+     "name": "2015年度",
+     "level": "1"
+    },
+    {
+     "code": "2014100000",
+     "name": "2014年度",
+     "level": "1"
+    }
+   ]
+  }
+ }
+}

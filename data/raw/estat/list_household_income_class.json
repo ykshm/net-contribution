@@ -2,8 +2,33 @@
  "source": {
   "provider": "e-Stat API getStatsList",
   "fetched": "2026-12-26",
-  "url": "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsList?statsCode=00200561&searchWord=%E5%B9%B4%E9%96%93%E5%8F%8E%E5%85%A5%E9%9A%8E%E7%B4%9A+AND+%E5%8B%A4%E5%8A%B4%E8%80%85%E4%B8%96%E5%B8%AF&surveyYears=2025&limit=300"
+  "url": "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsList?statsCode=00200561&searchWord=%E5%B9%B4%E9%96%93%E5%8F%8E%E5%85%A5%E9%9A%8E%E7%B4%9A&limit=300"
  },
- "count": 0,
- "tables": []
+ "count": 2,
+ "tables": [
+  {
+   "id": "0002210009",
+   "stat": "家計調査",
+   "statistics_name": "家計調査 貯蓄・負債編 二人以上の世帯",
+   "category": "家計調査 / 貯蓄・負債編 / 二人以上の世帯",
+   "title": "貯蓄・負債（年間収入階級別）",
+   "cycle": "四半期",
+   "survey_date": "0",
+   "open_date": "2026-10-23",
+   "total": 164448,
+   "updated": "2026-10-23"
+  },
+  {
+   "id": "0002210010",
+   "stat": "家計調査",
+   "statistics_name": "家計調査 貯蓄・負債編 二人以上の世帯",
+   "category": "家計調査 / 貯蓄・負債編 / 二人以上の世帯",
+   "title": "貯蓄・負債（年間収入階級別）",
+   "cycle": "年次",
+   "survey_date": "0",
+   "open_date": "2026-05-19",
+   "total": 40788,
+   "updated": "2026-05-19"
+  }
+ ]
 }
