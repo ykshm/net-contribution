@@ -45,30 +45,5 @@
   "params": {
    "cdTab": "100"
   }
- },
- {
-  "type": "list",
-  "name": "wage_updated",
-  "params": {
-   "statsCode": "00450091",
-   "updatedDate": "20250101-20261231",
-   "limit": 500
-  }
- },
- {
-  "type": "list",
-  "name": "care_search",
-  "params": {
-   "searchWord": "介護保険 AND 年齢階級 AND 給付費",
-   "limit": 200
-  }
- },
- {
-  "type": "list",
-  "name": "care_search2",
-  "params": {
-   "searchWord": "介護給付費 AND 年齢階級別",
-   "limit": 200
-  }
  }
 ]

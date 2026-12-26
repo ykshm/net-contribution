@@ -1,0 +1,2743 @@
+{
+ "note": "scripts/build_estat.py が data/raw/estat/ から作る。手で編集しない。",
+ "definition": "労働分配率 = 人件費 ÷ (付加価値 − 動産・不動産賃借料)。人件費は役員給与、役員賞与、従業員給与、従業員賞与、福利厚生費の合計。2021〜2025年度の5年分を合算して比を取る。",
+ "years": [
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "sizes": {
+  "26": "全規模",
+  "25": "10億円以上",
+  "24": "1億円以上 - 10億円未満",
+  "21": "5千万円以上 - 1億円未満",
+  "18": "1千万円以上 - 5千万円未満",
+  "16": "1千万円未満"
+ },
+ "size_basis": "資本金",
+ "industries": {
+  "104": {
+   "name": "全産業（除く金融保険業）",
+   "by_size": {
+    "26": {
+     "share": 0.7207,
+     "share_mof_definition": 0.6556,
+     "labor_cost_million_yen": 1107341777,
+     "value_added_million_yen": 1688954388,
+     "rent_million_yen": 152399678
+    },
+    "25": {
+     "share": 0.5371,
+     "share_mof_definition": 0.4898,
+     "labor_cost_million_yen": 276873827,
+     "value_added_million_yen": 565314883,
+     "rent_million_yen": 49857065
+    },
+    "24": {
+     "share": 0.705,
+     "share_mof_definition": 0.6344,
+     "labor_cost_million_yen": 195124505,
+     "value_added_million_yen": 307566597,
+     "rent_million_yen": 30775706
+    },
+    "21": {
+     "share": 0.7999,
+     "share_mof_definition": 0.7195,
+     "labor_cost_million_yen": 132236687,
+     "value_added_million_yen": 183792201,
+     "rent_million_yen": 18475470
+    },
+    "18": {
+     "share": 0.8471,
+     "share_mof_definition": 0.7794,
+     "labor_cost_million_yen": 319572775,
+     "value_added_million_yen": 410041919,
+     "rent_million_yen": 32805192
+    },
+    "16": {
+     "share": 0.9097,
+     "share_mof_definition": 0.8258,
+     "labor_cost_million_yen": 183533983,
+     "value_added_million_yen": 222238788,
+     "rent_million_yen": 20486245
+    }
+   }
+  },
+  "108": {
+   "name": "製造業",
+   "by_size": {
+    "26": {
+     "share": 0.6981,
+     "share_mof_definition": 0.6683,
+     "labor_cost_million_yen": 291409993,
+     "value_added_million_yen": 436027673,
+     "rent_million_yen": 18601464
+    },
+    "25": {
+     "share": 0.6054,
+     "share_mof_definition": 0.5841,
+     "labor_cost_million_yen": 132634797,
+     "value_added_million_yen": 227088924,
+     "rent_million_yen": 8007208
+    },
+    "24": {
+     "share": 0.699,
+     "share_mof_definition": 0.6648,
+     "labor_cost_million_yen": 49311244,
+     "value_added_million_yen": 74173586,
+     "rent_million_yen": 3628764
+    },
+    "21": {
+     "share": 0.7893,
+     "share_mof_definition": 0.7486,
+     "labor_cost_million_yen": 30477112,
+     "value_added_million_yen": 40709678,
+     "rent_million_yen": 2096915
+    },
+    "18": {
+     "share": 0.872,
+     "share_mof_definition": 0.8297,
+     "labor_cost_million_yen": 60950538,
+     "value_added_million_yen": 73459612,
+     "rent_million_yen": 3561078
+    },
+    "16": {
+     "share": 0.9351,
+     "share_mof_definition": 0.8757,
+     "labor_cost_million_yen": 18036302,
+     "value_added_million_yen": 20595873,
+     "rent_million_yen": 1307499
+    }
+   }
+  },
+  "109": {
+   "name": "食料品製造業",
+   "by_size": {
+    "26": {
+     "share": 0.7715,
+     "share_mof_definition": 0.7302,
+     "labor_cost_million_yen": 28872569,
+     "value_added_million_yen": 39542971,
+     "rent_million_yen": 2119203
+    },
+    "25": {
+     "share": 0.6671,
+     "share_mof_definition": 0.6411,
+     "labor_cost_million_yen": 8545224,
+     "value_added_million_yen": 13329404,
+     "rent_million_yen": 520288
+    },
+    "24": {
+     "share": 0.735,
+     "share_mof_definition": 0.6902,
+     "labor_cost_million_yen": 5710249,
+     "value_added_million_yen": 8272800,
+     "rent_million_yen": 504120
+    },
+    "21": {
+     "share": 0.8358,
+     "share_mof_definition": 0.7822,
+     "labor_cost_million_yen": 5000685,
+     "value_added_million_yen": 6393360,
+     "rent_million_yen": 410065
+    },
+    "18": {
+     "share": 0.8671,
+     "share_mof_definition": 0.8217,
+     "labor_cost_million_yen": 7475245,
+     "value_added_million_yen": 9097521,
+     "rent_million_yen": 477023
+    },
+    "16": {
+     "share": 0.9549,
+     "share_mof_definition": 0.874,
+     "labor_cost_million_yen": 2141166,
+     "value_added_million_yen": 2449886,
+     "rent_million_yen": 207707
+    }
+   }
+  },
+  "110": {
+   "name": "繊維工業",
+   "by_size": {
+    "26": {
+     "share": 0.8677,
+     "share_mof_definition": 0.8109,
+     "labor_cost_million_yen": 6327208,
+     "value_added_million_yen": 7802451,
+     "rent_million_yen": 510410
+    },
+    "25": {
+     "share": 0.7375,
+     "share_mof_definition": 0.685,
+     "labor_cost_million_yen": 1473808,
+     "value_added_million_yen": 2151553,
+     "rent_million_yen": 153057
+    },
+    "24": {
+     "share": 0.829,
+     "share_mof_definition": 0.7872,
+     "labor_cost_million_yen": 758786,
+     "value_added_million_yen": 963912,
+     "rent_million_yen": 48558
+    },
+    "21": {
+     "share": 0.8688,
+     "share_mof_definition": 0.8253,
+     "labor_cost_million_yen": 729753,
+     "value_added_million_yen": 884214,
+     "rent_million_yen": 44262
+    },
+    "18": {
+     "share": 0.9914,
+     "share_mof_definition": 0.9346,
+     "labor_cost_million_yen": 2169846,
+     "value_added_million_yen": 2321603,
+     "rent_million_yen": 132896
+    },
+    "16": {
+     "share": 0.8855,
+     "share_mof_definition": 0.8068,
+     "labor_cost_million_yen": 1195015,
+     "value_added_million_yen": 1481169,
+     "rent_million_yen": 131637
+    }
+   }
+  },
+  "112": {
+   "name": "木材・木製品製造業",
+   "by_size": {
+    "26": {
+     "share": 0.7867,
+     "share_mof_definition": 0.7417,
+     "labor_cost_million_yen": 2166707,
+     "value_added_million_yen": 2921220,
+     "rent_million_yen": 167083
+    },
+    "25": {
+     "share": 0.8531,
+     "share_mof_definition": 0.7712,
+     "labor_cost_million_yen": 256889,
+     "value_added_million_yen": 333105,
+     "rent_million_yen": 31975
+    },
+    "24": {
+     "share": 0.5364,
+     "share_mof_definition": 0.5162,
+     "labor_cost_million_yen": 322621,
+     "value_added_million_yen": 625040,
+     "rent_million_yen": 23587
+    },
+    "21": {
+     "share": 0.793,
+     "share_mof_definition": 0.7621,
+     "labor_cost_million_yen": 233414,
+     "value_added_million_yen": 306279,
+     "rent_million_yen": 11921
+    },
+    "18": {
+     "share": 0.8546,
+     "share_mof_definition": 0.803,
+     "labor_cost_million_yen": 1006143,
+     "value_added_million_yen": 1253039,
+     "rent_million_yen": 75728
+    },
+    "16": {
+     "share": 0.9151,
+     "share_mof_definition": 0.861,
+     "labor_cost_million_yen": 347640,
+     "value_added_million_yen": 403757,
+     "rent_million_yen": 23872
+    }
+   }
+  },
+  "113": {
+   "name": "パルプ・紙・紙加工品製造業",
+   "by_size": {
+    "26": {
+     "share": 0.7844,
+     "share_mof_definition": 0.7451,
+     "labor_cost_million_yen": 5220010,
+     "value_added_million_yen": 7005990,
+     "rent_million_yen": 351223
+    },
+    "25": {
+     "share": 0.6951,
+     "share_mof_definition": 0.6686,
+     "labor_cost_million_yen": 1412992,
+     "value_added_million_yen": 2113369,
+     "rent_million_yen": 80517
+    },
+    "24": {
+     "share": 0.6819,
+     "share_mof_definition": 0.6461,
+     "labor_cost_million_yen": 1094730,
+     "value_added_million_yen": 1694306,
+     "rent_million_yen": 88799
+    },
+    "21": {
+     "share": 0.7663,
+     "share_mof_definition": 0.7306,
+     "labor_cost_million_yen": 771251,
+     "value_added_million_yen": 1055708,
+     "rent_million_yen": 49261
+    },
+    "18": {
+     "share": 0.9647,
+     "share_mof_definition": 0.9096,
+     "labor_cost_million_yen": 1711093,
+     "value_added_million_yen": 1881199,
+     "rent_million_yen": 107501
+    },
+    "16": {
+     "share": 0.9733,
+     "share_mof_definition": 0.8796,
+     "labor_cost_million_yen": 229944,
+     "value_added_million_yen": 261408,
+     "rent_million_yen": 25145
+    }
+   }
+  },
+  "114": {
+   "name": "印刷・同関連業",
+   "by_size": {
+    "26": {
+     "share": 0.917,
+     "share_mof_definition": 0.8472,
+     "labor_cost_million_yen": 8654180,
+     "value_added_million_yen": 10214711,
+     "rent_million_yen": 777372
+    },
+    "25": {
+     "share": 0.8973,
+     "share_mof_definition": 0.8548,
+     "labor_cost_million_yen": 1091083,
+     "value_added_million_yen": 1276413,
+     "rent_million_yen": 60407
+    },
+    "24": {
+     "share": 0.8507,
+     "share_mof_definition": 0.7785,
+     "labor_cost_million_yen": 1808219,
+     "value_added_million_yen": 2322749,
+     "rent_million_yen": 197263
+    },
+    "21": {
+     "share": 0.9452,
+     "share_mof_definition": 0.8275,
+     "labor_cost_million_yen": 1073423,
+     "value_added_million_yen": 1297147,
+     "rent_million_yen": 161526
+    },
+    "18": {
+     "share": 0.9484,
+     "share_mof_definition": 0.8933,
+     "labor_cost_million_yen": 3897332,
+     "value_added_million_yen": 4363062,
+     "rent_million_yen": 253762
+    },
+    "16": {
+     "share": 0.9215,
+     "share_mof_definition": 0.8208,
+     "labor_cost_million_yen": 784123,
+     "value_added_million_yen": 955340,
+     "rent_million_yen": 104414
+    }
+   }
+  },
+  "115": {
+   "name": "化学工業",
+   "by_size": {
+    "26": {
+     "share": 0.5536,
+     "share_mof_definition": 0.5316,
+     "labor_cost_million_yen": 26758582,
+     "value_added_million_yen": 50333392,
+     "rent_million_yen": 1999262
+    },
+    "25": {
+     "share": 0.4928,
+     "share_mof_definition": 0.4752,
+     "labor_cost_million_yen": 16360317,
+     "value_added_million_yen": 34427884,
+     "rent_million_yen": 1229187
+    },
+    "24": {
+     "share": 0.573,
+     "share_mof_definition": 0.5486,
+     "labor_cost_million_yen": 4573965,
+     "value_added_million_yen": 8337103,
+     "rent_million_yen": 354594
+    },
+    "21": {
+     "share": 0.7418,
+     "share_mof_definition": 0.7061,
+     "labor_cost_million_yen": 2063425,
+     "value_added_million_yen": 2922369,
+     "rent_million_yen": 140728
+    },
+    "18": {
+     "share": 0.8571,
+     "share_mof_definition": 0.8062,
+     "labor_cost_million_yen": 3480404,
+     "value_added_million_yen": 4317066,
+     "rent_million_yen": 256526
+    },
+    "16": {
+     "share": 0.9026,
+     "share_mof_definition": 0.8526,
+     "labor_cost_million_yen": 280471,
+     "value_added_million_yen": 328970,
+     "rent_million_yen": 18227
+    }
+   }
+  },
+  "116": {
+   "name": "石油製品・石炭製品製造業",
+   "by_size": {
+    "26": {
+     "share": 0.4409,
+     "share_mof_definition": 0.3919,
+     "labor_cost_million_yen": 1204991,
+     "value_added_million_yen": 3074775,
+     "rent_million_yen": 341876
+    },
+    "25": {
+     "share": 0.4241,
+     "share_mof_definition": 0.3731,
+     "labor_cost_million_yen": 625983,
+     "value_added_million_yen": 1677640,
+     "rent_million_yen": 201728
+    },
+    "24": {
+     "share": 0.333,
+     "share_mof_definition": 0.2943,
+     "labor_cost_million_yen": 282686,
+     "value_added_million_yen": 960441,
+     "rent_million_yen": 111566
+    },
+    "21": {
+     "share": 0.6603,
+     "share_mof_definition": 0.61,
+     "labor_cost_million_yen": 99045,
+     "value_added_million_yen": 162372,
+     "rent_million_yen": 12369
+    },
+    "18": {
+     "share": 0.7325,
+     "share_mof_definition": 0.6848,
+     "labor_cost_million_yen": 154515,
+     "value_added_million_yen": 225646,
+     "rent_million_yen": 14690
+    },
+    "16": {
+     "share": 0.9069,
+     "share_mof_definition": 0.8785,
+     "labor_cost_million_yen": 42762,
+     "value_added_million_yen": 48676,
+     "rent_million_yen": 1523
+    }
+   }
+  },
+  "117": {
+   "name": "窯業・土石製品製造業",
+   "by_size": {
+    "26": {
+     "share": 0.7046,
+     "share_mof_definition": 0.6665,
+     "labor_cost_million_yen": 7026368,
+     "value_added_million_yen": 10542097,
+     "rent_million_yen": 569367
+    },
+    "25": {
+     "share": 0.6106,
+     "share_mof_definition": 0.5878,
+     "labor_cost_million_yen": 2312092,
+     "value_added_million_yen": 3933361,
+     "rent_million_yen": 146939
+    },
+    "24": {
+     "share": 0.6263,
+     "share_mof_definition": 0.5879,
+     "labor_cost_million_yen": 1374145,
+     "value_added_million_yen": 2337195,
+     "rent_million_yen": 143223
+    },
+    "21": {
+     "share": 0.7882,
+     "share_mof_definition": 0.7308,
+     "labor_cost_million_yen": 939110,
+     "value_added_million_yen": 1285020,
+     "rent_million_yen": 93629
+    },
+    "18": {
+     "share": 0.8273,
+     "share_mof_definition": 0.7761,
+     "labor_cost_million_yen": 1959981,
+     "value_added_million_yen": 2525302,
+     "rent_million_yen": 156240
+    },
+    "16": {
+     "share": 1.0212,
+     "share_mof_definition": 0.9562,
+     "labor_cost_million_yen": 441040,
+     "value_added_million_yen": 461219,
+     "rent_million_yen": 29336
+    }
+   }
+  },
+  "118": {
+   "name": "鉄鋼業",
+   "by_size": {
+    "26": {
+     "share": 0.6263,
+     "share_mof_definition": 0.6052,
+     "labor_cost_million_yen": 8203839,
+     "value_added_million_yen": 13556638,
+     "rent_million_yen": 457266
+    },
+    "25": {
+     "share": 0.5421,
+     "share_mof_definition": 0.5261,
+     "labor_cost_million_yen": 4489504,
+     "value_added_million_yen": 8533813,
+     "rent_million_yen": 252044
+    },
+    "24": {
+     "share": 0.6994,
+     "share_mof_definition": 0.6716,
+     "labor_cost_million_yen": 1145733,
+     "value_added_million_yen": 1705959,
+     "rent_million_yen": 67869
+    },
+    "21": {
+     "share": 0.8014,
+     "share_mof_definition": 0.7627,
+     "labor_cost_million_yen": 798206,
+     "value_added_million_yen": 1046597,
+     "rent_million_yen": 50546
+    },
+    "18": {
+     "share": 0.7944,
+     "share_mof_definition": 0.7663,
+     "labor_cost_million_yen": 1429586,
+     "value_added_million_yen": 1865448,
+     "rent_million_yen": 65848
+    },
+    "16": {
+     "share": 0.8878,
+     "share_mof_definition": 0.8419,
+     "labor_cost_million_yen": 340810,
+     "value_added_million_yen": 404821,
+     "rent_million_yen": 20959
+    }
+   }
+  },
+  "119": {
+   "name": "非鉄金属製造業",
+   "by_size": {
+    "26": {
+     "share": 0.6143,
+     "share_mof_definition": 0.5943,
+     "labor_cost_million_yen": 5723290,
+     "value_added_million_yen": 9629706,
+     "rent_million_yen": 313021
+    },
+    "25": {
+     "share": 0.5541,
+     "share_mof_definition": 0.5372,
+     "labor_cost_million_yen": 2994150,
+     "value_added_million_yen": 5573651,
+     "rent_million_yen": 169984
+    },
+    "24": {
+     "share": 0.6383,
+     "share_mof_definition": 0.6164,
+     "labor_cost_million_yen": 1550103,
+     "value_added_million_yen": 2514859,
+     "rent_million_yen": 86444
+    },
+    "21": {
+     "share": 0.7988,
+     "share_mof_definition": 0.7735,
+     "labor_cost_million_yen": 377913,
+     "value_added_million_yen": 488565,
+     "rent_million_yen": 15456
+    },
+    "18": {
+     "share": 0.7602,
+     "share_mof_definition": 0.7332,
+     "labor_cost_million_yen": 668365,
+     "value_added_million_yen": 911559,
+     "rent_million_yen": 32405
+    },
+    "16": {
+     "share": 1.0032,
+     "share_mof_definition": 0.9411,
+     "labor_cost_million_yen": 132759,
+     "value_added_million_yen": 141072,
+     "rent_million_yen": 8732
+    }
+   }
+  },
+  "120": {
+   "name": "金属製品製造業",
+   "by_size": {
+    "26": {
+     "share": 0.8211,
+     "share_mof_definition": 0.7815,
+     "labor_cost_million_yen": 20339980,
+     "value_added_million_yen": 26027797,
+     "rent_million_yen": 1254869
+    },
+    "25": {
+     "share": 0.7949,
+     "share_mof_definition": 0.7627,
+     "labor_cost_million_yen": 3415458,
+     "value_added_million_yen": 4478019,
+     "rent_million_yen": 181090
+    },
+    "24": {
+     "share": 0.6929,
+     "share_mof_definition": 0.6639,
+     "labor_cost_million_yen": 2841019,
+     "value_added_million_yen": 4278989,
+     "rent_million_yen": 179077
+    },
+    "21": {
+     "share": 0.7803,
+     "share_mof_definition": 0.7446,
+     "labor_cost_million_yen": 2609570,
+     "value_added_million_yen": 3504426,
+     "rent_million_yen": 160222
+    },
+    "18": {
+     "share": 0.8656,
+     "share_mof_definition": 0.8226,
+     "labor_cost_million_yen": 8638776,
+     "value_added_million_yen": 10502178,
+     "rent_million_yen": 522176
+    },
+    "16": {
+     "share": 0.929,
+     "share_mof_definition": 0.8686,
+     "labor_cost_million_yen": 2835157,
+     "value_added_million_yen": 3264185,
+     "rent_million_yen": 212304
+    }
+   }
+  },
+  "154": {
+   "name": "はん用機械器具製造業",
+   "by_size": {
+    "26": {
+     "share": 0.7206,
+     "share_mof_definition": 0.6907,
+     "labor_cost_million_yen": 7905259,
+     "value_added_million_yen": 11446048,
+     "rent_million_yen": 475633
+    },
+    "25": {
+     "share": 0.6813,
+     "share_mof_definition": 0.6518,
+     "labor_cost_million_yen": 3049864,
+     "value_added_million_yen": 4678948,
+     "rent_million_yen": 202461
+    },
+    "24": {
+     "share": 0.6335,
+     "share_mof_definition": 0.6083,
+     "labor_cost_million_yen": 1407335,
+     "value_added_million_yen": 2313732,
+     "rent_million_yen": 92225
+    },
+    "21": {
+     "share": 0.7631,
+     "share_mof_definition": 0.7361,
+     "labor_cost_million_yen": 981160,
+     "value_added_million_yen": 1332856,
+     "rent_million_yen": 47127
+    },
+    "18": {
+     "share": 0.8114,
+     "share_mof_definition": 0.7807,
+     "labor_cost_million_yen": 2016906,
+     "value_added_million_yen": 2583392,
+     "rent_million_yen": 97799
+    },
+    "16": {
+     "share": 0.898,
+     "share_mof_definition": 0.8378,
+     "labor_cost_million_yen": 449994,
+     "value_added_million_yen": 537120,
+     "rent_million_yen": 36021
+    }
+   }
+  },
+  "121": {
+   "name": "生産用機械器具製造業",
+   "by_size": {
+    "26": {
+     "share": 0.6647,
+     "share_mof_definition": 0.6428,
+     "labor_cost_million_yen": 21408022,
+     "value_added_million_yen": 33303099,
+     "rent_million_yen": 1095632
+    },
+    "25": {
+     "share": 0.5618,
+     "share_mof_definition": 0.5483,
+     "labor_cost_million_yen": 10317873,
+     "value_added_million_yen": 18816564,
+     "rent_million_yen": 451289
+    },
+    "24": {
+     "share": 0.6633,
+     "share_mof_definition": 0.6364,
+     "labor_cost_million_yen": 2976973,
+     "value_added_million_yen": 4677945,
+     "rent_million_yen": 189901
+    },
+    "21": {
+     "share": 0.7868,
+     "share_mof_definition": 0.7444,
+     "labor_cost_million_yen": 2475965,
+     "value_added_million_yen": 3326151,
+     "rent_million_yen": 179335
+    },
+    "18": {
+     "share": 0.9053,
+     "share_mof_definition": 0.8667,
+     "labor_cost_million_yen": 4245641,
+     "value_added_million_yen": 4898833,
+     "rent_million_yen": 209201
+    },
+    "16": {
+     "share": 0.9169,
+     "share_mof_definition": 0.8787,
+     "labor_cost_million_yen": 1391570,
+     "value_added_million_yen": 1583606,
+     "rent_million_yen": 65906
+    }
+   }
+  },
+  "124": {
+   "name": "業務用機械器具製造業",
+   "by_size": {
+    "26": {
+     "share": 0.6716,
+     "share_mof_definition": 0.6487,
+     "labor_cost_million_yen": 11946492,
+     "value_added_million_yen": 18417394,
+     "rent_million_yen": 628528
+    },
+    "25": {
+     "share": 0.6038,
+     "share_mof_definition": 0.5867,
+     "labor_cost_million_yen": 5937577,
+     "value_added_million_yen": 10120267,
+     "rent_million_yen": 286058
+    },
+    "24": {
+     "share": 0.7221,
+     "share_mof_definition": 0.6942,
+     "labor_cost_million_yen": 2269370,
+     "value_added_million_yen": 3268883,
+     "rent_million_yen": 126323
+    },
+    "21": {
+     "share": 0.7238,
+     "share_mof_definition": 0.6909,
+     "labor_cost_million_yen": 1704806,
+     "value_added_million_yen": 2467407,
+     "rent_million_yen": 112191
+    },
+    "18": {
+     "share": 0.8129,
+     "share_mof_definition": 0.7864,
+     "labor_cost_million_yen": 1662579,
+     "value_added_million_yen": 2114080,
+     "rent_million_yen": 68810
+    },
+    "16": {
+     "share": 0.9042,
+     "share_mof_definition": 0.833,
+     "labor_cost_million_yen": 372160,
+     "value_added_million_yen": 446757,
+     "rent_million_yen": 35146
+    }
+   }
+  },
+  "122": {
+   "name": "電気機械器具製造業",
+   "by_size": {
+    "26": {
+     "share": 0.6964,
+     "share_mof_definition": 0.6722,
+     "labor_cost_million_yen": 24546944,
+     "value_added_million_yen": 36519254,
+     "rent_million_yen": 1269711
+    },
+    "25": {
+     "share": 0.6147,
+     "share_mof_definition": 0.5948,
+     "labor_cost_million_yen": 13732970,
+     "value_added_million_yen": 23086819,
+     "rent_million_yen": 745300
+    },
+    "24": {
+     "share": 0.835,
+     "share_mof_definition": 0.8006,
+     "labor_cost_million_yen": 4557300,
+     "value_added_million_yen": 5692420,
+     "rent_million_yen": 234439
+    },
+    "21": {
+     "share": 0.8178,
+     "share_mof_definition": 0.7861,
+     "labor_cost_million_yen": 1972406,
+     "value_added_million_yen": 2509131,
+     "rent_million_yen": 97174
+    },
+    "18": {
+     "share": 0.8369,
+     "share_mof_definition": 0.8073,
+     "labor_cost_million_yen": 3550301,
+     "value_added_million_yen": 4397909,
+     "rent_million_yen": 155631
+    },
+    "16": {
+     "share": 0.9223,
+     "share_mof_definition": 0.8811,
+     "labor_cost_million_yen": 733967,
+     "value_added_million_yen": 832975,
+     "rent_million_yen": 37167
+    }
+   }
+  },
+  "145": {
+   "name": "情報通信機械器具製造業",
+   "by_size": {
+    "26": {
+     "share": 0.6668,
+     "share_mof_definition": 0.6279,
+     "labor_cost_million_yen": 25956667,
+     "value_added_million_yen": 41341630,
+     "rent_million_yen": 2416707
+    },
+    "25": {
+     "share": 0.5945,
+     "share_mof_definition": 0.5561,
+     "labor_cost_million_yen": 14347600,
+     "value_added_million_yen": 25801332,
+     "rent_million_yen": 1665970
+    },
+    "24": {
+     "share": 0.7151,
+     "share_mof_definition": 0.6775,
+     "labor_cost_million_yen": 5607498,
+     "value_added_million_yen": 8276318,
+     "rent_million_yen": 435228
+    },
+    "21": {
+     "share": 0.7763,
+     "share_mof_definition": 0.742,
+     "labor_cost_million_yen": 1814296,
+     "value_added_million_yen": 2445067,
+     "rent_million_yen": 108103
+    },
+    "18": {
+     "share": 0.8974,
+     "share_mof_definition": 0.8563,
+     "labor_cost_million_yen": 3216842,
+     "value_added_million_yen": 3756731,
+     "rent_million_yen": 172205
+    },
+    "16": {
+     "share": 0.9449,
+     "share_mof_definition": 0.9136,
+     "labor_cost_million_yen": 970431,
+     "value_added_million_yen": 1062182,
+     "rent_million_yen": 35201
+    }
+   }
+  },
+  "146": {
+   "name": "輸送用機械器具製造業(集約)",
+   "by_size": {
+    "26": {
+     "share": 0.7113,
+     "share_mof_definition": 0.6929,
+     "labor_cost_million_yen": 49404447,
+     "value_added_million_yen": 71296088,
+     "rent_million_yen": 1844304
+    },
+    "25": {
+     "share": 0.6726,
+     "share_mof_definition": 0.6585,
+     "labor_cost_million_yen": 34968318,
+     "value_added_million_yen": 53103172,
+     "rent_million_yen": 1115589
+    },
+    "24": {
+     "share": 0.7722,
+     "share_mof_definition": 0.7443,
+     "labor_cost_million_yen": 5039516,
+     "value_added_million_yen": 6770958,
+     "rent_million_yen": 244488
+    },
+    "21": {
+     "share": 0.8053,
+     "share_mof_definition": 0.774,
+     "labor_cost_million_yen": 3135332,
+     "value_added_million_yen": 4050969,
+     "rent_million_yen": 157553
+    },
+    "18": {
+     "share": 0.8656,
+     "share_mof_definition": 0.8267,
+     "labor_cost_million_yen": 4800021,
+     "value_added_million_yen": 5806033,
+     "rent_million_yen": 260588
+    },
+    "16": {
+     "share": 0.9749,
+     "share_mof_definition": 0.9337,
+     "labor_cost_million_yen": 1461260,
+     "value_added_million_yen": 1564956,
+     "rent_million_yen": 66086
+    }
+   }
+  },
+  "123": {
+   "name": "自動車・同附属品製造業",
+   "by_size": {
+    "26": {
+     "share": 0.7041,
+     "share_mof_definition": 0.6878,
+     "labor_cost_million_yen": 43996427,
+     "value_added_million_yen": 63970175,
+     "rent_million_yen": 1480054
+    },
+    "25": {
+     "share": 0.6697,
+     "share_mof_definition": 0.6574,
+     "labor_cost_million_yen": 32625996,
+     "value_added_million_yen": 49632125,
+     "rent_million_yen": 917267
+    },
+    "24": {
+     "share": 0.7805,
+     "share_mof_definition": 0.754,
+     "labor_cost_million_yen": 4166330,
+     "value_added_million_yen": 5525911,
+     "rent_million_yen": 187969
+    },
+    "21": {
+     "share": 0.8038,
+     "share_mof_definition": 0.773,
+     "labor_cost_million_yen": 2594512,
+     "value_added_million_yen": 3356445,
+     "rent_million_yen": 128717
+    },
+    "18": {
+     "share": 0.8618,
+     "share_mof_definition": 0.824,
+     "labor_cost_million_yen": 3876178,
+     "value_added_million_yen": 4704029,
+     "rent_million_yen": 206333
+    },
+    "16": {
+     "share": 1.0302,
+     "share_mof_definition": 0.9757,
+     "labor_cost_million_yen": 733411,
+     "value_added_million_yen": 751665,
+     "rent_million_yen": 39768
+    }
+   }
+  },
+  "125": {
+   "name": "その他の輸送用機械器具製造業",
+   "by_size": {
+    "26": {
+     "share": 0.7768,
+     "share_mof_definition": 0.7382,
+     "labor_cost_million_yen": 5408020,
+     "value_added_million_yen": 7325913,
+     "rent_million_yen": 364250
+    },
+    "25": {
+     "share": 0.7157,
+     "share_mof_definition": 0.6748,
+     "labor_cost_million_yen": 2342322,
+     "value_added_million_yen": 3471047,
+     "rent_million_yen": 198322
+    },
+    "24": {
+     "share": 0.7347,
+     "share_mof_definition": 0.7013,
+     "labor_cost_million_yen": 873186,
+     "value_added_million_yen": 1245047,
+     "rent_million_yen": 56519
+    },
+    "21": {
+     "share": 0.8124,
+     "share_mof_definition": 0.7787,
+     "labor_cost_million_yen": 540820,
+     "value_added_million_yen": 694524,
+     "rent_million_yen": 28836
+    },
+    "18": {
+     "share": 0.8817,
+     "share_mof_definition": 0.8383,
+     "labor_cost_million_yen": 923843,
+     "value_added_million_yen": 1102004,
+     "rent_million_yen": 54255
+    },
+    "16": {
+     "share": 0.9249,
+     "share_mof_definition": 0.8949,
+     "labor_cost_million_yen": 727849,
+     "value_added_million_yen": 813291,
+     "rent_million_yen": 26318
+    }
+   }
+  },
+  "126": {
+   "name": "その他の製造業",
+   "by_size": {
+    "26": {
+     "share": 0.7247,
+     "share_mof_definition": 0.6909,
+     "labor_cost_million_yen": 29744438,
+     "value_added_million_yen": 43052412,
+     "rent_million_yen": 2009997
+    },
+    "25": {
+     "share": 0.5558,
+     "share_mof_definition": 0.5349,
+     "labor_cost_million_yen": 7303095,
+     "value_added_million_yen": 13653610,
+     "rent_million_yen": 513325
+    },
+    "24": {
+     "share": 0.6919,
+     "share_mof_definition": 0.654,
+     "labor_cost_million_yen": 5990996,
+     "value_added_million_yen": 9159977,
+     "rent_million_yen": 501060
+    },
+    "21": {
+     "share": 0.7415,
+     "share_mof_definition": 0.7067,
+     "labor_cost_million_yen": 3697352,
+     "value_added_million_yen": 5232040,
+     "rent_million_yen": 245447
+    },
+    "18": {
+     "share": 0.8747,
+     "share_mof_definition": 0.8334,
+     "labor_cost_million_yen": 8866962,
+     "value_added_million_yen": 10639011,
+     "rent_million_yen": 502049
+    },
+    "16": {
+     "share": 0.9433,
+     "share_mof_definition": 0.8897,
+     "labor_cost_million_yen": 3886033,
+     "value_added_million_yen": 4367774,
+     "rent_million_yen": 248116
+    }
+   }
+  },
+  "144": {
+   "name": "非製造業",
+   "by_size": {
+    "26": {
+     "share": 0.7291,
+     "share_mof_definition": 0.6512,
+     "labor_cost_million_yen": 815931784,
+     "value_added_million_yen": 1252926715,
+     "rent_million_yen": 133798214
+    },
+    "25": {
+     "share": 0.4867,
+     "share_mof_definition": 0.4265,
+     "labor_cost_million_yen": 144239030,
+     "value_added_million_yen": 338225959,
+     "rent_million_yen": 41849857
+    },
+    "24": {
+     "share": 0.707,
+     "share_mof_definition": 0.6248,
+     "labor_cost_million_yen": 145813261,
+     "value_added_million_yen": 233393011,
+     "rent_million_yen": 27146942
+    },
+    "21": {
+     "share": 0.8031,
+     "share_mof_definition": 0.7112,
+     "labor_cost_million_yen": 101759575,
+     "value_added_million_yen": 143082523,
+     "rent_million_yen": 16378555
+    },
+    "18": {
+     "share": 0.8415,
+     "share_mof_definition": 0.7684,
+     "labor_cost_million_yen": 258622237,
+     "value_added_million_yen": 336582307,
+     "rent_million_yen": 29244114
+    },
+    "16": {
+     "share": 0.907,
+     "share_mof_definition": 0.8207,
+     "labor_cost_million_yen": 165497681,
+     "value_added_million_yen": 201642915,
+     "rent_million_yen": 19178746
+    }
+   }
+  },
+  "105": {
+   "name": "農林水産業(集約)",
+   "by_size": {
+    "26": {
+     "share": 1.0884,
+     "share_mof_definition": 1.015,
+     "labor_cost_million_yen": 5521815,
+     "value_added_million_yen": 5440395,
+     "rent_million_yen": 367009
+    },
+    "25": {
+     "share": 0.6866,
+     "share_mof_definition": 0.6722,
+     "labor_cost_million_yen": 184143,
+     "value_added_million_yen": 273956,
+     "rent_million_yen": 5773
+    },
+    "24": {
+     "share": 0.8317,
+     "share_mof_definition": 0.7895,
+     "labor_cost_million_yen": 310364,
+     "value_added_million_yen": 393113,
+     "rent_million_yen": 19923
+    },
+    "21": {
+     "share": 1.0804,
+     "share_mof_definition": 1.0273,
+     "labor_cost_million_yen": 414130,
+     "value_added_million_yen": 403107,
+     "rent_million_yen": 19804
+    },
+    "18": {
+     "share": 1.0436,
+     "share_mof_definition": 0.979,
+     "labor_cost_million_yen": 1515070,
+     "value_added_million_yen": 1547506,
+     "rent_million_yen": 95770
+    },
+    "16": {
+     "share": 1.193,
+     "share_mof_definition": 1.0976,
+     "labor_cost_million_yen": 3098108,
+     "value_added_million_yen": 2822713,
+     "rent_million_yen": 225739
+    }
+   }
+  },
+  "101": {
+   "name": "農業、林業",
+   "by_size": {
+    "26": {
+     "share": 1.1165,
+     "share_mof_definition": 1.0299,
+     "labor_cost_million_yen": 4310188,
+     "value_added_million_yen": 4184905,
+     "rent_million_yen": 324327
+    },
+    "25": {
+     "share": 0.7151,
+     "share_mof_definition": 0.7042,
+     "labor_cost_million_yen": 162924,
+     "value_added_million_yen": 231371,
+     "rent_million_yen": 3523
+    },
+    "24": {
+     "share": 0.9069,
+     "share_mof_definition": 0.8614,
+     "labor_cost_million_yen": 236555,
+     "value_added_million_yen": 274609,
+     "rent_million_yen": 13764
+    },
+    "21": {
+     "share": 1.0689,
+     "share_mof_definition": 1.0126,
+     "labor_cost_million_yen": 321000,
+     "value_added_million_yen": 317016,
+     "rent_million_yen": 16695
+    },
+    "18": {
+     "share": 1.0092,
+     "share_mof_definition": 0.9407,
+     "labor_cost_million_yen": 1174968,
+     "value_added_million_yen": 1249094,
+     "rent_million_yen": 84889
+    },
+    "16": {
+     "share": 1.266,
+     "share_mof_definition": 1.1429,
+     "labor_cost_million_yen": 2414741,
+     "value_added_million_yen": 2112815,
+     "rent_million_yen": 205456
+    }
+   }
+  },
+  "103": {
+   "name": "漁業",
+   "by_size": {
+    "26": {
+     "share": 0.999,
+     "share_mof_definition": 0.9651,
+     "labor_cost_million_yen": 1211627,
+     "value_added_million_yen": 1255490,
+     "rent_million_yen": 42682
+    },
+    "25": null,
+    "24": {
+     "share": 0.657,
+     "share_mof_definition": 0.6228,
+     "labor_cost_million_yen": 73809,
+     "value_added_million_yen": 118504,
+     "rent_million_yen": 6159
+    },
+    "21": {
+     "share": 1.1223,
+     "share_mof_definition": 1.0818,
+     "labor_cost_million_yen": 93130,
+     "value_added_million_yen": 86091,
+     "rent_million_yen": 3109
+    },
+    "18": {
+     "share": 1.1828,
+     "share_mof_definition": 1.1397,
+     "labor_cost_million_yen": 340102,
+     "value_added_million_yen": 298412,
+     "rent_million_yen": 10881
+    },
+    "16": {
+     "share": 0.9909,
+     "share_mof_definition": 0.9626,
+     "labor_cost_million_yen": 683367,
+     "value_added_million_yen": 709898,
+     "rent_million_yen": 20283
+    }
+   }
+  },
+  "106": {
+   "name": "鉱業、採石業、砂利採取業",
+   "by_size": {
+    "26": {
+     "share": 0.2846,
+     "share_mof_definition": 0.2598,
+     "labor_cost_million_yen": 1241696,
+     "value_added_million_yen": 4779902,
+     "rent_million_yen": 417313
+    },
+    "25": {
+     "share": 0.095,
+     "share_mof_definition": 0.0859,
+     "labor_cost_million_yen": 299833,
+     "value_added_million_yen": 3491124,
+     "rent_million_yen": 333841
+    },
+    "24": {
+     "share": 0.4453,
+     "share_mof_definition": 0.4298,
+     "labor_cost_million_yen": 113190,
+     "value_added_million_yen": 263349,
+     "rent_million_yen": 9166
+    },
+    "21": {
+     "share": 0.7743,
+     "share_mof_definition": 0.7032,
+     "labor_cost_million_yen": 145719,
+     "value_added_million_yen": 207212,
+     "rent_million_yen": 19011
+    },
+    "18": {
+     "share": 0.8649,
+     "share_mof_definition": 0.8037,
+     "labor_cost_million_yen": 534922,
+     "value_added_million_yen": 665583,
+     "rent_million_yen": 47119
+    },
+    "16": {
+     "share": 1.0247,
+     "share_mof_definition": 0.9698,
+     "labor_cost_million_yen": 148032,
+     "value_added_million_yen": 152634,
+     "rent_million_yen": 8176
+    }
+   }
+  },
+  "107": {
+   "name": "建設業",
+   "by_size": {
+    "26": {
+     "share": 0.7602,
+     "share_mof_definition": 0.7207,
+     "labor_cost_million_yen": 122331884,
+     "value_added_million_yen": 169748296,
+     "rent_million_yen": 8834646
+    },
+    "25": {
+     "share": 0.6506,
+     "share_mof_definition": 0.6121,
+     "labor_cost_million_yen": 20404214,
+     "value_added_million_yen": 33333895,
+     "rent_million_yen": 1973189
+    },
+    "24": {
+     "share": 0.6395,
+     "share_mof_definition": 0.5976,
+     "labor_cost_million_yen": 10877160,
+     "value_added_million_yen": 18201591,
+     "rent_million_yen": 1193165
+    },
+    "21": {
+     "share": 0.7099,
+     "share_mof_definition": 0.6686,
+     "labor_cost_million_yen": 12159622,
+     "value_added_million_yen": 18187065,
+     "rent_million_yen": 1057513
+    },
+    "18": {
+     "share": 0.7789,
+     "share_mof_definition": 0.7456,
+     "labor_cost_million_yen": 41153653,
+     "value_added_million_yen": 55192999,
+     "rent_million_yen": 2358009
+    },
+    "16": {
+     "share": 0.8863,
+     "share_mof_definition": 0.8417,
+     "labor_cost_million_yen": 37737235,
+     "value_added_million_yen": 44832746,
+     "rent_million_yen": 2252770
+    }
+   }
+  },
+  "135": {
+   "name": "電気業",
+   "by_size": {
+    "26": {
+     "share": 0.3925,
+     "share_mof_definition": 0.3553,
+     "labor_cost_million_yen": 6863632,
+     "value_added_million_yen": 19316162,
+     "rent_million_yen": 1828966
+    },
+    "25": {
+     "share": 0.4147,
+     "share_mof_definition": 0.3752,
+     "labor_cost_million_yen": 6317284,
+     "value_added_million_yen": 16836235,
+     "rent_million_yen": 1603484
+    },
+    "24": {
+     "share": 0.1917,
+     "share_mof_definition": 0.1813,
+     "labor_cost_million_yen": 213380,
+     "value_added_million_yen": 1177047,
+     "rent_million_yen": 64118
+    },
+    "21": {
+     "share": 0.1959,
+     "share_mof_definition": 0.1731,
+     "labor_cost_million_yen": 52886,
+     "value_added_million_yen": 305474,
+     "rent_million_yen": 35479
+    },
+    "18": {
+     "share": 0.2033,
+     "share_mof_definition": 0.1865,
+     "labor_cost_million_yen": 83628,
+     "value_added_million_yen": 448425,
+     "rent_million_yen": 37058
+    },
+    "16": {
+     "share": 0.4269,
+     "share_mof_definition": 0.3579,
+     "labor_cost_million_yen": 196454,
+     "value_added_million_yen": 548981,
+     "rent_million_yen": 88827
+    }
+   }
+  },
+  "136": {
+   "name": "ガス・熱供給・水道業",
+   "by_size": {
+    "26": {
+     "share": 0.4831,
+     "share_mof_definition": 0.4339,
+     "labor_cost_million_yen": 1628208,
+     "value_added_million_yen": 3752128,
+     "rent_million_yen": 381617
+    },
+    "25": {
+     "share": 0.4068,
+     "share_mof_definition": 0.3647,
+     "labor_cost_million_yen": 929651,
+     "value_added_million_yen": 2548884,
+     "rent_million_yen": 263886
+    },
+    "24": {
+     "share": 0.5925,
+     "share_mof_definition": 0.536,
+     "labor_cost_million_yen": 467290,
+     "value_added_million_yen": 871730,
+     "rent_million_yen": 83008
+    },
+    "21": {
+     "share": 0.7696,
+     "share_mof_definition": 0.7375,
+     "labor_cost_million_yen": 130920,
+     "value_added_million_yen": 177522,
+     "rent_million_yen": 7409
+    },
+    "18": {
+     "share": 0.8087,
+     "share_mof_definition": 0.6334,
+     "labor_cost_million_yen": 71136,
+     "value_added_million_yen": 112304,
+     "rent_million_yen": 24345
+    },
+    "16": {
+     "share": 0.7544,
+     "share_mof_definition": 0.7007,
+     "labor_cost_million_yen": 29211,
+     "value_added_million_yen": 41688,
+     "rent_million_yen": 2969
+    }
+   }
+  },
+  "142": {
+   "name": "情報通信業",
+   "by_size": {
+    "26": {
+     "share": 0.6665,
+     "share_mof_definition": 0.6167,
+     "labor_cost_million_yen": 81041664,
+     "value_added_million_yen": 131408338,
+     "rent_million_yen": 9823220
+    },
+    "25": {
+     "share": 0.4231,
+     "share_mof_definition": 0.3896,
+     "labor_cost_million_yen": 22601890,
+     "value_added_million_yen": 58008459,
+     "rent_million_yen": 4593872
+    },
+    "24": {
+     "share": 0.7502,
+     "share_mof_definition": 0.6997,
+     "labor_cost_million_yen": 25760068,
+     "value_added_million_yen": 36815656,
+     "rent_million_yen": 2478123
+    },
+    "21": {
+     "share": 1.02,
+     "share_mof_definition": 0.9495,
+     "labor_cost_million_yen": 8209248,
+     "value_added_million_yen": 8645823,
+     "rent_million_yen": 597786
+    },
+    "18": {
+     "share": 0.9347,
+     "share_mof_definition": 0.8631,
+     "labor_cost_million_yen": 20029026,
+     "value_added_million_yen": 23207128,
+     "rent_million_yen": 1778041
+    },
+    "16": {
+     "share": 1.0196,
+     "share_mof_definition": 0.9387,
+     "labor_cost_million_yen": 4441432,
+     "value_added_million_yen": 4731272,
+     "rent_million_yen": 375398
+    }
+   }
+  },
+  "134": {
+   "name": "運輸業、郵便業(集約)",
+   "by_size": {
+    "26": {
+     "share": 0.8188,
+     "share_mof_definition": 0.6791,
+     "labor_cost_million_yen": 78707244,
+     "value_added_million_yen": 115903915,
+     "rent_million_yen": 19777652
+    },
+    "25": {
+     "share": 0.6563,
+     "share_mof_definition": 0.4628,
+     "labor_cost_million_yen": 21111868,
+     "value_added_million_yen": 45613464,
+     "rent_million_yen": 13446335
+    },
+    "24": {
+     "share": 0.8271,
+     "share_mof_definition": 0.7068,
+     "labor_cost_million_yen": 11234382,
+     "value_added_million_yen": 15894302,
+     "rent_million_yen": 2311352
+    },
+    "21": {
+     "share": 0.8726,
+     "share_mof_definition": 0.7735,
+     "labor_cost_million_yen": 8393867,
+     "value_added_million_yen": 10851143,
+     "rent_million_yen": 1231898
+    },
+    "18": {
+     "share": 0.9122,
+     "share_mof_definition": 0.8514,
+     "labor_cost_million_yen": 27885808,
+     "value_added_million_yen": 32753427,
+     "rent_million_yen": 2182270
+    },
+    "16": {
+     "share": 0.9897,
+     "share_mof_definition": 0.9342,
+     "labor_cost_million_yen": 10081319,
+     "value_added_million_yen": 10791579,
+     "rent_million_yen": 605797
+    }
+   }
+  },
+  "131": {
+   "name": "陸運業",
+   "by_size": {
+    "26": {
+     "share": 0.8351,
+     "share_mof_definition": 0.7719,
+     "labor_cost_million_yen": 61451180,
+     "value_added_million_yen": 79614375,
+     "rent_million_yen": 6031593
+    },
+    "25": {
+     "share": 0.6735,
+     "share_mof_definition": 0.6178,
+     "labor_cost_million_yen": 16135286,
+     "value_added_million_yen": 26115318,
+     "rent_million_yen": 2158112
+    },
+    "24": {
+     "share": 0.8349,
+     "share_mof_definition": 0.7477,
+     "labor_cost_million_yen": 7614362,
+     "value_added_million_yen": 10183363,
+     "rent_million_yen": 1063191
+    },
+    "21": {
+     "share": 0.9097,
+     "share_mof_definition": 0.8196,
+     "labor_cost_million_yen": 6275063,
+     "value_added_million_yen": 7655857,
+     "rent_million_yen": 757959
+    },
+    "18": {
+     "share": 0.9136,
+     "share_mof_definition": 0.8611,
+     "labor_cost_million_yen": 22478962,
+     "value_added_million_yen": 26106334,
+     "rent_million_yen": 1500413
+    },
+    "16": {
+     "share": 0.994,
+     "share_mof_definition": 0.9366,
+     "labor_cost_million_yen": 8947507,
+     "value_added_million_yen": 9553503,
+     "rent_million_yen": 551918
+    }
+   }
+  },
+  "132": {
+   "name": "水運業",
+   "by_size": {
+    "26": {
+     "share": 0.6217,
+     "share_mof_definition": 0.428,
+     "labor_cost_million_yen": 3032273,
+     "value_added_million_yen": 7084252,
+     "rent_million_yen": 2206540
+    },
+    "25": {
+     "share": 0.3601,
+     "share_mof_definition": 0.1967,
+     "labor_cost_million_yen": 818151,
+     "value_added_million_yen": 4158964,
+     "rent_million_yen": 1886932
+    },
+    "24": {
+     "share": 0.6062,
+     "share_mof_definition": 0.4639,
+     "labor_cost_million_yen": 494906,
+     "value_added_million_yen": 1066728,
+     "rent_million_yen": 250354
+    },
+    "21": {
+     "share": 0.7065,
+     "share_mof_definition": 0.673,
+     "labor_cost_million_yen": 295377,
+     "value_added_million_yen": 438908,
+     "rent_million_yen": 20840
+    },
+    "18": {
+     "share": 1.0628,
+     "share_mof_definition": 1.0274,
+     "labor_cost_million_yen": 1130944,
+     "value_added_million_yen": 1100745,
+     "rent_million_yen": 36640
+    },
+    "16": {
+     "share": 0.9536,
+     "share_mof_definition": 0.9184,
+     "labor_cost_million_yen": 292895,
+     "value_added_million_yen": 318907,
+     "rent_million_yen": 11774
+    }
+   }
+  },
+  "133": {
+   "name": "その他の運輸業",
+   "by_size": {
+    "26": {
+     "share": 0.8052,
+     "share_mof_definition": 0.487,
+     "labor_cost_million_yen": 14223791,
+     "value_added_million_yen": 29205288,
+     "rent_million_yen": 11539519
+    },
+    "25": {
+     "share": 0.7003,
+     "share_mof_definition": 0.2711,
+     "labor_cost_million_yen": 4158431,
+     "value_added_million_yen": 15339182,
+     "rent_million_yen": 9401291
+    },
+    "24": {
+     "share": 0.857,
+     "share_mof_definition": 0.6729,
+     "labor_cost_million_yen": 3125114,
+     "value_added_million_yen": 4644211,
+     "rent_million_yen": 997807
+    },
+    "21": {
+     "share": 0.7917,
+     "share_mof_definition": 0.6615,
+     "labor_cost_million_yen": 1823427,
+     "value_added_million_yen": 2756378,
+     "rent_million_yen": 453099
+    },
+    "18": {
+     "share": 0.8724,
+     "share_mof_definition": 0.7709,
+     "labor_cost_million_yen": 4275902,
+     "value_added_million_yen": 5546348,
+     "rent_million_yen": 645217
+    },
+    "16": {
+     "share": 0.9588,
+     "share_mof_definition": 0.9149,
+     "labor_cost_million_yen": 840917,
+     "value_added_million_yen": 919169,
+     "rent_million_yen": 42105
+    }
+   }
+  },
+  "129": {
+   "name": "卸売業・小売業(集約)",
+   "by_size": {
+    "26": {
+     "share": 0.7535,
+     "share_mof_definition": 0.662,
+     "labor_cost_million_yen": 214169059,
+     "value_added_million_yen": 323497058,
+     "rent_million_yen": 39268018
+    },
+    "25": {
+     "share": 0.6179,
+     "share_mof_definition": 0.5206,
+     "labor_cost_million_yen": 33143625,
+     "value_added_million_yen": 63660676,
+     "rent_million_yen": 10025723
+    },
+    "24": {
+     "share": 0.6804,
+     "share_mof_definition": 0.5833,
+     "labor_cost_million_yen": 41434215,
+     "value_added_million_yen": 71037525,
+     "rent_million_yen": 10145105
+    },
+    "21": {
+     "share": 0.7793,
+     "share_mof_definition": 0.6724,
+     "labor_cost_million_yen": 35765750,
+     "value_added_million_yen": 53191319,
+     "rent_million_yen": 7299434
+    },
+    "18": {
+     "share": 0.8056,
+     "share_mof_definition": 0.733,
+     "labor_cost_million_yen": 70351335,
+     "value_added_million_yen": 95976115,
+     "rent_million_yen": 8650352
+    },
+    "16": {
+     "share": 0.9175,
+     "share_mof_definition": 0.8446,
+     "labor_cost_million_yen": 33474134,
+     "value_added_million_yen": 39631423,
+     "rent_million_yen": 3147404
+    }
+   }
+  },
+  "127": {
+   "name": "卸売業",
+   "by_size": {
+    "26": {
+     "share": 0.7108,
+     "share_mof_definition": 0.6581,
+     "labor_cost_million_yen": 99150695,
+     "value_added_million_yen": 150660459,
+     "rent_million_yen": 11176325
+    },
+    "25": {
+     "share": 0.6374,
+     "share_mof_definition": 0.5896,
+     "labor_cost_million_yen": 15221512,
+     "value_added_million_yen": 25815776,
+     "rent_million_yen": 1936894
+    },
+    "24": {
+     "share": 0.6276,
+     "share_mof_definition": 0.5835,
+     "labor_cost_million_yen": 19390165,
+     "value_added_million_yen": 33233030,
+     "rent_million_yen": 2336426
+    },
+    "21": {
+     "share": 0.6992,
+     "share_mof_definition": 0.6386,
+     "labor_cost_million_yen": 15234983,
+     "value_added_million_yen": 23857220,
+     "rent_million_yen": 2067282
+    },
+    "18": {
+     "share": 0.7683,
+     "share_mof_definition": 0.7151,
+     "labor_cost_million_yen": 39700026,
+     "value_added_million_yen": 55519058,
+     "rent_million_yen": 3843591
+    },
+    "16": {
+     "share": 0.8542,
+     "share_mof_definition": 0.7849,
+     "labor_cost_million_yen": 9604009,
+     "value_added_million_yen": 12235375,
+     "rent_million_yen": 992132
+    }
+   }
+  },
+  "128": {
+   "name": "小売業",
+   "by_size": {
+    "26": {
+     "share": 0.7946,
+     "share_mof_definition": 0.6655,
+     "labor_cost_million_yen": 115018364,
+     "value_added_million_yen": 172836599,
+     "rent_million_yen": 28091693
+    },
+    "25": {
+     "share": 0.6023,
+     "share_mof_definition": 0.4736,
+     "labor_cost_million_yen": 17922113,
+     "value_added_million_yen": 37844900,
+     "rent_million_yen": 8088829
+    },
+    "24": {
+     "share": 0.7349,
+     "share_mof_definition": 0.5831,
+     "labor_cost_million_yen": 22044050,
+     "value_added_million_yen": 37804495,
+     "rent_million_yen": 7808679
+    },
+    "21": {
+     "share": 0.8518,
+     "share_mof_definition": 0.6999,
+     "labor_cost_million_yen": 20530767,
+     "value_added_million_yen": 29334099,
+     "rent_million_yen": 5232152
+    },
+    "18": {
+     "share": 0.8598,
+     "share_mof_definition": 0.7576,
+     "labor_cost_million_yen": 30651309,
+     "value_added_million_yen": 40457057,
+     "rent_million_yen": 4806761
+    },
+    "16": {
+     "share": 0.9457,
+     "share_mof_definition": 0.8713,
+     "labor_cost_million_yen": 23870125,
+     "value_added_million_yen": 27396048,
+     "rent_million_yen": 2155272
+    }
+   }
+  },
+  "155": {
+   "name": "不動産業、物品賃貸業(集約)",
+   "by_size": {
+    "26": {
+     "share": 0.4698,
+     "share_mof_definition": 0.3879,
+     "labor_cost_million_yen": 38701860,
+     "value_added_million_yen": 99775532,
+     "rent_million_yen": 17391750
+    },
+    "25": {
+     "share": 0.2885,
+     "share_mof_definition": 0.2352,
+     "labor_cost_million_yen": 6496167,
+     "value_added_million_yen": 27614808,
+     "rent_million_yen": 5097735
+    },
+    "24": {
+     "share": 0.474,
+     "share_mof_definition": 0.3971,
+     "labor_cost_million_yen": 8316953,
+     "value_added_million_yen": 20942370,
+     "rent_million_yen": 3396876
+    },
+    "21": {
+     "share": 0.5396,
+     "share_mof_definition": 0.4703,
+     "labor_cost_million_yen": 4092129,
+     "value_added_million_yen": 8701735,
+     "rent_million_yen": 1117800
+    },
+    "18": {
+     "share": 0.5531,
+     "share_mof_definition": 0.4657,
+     "labor_cost_million_yen": 11408679,
+     "value_added_million_yen": 24500358,
+     "rent_million_yen": 3872438
+    },
+    "16": {
+     "share": 0.5945,
+     "share_mof_definition": 0.4656,
+     "labor_cost_million_yen": 8387932,
+     "value_added_million_yen": 18016261,
+     "rent_million_yen": 3906901
+    }
+   }
+  },
+  "130": {
+   "name": "不動産業",
+   "by_size": {
+    "26": {
+     "share": 0.4544,
+     "share_mof_definition": 0.37,
+     "labor_cost_million_yen": 31860145,
+     "value_added_million_yen": 86109654,
+     "rent_million_yen": 15989987
+    },
+    "25": {
+     "share": 0.2621,
+     "share_mof_definition": 0.2079,
+     "labor_cost_million_yen": 4612091,
+     "value_added_million_yen": 22182610,
+     "rent_million_yen": 4583523
+    },
+    "24": {
+     "share": 0.4711,
+     "share_mof_definition": 0.3895,
+     "labor_cost_million_yen": 7045167,
+     "value_added_million_yen": 18088592,
+     "rent_million_yen": 3134600
+    },
+    "21": {
+     "share": 0.5128,
+     "share_mof_definition": 0.4488,
+     "labor_cost_million_yen": 3075912,
+     "value_added_million_yen": 6853562,
+     "rent_million_yen": 855340
+    },
+    "18": {
+     "share": 0.5225,
+     "share_mof_definition": 0.4336,
+     "labor_cost_million_yen": 9096070,
+     "value_added_million_yen": 20978091,
+     "rent_million_yen": 3568282
+    },
+    "16": {
+     "share": 0.5672,
+     "share_mof_definition": 0.446,
+     "labor_cost_million_yen": 8030905,
+     "value_added_million_yen": 18006799,
+     "rent_million_yen": 3848242
+    }
+   }
+  },
+  "149": {
+   "name": "物品賃貸業(集約)",
+   "by_size": {
+    "26": {
+     "share": 0.5579,
+     "share_mof_definition": 0.5006,
+     "labor_cost_million_yen": 6841715,
+     "value_added_million_yen": 13665878,
+     "rent_million_yen": 1401763
+    },
+    "25": {
+     "share": 0.3831,
+     "share_mof_definition": 0.3468,
+     "labor_cost_million_yen": 1884076,
+     "value_added_million_yen": 5432198,
+     "rent_million_yen": 514212
+    },
+    "24": {
+     "share": 0.4908,
+     "share_mof_definition": 0.4456,
+     "labor_cost_million_yen": 1271786,
+     "value_added_million_yen": 2853778,
+     "rent_million_yen": 262276
+    },
+    "21": {
+     "share": 0.6409,
+     "share_mof_definition": 0.5498,
+     "labor_cost_million_yen": 1016217,
+     "value_added_million_yen": 1848173,
+     "rent_million_yen": 262460
+    },
+    "18": {
+     "share": 0.7186,
+     "share_mof_definition": 0.6566,
+     "labor_cost_million_yen": 2312609,
+     "value_added_million_yen": 3522267,
+     "rent_million_yen": 304156
+    },
+    "16": null
+   }
+  },
+  "150": {
+   "name": "リース業",
+   "by_size": {
+    "26": {
+     "share": 0.5435,
+     "share_mof_definition": 0.4903,
+     "labor_cost_million_yen": 4918264,
+     "value_added_million_yen": 10030549,
+     "rent_million_yen": 981359
+    },
+    "25": {
+     "share": 0.3759,
+     "share_mof_definition": 0.339,
+     "labor_cost_million_yen": 1674337,
+     "value_added_million_yen": 4938765,
+     "rent_million_yen": 484179
+    },
+    "24": {
+     "share": 0.4773,
+     "share_mof_definition": 0.4372,
+     "labor_cost_million_yen": 708562,
+     "value_added_million_yen": 1620604,
+     "rent_million_yen": 135998
+    },
+    "21": {
+     "share": 0.6338,
+     "share_mof_definition": 0.5604,
+     "labor_cost_million_yen": 640488,
+     "value_added_million_yen": 1142920,
+     "rent_million_yen": 132298
+    },
+    "18": {
+     "share": 0.7294,
+     "share_mof_definition": 0.6717,
+     "labor_cost_million_yen": 1687761,
+     "value_added_million_yen": 2512666,
+     "rent_million_yen": 198764
+    },
+    "16": null
+   }
+  },
+  "151": {
+   "name": "その他の物品賃貸業",
+   "by_size": {
+    "26": {
+     "share": 0.5983,
+     "share_mof_definition": 0.5291,
+     "labor_cost_million_yen": 1923451,
+     "value_added_million_yen": 3635329,
+     "rent_million_yen": 420404
+    },
+    "25": {
+     "share": 0.4526,
+     "share_mof_definition": 0.4251,
+     "labor_cost_million_yen": 209739,
+     "value_added_million_yen": 493433,
+     "rent_million_yen": 30033
+    },
+    "24": {
+     "share": 0.5088,
+     "share_mof_definition": 0.4567,
+     "labor_cost_million_yen": 563224,
+     "value_added_million_yen": 1233174,
+     "rent_million_yen": 126278
+    },
+    "21": {
+     "share": 0.6533,
+     "share_mof_definition": 0.5328,
+     "labor_cost_million_yen": 375729,
+     "value_added_million_yen": 705253,
+     "rent_million_yen": 130162
+    },
+    "18": {
+     "share": 0.691,
+     "share_mof_definition": 0.6189,
+     "labor_cost_million_yen": 624848,
+     "value_added_million_yen": 1009601,
+     "rent_million_yen": 105392
+    },
+    "16": {
+     "share": 0.9067,
+     "share_mof_definition": 0.7733,
+     "labor_cost_million_yen": 149911,
+     "value_added_million_yen": 193868,
+     "rent_million_yen": 28539
+    }
+   }
+  },
+  "137": {
+   "name": "サービス業(集約)",
+   "by_size": {
+    "26": {
+     "share": 0.7734,
+     "share_mof_definition": 0.7006,
+     "labor_cost_million_yen": 265724722,
+     "value_added_million_yen": 379304989,
+     "rent_million_yen": 35708023
+    },
+    "25": {
+     "share": 0.3978,
+     "share_mof_definition": 0.3771,
+     "labor_cost_million_yen": 32750355,
+     "value_added_million_yen": 86844458,
+     "rent_million_yen": 4506019
+    },
+    "24": {
+     "share": 0.7802,
+     "share_mof_definition": 0.6945,
+     "labor_cost_million_yen": 47086259,
+     "value_added_million_yen": 67796328,
+     "rent_million_yen": 7446106
+    },
+    "21": {
+     "share": 0.8657,
+     "share_mof_definition": 0.7638,
+     "labor_cost_million_yen": 32395304,
+     "value_added_million_yen": 42412123,
+     "rent_million_yen": 4992421
+    },
+    "18": {
+     "share": 0.9305,
+     "share_mof_definition": 0.8376,
+     "labor_cost_million_yen": 85588980,
+     "value_added_million_yen": 102178462,
+     "rent_million_yen": 10198712
+    },
+    "16": {
+     "share": 0.9496,
+     "share_mof_definition": 0.848,
+     "labor_cost_million_yen": 67903824,
+     "value_added_million_yen": 80073618,
+     "rent_million_yen": 8564765
+    }
+   }
+  },
+  "156": {
+   "name": "宿泊業、飲食サービス業(集約)",
+   "by_size": {
+    "26": {
+     "share": 1.027,
+     "share_mof_definition": 0.7873,
+     "labor_cost_million_yen": 40663571,
+     "value_added_million_yen": 51649347,
+     "rent_million_yen": 12054218
+    },
+    "25": {
+     "share": 0.8489,
+     "share_mof_definition": 0.6602,
+     "labor_cost_million_yen": 3615901,
+     "value_added_million_yen": 5476685,
+     "rent_million_yen": 1217361
+    },
+    "24": {
+     "share": 0.9067,
+     "share_mof_definition": 0.666,
+     "labor_cost_million_yen": 5941941,
+     "value_added_million_yen": 8921827,
+     "rent_million_yen": 2368413
+    },
+    "21": {
+     "share": 0.9402,
+     "share_mof_definition": 0.7082,
+     "labor_cost_million_yen": 6167964,
+     "value_added_million_yen": 8709929,
+     "rent_million_yen": 2149845
+    },
+    "18": {
+     "share": 1.0893,
+     "share_mof_definition": 0.8497,
+     "labor_cost_million_yen": 14216525,
+     "value_added_million_yen": 16730480,
+     "rent_million_yen": 3679728
+    },
+    "16": {
+     "share": 1.169,
+     "share_mof_definition": 0.9078,
+     "labor_cost_million_yen": 10721240,
+     "value_added_million_yen": 11810426,
+     "rent_million_yen": 2638871
+    }
+   }
+  },
+  "139": {
+   "name": "宿泊業",
+   "by_size": {
+    "26": {
+     "share": 0.8919,
+     "share_mof_definition": 0.6461,
+     "labor_cost_million_yen": 9473138,
+     "value_added_million_yen": 14663074,
+     "rent_million_yen": 4042131
+    },
+    "25": {
+     "share": 0.7904,
+     "share_mof_definition": 0.4934,
+     "labor_cost_million_yen": 483646,
+     "value_added_million_yen": 980307,
+     "rent_million_yen": 368371
+    },
+    "24": {
+     "share": 0.8538,
+     "share_mof_definition": 0.5524,
+     "labor_cost_million_yen": 2257209,
+     "value_added_million_yen": 4085991,
+     "rent_million_yen": 1442194
+    },
+    "21": {
+     "share": 0.7991,
+     "share_mof_definition": 0.5535,
+     "labor_cost_million_yen": 1838499,
+     "value_added_million_yen": 3321572,
+     "rent_million_yen": 1020980
+    },
+    "18": {
+     "share": 1.0383,
+     "share_mof_definition": 0.8341,
+     "labor_cost_million_yen": 3584244,
+     "value_added_million_yen": 4297275,
+     "rent_million_yen": 845085
+    },
+    "16": {
+     "share": 0.8122,
+     "share_mof_definition": 0.6621,
+     "labor_cost_million_yen": 1309540,
+     "value_added_million_yen": 1977929,
+     "rent_million_yen": 365501
+    }
+   }
+  },
+  "148": {
+   "name": "飲食サービス業",
+   "by_size": {
+    "26": {
+     "share": 1.0765,
+     "share_mof_definition": 0.8433,
+     "labor_cost_million_yen": 31190433,
+     "value_added_million_yen": 36986273,
+     "rent_million_yen": 8012087
+    },
+    "25": {
+     "share": 0.8588,
+     "share_mof_definition": 0.6966,
+     "labor_cost_million_yen": 3132255,
+     "value_added_million_yen": 4496378,
+     "rent_million_yen": 848990
+    },
+    "24": {
+     "share": 0.9425,
+     "share_mof_definition": 0.762,
+     "labor_cost_million_yen": 3684732,
+     "value_added_million_yen": 4835836,
+     "rent_million_yen": 926219
+    },
+    "21": {
+     "share": 1.0164,
+     "share_mof_definition": 0.8035,
+     "labor_cost_million_yen": 4329465,
+     "value_added_million_yen": 5388357,
+     "rent_million_yen": 1128865
+    },
+    "18": {
+     "share": 1.1077,
+     "share_mof_definition": 0.8552,
+     "labor_cost_million_yen": 10632281,
+     "value_added_million_yen": 12433205,
+     "rent_million_yen": 2834643
+    },
+    "16": {
+     "share": 1.2451,
+     "share_mof_definition": 0.9572,
+     "labor_cost_million_yen": 9411700,
+     "value_added_million_yen": 9832497,
+     "rent_million_yen": 2273370
+    }
+   }
+  },
+  "157": {
+   "name": "生活関連サービス業、娯楽業(集約)",
+   "by_size": {
+    "26": {
+     "share": 0.8789,
+     "share_mof_definition": 0.7584,
+     "labor_cost_million_yen": 35113992,
+     "value_added_million_yen": 46299224,
+     "rent_million_yen": 6346545
+    },
+    "25": {
+     "share": 0.6088,
+     "share_mof_definition": 0.5318,
+     "labor_cost_million_yen": 1954125,
+     "value_added_million_yen": 3674400,
+     "rent_million_yen": 464467
+    },
+    "24": {
+     "share": 0.7596,
+     "share_mof_definition": 0.6233,
+     "labor_cost_million_yen": 5193547,
+     "value_added_million_yen": 8332341,
+     "rent_million_yen": 1495187
+    },
+    "21": {
+     "share": 0.8187,
+     "share_mof_definition": 0.703,
+     "labor_cost_million_yen": 3557379,
+     "value_added_million_yen": 5060514,
+     "rent_million_yen": 715244
+    },
+    "18": {
+     "share": 0.8984,
+     "share_mof_definition": 0.7833,
+     "labor_cost_million_yen": 10368684,
+     "value_added_million_yen": 13237663,
+     "rent_million_yen": 1696110
+    },
+    "16": {
+     "share": 1.0015,
+     "share_mof_definition": 0.8778,
+     "labor_cost_million_yen": 14040257,
+     "value_added_million_yen": 15994306,
+     "rent_million_yen": 1975537
+    }
+   }
+  },
+  "140": {
+   "name": "生活関連サービス業",
+   "by_size": {
+    "26": {
+     "share": 0.9401,
+     "share_mof_definition": 0.8322,
+     "labor_cost_million_yen": 24997936,
+     "value_added_million_yen": 30039643,
+     "rent_million_yen": 3448436
+    },
+    "25": {
+     "share": 0.7488,
+     "share_mof_definition": 0.6685,
+     "labor_cost_million_yen": 449970,
+     "value_added_million_yen": 673090,
+     "rent_million_yen": 72179
+    },
+    "24": {
+     "share": 0.8117,
+     "share_mof_definition": 0.7119,
+     "labor_cost_million_yen": 3432737,
+     "value_added_million_yen": 4821843,
+     "rent_million_yen": 592685
+    },
+    "21": {
+     "share": 0.8926,
+     "share_mof_definition": 0.8121,
+     "labor_cost_million_yen": 1825950,
+     "value_added_million_yen": 2248358,
+     "rent_million_yen": 202734
+    },
+    "18": {
+     "share": 0.9476,
+     "share_mof_definition": 0.835,
+     "labor_cost_million_yen": 6405191,
+     "value_added_million_yen": 7670723,
+     "rent_million_yen": 911108
+    },
+    "16": {
+     "share": 0.9945,
+     "share_mof_definition": 0.8809,
+     "labor_cost_million_yen": 12884088,
+     "value_added_million_yen": 14625629,
+     "rent_million_yen": 1669730
+    }
+   }
+  },
+  "141": {
+   "name": "娯楽業",
+   "by_size": {
+    "26": {
+     "share": 0.7571,
+     "share_mof_definition": 0.6222,
+     "labor_cost_million_yen": 10116056,
+     "value_added_million_yen": 16259581,
+     "rent_million_yen": 2898109
+    },
+    "25": {
+     "share": 0.5765,
+     "share_mof_definition": 0.5012,
+     "labor_cost_million_yen": 1504155,
+     "value_added_million_yen": 3001310,
+     "rent_million_yen": 392288
+    },
+    "24": {
+     "share": 0.6752,
+     "share_mof_definition": 0.5016,
+     "labor_cost_million_yen": 1760810,
+     "value_added_million_yen": 3510498,
+     "rent_million_yen": 902502
+    },
+    "21": {
+     "share": 0.7529,
+     "share_mof_definition": 0.6157,
+     "labor_cost_million_yen": 1731429,
+     "value_added_million_yen": 2812156,
+     "rent_million_yen": 512510
+    },
+    "18": {
+     "share": 0.8288,
+     "share_mof_definition": 0.712,
+     "labor_cost_million_yen": 3963493,
+     "value_added_million_yen": 5566940,
+     "rent_million_yen": 785002
+    },
+    "16": {
+     "share": 1.0878,
+     "share_mof_definition": 0.8447,
+     "labor_cost_million_yen": 1156169,
+     "value_added_million_yen": 1368677,
+     "rent_million_yen": 305807
+    }
+   }
+  },
+  "161": {
+   "name": "学術研究、専門・技術サービス業(集約)",
+   "by_size": {
+    "26": {
+     "share": 0.546,
+     "share_mof_definition": 0.5166,
+     "labor_cost_million_yen": 64701342,
+     "value_added_million_yen": 125235040,
+     "rent_million_yen": 6735642
+    },
+    "25": {
+     "share": 0.1452,
+     "share_mof_definition": 0.1408,
+     "labor_cost_million_yen": 7330648,
+     "value_added_million_yen": 52071110,
+     "rent_million_yen": 1582502
+    },
+    "24": {
+     "share": 0.6755,
+     "share_mof_definition": 0.6346,
+     "labor_cost_million_yen": 10534681,
+     "value_added_million_yen": 16599910,
+     "rent_million_yen": 1004228
+    },
+    "21": {
+     "share": 0.8551,
+     "share_mof_definition": 0.7881,
+     "labor_cost_million_yen": 9352966,
+     "value_added_million_yen": 11867238,
+     "rent_million_yen": 929806
+    },
+    "18": {
+     "share": 0.9134,
+     "share_mof_definition": 0.8558,
+     "labor_cost_million_yen": 21468299,
+     "value_added_million_yen": 25086337,
+     "rent_million_yen": 1582103
+    },
+    "16": {
+     "share": 0.891,
+     "share_mof_definition": 0.8166,
+     "labor_cost_million_yen": 16014748,
+     "value_added_million_yen": 19610445,
+     "rent_million_yen": 1637003
+    }
+   }
+  },
+  "138": {
+   "name": "広告業",
+   "by_size": {
+    "26": {
+     "share": 0.8126,
+     "share_mof_definition": 0.7501,
+     "labor_cost_million_yen": 9128263,
+     "value_added_million_yen": 12169054,
+     "rent_million_yen": 935853
+    },
+    "25": {
+     "share": 0.652,
+     "share_mof_definition": 0.6213,
+     "labor_cost_million_yen": 1431595,
+     "value_added_million_yen": 2304110,
+     "rent_million_yen": 108400
+    },
+    "24": {
+     "share": 0.7226,
+     "share_mof_definition": 0.6659,
+     "labor_cost_million_yen": 2126831,
+     "value_added_million_yen": 3194103,
+     "rent_million_yen": 250854
+    },
+    "21": {
+     "share": 0.8103,
+     "share_mof_definition": 0.7378,
+     "labor_cost_million_yen": 1185431,
+     "value_added_million_yen": 1606764,
+     "rent_million_yen": 143763
+    },
+    "18": {
+     "share": 0.949,
+     "share_mof_definition": 0.8614,
+     "labor_cost_million_yen": 2880261,
+     "value_added_million_yen": 3343837,
+     "rent_million_yen": 308895
+    },
+    "16": {
+     "share": 0.9423,
+     "share_mof_definition": 0.8744,
+     "labor_cost_million_yen": 1504145,
+     "value_added_million_yen": 1720240,
+     "rent_million_yen": 123941
+    }
+   }
+  },
+  "158": {
+   "name": "純粋持株会社",
+   "by_size": {
+    "26": {
+     "share": 0.1078,
+     "share_mof_definition": 0.1046,
+     "labor_cost_million_yen": 5362893,
+     "value_added_million_yen": 51271991,
+     "rent_million_yen": 1515833
+    },
+    "25": {
+     "share": 0.0859,
+     "share_mof_definition": 0.0835,
+     "labor_cost_million_yen": 3933197,
+     "value_added_million_yen": 47086364,
+     "rent_million_yen": 1290103
+    },
+    "24": {
+     "share": 0.2778,
+     "share_mof_definition": 0.2668,
+     "labor_cost_million_yen": 651104,
+     "value_added_million_yen": 2440093,
+     "rent_million_yen": 96700
+    },
+    "21": {
+     "share": 0.4815,
+     "share_mof_definition": 0.4418,
+     "labor_cost_million_yen": 379401,
+     "value_added_million_yen": 858762,
+     "rent_million_yen": 70757
+    },
+    "18": {
+     "share": 0.5673,
+     "share_mof_definition": 0.5199,
+     "labor_cost_million_yen": 300103,
+     "value_added_million_yen": 577181,
+     "rent_million_yen": 48213
+    },
+    "16": {
+     "share": 0.3308,
+     "share_mof_definition": 0.3201,
+     "labor_cost_million_yen": 99088,
+     "value_added_million_yen": 309591,
+     "rent_million_yen": 10060
+    }
+   }
+  },
+  "159": {
+   "name": "その他の学術研究、専門・技術サービス業",
+   "by_size": {
+    "26": {
+     "share": 0.8731,
+     "share_mof_definition": 0.8125,
+     "labor_cost_million_yen": 50210186,
+     "value_added_million_yen": 61793995,
+     "rent_million_yen": 4283956
+    },
+    "25": {
+     "share": 0.7874,
+     "share_mof_definition": 0.7334,
+     "labor_cost_million_yen": 1965856,
+     "value_added_million_yen": 2680636,
+     "rent_million_yen": 183999
+    },
+    "24": {
+     "share": 0.7524,
+     "share_mof_definition": 0.7074,
+     "labor_cost_million_yen": 7756746,
+     "value_added_million_yen": 10965714,
+     "rent_million_yen": 656674
+    },
+    "21": {
+     "share": 0.8966,
+     "share_mof_definition": 0.8284,
+     "labor_cost_million_yen": 7788134,
+     "value_added_million_yen": 9401712,
+     "rent_million_yen": 715286
+    },
+    "18": {
+     "share": 0.9171,
+     "share_mof_definition": 0.8641,
+     "labor_cost_million_yen": 18287935,
+     "value_added_million_yen": 21165319,
+     "rent_million_yen": 1224995
+    },
+    "16": {
+     "share": 0.8964,
+     "share_mof_definition": 0.8197,
+     "labor_cost_million_yen": 14411515,
+     "value_added_million_yen": 17580614,
+     "rent_million_yen": 1503002
+    }
+   }
+  },
+  "153": {
+   "name": "教育、学習支援業",
+   "by_size": {
+    "26": {
+     "share": 0.8658,
+     "share_mof_definition": 0.7248,
+     "labor_cost_million_yen": 6535337,
+     "value_added_million_yen": 9016877,
+     "rent_million_yen": 1468303
+    },
+    "25": {
+     "share": 0.7258,
+     "share_mof_definition": 0.6098,
+     "labor_cost_million_yen": 517703,
+     "value_added_million_yen": 848906,
+     "rent_million_yen": 135619
+    },
+    "24": {
+     "share": 0.8146,
+     "share_mof_definition": 0.6799,
+     "labor_cost_million_yen": 809126,
+     "value_added_million_yen": 1190121,
+     "rent_million_yen": 196823
+    },
+    "21": {
+     "share": 0.8379,
+     "share_mof_definition": 0.6675,
+     "labor_cost_million_yen": 874403,
+     "value_added_million_yen": 1309972,
+     "rent_million_yen": 266367
+    },
+    "18": {
+     "share": 0.8674,
+     "share_mof_definition": 0.7398,
+     "labor_cost_million_yen": 2992749,
+     "value_added_million_yen": 4045147,
+     "rent_million_yen": 594820
+    },
+    "16": {
+     "share": 0.995,
+     "share_mof_definition": 0.8266,
+     "labor_cost_million_yen": 1341356,
+     "value_added_million_yen": 1622731,
+     "rent_million_yen": 274674
+    }
+   }
+  },
+  "152": {
+   "name": "医療、福祉業",
+   "by_size": {
+    "26": {
+     "share": 0.8997,
+     "share_mof_definition": 0.8063,
+     "labor_cost_million_yen": 24686462,
+     "value_added_million_yen": 30617048,
+     "rent_million_yen": 3178241
+    },
+    "25": {
+     "share": 0.8386,
+     "share_mof_definition": 0.7362,
+     "labor_cost_million_yen": 963818,
+     "value_added_million_yen": 1309166,
+     "rent_million_yen": 159886
+    },
+    "24": {
+     "share": 0.8506,
+     "share_mof_definition": 0.7249,
+     "labor_cost_million_yen": 3957917,
+     "value_added_million_yen": 5459876,
+     "rent_million_yen": 806542
+    },
+    "21": {
+     "share": 0.9008,
+     "share_mof_definition": 0.78,
+     "labor_cost_million_yen": 1808661,
+     "value_added_million_yen": 2318697,
+     "rent_million_yen": 310798
+    },
+    "18": {
+     "share": 0.9363,
+     "share_mof_definition": 0.8398,
+     "labor_cost_million_yen": 5931339,
+     "value_added_million_yen": 7062534,
+     "rent_million_yen": 727975
+    },
+    "16": {
+     "share": 0.9045,
+     "share_mof_definition": 0.8312,
+     "labor_cost_million_yen": 12024727,
+     "value_added_million_yen": 14466775,
+     "rent_million_yen": 1173040
+    }
+   }
+  },
+  "160": {
+   "name": "職業紹介・労働者派遣業",
+   "by_size": {
+    "26": {
+     "share": 0.8946,
+     "share_mof_definition": 0.8593,
+     "labor_cost_million_yen": 22684238,
+     "value_added_million_yen": 26399845,
+     "rent_million_yen": 1042079
+    },
+    "25": {
+     "share": 0.8796,
+     "share_mof_definition": 0.8676,
+     "labor_cost_million_yen": 3409154,
+     "value_added_million_yen": 3929432,
+     "rent_million_yen": 53504
+    },
+    "24": {
+     "share": 0.8028,
+     "share_mof_definition": 0.767,
+     "labor_cost_million_yen": 5457991,
+     "value_added_million_yen": 7116385,
+     "rent_million_yen": 317394
+    },
+    "21": {
+     "share": 0.9362,
+     "share_mof_definition": 0.9109,
+     "labor_cost_million_yen": 3429749,
+     "value_added_million_yen": 3765412,
+     "rent_million_yen": 101806
+    },
+    "18": {
+     "share": 0.9439,
+     "share_mof_definition": 0.8977,
+     "labor_cost_million_yen": 8005822,
+     "value_added_million_yen": 8918280,
+     "rent_million_yen": 436854
+    },
+    "16": {
+     "share": 0.9384,
+     "share_mof_definition": 0.8918,
+     "labor_cost_million_yen": 2381522,
+     "value_added_million_yen": 2670336,
+     "rent_million_yen": 132521
+    }
+   }
+  },
+  "143": {
+   "name": "その他のサービス業",
+   "by_size": {
+    "26": {
+     "share": 0.8373,
+     "share_mof_definition": 0.7919,
+     "labor_cost_million_yen": 71339780,
+     "value_added_million_yen": 90087608,
+     "rent_million_yen": 4882995
+    },
+    "25": {
+     "share": 0.8024,
+     "share_mof_definition": 0.7658,
+     "labor_cost_million_yen": 14959006,
+     "value_added_million_yen": 19534759,
+     "rent_million_yen": 892680
+    },
+    "24": {
+     "share": 0.803,
+     "share_mof_definition": 0.7529,
+     "labor_cost_million_yen": 15191056,
+     "value_added_million_yen": 20175868,
+     "rent_million_yen": 1257519
+    },
+    "21": {
+     "share": 0.8129,
+     "share_mof_definition": 0.768,
+     "labor_cost_million_yen": 7204182,
+     "value_added_million_yen": 9380361,
+     "rent_million_yen": 518555
+    },
+    "18": {
+     "share": 0.8824,
+     "share_mof_definition": 0.8342,
+     "labor_cost_million_yen": 22605562,
+     "value_added_million_yen": 27098021,
+     "rent_million_yen": 1481122
+    },
+    "16": {
+     "share": 0.8644,
+     "share_mof_definition": 0.8188,
+     "labor_cost_million_yen": 11379974,
+     "value_added_million_yen": 13898599,
+     "rent_million_yen": 733119
+    }
+   }
+  }
+ },
+ "source": {
+  "provider": "e-Stat API getStatsData",
+  "fetched": "2026-12-26",
+  "url": "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?statsDataId=0003060791&metaGetFlg=Y&cntGetFlg=N&limit=100000&cdCat01=065%2C057%2C066%2C235%2C067%2C068%2C069%2C070%2C073%2C074%2C072%2C048&cdCat03=26%2C25%2C24%2C21%2C18%2C16&cdTimeFrom=20160",
+  "table": {
+   "id": "0003060791",
+   "stat": "法人企業統計調査",
+   "statistics_name": "法人企業統計調査 時系列データ",
+   "title": "時系列データ 金融業、保険業以外の業種(原数値)",
+   "survey_date": "202504-202603",
+   "updated": "2026-09-01"
+  }
+ }
+}

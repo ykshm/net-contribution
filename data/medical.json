@@ -1,0 +1,139 @@
+{
+ "note": "scripts/build_estat.py が data/raw/estat/ から作る。手で編集しない。",
+ "definition": "保険が給付した額 = 1人当たり国民医療費 × 保険が給付した割合。割合は、75歳未満が「医療保険等給付分 ÷ 75歳未満の国民医療費」、75歳以上が「後期高齢者医療給付分 ÷ 75歳以上の国民医療費」。公費負担医療給付分(生活保護の医療扶助など)と患者負担は含めない。",
+ "fiscal_year": 2023,
+ "totals_oku_yen": {
+  "all": 480915.0,
+  "under_75": 289411.0,
+  "age_75_plus": 191502.0,
+  "insurance_benefit": 215147.0,
+  "late_elderly_benefit": 172072.0,
+  "public_aid": 34594.0,
+  "patient": 59101.0
+ },
+ "by_age": {
+  "0～4歳": {
+   "per_capita_yen": 290900,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 216254
+  },
+  "5～9歳": {
+   "per_capita_yen": 171000,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 127121
+  },
+  "10～14歳": {
+   "per_capita_yen": 143400,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 106603
+  },
+  "15～19歳": {
+   "per_capita_yen": 120700,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 89728
+  },
+  "20～24歳": {
+   "per_capita_yen": 106200,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 78949
+  },
+  "25～29歳": {
+   "per_capita_yen": 128500,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 95526
+  },
+  "30～34歳": {
+   "per_capita_yen": 156700,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 116490
+  },
+  "35～39歳": {
+   "per_capita_yen": 173000,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 128608
+  },
+  "40～44歳": {
+   "per_capita_yen": 188700,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 140279
+  },
+  "45～49歳": {
+   "per_capita_yen": 219200,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 162952
+  },
+  "50～54歳": {
+   "per_capita_yen": 270600,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 201163
+  },
+  "55～59歳": {
+   "per_capita_yen": 338000,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 251268
+  },
+  "60～64歳": {
+   "per_capita_yen": 425200,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 316092
+  },
+  "65～69歳": {
+   "per_capita_yen": 530600,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 394446
+  },
+  "70～74歳": {
+   "per_capita_yen": 662400,
+   "insurance_share": 0.7434,
+   "benefit_per_capita_yen": 492426
+  },
+  "75～79歳": {
+   "per_capita_yen": 799700,
+   "insurance_share": 0.8985,
+   "benefit_per_capita_yen": 718562
+  },
+  "80～84歳": {
+   "per_capita_yen": 949500,
+   "insurance_share": 0.8985,
+   "benefit_per_capita_yen": 853163
+  },
+  "85～89歳": {
+   "per_capita_yen": 1082900,
+   "insurance_share": 0.8985,
+   "benefit_per_capita_yen": 973028
+  },
+  "90歳以上": {
+   "per_capita_yen": 1196800,
+   "insurance_share": 0.8985,
+   "benefit_per_capita_yen": 1075371
+  }
+ },
+ "source": [
+  {
+   "provider": "e-Stat API getStatsData",
+   "fetched": "2026-12-26",
+   "url": "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?statsDataId=0003356094&metaGetFlg=Y&cntGetFlg=N&limit=100000&cdTab=100%2C180&cdCat01=100&cdCat02=100",
+   "table": {
+    "id": "0003356094",
+    "stat": "国民医療費",
+    "statistics_name": "国民医療費",
+    "title": "国民医療費・構成割合・人口一人当たり国民医療費，診療種類・性・年齢階級別",
+    "survey_date": "0",
+    "updated": "2026-02-20"
+   }
+  },
+  {
+   "provider": "e-Stat API getStatsData",
+   "fetched": "2026-12-26",
+   "url": "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?statsDataId=0003356115&metaGetFlg=Y&cntGetFlg=N&limit=100000&cdTab=100&cdCat02=100",
+   "table": {
+    "id": "0003356115",
+    "stat": "国民医療費",
+    "statistics_name": "国民医療費",
+    "title": "国民医療費・構成割合，診療種類・制度区分別",
+    "survey_date": "0",
+    "updated": "2026-02-20"
+   }
+  }
+ ]
+}

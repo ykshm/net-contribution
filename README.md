@@ -12,4 +12,7 @@
 python3 scripts/fetch_dashboard.py   # 統計ダッシュボード API(登録不要)
 python3 scripts/fetch_sna.py         # 内閣府 国民経済計算(openpyxl が必要)
 python3 scripts/build_public.py      # data/raw/ から data/public.json を作る
+python3 scripts/build_estat.py       # data/raw/estat/ から労働分配率、年齢別年収、医療費のファイルを作る
 ```
+
+e-Stat API からの取得(`scripts/fetch_estat.py`)は GitHub Actions で走る。アプリケーションIDはリポジトリのシークレット `ESTAT_APP_ID` に登録してある。
