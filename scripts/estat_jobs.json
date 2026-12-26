@@ -1,0 +1,9 @@
+[
+  {"type": "meta", "id": "0003060791"},
+  {"type": "list", "name": "wage_structure_2025", "params": {"statsCode": "00450091", "surveyYears": "2025", "limit": 1000}},
+  {"type": "list", "name": "wage_structure_2024", "params": {"statsCode": "00450091", "surveyYears": "2024", "limit": 1000}},
+  {"type": "list", "name": "medical_expenditure", "params": {"statsCode": "00450032", "limit": 1000}},
+  {"type": "list", "name": "care_benefit", "params": {"searchWord": "介護給付費等実態統計 AND 年齢階級", "limit": 300}},
+  {"type": "list", "name": "ssds_pref", "params": {"statsCode": "00200502", "limit": 300}},
+  {"type": "list", "name": "household_income_class", "params": {"statsCode": "00200561", "searchWord": "年間収入階級 AND 勤労者世帯", "surveyYears": "2025", "limit": 300}}
+]
