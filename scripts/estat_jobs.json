@@ -10,69 +10,64 @@
   }
  },
  {
-  "type": "meta",
-  "id": "0003356094"
- },
- {
-  "type": "meta",
-  "id": "0003378212"
- },
- {
-  "type": "meta",
-  "id": "0003353850"
- },
- {
-  "type": "meta",
-  "id": "0003356115"
- },
- {
-  "type": "meta",
-  "id": "0000010204"
- },
- {
-  "type": "meta",
-  "id": "0000010104"
- },
- {
-  "type": "list",
-  "name": "wage_structure_any",
+  "type": "data",
+  "name": "medical_by_age",
+  "id": "0003356094",
   "params": {
-   "statsCode": "00450091",
-   "limit": 200
+   "cdTab": "100,180",
+   "cdCat01": "100",
+   "cdCat02": "100"
   }
  },
  {
-  "type": "list",
-  "name": "wage_structure_age",
+  "type": "data",
+  "name": "medical_by_scheme",
+  "id": "0003356115",
   "params": {
-   "statsCode": "00450091",
-   "searchWord": "年齢階級別きまって支給する現金給与額",
-   "limit": 500
+   "cdTab": "100",
+   "cdCat02": "100"
   }
  },
  {
-  "type": "list",
-  "name": "wage_search",
+  "type": "data",
+  "name": "medical_by_source",
+  "id": "0003353850",
   "params": {
-   "searchWord": "賃金構造基本統計調査 AND 年齢階級 AND 年間賞与",
-   "limit": 300
+   "cdTab": "100"
   }
  },
  {
-  "type": "list",
-  "name": "care_benefit",
+  "type": "data",
+  "name": "pref_finance_indicators",
+  "id": "0000010204",
   "params": {
-   "searchWord": "介護給付費等実態統計",
-   "limit": 500
+   "cdCat01": "#D0330103,#D0220103,#D02202",
+   "cdTimeFrom": "2019100000"
   }
  },
  {
-  "type": "list",
-  "name": "household_income_class",
+  "type": "data",
+  "name": "pref_finance_base",
+  "id": "0000010104",
   "params": {
-   "statsCode": "00200561",
-   "searchWord": "年間収入階級",
-   "limit": 300
+   "cdCat01": "D3103,D3203,D3103034,D3203034,D310313,D320312,D310311,D320310",
+   "cdTimeFrom": "2019100000"
   }
+ },
+ {
+  "type": "meta",
+  "id": "0003425893"
+ },
+ {
+  "type": "meta",
+  "id": "0000010205"
+ },
+ {
+  "type": "meta",
+  "id": "0000010105"
+ },
+ {
+  "type": "meta",
+  "id": "0000010101"
  }
 ]
