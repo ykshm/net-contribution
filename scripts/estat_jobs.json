@@ -11,6 +11,16 @@
  },
  {
   "type": "data",
+  "name": "wage_by_age",
+  "id": "0003425893",
+  "params": {
+   "cdTab": "40,42,44,45",
+   "cdCat02": "01",
+   "cdCat06": "02"
+  }
+ },
+ {
+  "type": "data",
   "name": "medical_by_age",
   "id": "0003356094",
   "params": {
@@ -37,37 +47,28 @@
   }
  },
  {
-  "type": "data",
-  "name": "pref_finance_indicators",
-  "id": "0000010204",
+  "type": "list",
+  "name": "wage_updated",
   "params": {
-   "cdCat01": "#D0330103,#D0220103,#D02202",
-   "cdTimeFrom": "2019100000"
+   "statsCode": "00450091",
+   "updatedDate": "20250101-20261231",
+   "limit": 500
   }
  },
  {
-  "type": "data",
-  "name": "pref_finance_base",
-  "id": "0000010104",
+  "type": "list",
+  "name": "care_search",
   "params": {
-   "cdCat01": "D3103,D3203,D3103034,D3203034,D310313,D320312,D310311,D320310",
-   "cdTimeFrom": "2019100000"
+   "searchWord": "介護保険 AND 年齢階級 AND 給付費",
+   "limit": 200
   }
  },
  {
-  "type": "meta",
-  "id": "0003425893"
- },
- {
-  "type": "meta",
-  "id": "0000010205"
- },
- {
-  "type": "meta",
-  "id": "0000010105"
- },
- {
-  "type": "meta",
-  "id": "0000010101"
+  "type": "list",
+  "name": "care_search2",
+  "params": {
+   "searchWord": "介護給付費 AND 年齢階級別",
+   "limit": 200
+  }
  }
 ]
