@@ -396,5 +396,225 @@
     "status": "2026-12-31に出典で確認。預貯金と保険を除いた額は、表の総額から引いた計算値"
    }
   ]
+ },
+ "excise": {
+  "note": "たばこ、酒、ガソリン、自動車にかかる税(docs/method.md の 13.10)。2026年の額で、単位は円。過去の年にも同じ額を当てる。2026年の途中で税率が変わるものは、月数で按分した額を入れる。値は data/raw/taxes_research.json から写した",
+  "days_per_year": 365,
+  "days_per_year_note": "1日の本数は365をかけ、1週間の量は 365 ÷ 7 をかけて、1年の量にする",
+  "tobacco": {
+   "yen_per_cigarette": {
+    "national_tobacco_tax": 6.802,
+    "national_special_tax": 0.82,
+    "prefectural": 1.07,
+    "municipal": 6.552
+   },
+   "yen_per_cigarette_format": "紙巻たばこ1本当たりの額(1,000本当たりの額 ÷ 1,000)。国の分は national_tobacco_tax(たばこ税)+ national_special_tax(たばこ特別税)、地方の分は prefectural(道府県たばこ税)+ municipal(市町村たばこ税)",
+   "proration": "按分していない。2026年の途中に税率の変更はない(次の変更は2027年4月で、国のたばこ税が1本0.5円上がる予定)",
+   "status": "調査担当が2026-12-31に出典で確認した値(data/raw/taxes_research.json の status が confirmed)。令和8年4月現在の税率",
+   "source": [
+    "https://www.mof.go.jp/tax_policy/summary/consumption/d09.htm",
+    "https://www.mof.go.jp/tax_policy/summary/consumption/d08_1.pdf",
+    "https://www.mof.go.jp/tax_policy/summary/consumption/tabako.pdf"
+   ]
+  },
+  "liquor": {
+   "months": {
+    "until_2026_09": 9,
+    "from_2026_10": 3
+   },
+   "kinds": {
+    "beer": {
+     "label": "ビール",
+     "unit": "350ml缶",
+     "unit_liters": 0.35,
+     "yen_per_liter_until_2026_09": 181,
+     "yen_per_liter_from_2026_10": 155,
+     "yen_per_liter": 174.5
+    },
+    "chuhai": {
+     "label": "チューハイ、缶のハイボール",
+     "unit": "350ml缶",
+     "unit_liters": 0.35,
+     "yen_per_liter_until_2026_09": 80,
+     "yen_per_liter_from_2026_10": 100,
+     "yen_per_liter": 85,
+     "note": "その他の発泡性酒類と、アルコール分の低い蒸留酒類とリキュールの特例の税率。改定前は10度未満、改定後は11度未満"
+    },
+    "sake": {
+     "label": "清酒",
+     "unit": "合(180ml)",
+     "unit_liters": 0.18,
+     "yen_per_liter_until_2026_09": 100,
+     "yen_per_liter_from_2026_10": 100,
+     "yen_per_liter": 100
+    },
+    "wine": {
+     "label": "ワイン",
+     "unit": "ボトル(750ml)",
+     "unit_liters": 0.75,
+     "yen_per_liter_until_2026_09": 100,
+     "yen_per_liter_from_2026_10": 100,
+     "yen_per_liter": 100
+    },
+    "shochu": {
+     "label": "焼酎(25度)",
+     "unit": "合(180ml)",
+     "unit_liters": 0.18,
+     "yen_per_liter_until_2026_09": 250,
+     "yen_per_liter_from_2026_10": 250,
+     "yen_per_liter": 250,
+     "note": "表の税率(21度未満は1kl当たり200,000円、21度から1度ごとに10,000円を加える)から計算した25度の額。表にそのまま載っている値ではない"
+    }
+   },
+   "kind_order": [
+    "beer",
+    "chuhai",
+    "sake",
+    "wine",
+    "shochu"
+   ],
+   "kinds_format": "unit_liters は入力の単位1つの量(リットル)。yen_per_liter は2026年の1リットル当たりの酒税で、(9月までの額 × 9 + 10月からの額 × 3)÷ 12。酒税は国税で、地方の分はない",
+   "unit_note": "1合を180ml、ワインのボトル1本を750mlとした(このサイトで置いた換算)。350ml缶の額は財務省の資料の350ml換算と一致する(ビール63.35円と54.25円、チューハイ28円と35円)",
+   "proration": "按分した。2026年10月1日に税率が変わる(ビールは1リットル181円から155円、チューハイは80円から100円)。清酒、ワイン、焼酎は変わらない",
+   "status": "調査担当が2026-12-31に出典で確認した値(data/raw/taxes_research.json の status が confirmed)。改定後は財務省の表(令和8年10月1日現在)、改定前は国税庁「酒のしおり」の表。按分した額は計算値",
+   "source": [
+    "https://www.mof.go.jp/tax_policy/summary/consumption/d07_1.pdf",
+    "https://www.mof.go.jp/tax_policy/summary/consumption/d07_0.pdf",
+    "https://www.nta.go.jp/taxes/sake/shiori-gaikyo/shiori/2025/pdf/0011.pdf"
+   ]
+  },
+  "gasoline": {
+   "yen_per_liter": {
+    "volatile_oil_tax": 24.3,
+    "petroleum_and_coal_tax": 2.8,
+    "local_volatile_oil_tax": 4.4
+   },
+   "yen_per_liter_format": "国の分は volatile_oil_tax(揮発油税)+ petroleum_and_coal_tax(石油石炭税。地球温暖化対策の上乗せ0.76円を含む)。地方の分は local_volatile_oil_tax(地方揮発油税)。地方揮発油税は国が集める税だが、全額が地方に譲与されるので、自治体に渡した額に入れる",
+   "petroleum_and_coal_tax_note": "原油と輸入石油製品の段階でかかる税(1kl当たり2,800円)。ガソリン1リットルに、この額がそのままかかっているとみなす",
+   "proration": "按分していない。旧暫定税率(1リットル25.1円)は2025年12月31日に廃止され、2026年は1年を通して同じ税率",
+   "household_average_liters_per_year": 440,
+   "household_average_note": "家計調査(2025年、二人以上の世帯、全国)の1世帯当たりの年間の購入数量 440.067 リットルを丸めた値。買わなかった世帯を含む平均。入力の説明に出すだけで、計算には使わない",
+   "status": "調査担当が2026-12-31に出典で確認した値(data/raw/taxes_research.json の status が confirmed)。揮発油税と地方揮発油税は2025年12月31日からの税率、石油石炭税は令和8年度の税率",
+   "source": [
+    "https://www.mof.go.jp/tax_policy/summary/consumption/129.pdf",
+    "https://www.nta.go.jp/law/tsutatsu/kobetsu/kansetsu/251205/index.htm",
+    "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409546&fileKind=0"
+   ]
+  },
+  "car": {
+   "classes": {
+    "kei": {
+     "label": "軽自動車(自家用の乗用、四輪)",
+     "tax_label": "軽自動車税(種別割)",
+     "annual_tax_yen": 10800,
+     "assumed_weight": "kei"
+    },
+    "le_1000cc": {
+     "label": "排気量1.0リットル以下",
+     "tax_label": "自動車税(種別割)",
+     "annual_tax_yen": 25000,
+     "assumed_weight": "le_1.0t"
+    },
+    "1001_1500cc": {
+     "label": "排気量1.5リットル以下(1.0リットル超)",
+     "tax_label": "自動車税(種別割)",
+     "annual_tax_yen": 30500,
+     "assumed_weight": "le_1.5t"
+    },
+    "1501_2000cc": {
+     "label": "排気量2.0リットル以下(1.5リットル超)",
+     "tax_label": "自動車税(種別割)",
+     "annual_tax_yen": 36000,
+     "assumed_weight": "le_1.5t"
+    },
+    "2001_2500cc": {
+     "label": "排気量2.5リットル以下(2.0リットル超)",
+     "tax_label": "自動車税(種別割)",
+     "annual_tax_yen": 43500,
+     "assumed_weight": "le_2.0t"
+    },
+    "2501_3000cc": {
+     "label": "排気量3.0リットル以下(2.5リットル超)",
+     "tax_label": "自動車税(種別割)",
+     "annual_tax_yen": 50000,
+     "assumed_weight": "le_2.0t"
+    },
+    "3001_3500cc": {
+     "label": "排気量3.5リットル以下(3.0リットル超)",
+     "tax_label": "自動車税(種別割)",
+     "annual_tax_yen": 57000,
+     "assumed_weight": "le_2.5t"
+    },
+    "3501_4000cc": {
+     "label": "排気量4.0リットル以下(3.5リットル超)",
+     "tax_label": "自動車税(種別割)",
+     "annual_tax_yen": 65500,
+     "assumed_weight": "le_2.5t"
+    },
+    "4001_4500cc": {
+     "label": "排気量4.5リットル以下(4.0リットル超)",
+     "tax_label": "自動車税(種別割)",
+     "annual_tax_yen": 75500,
+     "assumed_weight": "le_2.5t"
+    },
+    "4501_6000cc": {
+     "label": "排気量6.0リットル以下(4.5リットル超)",
+     "tax_label": "自動車税(種別割)",
+     "annual_tax_yen": 87000,
+     "assumed_weight": "le_2.5t"
+    },
+    "gt_6000cc": {
+     "label": "排気量6.0リットル超",
+     "tax_label": "自動車税(種別割)",
+     "annual_tax_yen": 110000,
+     "assumed_weight": "le_2.5t"
+    }
+   },
+   "class_order": [
+    "kei",
+    "le_1000cc",
+    "1001_1500cc",
+    "1501_2000cc",
+    "2001_2500cc",
+    "2501_3000cc",
+    "3001_3500cc",
+    "3501_4000cc",
+    "4001_4500cc",
+    "4501_6000cc",
+    "gt_6000cc"
+   ],
+   "classes_format": "annual_tax_yen は自動車税(種別割)または軽自動車税(種別割)の年額で、自治体に渡した額に入れる。assumed_weight は、自動車重量税の計算に使う車両重量の区分(このサイトで置いた仮定。排気量1.0リットル以下は1.0t以下、1.0リットル超2.0リットル以下は1.0t超1.5t以下、2.0リットル超3.0リットル以下は1.5t超2.0t以下、3.0リットル超は2.0t超2.5t以下)",
+   "annual_tax_basis": "自家用の乗用車。2019年10月1日以後に初めて登録した車の標準税率。それより前に登録した車の税率(1.0リットル以下29,500円〜6.0リットル超111,000円)と、登録から13年を超えた車の重課は使わない。軽自動車は、2015年4月1日以後に初めて検査を受けた自家用の乗用の四輪車の額",
+   "name_note": "環境性能割が2026年3月31日に廃止され、2026年4月1日から「自動車税種別割」は「自動車税」、「軽自動車税種別割」は「軽自動車税」に名前が変わった。項目名は、取得のときの税と区別するために「(種別割)」を付けている",
+   "weight_tax": {
+    "yen_per_year": {
+     "le_1.0t": 8200,
+     "le_1.5t": 12300,
+     "le_2.0t": 16400,
+     "le_2.5t": 20500,
+     "kei": 3300
+    },
+    "labels": {
+     "le_1.0t": "1.0t以下",
+     "le_1.5t": "1.0t超1.5t以下",
+     "le_2.0t": "1.5t超2.0t以下",
+     "le_2.5t": "2.0t超2.5t以下",
+     "kei": "軽自動車"
+    },
+    "yen_per_half_ton_per_year": 4100,
+    "basis": "自家用の乗用車。エコカー減税の対象でなく、登録から13年未満の車の額。継続検査のときに払う2年分の半分を1年の額とする。国税で、国に渡した額に入れる(税収の1,000分の431は地方に譲与されるが、分けていない)",
+    "proration": "按分していない。2026年5月1日からの税額表の額を1年分に使う。4月までの税額表は調査結果にない"
+   },
+   "environmental_performance_levy": "計上しない。2026年3月31日に廃止された。それより前の分も、車の購入額の入力がないので計算できない",
+   "status": "調査担当が2026-12-31に出典で確認した値(data/raw/taxes_research.json の status が confirmed)。自動車税と軽自動車税は令和8年度、自動車重量税は2026年5月1日からの税額表",
+   "source": [
+    "https://www.mof.go.jp/tax_policy/summary/consumption/130.pdf",
+    "https://www.mlit.go.jp/jidosha/content/001884517.pdf",
+    "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/102384.html",
+    "https://www.pref.saitama.lg.jp/b0216/jz-jizei/20191001-zeiritsuhyou.html",
+    "https://www.tax.metro.tokyo.lg.jp/kazei/car_syu_qa.html",
+    "https://web.pref.hyogo.lg.jp/kk22/2026jidousyazei.html"
+   ]
+  }
  }
 }

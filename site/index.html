@@ -47,6 +47,9 @@ button{font:inherit;font-weight:500;color:var(--surface);background:var(--accent
 button:disabled{opacity:.6;cursor:default}
 button.quiet{color:var(--accent);background:transparent;border-color:var(--line)}
 /* 住んだ場所: 1行が1つの期間。狭い画面では「何歳から」と都道府県を1段目、市区町村を2段目に置く。 */
+fieldset .wide{grid-column:1/-1}
+/* 項目名が折り返す幅でも、入力欄の高さと下端をそろえる */
+fieldset.excise label{align-content:end}
 fieldset.places{grid-template-columns:1fr}
 #places{display:grid;gap:16px}
 .place{display:grid;gap:8px 12px;grid-template-columns:5.5em minmax(0,1fr);border-top:1px solid var(--line);padding-top:12px}
@@ -125,6 +128,23 @@ fieldset.places{grid-template-columns:1fr}
     <legend>子ども</legend>
     <label>子どもの生まれ年(西暦。複数なら「、」で区切る)<input id="children" type="text" inputmode="numeric" placeholder="例: 2015、2018"></label>
   </fieldset>
+  <fieldset class="excise">
+    <legend>たばこ、酒、車</legend>
+    <p class="caption wide">たばこ、酒、ガソリン、自動車にかかる税を、渡した額に入れる。現在の使い方を入れると、始めた年齢から同じ使い方が続いていたとして計算する。使っていないものは0のままにする。酒は1週間に飲む量を入れる(0.5などの小数も入る)。チューハイの欄には、缶のハイボールも入れる。</p>
+    <label>たばこ(紙巻)の1日の本数<input id="cigarettesPerDay" type="number" inputmode="decimal" min="0" value="0"></label>
+    <label>吸い始めた年齢<input id="smokingFromAge" type="number" inputmode="numeric" min="0" max="120" value="20"></label>
+    <label>やめた年齢(吸っていれば空欄)<input id="smokingToAge" type="number" inputmode="numeric" min="0" max="120"></label>
+    <label>ビール(350ml缶、週の本数)<input id="drinkBeer" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+    <label>チューハイ(350ml缶、週の本数)<input id="drinkChuhai" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+    <label>清酒(週の合数。1合は180ml)<input id="drinkSake" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+    <label>ワイン(750mlのボトル、週の本数)<input id="drinkWine" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+    <label>焼酎25度(週の合数。1合は180ml)<input id="drinkShochu" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+    <label>酒を飲み始めた年齢<input id="drinkingFromAge" type="number" inputmode="numeric" min="0" max="120" value="20"></label>
+    <label>ガソリン(1年の給油量、リットル)<input id="gasolineLiters" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+    <label>持っている車<select id="car"></select></label>
+    <label>車を持ち始めた年齢<input id="carFromAge" type="number" inputmode="numeric" min="0" max="120" value="20"></label>
+    <p class="caption wide" id="gasolineHint"></p>
+  </fieldset>
   <fieldset>
     <legend>仮定(切り替えられる)</legend>
     <label>個人に切り分けられない支出の配り方<select id="commonAlloc"><option value="equal">人口で均等に割る</option><option value="mixed">全員のための支出だけ所得に比例させる</option><option value="income">すべて仕事の所得に比例させる</option></select></label>
@@ -153,6 +173,8 @@ fieldset.places{grid-template-columns:1fr}
 #result{display:grid;gap:16px}
 .cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:6px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+/* カードの中の表(年ごとの明細など)が広くても、カードの幅を広げずに、表の枠の中で横に送る */
+.card>*{min-width:0}
 .card h3{font-size:1.1rem}
 .big{font:700 clamp(1.7rem,6vw,2.2rem)/1.2 var(--display)}
 .sign{font-family:var(--body);font-weight:500;margin-right:.05em}
@@ -203,7 +225,8 @@ tfoot th{text-align:left}
     <li>本人の仕事や消費が、他の事業者に生じさせた生産(波及分)</li>
     <li>行政が企業活動を支えている分など、公務員の間接的な寄与</li>
     <li>取引の当事者以外に生じる損害や利益</li>
-    <li>酒税、たばこ税、自動車にかかる税、相続税、退職金、介護の給付、失業給付、傷病手当金</li>
+    <li>相続税、贈与税、退職金、介護の給付、失業給付、傷病手当金</li>
+    <li>軽油にかかる税(軽油引取税)、車を買うときの環境性能割(2026年3月に廃止)、加熱式たばこ、発泡酒やウイスキーなど入力の欄にない酒の税</li>
     <li>勤め先が原因の病気や離職によって生じた公的な費用を、勤め先の側に計上すること</li>
     <li>公立大学、短期大学、専門学校への公的な支出</li>
   </ul>
@@ -214,6 +237,7 @@ tfoot th{text-align:left}
     <li>渡した額の行き先は、公的部門全体の支出の構成比で分けている。税と保険料の種類ごとの使い道は区別していない。</li>
     <li>会社員の寄与は、業種と資本金の区分ごとの労働分配率から出している。同じ区分なら、寄与は人件費に比例する。</li>
     <li>金融所得と固定資産税は、直近1年にだけ計上している。</li>
+    <li>たばこ、酒、ガソリン、自動車にかかる税は、入力した現在の使い方が、始めた年齢から続いていたとして、2026年の税額で計算している。自動車重量税は、排気量の区分ごとに車両重量を仮定している。同い年の平均的な会社員と、子どもの分には入れていない。</li>
     <li>医療の給付は、同じ年齢の1人当たりの平均額である。本人の医療費が平均の何%かを入力すると、全期間にその割合をかける。</li>
     <li>過去の年の税と保険料を「その年の制度で計算する」にすると、児童手当も各年の制度(額、対象の年齢、所得制限)で計算する。所得制限は本人の年収だけで判定する。</li>
     <li>住民税の調整控除、配偶者控除や扶養控除などの所得控除は入れていない。</li>

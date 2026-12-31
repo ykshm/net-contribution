@@ -8,6 +8,8 @@
 調べた表(data/raw/history_research.json)から別に計算して突き合わせる。
 医療費の割合(7.2)と、児童手当をその年の制度で計算する場合(13.7)は、check_medical_ratio と check_children_history で確かめる。
 住んだ場所を期間ごとに入れる場合(3.5、13.5〜13.8)は、check_places で確かめる。
+たばこ、酒、ガソリン、自動車にかかる税(13.10)は、check_excise で、data/params/2026.json の値から別に計算した額と突き合わせる。
+data/params/2026.json の値そのものも、調べた表(data/raw/taxes_research.json)と突き合わせる。
 児童手当は、調べた表(data/raw/children_research.json)から、build_history.py と site/history.js を通さずに計算し直す。
 """
 import json
@@ -776,6 +778,189 @@ def check_places():
         failures.append("子ども: 現在の場所だけを使った場合と額が変わらない")
 
 
+def check_excise():
+    """たばこ、酒、ガソリン、自動車にかかる税(docs/method.md の 13.10)。"""
+    print("例9: たばこ、酒、ガソリン、自動車にかかる税(1980年生まれ。1日20本を20歳から、ビール350ml缶を週7本、年440リットル、排気量1.5〜2.0リットルの車を25歳から)")
+    X = P["excise"]
+    R = json.loads((ROOT / "data/raw/taxes_research.json").read_text())["items"]
+    base = dict(birthYear=1980, education="大学", school=dict(elementary="public", junior_high="public", high="public"),
+                university="private", work="employee", income=12000000, industry="123", size="25", pref="23000", filed=True,
+                children=[2010, 2014])
+    age = 2026 - 1980
+    keys = ("books", "totals", "byAge", "steps", "publicBalance", "children", "medical", "publicPaid", "destinations", "common", "commonBreakdown")
+    differ = lambda x, y: sum(1 for k in keys if x[k] != y[k])
+
+    # (0) data/params/2026.json の値が、調べた表と一致する。2026年の途中で変わる酒税は、月数で按分した額になっている
+    for k in ("tobacco_tax", "gasoline_tax", "car_tax", "liquor_tax", "household_spending"):
+        close(f"調べた表: {k} は確認済み", int(R[k]["status"] == "confirmed"), 1, tol=0)
+    t1000 = R["tobacco_tax"]["values"]["cigarette_yen_per_1000"]
+    T = X["tobacco"]["yen_per_cigarette"]
+    for mine, theirs in (("national_tobacco_tax", "national_tobacco_tax"), ("national_special_tax", "national_tobacco_special_tax"),
+                         ("prefectural", "prefectural_tobacco_tax"), ("municipal", "municipal_tobacco_tax")):
+        close(f"たばこ1,000本当たりの額: {mine}", T[mine] * 1000, t1000[theirs], tol=1e-6)
+    close("たばこ1,000本当たりの額: 合計", sum(T.values()) * 1000, t1000["total"], tol=1e-6)
+    lq = R["liquor_tax"]["values"]
+    before, after = lq["before_2023-10-01_to_2026-09-30_yen_per_kiloliter"], lq["after_2026-10-01_yen_per_kiloliter"]
+    shochu = lambda t, base_key, add_key: t[base_key] + t[add_key] * (25 - 20)  # 25度: 21度未満の額に、21〜25度の5度分を加える
+    kl = dict(beer=(before["beer"], after["beer"]),
+              chuhai=(before["other_sparkling_chuhai_etc_under_10deg"], after["other_sparkling_chuhai_etc_under_11deg"]),
+              sake=(before["sake"], after["sake"]), wine=(before["wine_fruit_wine"], after["wine_fruit_wine"]),
+              shochu=(shochu(before, "shochu_continuous_or_single_under_21deg", "shochu_add_per_degree_from_21deg"),
+                      shochu(after, "distilled_category_shochu_etc_under_21deg", "distilled_add_per_degree_from_21deg")))
+    close("酒の種類の数", len(X["liquor"]["kinds"]), len(kl), tol=0)
+    for k, (old, new) in kl.items():
+        close(f"酒税 {k}: 2026年の1リットル当たりの額(9か月と3か月で按分)", X["liquor"]["kinds"][k]["yen_per_liter"], (old * 9 + new * 3) / 12 / 1000, tol=1e-9)
+    can = lq["per_350ml_can_yen"]
+    close("酒税 ビール350ml缶: 財務省の350ml換算を按分した額", X["liquor"]["kinds"]["beer"]["yen_per_liter"] * 0.35,
+          (can["beer"]["2023-10"] * 9 + can["beer"]["2026-10"] * 3) / 12, tol=1e-9)
+    close("酒税 チューハイ350ml缶: 財務省の350ml換算を按分した額", X["liquor"]["kinds"]["chuhai"]["yen_per_liter"] * 0.35,
+          (can["chuhai_etc"]["2023-10"] * 9 + can["chuhai_etc"]["2026-10"] * 3) / 12, tol=1e-9)
+    gs = R["gasoline_tax"]["values"]
+    G = X["gasoline"]["yen_per_liter"]
+    close("揮発油税(1kl)", G["volatile_oil_tax"] * 1000, gs["gasoline_yen_per_kiloliter_from_2025-12-31"]["national_volatile_oil_tax"], tol=1e-6)
+    close("地方揮発油税(1kl)", G["local_volatile_oil_tax"] * 1000, gs["gasoline_yen_per_kiloliter_from_2025-12-31"]["local_volatile_oil_tax"], tol=1e-6)
+    close("石油石炭税(1kl)", G["petroleum_and_coal_tax"] * 1000,
+          gs["petroleum_and_coal_tax_national_crude_oil_and_petroleum_products"]["yen_per_kiloliter_total"], tol=1e-6)
+    close("ガソリンの税の合計(1リットル)", sum(G.values()), gs["gasoline_national_and_local_summary_yen_per_liter_2026"]["total_excise"], tol=1e-9)
+    close("家計調査のガソリンの購入数量(丸めた値)", X["gasoline"]["household_average_liters_per_year"],
+          round(R["household_spending"]["values"]["gasoline"]["quantity_liter_per_year"]), tol=0)
+    cr = R["car_tax"]["values"]
+    table = cr["automobile_tax_prefectural_private_passenger_yen_per_year"]["first_registered_on_or_after_2019-10-01"]
+    wt = cr["automobile_weight_tax_national_private_passenger_no_eco_reduction_under_13_years"]
+    C = X["car"]
+    close("車の区分の数(軽自動車と、排気量の10区分)", len(C["classes"]), 11, tol=0)
+    for k, c in C["classes"].items():
+        if k == "kei":
+            close("軽自動車税の年額", c["annual_tax_yen"],
+                  cr["light_motor_vehicle_tax_municipal_yen_per_year"]["four_wheel_passenger_private_first_inspected_on_or_after_2015-04-01"], tol=0)
+            close("軽自動車の自動車重量税(2年分の半分)", C["weight_tax"]["yen_per_year"]["kei"], wt["kei_car_private"]["continuing_inspection_2_years_yen"] / 2, tol=0)
+        else:
+            close(f"自動車税の年額 {k}", c["annual_tax_yen"], table[k], tol=0)
+            close(f"自動車重量税 {k}(仮定した重量の2年分の半分)", C["weight_tax"]["yen_per_year"][c["assumed_weight"]],
+                  wt["continuing_inspection_2_years_yen"][c["assumed_weight"]] / 2, tol=0)
+            # 0.5tごとに年4,100円
+            close(f"自動車重量税 {k}(0.5tごとの額 × 0.5tの数)", C["weight_tax"]["yen_per_year"][c["assumed_weight"]],
+                  wt["rate_yen_per_0.5t_per_year"] * float(c["assumed_weight"][3:-1]) / 0.5, tol=0)
+
+    # (a) 入力しない場合と、すべて0または「なし」を入力した場合は、結果が変わらない
+    zero = dict(cigarettesPerDay=0, smokingFromAge=20, smokingToAge=None, drinks=dict(beer=0, chuhai=0, sake=0, wine=0, shochu=0),
+                drinkingFromAge=20, gasolineLiters=0, car="none", carFromAge=20)
+    opts = dict(history=True, childrenShare=0.5, pensionRights=True, commonAlloc="mixed")
+    plain, hist_plain = run(base), run(dict(base, options=opts))
+    for tag, x, y in (("入力なしと、0の入力", plain, run(dict(base, excise=zero))),
+                      ("入力なしと、0の入力(仮定を変えた場合)", hist_plain, run(dict(base, excise=zero, options=opts))),
+                      ("入力なしと、空の入力", plain, run(dict(base, excise={})))):
+        close(f"{tag}: 違う項目の数", differ(x, y), 0, tol=0)
+        close(f"{tag}: 返す値の excise はない", int(x["excise"] is None and y["excise"] is None), 1, tol=0)
+
+    # (b) 例。各税の1年の額を、data/params/2026.json の値から計算する
+    ex = dict(cigarettesPerDay=20, smokingFromAge=20, smokingToAge=None, drinks=dict(beer=7), drinkingFromAge=20,
+              gasolineLiters=440, car="1501_2000cc", carFromAge=25)
+    res = run(dict(base, excise=ex))
+    cigarettes = 20 * 365
+    beer_liters = 7 * 0.35 * 365 / 7
+    car = C["classes"]["1501_2000cc"]
+    # 項目: (帳簿, 1年の額, 始めた年齢)
+    want = {
+        "たばこ税(国の分)": ("national", cigarettes * (T["national_tobacco_tax"] + T["national_special_tax"]), 20),
+        "たばこ税(地方の分)": ("local", cigarettes * (T["prefectural"] + T["municipal"]), 20),
+        "酒税": ("national", beer_liters * X["liquor"]["kinds"]["beer"]["yen_per_liter"], 20),
+        "ガソリンにかかる税(国の分)": ("national", 440 * (G["volatile_oil_tax"] + G["petroleum_and_coal_tax"]), 25),
+        "ガソリンにかかる税(地方の分)": ("local", 440 * G["local_volatile_oil_tax"], 25),
+        "自動車重量税": ("national", C["weight_tax"]["yen_per_year"][car["assumed_weight"]], 25),
+        "自動車税(種別割)": ("local", car["annual_tax_yen"], 25),
+    }
+    # 別の経路の確かめ: 1,000本当たりと1kl当たりの額から出した1年の額
+    close("たばこ税の1年の額(国と地方の合計。1,000本当たり15,244円から)", sum(want[k][1] for k in ("たばこ税(国の分)", "たばこ税(地方の分)")),
+          7300 * 15244 / 1000, tol=0.01)
+    close("酒税の1年の額(ビール。9か月は350ml缶63.35円、3か月は54.25円)", want["酒税"][1], 365 * (63.35 * 9 + 54.25 * 3) / 12, tol=0.01)
+    close("ガソリンにかかる税の1年の額(国と地方の合計。1リットル31.5円)", want["ガソリンにかかる税(国の分)"][1] + want["ガソリンにかかる税(地方の分)"][1],
+          440 * 31.5, tol=0.01)
+    close("自動車の税の1年の額(36,000円 + 12,300円)", want["自動車税(種別割)"][1] + want["自動車重量税"][1], 48300, tol=0)
+    for label, (ledger, annual, start) in want.items():
+        years = age - start + 1
+        item = res["books"][ledger]["paid"].get(label, dict(total=0, latest=0))
+        close(f"{label}: 直近1年", item["latest"], annual, tol=0.01)
+        close(f"{label}: 累計({years}年分)", item["total"], annual * years, tol=0.01)
+        close(f"{label}: 計算式の金額", next((s["amount"] for s in res["steps"] if s["label"] == label and s["ledger"] == ledger), 0), annual, tol=0.01)
+        close(f"{label}: {start - 1}歳の年は計上しない", res["byAge"][start - 1][ledger]["paid"].get(label, 0), 0, tol=0)
+        close(f"{label}: {start}歳の年に計上する", res["byAge"][start][ledger]["paid"].get(label, 0), annual, tol=0.01)
+        e = res["excise"]["items"][label]
+        close(f"{label}: 返す値の累計", e["total"], annual * years, tol=0.01)
+        close(f"{label}: 返す値の直近1年", e["latest"], annual, tol=0.01)
+        close(f"{label}: 返す値の年数", e["years"], years, tol=0)
+    for ledger, name in (("national", "国"), ("local", "自治体")):
+        total = sum(annual * (age - start + 1) for l, annual, start in want.values() if l == ledger)
+        one = sum(annual for l, annual, start in want.values() if l == ledger)
+        close(f"{name}に渡した額の差(累計)", res["totals"][ledger]["paid"]["total"] - plain["totals"][ledger]["paid"]["total"], total, tol=0.01)
+        close(f"{name}に渡した額の差(直近1年)", res["totals"][ledger]["paid"]["latest"] - plain["totals"][ledger]["paid"]["latest"], one, tol=0.01)
+        close(f"{name}の受け取りは変わらない", res["totals"][ledger]["received"]["total"], plain["totals"][ledger]["received"]["total"], tol=0)
+        close(f"返す値の{name}の合計(累計)", res["excise"][ledger]["total"], total, tol=0.01)
+        close(f"返す値の{name}の合計(直近1年)", res["excise"][ledger]["latest"], one, tol=0.01)
+    all_total = sum(annual * (age - start + 1) for l, annual, start in want.values())
+    close("公的部門の収支の差(累計)", res["publicBalance"]["total"] - plain["publicBalance"]["total"], all_total, tol=0.01)
+    close("返す値の合計(累計)", res["excise"]["total"]["total"], all_total, tol=0.01)
+    close("返す値の1年のたばこの本数", res["excise"]["annual"]["cigarettes"], 7300, tol=0)
+    close("返す値の1年の酒の量(リットル)", res["excise"]["annual"]["liquorLitersTotal"], 127.75, tol=1e-9)
+    close("返す値の1年の給油量(リットル)", res["excise"]["annual"]["gasolineLiters"], 440, tol=0)
+    close("消費税(国の分)は変わらない", res["books"]["national"]["paid"]["消費税(国の分)"]["total"],
+          plain["books"]["national"]["paid"]["消費税(国の分)"]["total"], tol=0)
+    close("消費税(地方の分)は変わらない", res["books"]["local"]["paid"]["消費税(地方の分)"]["total"],
+          plain["books"]["local"]["paid"]["消費税(地方の分)"]["total"], tol=0)
+    for k, name in (("social", "社会保険"), ("work", "勤め先")):
+        close(f"{name}の帳簿は変わらない(違いの数)", int(res["books"][k] != plain["books"][k]), 0, tol=0)
+    close("子どもの分は変わらない(違いの数)", int(res["children"] != plain["children"]), 0, tol=0)
+    # 子どもの分を本人の受け取りに入れても、子どもの分にこれらの税は入らない
+    fam, fam_plain = run(dict(base, excise=ex, options=dict(childrenShare=1))), run(dict(base, options=dict(childrenShare=1)))
+    close("子どもの分を全部入れた場合: 公的部門の収支の差(累計)", fam["publicBalance"]["total"] - fam_plain["publicBalance"]["total"], all_total, tol=0.01)
+    close("子どもの分を全部入れた場合: 受け取りは変わらない(違いの数)",
+          sum(1 for k in ("national", "local", "social") if fam["books"][k]["received"] != fam_plain["books"][k]["received"]), 0, tol=0)
+    # その年の制度で計算する場合も、これらの税は2026年の額のまま
+    hist = run(dict(base, excise=ex, options=opts))
+    for label, (ledger, annual, start) in want.items():
+        close(f"その年の制度で計算する場合: {label}(累計)", hist["books"][ledger]["paid"][label]["total"], annual * (age - start + 1), tol=0.01)
+        close(f"その年の制度で計算する場合: {label}({start}歳の年)", hist["byAge"][start][ledger]["paid"][label], annual, tol=0.01)
+    close("その年の制度で計算する場合: 公的部門の収支の差(累計)", hist["publicBalance"]["total"] - hist_plain["publicBalance"]["total"], all_total, tol=0.01)
+    # 比較の相手(同い年の平均的な会社員)には入れない
+    script = ("for (const f of ['data', 'muni', 'school', 'history', 'calc']) require('./site/' + f + '.js');"
+              "let t = ''; process.stdin.on('data', (c) => (t += c)); process.stdin.on('end', () => { const NC = globalThis.NC, i = JSON.parse(t);"
+              "const a = NC.compute(NC.peerInput(i)); delete i.excise; const b = NC.compute(NC.peerInput(i));"
+              "process.stdout.write(JSON.stringify({ excise: a.excise, same: JSON.stringify(a) === JSON.stringify(b) })); });")
+    out = json.loads(subprocess.run(["node", "-e", script], input=json.dumps(dict(base, excise=ex)),
+                                    capture_output=True, text=True, check=True, cwd=ROOT).stdout)
+    close("比較の相手: これらの税を入れない", int(out["excise"] is None and out["same"]), 1, tol=0)
+
+    # (c) やめた年齢を入れた場合は、その年齢からは計上しない。40歳でやめた場合、20歳から39歳の20年分
+    quit_ = run(dict(base, excise=dict(ex, smokingToAge=40)))
+    for label in ("たばこ税(国の分)", "たばこ税(地方の分)"):
+        ledger, annual, start = want[label]
+        item = quit_["books"][ledger]["paid"][label]
+        close(f"40歳でやめた場合: {label}(累計、20年分)", item["total"], annual * 20, tol=0.01)
+        close(f"40歳でやめた場合: {label}(直近1年)", item["latest"], 0, tol=0)
+        close(f"40歳でやめた場合: {label}(39歳の年)", quit_["byAge"][39][ledger]["paid"].get(label, 0), annual, tol=0.01)
+        close(f"40歳でやめた場合: {label}(40歳から現在までに計上した年の数)",
+              sum(1 for r in quit_["byAge"][40:] if r[ledger]["paid"].get(label, 0)), 0, tol=0)
+        close(f"40歳でやめた場合: {label}(計算式に出ない)", sum(1 for s in quit_["steps"] if s["label"] == label), 0, tol=0)
+    close("40歳でやめた場合: 酒税は変わらない", quit_["books"]["national"]["paid"]["酒税"]["total"], res["books"]["national"]["paid"]["酒税"]["total"], tol=0)
+    close("40歳でやめた場合: 公的部門の収支の差(累計)", res["publicBalance"]["total"] - quit_["publicBalance"]["total"],
+          cigarettes * sum(T.values()) * (age - 40 + 1), tol=0.01)
+    close("吸い始めた年齢より前にやめた場合: たばこ税は計上しない",
+          sum(1 for k in run(dict(base, excise=dict(cigarettesPerDay=20, smokingFromAge=30, smokingToAge=25)))["books"]["national"]["paid"] if "たばこ" in k), 0, tol=0)
+
+    # 酒の5種類と軽自動車。始めた年齢を入れない場合は20歳から
+    drinks = dict(beer=3, chuhai=4, sake=2, wine=0.5, shochu=1.5)
+    kei = run(dict(base, excise=dict(drinks=drinks, car="kei")))
+    liquor = sum(n * X["liquor"]["kinds"][k]["unit_liters"] * 365 / 7 * X["liquor"]["kinds"][k]["yen_per_liter"] for k, n in drinks.items())
+    close("酒の5種類: 酒税(直近1年)", latest(kei, "national", "paid", "酒税"), liquor, tol=0.01)
+    close("酒の5種類: 酒税(350ml缶と1合と1本の額から)", liquor,
+          365 / 7 * (3 * (63.35 * 9 + 54.25 * 3) / 12 + 4 * (28 * 9 + 35 * 3) / 12 + 2 * 18 + 0.5 * 75 + 1.5 * 45), tol=0.01)
+    close("酒の5種類: 酒税(累計、20歳から)", kei["books"]["national"]["paid"]["酒税"]["total"], liquor * (age - 20 + 1), tol=0.01)
+    close("軽自動車: 軽自動車税(種別割)(直近1年)", latest(kei, "local", "paid", "軽自動車税(種別割)"), 10800, tol=0)
+    close("軽自動車: 自動車重量税(累計、20歳から)", kei["books"]["national"]["paid"]["自動車重量税"]["total"], 3300 * (age - 20 + 1), tol=0)
+    close("軽自動車: 自動車税(種別割)は計上しない", latest(kei, "local", "paid", "自動車税(種別割)"), 0, tol=0)
+    print("  例の合計(万円): 累計 {:,.1f}、直近1年 {:,.1f}".format(res["excise"]["total"]["total"] / 1e4, res["excise"]["total"]["latest"] / 1e4))
+
+
 if __name__ == "__main__":
     r = check_employee()
     check_self()
@@ -785,6 +970,7 @@ if __name__ == "__main__":
     check_medical_ratio()
     check_children_history()
     check_places()
+    check_excise()
     t = r["totals"]
     print("例1の収支(万円): " + "、".join(
         f"{name} 累計{t[k]['balance']['total']/1e4:,.0f} 直近{t[k]['balance']['latest']/1e4:,.0f}"

@@ -521,6 +521,93 @@
       }
     }
 
+    // --- たばこ、酒、ガソリン、自動車にかかる税(docs/method.md の 13.10) ---
+    // 入力した使い方 × 2026年の税額を、その習慣がある年齢の各年に、渡した額として計上する。
+    // 「その年の制度で計算する」を選んでいても、2026年の額のまま計算する(過去の年の税額の表がないため)。
+    // 入力がないか、すべて0の場合は何も計上せず、excise は null になる。
+    let excise = null;
+    const X = P.excise, ex = input.excise;
+    if (X && ex && typeof ex === "object") {
+      const qty = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0); // 量。数でない値と負の値は0
+      const ageOf = (v, d) => (v != null && v !== "" && Number.isFinite(Number(v)) ? Math.max(0, Math.round(Number(v))) : d);
+      const n3 = (x) => parseFloat(Number(x).toFixed(3)).toLocaleString("ja-JP", { maximumFractionDigits: 3 });
+      const items = {};
+      // 項目を、fromAge 歳から toAge 歳までの各年に計上する
+      const post = (ledger, label, annual, range, formula) => {
+        if (!annual) return;
+        const from = range[0], to = Math.min(range[1], age);
+        const it = items[label] = { ledger, annual, fromAge: from, toAge: to, years: Math.max(0, to - from + 1), total: 0, latest: 0 };
+        for (let a = from; a <= to; a++) {
+          add(ledger, "paid", label, annual, a);
+          it.total += annual;
+          if (a === age) it.latest += annual;
+        }
+        if (it.latest) step(ledger, "paid", label, formula, annual);
+      };
+      // 続いている期間: 始めた年齢から、やめた年齢の前の年まで。やめた年齢がなければ現在まで
+      const smoking = [ageOf(ex.smokingFromAge, 20), ageOf(ex.smokingToAge, age + 1) - 1];
+      const drinking = [ageOf(ex.drinkingFromAge, 20), age];
+      const driving = [ageOf(ex.carFromAge, 20), age];
+
+      // たばこ: 1日の本数 × 365 × 1本当たりの税額
+      const T = X.tobacco.yen_per_cigarette, perDay = qty(ex.cigarettesPerDay);
+      const cigarettes = perDay * X.days_per_year;
+      const tNational = T.national_tobacco_tax + T.national_special_tax, tLocal = T.prefectural + T.municipal;
+      const sticksText = `1日${n3(perDay)}本 × ${X.days_per_year}日 = 年${n3(cigarettes)}本`;
+      post("national", "たばこ税(国の分)", cigarettes * tNational, smoking,
+        `${sticksText}。これに1本当たり${n3(tNational)}円(たばこ税${n3(T.national_tobacco_tax)}円 + たばこ特別税${n3(T.national_special_tax)}円)をかける`);
+      post("local", "たばこ税(地方の分)", cigarettes * tLocal, smoking,
+        `年${n3(cigarettes)}本 × 1本当たり${n3(tLocal)}円(道府県たばこ税${n3(T.prefectural)}円 + 市町村たばこ税${n3(T.municipal)}円)`);
+
+      // 酒: 1週間の量 × (365 ÷ 7) × 単位の量(リットル) × 1リットル当たりの酒税。種類ごとに計算して足す
+      const drinks = ex.drinks && typeof ex.drinks === "object" ? ex.drinks : {};
+      const liquorLiters = {}, parts = [];
+      let liquorTax = 0, liquorTotal = 0;
+      for (const k of X.liquor.kind_order) {
+        const kd = X.liquor.kinds[k], perWeek = qty(drinks[k]);
+        const liters = perWeek * kd.unit_liters * X.days_per_year / 7;
+        liquorLiters[k] = liters;
+        liquorTotal += liters;
+        liquorTax += liters * kd.yen_per_liter;
+        if (liters) parts.push(`${kd.label} 年${n3(liters)}リットル(${kd.unit} × 週${n3(perWeek)} × ${X.days_per_year} ÷ 7) × 1リットル当たり${n3(kd.yen_per_liter)}円`);
+      }
+      post("national", "酒税", liquorTax, drinking, parts.join(" + "));
+
+      // ガソリン: 1年の給油量 × 1リットル当たりの税額。車を持ち始めた年齢から計上する
+      const G = X.gasoline.yen_per_liter, gasoline = qty(ex.gasolineLiters);
+      const gNational = G.volatile_oil_tax + G.petroleum_and_coal_tax;
+      post("national", "ガソリンにかかる税(国の分)", gasoline * gNational, driving,
+        `年${n3(gasoline)}リットル × 1リットル当たり${n3(gNational)}円(揮発油税${n3(G.volatile_oil_tax)}円 + 石油石炭税${n3(G.petroleum_and_coal_tax)}円)`);
+      post("local", "ガソリンにかかる税(地方の分)", gasoline * G.local_volatile_oil_tax, driving,
+        `年${n3(gasoline)}リットル × 地方揮発油税 1リットル当たり${n3(G.local_volatile_oil_tax)}円`);
+
+      // 自動車: 車の区分ごとの年額。自動車重量税は、区分ごとに仮定した車両重量の額
+      const carKey = Object.prototype.hasOwnProperty.call(X.car.classes, ex.car) ? ex.car : null;
+      const car = carKey ? X.car.classes[carKey] : null;
+      if (car) {
+        const WT = X.car.weight_tax, weightTax = WT.yen_per_year[car.assumed_weight];
+        post("national", "自動車重量税", weightTax, driving, carKey === "kei"
+          ? "軽自動車の年額(継続検査のときに払う2年分の半分)"
+          : `${car.label}の車両重量を${WT.labels[car.assumed_weight]}と仮定した年額(継続検査のときに払う2年分の半分)`);
+        post("local", car.tax_label, car.annual_tax_yen, driving,
+          carKey === "kei" ? `${car.label}の年額` : `${car.label}の自家用の乗用車の年額(2019年10月以後に初めて登録した車の税率)`);
+      }
+
+      const labels = Object.keys(items);
+      if (labels.length) {
+        const sumBy = (ledger) => labels.filter((l) => !ledger || items[l].ledger === ledger)
+          .reduce((t, l) => ({ total: t.total + items[l].total, latest: t.latest + items[l].latest }), { total: 0, latest: 0 });
+        excise = {
+          // 入力から計算した1年の量
+          annual: { cigarettes, liquorLiters, liquorLitersTotal: liquorTotal, gasolineLiters: gasoline,
+            car: carKey, carLabel: car ? car.label : null, assumedWeight: car ? X.car.weight_tax.labels[car.assumed_weight] : null },
+          // 計上した年齢の範囲 [初めの年齢, 終わりの年齢]。現在の年齢までに切る。終わりが初めより小さい場合は、計上した年がない
+          periods: { smoking: [smoking[0], Math.min(smoking[1], age)], drinking, driving },
+          items, national: sumBy("national"), local: sumBy("local"), total: sumBy(null),
+        };
+      }
+    }
+
     // --- 子ども ---
     // 子ども自身への公的な支出(子どもを1人の人として計算したもの)と、児童手当、出産育児一時金を出す。
     // childrenShare(0、0.5、1)の割合だけ、本人の受け取りに入れる。0でも、別の表に表示するために計算する。
@@ -661,6 +748,8 @@
       localCommon, books, totals, publicBalance: pub, byAge, steps,
       everWorked: startAge <= lastWorkAge,
       medical,
+      // たばこ、酒、ガソリン、自動車にかかる税。入力がなければ null。項目ごとの1年の額、計上した年数、累計、直近1年と、入力から計算した1年の量
+      excise,
       // lostToIncomeLimit: その年の制度で、所得制限がなければ受け取れた児童手当 − 実際の額(現在の物価)。現在の制度には所得制限がないので、直近1年は0。
       // allowanceCurrentRule: 現在の制度を全期間に当てた場合の児童手当。byRegime: 児童手当を各年の制度で計算したか。
       children: kids.length ? { years: kids, items: childItems, privateCost: childCost, share: opt.childrenShare,

@@ -1,0 +1,743 @@
+{
+  "fetched": "2026-12-31",
+  "items": {
+    "tobacco_tax": {
+      "values": {
+        "cigarette_yen_per_1000": {
+          "national_tobacco_tax": 6802,
+          "national_tobacco_special_tax": 820,
+          "national_subtotal": 7622,
+          "prefectural_tobacco_tax": 1070,
+          "municipal_tobacco_tax": 6552,
+          "local_subtotal": 7622,
+          "total": 15244
+        },
+        "cigarette_yen_per_stick": {
+          "national_tobacco_tax": 6.802,
+          "national_tobacco_special_tax": 0.82,
+          "national_subtotal": 7.622,
+          "prefectural_tobacco_tax": 1.07,
+          "municipal_tobacco_tax": 6.552,
+          "local_subtotal": 7.622,
+          "total": 15.244
+        },
+        "example_pack_20_sticks_retail_580_yen": {
+          "brand_example": "メビウス",
+          "consumption_tax": 52.73,
+          "national_tobacco_tax": 136.04,
+          "national_tobacco_special_tax": 16.4,
+          "prefectural_tobacco_tax": 21.4,
+          "municipal_tobacco_tax": 131.04,
+          "tobacco_taxes_total": 304.88,
+          "tobacco_taxes_share_of_price_pct": 52.6,
+          "all_taxes_total_incl_consumption_tax": 357.61,
+          "all_taxes_share_of_price_pct": 61.7
+        },
+        "scheduled_changes": [
+          {
+            "date": "2027-04-01",
+            "change_yen_per_stick": 0.5,
+            "applies_to": "国のたばこ税のみ",
+            "national_tobacco_tax_yen_per_1000_after_computed": 7302,
+            "total_yen_per_1000_after_computed": 15744
+          },
+          {
+            "date": "2028-04-01",
+            "change_yen_per_stick": 0.5,
+            "applies_to": "国のたばこ税のみ",
+            "national_tobacco_tax_yen_per_1000_after_computed": 7802,
+            "total_yen_per_1000_after_computed": 16244
+          },
+          {
+            "date": "2029-04-01",
+            "change_yen_per_stick": 0.5,
+            "applies_to": "国のたばこ税のみ",
+            "national_tobacco_tax_yen_per_1000_after_computed": 8302,
+            "total_yen_per_1000_after_computed": 16744
+          }
+        ],
+        "heated_tobacco": {
+          "tax_rate": "紙巻たばこと同じ税率(1,000本当たり15,244円)を、換算した紙巻たばこの本数に掛ける",
+          "conversion_from_2026-10-01": {
+            "paper_wrapped_stick_type": "重量(フィルター等を除く)0.35gを紙巻1本に換算。1本の重量が0.35g未満のものは1本を紙巻1本に換算",
+            "other_type": "重量0.2gを紙巻1本に換算。品目ごとの1個の重量が4g未満のものは1個を紙巻20本に換算"
+          },
+          "transition_2026-04-01_to_2026-09-30": "(旧方式: 重量0.4gを紙巻0.5本に換算した本数 + 小売定価(消費税抜き)を紙巻1本当たり平均価格で割って0.5本ずつに換算した本数)×0.5 と、(新方式で換算した本数)×0.5 の合計",
+          "before_2026-04-01": "旧方式(重量0.4g=紙巻0.5本 と 価格による換算0.5本 の合計)のみ"
+        }
+      },
+      "effective": "令和8年(2026年)4月現在の税率。紙巻たばこの税率は2021年10月1日から変わっていないと理解しているが、開始日は今回の出典では確認していない。加熱式たばこの新しい換算方式は2026年4月1日に半分、2026年10月1日に全部適用",
+      "source": [
+        {
+          "title": "財務省「たばこ税等に関する資料」(令和8年4月現在の税率、防衛力強化に係る財源確保のための税制措置)",
+          "url": "https://www.mof.go.jp/tax_policy/summary/consumption/d09.htm"
+        },
+        {
+          "title": "財務省「たばこ税等の税率」(PDF、表は画像)",
+          "url": "https://www.mof.go.jp/tax_policy/summary/consumption/d08_1.pdf"
+        },
+        {
+          "title": "財務省「代表的な紙巻たばこ1箱当たりのたばこ税等の税額及び税負担割合」(PDF、表は画像)",
+          "url": "https://www.mof.go.jp/tax_policy/summary/consumption/d08_2.pdf"
+        },
+        {
+          "title": "財務省「主要国におけるたばこ税の概要」(2026年1月時点)",
+          "url": "https://www.mof.go.jp/tax_policy/summary/consumption/tabako.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "単位は円。1,000本当たりの額は財務省の表(画像PDFを画像として読んだ)と「主要国におけるたばこ税の概要」の本文テキストの両方で一致。1本当たりの額は1,000本当たりを1,000で割った計算値。scheduled_changes の *_computed は「国のたばこ税を1本0.5円ずつ3回引き上げる。引き上げは国税のみ」という財務省の記述から計算した額で、改定後の税率表そのものは見ていない。施行日を各年の4月1日としたのは財務省の「令和9年4月、令和10年4月及び令和11年4月」という記述からの読みで、日までは出典に書かれていない。財務省ページの1箱の例の注記は「令和8年(2025年)4月現在」と西暦が誤記されているが、PDFでは「令和8年(2026年)4月現在」。JTのページは今回見ていない。1箱の税額には消費税(価格の10/110)が別にかかる。"
+    },
+    "gasoline_tax": {
+      "values": {
+        "gasoline_yen_per_liter_from_2025-12-31": {
+          "national_volatile_oil_tax": 24.3,
+          "local_volatile_oil_tax_national_tax_fully_transferred_to_local": 4.4,
+          "total": 28.7
+        },
+        "gasoline_yen_per_kiloliter_from_2025-12-31": {
+          "national_volatile_oil_tax": 24300,
+          "local_volatile_oil_tax": 4400,
+          "total": 28700
+        },
+        "gasoline_before_2025-12-31": {
+          "total_yen_per_kiloliter": 53800,
+          "total_yen_per_liter": 53.8,
+          "abolished_provisional_part_yen_per_liter": 25.1,
+          "split_national_local": "今回の出典では内訳を確認していない"
+        },
+        "gasoline_scheduled_change": {
+          "date": "2034-04-01",
+          "national_volatile_oil_tax_yen_per_kiloliter": 24000,
+          "local_volatile_oil_tax_yen_per_kiloliter": 4700,
+          "total_yen_per_kiloliter": 28700,
+          "comment": "合計は変わらず、国と地方の配分だけが変わる"
+        },
+        "diesel_light_oil_delivery_tax_prefectural": {
+          "yen_per_liter_from_2026-04-01": 15.0,
+          "yen_per_kiloliter_from_2026-04-01": 15000,
+          "yen_per_liter_before_2026-04-01": 32.1,
+          "yen_per_kiloliter_before_2026-04-01": 32100,
+          "abolished_provisional_part_yen_per_liter": 17.1
+        },
+        "petroleum_and_coal_tax_national_crude_oil_and_petroleum_products": {
+          "yen_per_liter_total": 2.8,
+          "yen_per_kiloliter_total": 2800,
+          "of_which_base_rate_yen_per_liter": 2.04,
+          "of_which_global_warming_countermeasure_surcharge_yen_per_liter_computed": 0.76
+        },
+        "gasoline_national_and_local_summary_yen_per_liter_2026": {
+          "national_volatile_oil_tax": 24.3,
+          "national_petroleum_and_coal_tax_incl_warming_surcharge": 2.8,
+          "local_volatile_oil_tax": 4.4,
+          "total_excise": 31.5
+        },
+        "fy2026_revenue_100m_yen": {
+          "volatile_oil_tax": 9720,
+          "local_volatile_oil_tax": 1760,
+          "petroleum_and_coal_tax": 5980
+        },
+        "subsidy_before_abolition": "資源エネルギー庁の補助金がガソリンは2025年12月11日に1リットル25.1円、軽油は2025年11月27日に17.1円まで段階的に引き上げられ、暫定税率の廃止と入れ替わる形になった"
+      },
+      "effective": "ガソリン: 2025年12月31日から当分の間税率(旧暫定税率)廃止。軽油: 2026年4月1日から当分の間税率廃止。石油石炭税: 令和8年度の税率",
+      "source": [
+        {
+          "title": "財務省「自動車関係諸税・エネルギー関係諸税の概要(令和8年度)」",
+          "url": "https://www.mof.go.jp/tax_policy/summary/consumption/129.pdf"
+        },
+        {
+          "title": "財務省「自動車関係諸税・エネルギー関係諸税に関する資料」",
+          "url": "https://www.mof.go.jp/tax_policy/summary/consumption/d10.htm"
+        },
+        {
+          "title": "国税庁「揮発油税及び地方揮発油税の税率の特例の廃止に伴う手持品控除の取扱いについて(法令解釈通達)」令和7年12月5日",
+          "url": "https://www.nta.go.jp/law/tsutatsu/kobetsu/kansetsu/251205/index.htm"
+        },
+        {
+          "title": "資源エネルギー庁「ガソリンの暫定税率(当分の間税率)の廃止でガソリン代はどうなる?」",
+          "url": "https://www.enecho.meti.go.jp/about/special/johoteikyo/zanteizeiritsu.html"
+        },
+        {
+          "title": "総務省自治税務局都道府県税課長通知「軽油引取税の当分の間税率の廃止に伴う課税の取扱いについて」令和8年2月20日 総税都第7号",
+          "url": "https://www.soumu.go.jp/main_content/001058145.pdf"
+        },
+        {
+          "title": "香川県「令和8年4月1日からの軽油引取税の税率について」(廃止が実施されたことの確認)",
+          "url": "https://www.pref.kagawa.lg.jp/zeimu/keiyuzei/zeiritu.html"
+        }
+      ],
+      "status": "confirmed",
+      "note": "単位は円。1リットル当たりは1キロリットル当たりを1,000で割った値。揮発油税と地方揮発油税はどちらも国税で、地方揮発油税は税収の全額が地方に譲与される(財務省の表の備考)。根拠法は令和7年法律第81号(国税庁通達による)。廃止前の国と地方の内訳は今回の出典では確認していない(合計53,800円/klと廃止分25,100円/klは国税庁通達で確認)。軽油引取税は道府県税。総務省通知は法案の閣議決定の日のもので「成立した場合」と書かれているため、香川県のページで2026年4月1日以後15,000円/klになったことを確認した。石油石炭税は原油や輸入石油製品の段階でかかる国税で、2,800円/klのうち本則2,040円/kl、差の760円/klが地球温暖化対策のための課税の特例による上乗せ(0.76円/Lは引き算による計算値)。軽油にも原油の段階で同じ2.8円/L相当がかかる。ガソリンの小売価格には、これらの税を含んだ額に消費税10%がかかる点は今回の出典では数値を確認していない。"
+    },
+    "car_tax": {
+      "values": {
+        "automobile_tax_prefectural_private_passenger_yen_per_year": {
+          "first_registered_on_or_after_2019-10-01": {
+            "le_1000cc": 25000,
+            "1001_1500cc": 30500,
+            "1501_2000cc": 36000,
+            "2001_2500cc": 43500,
+            "2501_3000cc": 50000,
+            "3001_3500cc": 57000,
+            "3501_4000cc": 65500,
+            "4001_4500cc": 75500,
+            "4501_6000cc": 87000,
+            "gt_6000cc": 110000,
+            "electric_vehicle": 25000
+          },
+          "first_registered_on_or_before_2019-09-30": {
+            "le_1000cc": 29500,
+            "1001_1500cc": 34500,
+            "1501_2000cc": 39500,
+            "2001_2500cc": 45000,
+            "2501_3000cc": 51000,
+            "3001_3500cc": 58000,
+            "3501_4000cc": 66500,
+            "4001_4500cc": 76500,
+            "4501_6000cc": 88000,
+            "gt_6000cc": 111000
+          }
+        },
+        "light_motor_vehicle_tax_municipal_yen_per_year": {
+          "four_wheel_passenger_private_first_inspected_on_or_after_2015-04-01": 10800,
+          "four_wheel_passenger_private_first_inspected_on_or_before_2015-03-31": 7200,
+          "four_wheel_passenger_private_over_13_years": 12900,
+          "four_wheel_passenger_business": 6900,
+          "four_wheel_cargo_private": 5000,
+          "moped_le_50cc": 2000,
+          "moped_91_125cc": 2400,
+          "light_motorcycle_126_250cc": 3600,
+          "small_motorcycle_gt_250cc": 6000
+        },
+        "automobile_weight_tax_national_private_passenger_no_eco_reduction_under_13_years": {
+          "rate_yen_per_0.5t_per_year": 4100,
+          "base_rate_yen_per_0.5t_per_year_for_eco_cars": 2500,
+          "continuing_inspection_2_years_yen": {
+            "le_0.5t": 8200,
+            "le_1.0t": 16400,
+            "le_1.5t": 24600,
+            "le_2.0t": 32800,
+            "le_2.5t": 41000,
+            "le_3.0t": 49200
+          },
+          "per_year_equivalent_yen": {
+            "le_0.5t": 4100,
+            "le_1.0t": 8200,
+            "le_1.5t": 12300,
+            "le_2.0t": 16400,
+            "le_2.5t": 20500,
+            "le_3.0t": 24600
+          },
+          "new_registration_3_years_yen": {
+            "le_0.5t": 12300,
+            "le_1.0t": 24600,
+            "le_1.5t": 36900,
+            "le_2.0t": 49200,
+            "le_2.5t": 61500,
+            "le_3.0t": 73800
+          },
+          "kei_car_private": {
+            "continuing_inspection_2_years_yen": 6600,
+            "per_year_equivalent_yen": 3300,
+            "new_registration_3_years_yen": 9900,
+            "over_13_years_2_years_yen": 8200,
+            "over_18_years_2_years_yen": 8800
+          },
+          "over_13_years_2_years_yen": {
+            "le_0.5t": 11400,
+            "le_1.0t": 22800,
+            "le_1.5t": 34200,
+            "le_2.0t": 45600,
+            "le_2.5t": 57000,
+            "le_3.0t": 68400
+          },
+          "over_18_years_2_years_yen": {
+            "le_0.5t": 12600,
+            "le_1.0t": 25200,
+            "le_1.5t": 37800,
+            "le_2.0t": 50400,
+            "le_2.5t": 63000,
+            "le_3.0t": 75600
+          },
+          "share_transferred_to_local": "税収の431/1000を地方に譲与(国分569/1000)。令和8年度予算額7,399億円のうち国分4,210億円、地方譲与分3,189億円"
+        },
+        "environmental_performance_levy": {
+          "status": "廃止",
+          "abolished_on": "2026-03-31",
+          "applies_to": "自動車税環境性能割(道府県税)と軽自動車税環境性能割(市町村税)の両方",
+          "rate_before_abolition": "自家用の登録車は取得価額の0〜3%、軽自動車は0〜2%",
+          "rename": "廃止に伴い、2026年4月1日から「自動車税種別割」は「自動車税」、「軽自動車税種別割」は「軽自動車税」に名称が変わった(兵庫県のページによる)"
+        },
+        "planned": "自家用の電気自動車とプラグインハイブリッド車に、車両重量に応じた自動車重量税の特例加算分を2028年5月1日以後の車検からかける方針(税率は令和9年度税制改正で決める)。自動車税と軽自動車税の令和10年度以後のあり方も令和9年度税制改正で結論"
+      },
+      "effective": "自動車税と軽自動車税: 令和8年度(2026年4月1日の所有者に課税)。自動車重量税: 2026年5月1日からの税額表。環境性能割: 2026年3月31日をもって廃止",
+      "source": [
+        {
+          "title": "財務省「自動車に係る課税関係」(自動車税25,000円〜110,000円、軽自動車税10,800円、重量税4,100円/0.5t・年)",
+          "url": "https://www.mof.go.jp/tax_policy/summary/consumption/130.pdf"
+        },
+        {
+          "title": "財務省「自動車重量税の概要」",
+          "url": "https://www.mof.go.jp/tax_policy/summary/consumption/131.pdf"
+        },
+        {
+          "title": "国土交通省「2026年5月1日からの自動車重量税の税額表」(継続検査等)",
+          "url": "https://www.mlit.go.jp/jidosha/content/001884517.pdf"
+        },
+        {
+          "title": "国土交通省「2026年5月1日からの自動車重量税の税額表」(新車新規登録等)",
+          "url": "https://www.mlit.go.jp/jidosha/content/001999427.pdf"
+        },
+        {
+          "title": "国土交通省「令和8年度物流・自動車局税制改正事項」(環境性能割の廃止、令和8年度税制改正大綱の抜粋)",
+          "url": "https://www.mlit.go.jp/jidosha/content/001975850.pdf"
+        },
+        {
+          "title": "総務省「平成28年度から軽自動車税の税率が変わります」(軽自動車税の税率表)",
+          "url": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/102384.html"
+        },
+        {
+          "title": "埼玉県「自家用乗用車の税率表(令和元年10月1日以後に初回新規登録を受けた自動車)」2026年4月1日掲載",
+          "url": "https://www.pref.saitama.lg.jp/b0216/jz-jizei/20191001-zeiritsuhyou.html"
+        },
+        {
+          "title": "東京都主税局「自動車税」(令和元年9月30日以前と10月1日以降の税率表)",
+          "url": "https://www.tax.metro.tokyo.lg.jp/kazei/car_syu_qa.html"
+        },
+        {
+          "title": "兵庫県「令和8(2026)年4月1日、自動車の税が大きく変わりました」",
+          "url": "https://web.pref.hyogo.lg.jp/kk22/2026jidousyazei.html"
+        }
+      ],
+      "status": "confirmed",
+      "note": "単位は円。自動車税の排気量別の年額は総務省のページでは取れず、埼玉県と東京都のページから取った(標準税率で全国共通。上限と下限の25,000円〜110,000円、1.5〜2.0Lの36,000円は財務省と国土交通省の資料で一致)。新規登録から13年を超えたガソリン車(ディーゼル車は11年超)の自動車税の重課の率は今回の出典では確認していない。軽自動車税の13年経過の重課12,900円は総務省のページで確認。自動車重量税の年額換算は2年分を2で割った値で、国土交通省の表の「1年自家用」の額と一致。重量税の「エコカー外・右以外」が、エコカー減税なしで13年未満の額。令和12年度燃費基準80%以上などの車は継続検査で本則税率(2,500円/0.5t・年)になる。環境性能割の廃止日は令和8年度税制改正大綱(国土交通省資料に抜粋)と兵庫県のページで確認。"
+    },
+    "liquor_tax": {
+      "values": {
+        "before_2023-10-01_to_2026-09-30_yen_per_kiloliter": {
+          "beer": 181000,
+          "happoshu_malt_50pct_or_more": 181000,
+          "happoshu_malt_25_to_50pct_under_10deg": 155000,
+          "happoshu_malt_under_25pct_under_10deg": 134250,
+          "new_genre_so_called_under_10deg": 134250,
+          "other_sparkling_chuhai_etc_under_10deg": 80000,
+          "sake": 100000,
+          "wine_fruit_wine": 100000,
+          "shochu_continuous_or_single_under_21deg": 200000,
+          "shochu_add_per_degree_from_21deg": 10000,
+          "whisky_brandy_spirits_under_38deg": 370000,
+          "whisky_brandy_spirits_add_per_degree_from_38deg": 10000,
+          "liqueur_sweet_fruit_wine_under_13deg": 120000,
+          "liqueur_add_per_degree_from_13deg": 10000,
+          "synthetic_sake": 100000,
+          "mirin": 20000,
+          "powdered_liquor": 390000,
+          "special_low_alcohol_distilled_and_liqueur_under_9deg": 80000,
+          "special_low_alcohol_add_per_degree_9_to_under_13deg": 10000
+        },
+        "after_2026-10-01_yen_per_kiloliter": {
+          "sparkling_category_beer_and_happoshu": 155000,
+          "beer": 155000,
+          "happoshu_all_incl_former_new_genre": 155000,
+          "other_sparkling_chuhai_etc_under_11deg": 100000,
+          "brewed_category_sake_wine_other_brewed": 100000,
+          "sake": 100000,
+          "wine_fruit_wine": 100000,
+          "distilled_category_shochu_etc_under_21deg": 200000,
+          "distilled_add_per_degree_from_21deg": 10000,
+          "whisky_brandy_spirits_under_38deg": 370000,
+          "whisky_brandy_spirits_add_per_degree_from_38deg": 10000,
+          "mixed_category_under_21deg": 200000,
+          "mixed_add_per_degree_from_21deg": 10000,
+          "liqueur_sweet_fruit_wine_under_13deg": 120000,
+          "liqueur_add_per_degree_from_13deg": 10000,
+          "synthetic_sake": 100000,
+          "mirin_and_mirin_like_zasshu": 20000,
+          "powdered_liquor": 390000,
+          "special_low_alcohol_distilled_and_liqueur_floor": 100000
+        },
+        "per_350ml_can_yen": {
+          "beer": {
+            "2020-10": 70,
+            "2023-10": 63.35,
+            "2026-10": 54.25,
+            "before_2020-10": 77
+          },
+          "happoshu_malt_under_25pct": {
+            "2020-10": 46.99,
+            "2023-10": 46.99,
+            "2026-10": 54.25
+          },
+          "new_genre": {
+            "before_2020-10": 28,
+            "2020-10": 37.8,
+            "2023-10": 46.99,
+            "2026-10": 54.25
+          },
+          "chuhai_etc": {
+            "2020-10": 28,
+            "2023-10": 28,
+            "2026-10": 35
+          }
+        },
+        "per_liter_yen_for_calculation": {
+          "before_2026-10": {
+            "beer": 181,
+            "happoshu_malt_under_25pct_and_new_genre": 134.25,
+            "chuhai_etc": 80,
+            "sake": 100,
+            "wine": 100,
+            "shochu_25deg_computed": 250,
+            "whisky_40deg_computed": 400
+          },
+          "after_2026-10": {
+            "beer": 155,
+            "happoshu_and_new_genre": 155,
+            "chuhai_etc": 100,
+            "sake": 100,
+            "wine": 100,
+            "shochu_25deg_computed": 250,
+            "whisky_40deg_computed": 400
+          }
+        }
+      },
+      "effective": "改定前: 2023年10月1日〜2026年9月30日。改定後: 2026年10月1日〜(財務省の表は令和8年10月1日現在)",
+      "source": [
+        {
+          "title": "財務省「酒税の税率」(令和8年10月1日現在)",
+          "url": "https://www.mof.go.jp/tax_policy/summary/consumption/d07_1.pdf"
+        },
+        {
+          "title": "財務省「酒税改革(平成29年度改正)について」(350ml換算の推移)",
+          "url": "https://www.mof.go.jp/tax_policy/summary/consumption/d07_0.pdf"
+        },
+        {
+          "title": "財務省「酒税に関する資料」",
+          "url": "https://www.mof.go.jp/tax_policy/summary/consumption/d08.htm"
+        },
+        {
+          "title": "国税庁「酒のしおり(令和7年)5 酒税率一覧表(令和5年10月1日〜令和8年9月30日)」",
+          "url": "https://www.nta.go.jp/taxes/sake/shiori-gaikyo/shiori/2025/pdf/0011.pdf"
+        },
+        {
+          "title": "国税庁「令和8年10月に実施される酒類の手持品課税(戻税)に関するフローチャート」令和8年9月",
+          "url": "https://www.nta.go.jp/taxes/sake/annai/pdf/0026007-082-01.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "単位は円、酒税は国税(地方の分はない)。改定後の値は財務省の表の本文テキストで確認。改定前の値は国税庁「酒のしおり」の表を WebFetch の要約経由で読んだもので、発泡酒(麦芽比率25%未満)の134,250円は表の行の対応が要約では不明瞭だったが、財務省の350ml換算46.99円(=134,250円/kl)と一致する。いわゆる新ジャンルは2023年10月から発泡酒の区分に入っている。改定前の加算は国税庁の表では「20度を超える1度ごとに10,000円」(焼酎)、「37度を超える1度ごと」(ウイスキー等)、「12度を超える1度ごと」(リキュール等)と書かれており、財務省の表の「21度以上」「38度以上」「13度以上」と同じ意味。shochu_25deg_computed と whisky_40deg_computed は、この加算のきまりから計算した値(焼酎25度: 200,000+10,000×5=250,000円/kl、ウイスキー40度: 370,000+10,000×3=400,000円/kl)で、表にそのまま載っている値ではない。低アルコール分の蒸留酒類とリキュールの特例税率は、改定後の下限が100,000円/klであることを財務省の図(350ml換算35円)から読んだ。度数の範囲と加算額の改定後の値は確認していない。その他の発泡性酒類の度数の上限は改定前が10度未満、改定後が11度未満。"
+    },
+    "household_spending": {
+      "values": {
+        "survey": "総務省統計局 家計調査 家計収支編 第4-1表(品目分類、1世帯当たり年間の支出金額、購入数量及び平均価格)",
+        "year": "2025年(暦年、1〜12月の計)",
+        "household_type": "二人以上の世帯(全国)",
+        "households_surveyed": 7261,
+        "average_household_size_persons": 2.87,
+        "average_age_of_head": 60.7,
+        "consumption_expenditure_yen_per_year": 3768007,
+        "tobacco": {
+          "spending_yen_per_year": 14222,
+          "quantity": null,
+          "purchasing_households_per_10000": 1143,
+          "spending_per_purchasing_household_yen_per_year_computed": 124427
+        },
+        "liquor_total": {
+          "spending_yen_per_year": 45406,
+          "purchasing_households_per_10000": 6307
+        },
+        "liquor_by_type": {
+          "sake": {
+            "spending_yen": 5509,
+            "quantity_ml": 5632,
+            "average_price_yen_per_100ml": 97.82
+          },
+          "shochu": {
+            "spending_yen": 5637,
+            "quantity_ml": 7482,
+            "average_price_yen_per_100ml": 75.34
+          },
+          "beer": {
+            "spending_yen": 13436,
+            "quantity_liter": 25.11,
+            "average_price_yen_per_liter": 535.11
+          },
+          "whisky": {
+            "spending_yen": 2916,
+            "quantity_ml": 1648,
+            "average_price_yen_per_100ml": 176.94
+          },
+          "wine": {
+            "spending_yen": 3341,
+            "quantity_ml": 2927,
+            "average_price_yen_per_100ml": 114.12
+          },
+          "happoshu_incl_beer_like": {
+            "spending_yen": 7551,
+            "quantity_liter": 18.4,
+            "average_price_yen_per_liter": 410.35
+          },
+          "chuhai_cocktail": {
+            "spending_yen": 5650,
+            "quantity_ml": 14569,
+            "average_price_yen_per_100ml": 38.78
+          },
+          "other_liquor": {
+            "spending_yen": 1365,
+            "quantity": null
+          }
+        },
+        "gasoline": {
+          "spending_yen_per_year": 72474,
+          "quantity_liter_per_year": 440.067,
+          "average_price_yen_per_liter": 164.69,
+          "purchasing_households_per_10000": 6056
+        },
+        "reference_worker_households_two_or_more": {
+          "households_surveyed": 3913,
+          "average_household_size_persons": 3.2,
+          "average_age_of_head": 51.0,
+          "consumption_expenditure_yen_per_year": 4155566,
+          "tobacco_spending_yen": 16637,
+          "liquor_spending_yen": 45548,
+          "beer_spending_yen": 13085,
+          "beer_quantity_liter": 24.29,
+          "happoshu_spending_yen": 8070,
+          "happoshu_quantity_liter": 19.78,
+          "gasoline_spending_yen": 90878,
+          "gasoline_quantity_liter": 552.585
+        }
+      },
+      "effective": "2025年計(2026年2月6日公表)",
+      "source": [
+        {
+          "title": "e-Stat 家計調査 家計収支編 二人以上の世帯 詳細結果表 年次 2025年 第4-1表(Excel)",
+          "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409546&fileKind=0"
+        },
+        {
+          "title": "e-Stat 家計調査 家計収支編 二人以上の世帯 詳細結果表 年次 2025年(表の一覧)",
+          "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330004&tclass3=000000330005"
+        }
+      ],
+      "status": "confirmed",
+      "note": "金額は円、1世帯当たりの年額。Excelをダウンロードして読んだ値。購入しなかった世帯も含めた全世帯の平均なので、たばこは実際に吸う世帯の額よりずっと小さい(購入世帯は10,000世帯中1,143)。spending_per_purchasing_household は 14,222÷0.1143 の計算値で、年間に1度でも買った世帯の平均の目安。たばこの購入数量は調査されていない(表では「...」)。酒類の数量の単位は表では「複数単位」とだけ書かれており、支出金額÷購入数量が平均価格と合うことから、ビールと発泡酒はリットル(平均価格は1L当たり)、清酒、焼酎、ウイスキー、ワイン、チューハイ・カクテルはミリリットル(平均価格は100ml当たり)と判断した。総務省の収支項目分類表は見ていない。発泡酒の品目には、いわゆる新ジャンル(ビール風アルコール飲料)も入っていると理解しているが、今回は分類表で確認していない。酒類は家で飲む分だけで、外食での飲酒代は入っていない。ガソリンは購入数量440.067Lで、2025年はほぼ全期間が暫定税率の廃止前(廃止は2025年12月31日)。"
+    },
+    "childcare_public_cost": {
+      "values": {
+        "national_figure_by_age": "見つからなかった。財政制度等審議会、こども家庭庁、内閣府、会計検査院の資料で、年齢別の子ども1人当たり公費を金額で示したものは、今回の検索では出てこなかった",
+        "minato_ward_tokyo_fy2024": {
+          "municipality": "東京都港区",
+          "fiscal_year": "令和6年度(2024年度)決算",
+          "scope": "区立保育園(分園を含む22園)。施設建設費ほか一部の経費を除く決算額÷在籍児童数",
+          "unit": "円、園児1人当たり年額",
+          "age_0_to_2": {
+            "total_running_cost": 4351600,
+            "official_price_national_standard": 2026900,
+            "parent_fee_average": 256500,
+            "facility_benefit_paid_by_ward": 1770400,
+            "ward_extra_above_national_standard": 2324700,
+            "public_total_computed": 4095100
+          },
+          "age_3_to_5": {
+            "total_running_cost": 1648600,
+            "official_price_national_standard": 768900,
+            "parent_fee_average": 0,
+            "facility_benefit_paid_by_ward": 768900,
+            "ward_extra_above_national_standard": 879700,
+            "public_total_computed": 1648600
+          },
+          "official_price_by_class_age_yen_per_year": {
+            "age_0": 2958000,
+            "age_1": 1740000,
+            "age_2": 1740000,
+            "age_3": 919900,
+            "age_4": 695500,
+            "age_5": 695500
+          },
+          "official_price_by_class_age_yen_per_month_computed": {
+            "age_0": 246500,
+            "age_1_2": 145000,
+            "age_3": 76658,
+            "age_4_5": 57958
+          },
+          "parent_fee_range_age_0_to_2_yen_per_year": "0〜1,005,600",
+          "estimated_total_running_cost_by_age_yen_per_year_computed": {
+            "age_0": 6350600.0,
+            "age_1_2": 3735600.0,
+            "age_3": 1972400.0,
+            "age_4_5": 1491200.0
+          },
+          "estimate_method": "年齢別の公定価格に、港区の「運営経費÷公定価格」の比(0〜2歳 2.1469、3〜5歳 2.1441)を掛けた調査担当の計算。港区が公表した値ではない"
+        },
+        "kyoto_city_fy2024": {
+          "municipality": "京都市",
+          "fiscal_year": "令和6年度(利用者数886人)。決算か予算かは資料に書かれていない",
+          "scope": "市営保育所。年齢別の区分はない",
+          "unit": "円、利用者1人当たり年額(10円単位で四捨五入した概数)",
+          "all_ages": {
+            "total_running_cost": 2419600,
+            "of_which_personnel": 2218500,
+            "of_which_other": 201100,
+            "parent_fee": 99800,
+            "subsidies_etc": 87300,
+            "paid_by_city_taxes_etc": 2232500,
+            "city_share_pct": 92.3
+          }
+        },
+        "nakatsugawa_city_fy2023_official_price": {
+          "municipality": "岐阜県中津川市",
+          "fiscal_year": "令和5年度",
+          "scope": "公立保育園の公定価格(国の基準で算定した額。利用者負担と公費の合計)。園と保育必要量によって額が違う",
+          "unit": "円、1人当たり月額",
+          "range_infant": [
+            163830,
+            189130
+          ],
+          "range_age_1_2": [
+            92650,
+            126570
+          ],
+          "range_age_3": [
+            35230,
+            69150
+          ],
+          "range_age_4_plus": [
+            28210,
+            62130
+          ],
+          "first_block_example": {
+            "infant": 169290,
+            "age_1_2": 99070,
+            "age_3": 41650,
+            "age_4_plus": 34630
+          },
+          "caveat": "WebFetch の要約経由で読んだため、どの額がどの園・どの定員のものかは対応を取れていない"
+        },
+        "older_examples_by_age": {
+          "suginami_ward_fy2009": {
+            "municipality": "東京都杉並区",
+            "fiscal_year": "平成21年度(事業別行政コスト計算書)",
+            "scope": "区立保育園44園と区の保育室8所。人件費、減価償却費を含む",
+            "unit": "千円、園児1人当たり年額",
+            "total_cost": {
+              "age_0": 4006,
+              "age_1": 3036,
+              "age_2": 2902,
+              "age_3": 2022,
+              "age_4": 1917,
+              "age_5": 1920,
+              "all": 2483
+            },
+            "ward_net_burden": {
+              "age_0": 3706,
+              "age_1": 2737,
+              "age_2": 2603,
+              "age_3": 1723,
+              "age_4": 1618,
+              "age_5": 1621,
+              "all": 2183
+            },
+            "parent_fee": {
+              "age_0": 249,
+              "age_1": 248,
+              "age_2": 248,
+              "age_3": 249,
+              "age_4": 249,
+              "age_5": 249,
+              "all": 249
+            }
+          },
+          "itabashi_ward_fy2012": {
+            "municipality": "東京都板橋区",
+            "fiscal_year": "平成24年度決算",
+            "scope": "板橋区のホームページの表を、府中市の審議会の委員提出資料が抜粋したもの(二次的な引用)",
+            "unit": "円、園児1人当たり月額",
+            "cost_per_child": {
+              "age_0": 410108,
+              "age_1": 204545,
+              "age_2": 183185,
+              "age_3": 108982,
+              "age_4_5": 99001
+            },
+            "parent_fee_average": {
+              "age_0": 19502,
+              "age_1": 19173,
+              "age_2": 21808,
+              "age_3": 15662,
+              "age_4_5": 14426
+            },
+            "difference_public": {
+              "age_0": 390606,
+              "age_1": 185372,
+              "age_2": 161377,
+              "age_3": 93320,
+              "age_4_5": 84575
+            }
+          },
+          "hachioji_city_fy2011": {
+            "municipality": "東京都八王子市",
+            "fiscal_year": "平成23年度実績",
+            "age_0_running_cost": "1か月約31万円(年間約372万円)以上",
+            "scope": "府中市の同じ資料による二次的な引用"
+          },
+          "national_unit_price_fy2012": {
+            "name": "保育単価表(児童1人月額、平成24年度、定員81〜90人)",
+            "unit": "円",
+            "region_18_100": {
+              "infant": 171060,
+              "age_1_2": 100410,
+              "age_3": 47860,
+              "age_4_plus": 40800
+            },
+            "other_region": {
+              "infant": 149120,
+              "age_1_2": 88100,
+              "age_3": 42310,
+              "age_4_plus": 36210
+            },
+            "scope": "子ども・子育て支援新制度(2015年度)より前の国の単価。府中市の同じ資料による引用"
+          }
+        },
+        "suggested_initial_values_yen_per_year": {
+          "basis": "港区の令和6年度の公表値(区立保育園)。全国の平均ではなく、東京都心の公立園の値なので高めに出る",
+          "age_0_to_2_public": 4095100,
+          "age_3_to_5_public": 1648600,
+          "national_standard_only_age_0": 2958000,
+          "national_standard_only_age_1_2": 1740000,
+          "national_standard_only_age_3": 919900,
+          "national_standard_only_age_4_5": 695500,
+          "comment": "国の基準(公定価格)だけを公的部門の支出とみなすなら national_standard_only_* から保育料を引く。自治体の上乗せを含めるなら運営経費の総額から保育料を引く。3〜5歳は保育料が無償なので全額が公費"
+        }
+      },
+      "effective": "港区と京都市は令和6年度(2024年度)、中津川市は令和5年度、杉並区は平成21年度、板橋区は平成24年度",
+      "source": [
+        {
+          "title": "港区「令和6年度の区立保育園運営経費について」(運営経費の図は画像として読んだ)",
+          "url": "https://www.city.minato.tokyo.jp/documents/87608/r6uneikeihi2.pdf"
+        },
+        {
+          "title": "港区「区立保育園の運営経費及び施設型給付費について」",
+          "url": "https://www.city.minato.tokyo.jp/hoikusien/kouteikakaku.html"
+        },
+        {
+          "title": "京都市子ども若者はぐくみ局「市営保育所のコスト(令和6年度)」",
+          "url": "https://www.city.kyoto.lg.jp/hagukumi/cmsfiles/contents/0000084/84281/R6cost.pdf"
+        },
+        {
+          "title": "中津川市「令和5年度公立保育園における公定価格の一覧(1人当たり月額)」",
+          "url": "https://www.city.nakatsugawa.lg.jp/material/files/group/63/R5hoikukouteikakaku.pdf"
+        },
+        {
+          "title": "杉並区「『保育園運営事業』行政コスト計算書」(事業別行政コスト計算書 平成22年度)",
+          "url": "https://www.city.suginami.tokyo.jp/documents/7034/shinnkihonkoso-dai3bukai2-shiryo2.pdf"
+        },
+        {
+          "title": "府中市子ども・子育て審議会 委員提出資料「保育所運営にかかる費用と在宅育児手当について」(板橋区、八王子市、国の保育単価表の抜粋を含む)",
+          "url": "https://www.city.fuchu.tokyo.jp/gyosei/kekaku/singikyogi/kosodate/kosodatesingi/kodomokosodatesingikai4.files/iinteisyutushiryo.pdf"
+        }
+      ],
+      "status": "unconfirmed",
+      "note": "国全体の年齢別の公表値は見つからなかったため unconfirmed とした。依頼の「年齢別の額を公表している自治体を2つ以上」は一部しか満たせていない。最近の年度で、運営費の総額、公費、保護者負担がそろっているのは港区(0〜2歳と3〜5歳の2区分)だけで、0歳、1〜2歳、3歳、4歳以上の区分で取れたのは港区の公定価格(国基準の額)と中津川市の公定価格まで。年齢ごとの運営費の総額と公費がそろうのは杉並区(平成21年度)と板橋区(平成24年度)の古い値だけ。板橋区は保育料の無償化(2025年9月)後、現在の保育料のページにこの表を載せていない。世田谷区と武蔵野市(平成29年度実績の年齢別、国・都・市・利用者負担の表)の資料は検索には出たが、取得できなかった(404または取得失敗)。public_total_computed は運営経費の総額から保育料を引いた計算値。公立園の公費は市区町村が全額を負担し(国と都道府県の負担金はなく地方交付税で措置)、私立園は公定価格から利用者負担を引いた額を国1/2、都道府県1/4、市町村1/4で負担する(この割合は同じフォルダの children.json の先行調査による)。港区の値は区の上乗せが公定価格を上回っており、全国の平均としては使えない。"
+    }
+  }
+}

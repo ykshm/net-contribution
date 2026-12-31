@@ -331,6 +331,17 @@
     L.push(res.medical.ratio === 1
       ? `医療の給付は、各年齢の1人当たりの平均額(${D.medical.year}年度)。本人が実際に使った額ではない。`
       : `医療の給付は、各年齢の1人当たりの平均額(${D.medical.year}年度)の${ratioText(res.medical.ratio)}とした(入力値)。全期間に同じ割合を使った。同い年の平均的な会社員と、子どもの分には、平均額を使った。`);
+    if (res.excise) {
+      // 入力した項目ごとに、計上した年齢の範囲を書く。現在の年齢より後に始める入力は、計上した年がない
+      const x = res.excise, a = x.annual, p = x.periods;
+      const span = ([from, to]) => (to < from ? `${from}歳からの入力で、計上した年はない` : to === res.age ? `${from}歳から現在まで` : `${from}歳から${to}歳まで`);
+      const used = [];
+      if (a.cigarettes) used.push(`たばこ(年${Math.round(a.cigarettes).toLocaleString("ja-JP")}本)は${span(p.smoking)}`);
+      if (a.liquorLitersTotal) used.push(`酒(年${a.liquorLitersTotal.toFixed(1)}リットル)は${span(p.drinking)}`);
+      if (a.gasolineLiters || a.car) used.push(`${[a.gasolineLiters ? `ガソリン(年${Math.round(a.gasolineLiters).toLocaleString("ja-JP")}リットル)` : "", a.car ? "自動車" : ""].filter(Boolean).join("と")}は${span(p.driving)}`);
+      L.push(`たばこ、酒、ガソリン、自動車にかかる税は、入力した現在の使い方が続いていたとして、${D.year}年の税額をかけた額を各年に計上した(${used.join("、")}。累計${man(x.total.total)}、直近1年${yenText(x.total.latest)})。`);
+      L.push(`これらの税は、過去の年の制度を選んでも${D.year}年の額のままで、同い年の平均的な会社員と子どもの分には入れていない${a.car && a.car !== "kei" ? `。自動車重量税は、車両重量を${esc(a.assumedWeight)}と仮定した` : ""}。`);
+    }
     return `<ul class="plain">${L.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   }
 
@@ -383,6 +394,10 @@
     $("size").innerHTML = D.labor.size_order.map((c) =>
       `<option value="${c}">${esc(c === "26" ? "全規模(分からない場合)" : D.labor.sizes[c].replace(" - ", "〜"))}</option>`).join("");
     $("pref").innerHTML = prefOptions("13000");
+    // 車の区分。税額の表(data/params/2026.json の excise.car)にある区分を並べる
+    const car = D.params.excise.car;
+    $("car").innerHTML = `<option value="none">持っていない</option>`
+      + car.class_order.map((k) => `<option value="${k}">${esc(car.classes[k].label)}</option>`).join("");
   }
 
   // ---------- 住んだ場所の行 ----------
@@ -431,6 +446,14 @@
       options: { commonAlloc: $("commonAlloc").value, pensionRights: $("pensionRights").value === "yes",
         childrenShare: parseFloat($("childrenShare").value) || 0, roadScope: $("roadScope").value,
         history: $("history").value === "yes" },
+    };
+    // たばこ、酒、ガソリン、自動車。量は空欄を0、始めた年齢は空欄を20歳、やめた年齢は空欄を「現在も続けている」として扱う
+    const blank = (id) => ($(id).value.trim() === "" || !Number.isFinite(parseFloat($(id).value)) ? null : parseFloat($(id).value));
+    input.excise = {
+      cigarettesPerDay: num("cigarettesPerDay"), smokingFromAge: blank("smokingFromAge"), smokingToAge: blank("smokingToAge"),
+      drinks: { beer: num("drinkBeer"), chuhai: num("drinkChuhai"), sake: num("drinkSake"), wine: num("drinkWine"), shochu: num("drinkShochu") },
+      drinkingFromAge: blank("drinkingFromAge"),
+      gasolineLiters: num("gasolineLiters"), car: $("car").value, carFromAge: blank("carFromAge"),
     };
     placeList = readPlaces(D.year - input.birthYear);
     input.places = placeList.map((x) => ({ fromAge: x.fromAge, pref: x.pref, muni: x.muni, road: x.road }));
@@ -563,6 +586,8 @@
       `国と自治体の支出は${D.public.years.sna_fiscal_year}年度、学校の経費と都道府県別の差は${D.public.years.local_detail_fiscal_year}年度、`
       + `労働分配率は${D.labor.years[0]}〜${D.labor.years[D.labor.years.length - 1]}年度の合算、賃金は${D.wage.year}年、医療費は${D.medical.year}年度、税率と保険料率は${D.year}年の値。`
       + `公的部門の支出の機能別の構成比は${D.allocation.functions_year}年度、人口1人当たりの仕事の所得は${D.allocation.work_income_year}年度、年金額は${D.year}年度の値。`;
+    const gas = D.params.excise.gasoline;
+    $("gasolineHint").textContent = `ガソリンの給油量が分からない場合の目安: 家計調査(2025年、二人以上の世帯)の平均は、1世帯当たり年${gas.household_average_liters_per_year}リットル。ガソリンの税は、車を持ち始めた年齢から計上する(車を持っていない場合も同じ)。自動車重量税は、排気量の区分ごとに仮定した車両重量で計算する。`;
     update();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
