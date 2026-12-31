@@ -398,43 +398,55 @@
 
   const ALLOC_NAMES = { equal: "人口で均等に割る", mixed: "全員のための支出だけ所得に比例させる", income: "すべて仕事の所得に比例させる" };
 
-  // 要約: 公的部門の合計と勤め先について、渡した額と受け取った額を文で書く
+  // 要約: 公的部門の合計と勤め先について、渡した額、受け取った額、差を、数字を並べて見せる
   function summaryCard(res, peer) {
     const pub = res.publicBalance, pt = publicTotals(res), w = res.totals.work;
-    const b = (yen) => `<b>${man(Math.abs(yen))}</b>`;
-    // 差の向き。万円に丸めて0なら、同じと書く
-    const diff = (bal) => (tone(bal) === "zero" ? "渡した額と受け取った額の差は、万円の単位で0である"
-      : `差は${b(bal)}で、${tone(bal) === "pos" ? "渡した額" : "受け取った額"}のほうが多い`);
-    const lines = [];
-    lines.push(`<p class="lead">この計算では、あなたは生まれてから現在(${res.age}歳)までに、国、自治体、社会保険に合わせて${b(pt.paid.total)}を渡し、${b(pt.received.total)}を受け取った。${diff(pub.total)}。</p>`);
-    lines.push(`<p>直近1年(${D.year}年)は、${b(pt.paid.latest)}を渡し、${b(pt.received.latest)}を受け取った。${diff(pub.latest)}。</p>`);
-    if (res.common.total) lines.push(`<p>受け取った額のうち${b(res.common.total)}は、防衛、警察、道路など、${term("kyotsu", "個人に切り分けられない支出")}を配った分である。現金で受け取った額ではない。</p>`);
-    // 年金を受けている人と65歳以上の人には、受け取った額のうち、年金、医療の給付、介護の給付の額を書く
+    const side = (bal) => (tone(bal) === "zero" ? "渡した額と受け取った額が同じ" : tone(bal) === "pos" ? "渡した額のほうが多い" : "受け取った額のほうが多い");
+    const signed = (bal) => `<span class="${tone(bal)}">${man(bal, true)}</span>`;
+    const fact = (name, value) => `<div><dt>${name}</dt><dd>${value}</dd></div>`;
+    const facts = [];
+    if (res.common.total) facts.push(fact(`受け取った額のうち、${term("kyotsu", "個人に切り分けられない支出")}(防衛、警察、道路など。現金ではない)`, man(res.common.total)));
+    // 年金を受けている人と65歳以上の人には、受け取った額のうち、年金、医療の給付、介護の給付の額を出す
     const sr = res.books.social.received, got = (k) => (sr[k] ? sr[k].total : 0);
     if (got("年金") || peerRetired(res.age)) {
-      lines.push(`<p>受け取った額には、${got("年金") ? `年金${b(got("年金"))}(入力した受給額の、受け始めた年からの合計)、` : ""}医療の給付${b(got("医療の給付"))}、介護の給付${b(res.elderly.careBenefit.total)}が入っている。医療の給付と${term("kaigokyufu", "介護の給付")}は、同じ年齢の人の平均の額で、本人が実際に受けた額ではない。</p>`);
+      if (got("年金")) facts.push(fact("受け取った額のうち、年金(入力した受給額の合計)", man(got("年金"))));
+      facts.push(fact("受け取った額のうち、医療の給付(同じ年齢の平均)", man(got("医療の給付"))));
+      facts.push(fact(`受け取った額のうち、${term("kaigokyufu", "介護の給付")}(同じ年齢の平均)`, man(res.elderly.careBenefit.total)));
     }
-    if (peer && peerRetired(res.age)) {
-      lines.push(`<p>${term("aite", "比較の相手")}は、本人と同じ年に生まれ、${peerRetiredText()}である。この人は、累計の${diff(peer.publicBalance.total)}。</p>`);
-    } else if (peer) {
-      lines.push(`<p>${term("doitoshi", "同い年の平均的な会社員")}は、累計の${diff(peer.publicBalance.total)}。</p>`);
+    if (peer) {
+      const who = peerRetired(res.age) ? `${term("aite", "比較の相手")}(${peerRetiredText()})` : term("doitoshi", "同い年の平均的な会社員");
+      facts.push(fact(`${who}の差(累計。${side(peer.publicBalance.total)})`, signed(peer.publicBalance.total)));
     }
+    let work;
     if (!res.everWorked) {
-      lines.push(`<p>働いた期間がないので、勤め先には何も計上していない。</p>`);
+      work = `<p class="caption">働いた期間がないので、勤め先には何も計上していない。</p>`;
     } else if (res.kind === "self") {
-      lines.push(`<p>事業では、累計で${b(w.paid.total)}の${term("fukakachi", "付加価値")}を生んだ計算になる(直近1年は${man(w.paid.latest)})。事業と本人が同じなので、勤め先との収支は出していない。</p>`);
+      work = `<dl>${fact(`事業が生んだ${term("fukakachi", "付加価値")}(累計)`, man(w.paid.total))}${fact("同(直近1年)", man(w.paid.latest))}</dl>
+        <p class="caption">事業と本人が同じなので、勤め先との収支は出していない。</p>`;
     } else if (res.kind === "public") {
-      lines.push(`<p>勤め先(公務員)については、${term("jinkenhi", "人件費")}(給与と会社負担の社会保険料)の累計が${b(w.received.total)}で、${term("kiyo", "寄与")}はそれと同額としている。統計の約束による扱いで、収支は0になる。</p>`);
+      work = `<dl>${fact(`${term("jinkenhi", "人件費")}(給与と会社負担の社会保険料。累計)`, man(w.received.total))}${fact(`${term("kiyo", "寄与")}(累計)`, man(w.paid.total))}</dl>
+        <p class="caption">公務員は、統計の約束により、寄与を人件費と同額としている。収支は0になる。</p>`;
     } else {
-      lines.push(`<p>勤め先には、${term("jinkenhi", "人件費")}(給与と会社負担の社会保険料)の累計${b(w.received.total)}に対して、${b(w.paid.total)}の${term("fukakachi", "付加価値")}を生んだ計算になる。`
-        + (tone(w.balance.total) === "neg" ? `付加価値は、人件費より${b(w.balance.total)}少ない。` : `差の${b(w.balance.total)}は、付加価値のうち会社に残った分である。`)
-        + `業種と規模の平均の${term("bunpairitsu", "労働分配率")}から出した額で、本人の働きぶりは反映していない。</p>`);
+      work = `<dl>${fact(`${term("jinkenhi", "人件費")}(給与と会社負担の社会保険料。累計)`, man(w.received.total))}
+        ${fact(`生んだ${term("fukakachi", "付加価値")}(累計)`, man(w.paid.total))}
+        ${fact(tone(w.balance.total) === "neg" ? "付加価値が人件費より少ない額" : "付加価値のうち会社に残った分", man(Math.abs(w.balance.total)))}</dl>
+        <p class="caption">付加価値は、業種と規模の平均の${term("bunpairitsu", "労働分配率")}から出した額で、本人の働きぶりは反映していない。</p>`;
     }
     const rights = res.options.pensionRights ? (res.rightsSkipped ? "入れない(年金を受給中のため)" : "受け取りに入れる") : "受け取りに入れない";
     return `<article class="card total summary" id="sec-summary">
       <h3>要約</h3>
-      ${lines.join("")}
-      <p class="caption">下の表では、${term("shushi", "収支")}を「渡した額 − 受け取った額」で書く。+は渡した額のほうが多く、−は受け取った額のほうが多い。国、自治体、社会保険を合わせた${term("koteki", "公的部門")}の合計の収支は、累計 <span class="${tone(pub.total)}">${man(pub.total, true)}</span>、直近1年 <span class="${tone(pub.latest)}">${man(pub.latest, true)}</span>。</p>
+      <p class="caption">${term("koteki", "公的部門")}(国、自治体、社会保険の合計)との${term("shushi", "収支")}。生まれてから現在(${res.age}歳)まで。</p>
+      <p class="big ${tone(pub.total)}">${man(pub.total, true)}</p>
+      <p class="sub">${tone(pub.total) === "zero" ? side(pub.total) : `${side(pub.total)}(差は${man(Math.abs(pub.total))})`}</p>
+      <div class="scroll"><table class="sumtable"><thead><tr><th scope="col"></th><th scope="col">累計</th><th scope="col">直近1年(${D.year}年)</th></tr></thead><tbody>
+        <tr><th scope="row">渡した額</th><td>${man(pt.paid.total)}</td><td>${man(pt.paid.latest)}</td></tr>
+        <tr><th scope="row">受け取った額</th><td>${man(pt.received.total)}</td><td>${man(pt.received.latest)}</td></tr>
+        <tr><th scope="row">差(渡した額 − 受け取った額)</th><td>${signed(pub.total)}</td><td>${signed(pub.latest)}</td></tr>
+      </tbody></table></div>
+      ${facts.length ? `<dl>${facts.join("")}</dl>` : ""}
+      <h4>勤め先</h4>
+      ${work}
+      <p class="caption">差は「渡した額 − 受け取った額」で書く。+は渡した額のほうが多く、−は受け取った額のほうが多い。</p>
       <p class="caption">この数字は、個人に切り分けられない支出の配り方を「${ALLOC_NAMES[res.options.commonAlloc]}」、年金の受給権を「${rights}」とした場合のもの。ほかの場合の数字は、<a href="#sec-scenario">仮定を変えた場合</a>の表にある。使った前提は、<a href="#sec-notes">計算の前提</a>にある。</p>
     </article>`;
   }
