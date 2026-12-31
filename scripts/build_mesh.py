@@ -48,7 +48,7 @@ def main():
         if not raw or not zipfile.is_zipfile(io.BytesIO(raw)):
             continue
         z = zipfile.ZipFile(io.BytesIO(raw))
-        lines = z.read(z.namelist()[0]).decode("cp932").splitlines()
+        lines = z.read(z.namelist()[0]).decode("cp932", errors="replace").splitlines()  # 見出しの行に変換できない文字がある表がある。数値の列だけを使う
         header = lines[0].split(",")
         if header[0] != "KEY_CODE" or header[4] != "T001141001":
             raise RuntimeError(f"{code}: 列の並びが想定と違う {header[:6]}")
