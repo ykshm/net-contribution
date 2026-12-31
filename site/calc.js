@@ -155,7 +155,7 @@
     const startAge = input.startAge != null ? input.startAge : edu.start;
     const works = input.work !== "none";
     // 選べる仮定(docs/method.md の13章)。指定がなければ最初の版と同じ計算をする。
-    const opt = Object.assign({ commonAlloc: "equal", pensionRights: false, childrenShare: 0 }, input.options);
+    const opt = Object.assign({ commonAlloc: "equal", pensionRights: false, childrenShare: 0, roadScope: "municipal" }, input.options);
     const W = D.allocation.work_income_per_capita, PB = P.pension_benefit;
     const allShare = D.allocation.common_all_share; // 個人に切り分けられない支出のうち、全員のための支出の割合
     const commonEqual = { total: 0, latest: 0 }, commonScaled = { total: 0, latest: 0 };
@@ -240,6 +240,23 @@
           step("local", "received", "平均の道路の費用(差し引き)",
             `${pref && pref.muni ? pref.muni.name : "全国の市区町村"}の1人当たり道路橋りょう費${yen(roadAverage)}`
             + (opt.commonAlloc === "income" ? ` × (${incomeText})` : "") + "。個人に切り分けられない支出に入っている分", -included);
+        }
+        if (opt.roadScope === "all") {
+          // 国道と都道府県道も同じ規則で割り当てる。国道は国、都道府県道は自治体の受け取りに入れる。
+          const f = opt.commonAlloc === "income" ? ratio : 1, RD = D.place;
+          const ownP = (road.prefectural || 0) * RD.pref_unit, ownN = (road.national || 0) * RD.national_unit;
+          add("local", "received", "住所から割り出した都道府県道の費用", ownP, a);
+          add("local", "received", "平均の都道府県道の費用(差し引き)", -RD.pref_avg * f, a);
+          add("national", "received", "住所から割り出した国道の費用", ownN, a);
+          add("national", "received", "平均の国道の費用(差し引き)", -RD.national_avg * f, a);
+          if (now) {
+            step("local", "received", "住所から割り出した都道府県道の費用",
+              `本人に割り当たる都道府県道${(road.prefectural || 0).toFixed(1)}m × 1m当たりの事業費${yen(RD.pref_unit)}`, ownP);
+            step("local", "received", "平均の都道府県道の費用(差し引き)", `都道府県道の事業費 ÷ 人口 = ${yen(RD.pref_avg)}`, -RD.pref_avg * f);
+            step("national", "received", "住所から割り出した国道の費用",
+              `本人に割り当たる国道${(road.national || 0).toFixed(1)}m × 1m当たりの事業費${yen(RD.national_unit)}`, ownN);
+            step("national", "received", "平均の国道の費用(差し引き)", `国道の事業費 ÷ 人口 = ${yen(RD.national_avg)}`, -RD.national_avg * f);
+          }
         }
       }
       add("national", "received", "個人に切り分けられない支出", D.public.central_common_per_capita * factor, a);
@@ -509,7 +526,9 @@
       prefGrownName: prefGrown ? prefGrown.name : null, grownUntil: GROWN_UNTIL,
       muni: pref && pref.muni ? pref.muni : null, placeIndex: pref ? pref.index : 1,
       road: road ? { metersPerPerson: road.metersPerPerson, own: roadOwn, average: roadAverage,
-        pipe: road.metersPerPerson * D.place.pipe_unit } : null,
+        pipe: road.metersPerPerson * D.place.pipe_unit, all: opt.roadScope === "all",
+        prefectural: road.prefectural || 0, national: road.national || 0,
+        ownPrefectural: (road.prefectural || 0) * D.place.pref_unit, ownNational: (road.national || 0) * D.place.national_unit } : null,
       localCommon, books, totals, publicBalance: pub, byAge, steps,
       everWorked: startAge <= lastWorkAge,
       children: kids.length ? { years: kids, items: childItems, privateCost: childCost, share: opt.childrenShare } : null,

@@ -9,6 +9,18 @@
   "population": 125927902,
   "definition": "市町村道の事業費の合計(維持、修繕、改良、橋の整備などを含む。国と都道府県の負担分も含む) ÷ 市町村道の実延長"
  },
+ "road_national": {
+  "spending_yen": 2409607042000,
+  "length_m": 56193389,
+  "unit_yen_per_m_year": 42880.6,
+  "average_yen_per_person": 19135
+ },
+ "road_prefectural": {
+  "spending_yen": 1839054993000,
+  "length_m": 129836427,
+  "unit_yen_per_m_year": 14164.4,
+  "average_yen_per_person": 14604
+ },
  "water_pipe": {
   "renewal_yen_per_m": 43000,
   "service_life_years": 40,

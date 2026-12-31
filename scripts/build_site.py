@@ -53,6 +53,8 @@ def main():
         "place": {
             "road_unit": place["road"]["unit_yen_per_m_year"], "road_year": place["road"]["spending_fiscal_year"],
             "road_national_m_per_person": place["road"]["national_m_per_person"],
+            "national_unit": place["road_national"]["unit_yen_per_m_year"], "national_avg": place["road_national"]["average_yen_per_person"],
+            "pref_unit": place["road_prefectural"]["unit_yen_per_m_year"], "pref_avg": place["road_prefectural"]["average_yen_per_person"],
             "pipe_unit": place["water_pipe"]["unit_yen_per_m_year"], "pipe_cost": place["water_pipe"]["renewal_yen_per_m"],
             "pipe_years": place["water_pipe"]["service_life_years"],
             "radius_m": place["rule"]["radius_m"], "step_m": place["rule"]["step_m"],

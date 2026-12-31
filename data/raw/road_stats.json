@@ -1,4 +1,14 @@
 {
+ "other_roads": {
+  "national": {
+   "spending_thousand_yen": 2409607042,
+   "length_m": 56193389
+  },
+  "prefectural": {
+   "spending_thousand_yen": 1839054993,
+   "length_m": 129836427
+  }
+ },
  "source": {
   "provider": "国土交通省",
   "statistic": "道路統計年報2025",

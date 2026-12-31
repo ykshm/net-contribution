@@ -226,10 +226,14 @@
         <div><dt>1人当たり</dt><dd>${r.metersPerPerson.toFixed(1)}m(全国平均 ${P.road_national_m_per_person}m)</dd></div>
         <div><dt>道路の費用(年)</dt><dd>${yenText(r.own)}</dd></div>
         <div><dt>同、市区町村の平均</dt><dd>${yenText(r.average)}</dd></div>
+        ${r.all ? `<div><dt>都道府県道(1人当たり ${r.prefectural.toFixed(1)}m)の費用(年)</dt><dd>${yenText(r.ownPrefectural)}</dd></div>
+        <div><dt>同、全国平均</dt><dd>${yenText(P.pref_avg)}</dd></div>
+        <div><dt>国道(1人当たり ${r.national.toFixed(1)}m)の費用(年)</dt><dd>${yenText(r.ownNational)}</dd></div>
+        <div><dt>同、全国平均</dt><dd>${yenText(P.national_avg)}</dd></div>` : ""}
         <div><dt>水道管の費用(年、収支には入れない)</dt><dd>${yenText(r.pipe)}</dd></div>
       </dl>
       <p class="note">規則: 住所から半径${P.radius_m / 1000}kmの道路を${P.step_m}mごとに区切り、各区間を、最も近い「人が住んでいる約500m四方の区画」に割り当てた。本人の区画に割り当たった市区町村道の長さを、区画の人口で割った。通過する車や、区画の外から来る人の利用は考えていない。</p>
-      <p class="note">道路の費用 = 1人当たりの長さ × 市町村道の事業費の全国平均(1m当たり年${yenText(P.road_unit)}、${P.road_year}年度)。自治体の受け取りでは、平均の道路の費用と入れ替えた。国道と都道府県道は入れ替えていない${others ? `(この区画に割り当たった長さ: ${others})` : ""}。</p>
+      <p class="note">道路の費用 = 1人当たりの長さ × 市町村道の事業費の全国平均(1m当たり年${yenText(P.road_unit)}、${P.road_year}年度)。自治体の受け取りでは、平均の道路の費用と入れ替えた。${r.all ? `国道(1m当たり年${yenText(P.national_unit)})と都道府県道(同${yenText(P.pref_unit)})も、同じ規則で割り当てて入れ替えた。高速道路は入れていない。` : `国道と都道府県道は入れ替えていない${others ? `(この区画に割り当たった長さ: ${others})` : ""}。`}</p>
       <p class="note">水道管の費用 = 道路と同じ長さの水道管があるとみなし、1m当たり年${yenText(P.pipe_unit)}(更新の工事費${yenText(P.pipe_cost)} ÷ ${P.pipe_years}年)をかけた。水道は料金と公費の両方で賄われているので、公的部門の収支には入れていない。</p>
     </article>`;
   }
@@ -349,7 +353,7 @@
       financialIncome: yen("financialIncome"), propertyTax: yen("propertyTax"),
       children: $("children").value.split(/[^0-9]+/).filter(Boolean).map(Number),
       options: { commonAlloc: $("commonAlloc").value, pensionRights: $("pensionRights").value === "yes",
-        childrenShare: parseFloat($("childrenShare").value) || 0 },
+        childrenShare: parseFloat($("childrenShare").value) || 0, roadScope: $("roadScope").value },
     };
     if (work === "employee" || work === "public") input.income = yen("income");
     if (work === "employee") { input.industry = $("industry").value; input.size = $("size").value; }
@@ -359,7 +363,8 @@
       input.lastIncome = yen("lastIncome");
       input.premiums = yen("premiums");
     }
-    if (place) input.road = { metersPerPerson: place.metersPerPerson };
+    if (place) input.road = { metersPerPerson: place.metersPerPerson,
+      prefectural: (place.assigned["都道府県道"] || 0) / place.population, national: (place.assigned["国道"] || 0) / place.population };
     if (num("pensionAnnual") > 0) input.pension = { annual: yen("pensionAnnual"), startAge: num("pensionStart") || 65 };
     if (num("welfareAnnual") > 0) input.welfare = { annual: yen("welfareAnnual"), startAge: num("welfareStart") || 0 };
     return input;

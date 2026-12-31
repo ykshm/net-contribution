@@ -278,6 +278,19 @@ def check_options():
     close("子ども: 子どもへの支出は、その子を1人で計算した受け取りと同じ",
           sum(alone["totals"][k]["received"]["total"] for k in ("national", "local", "social")),
           sum(v["total"] for k, v in run(dict(base, children=[2010]))["children"]["items"].items() if k not in ("児童手当", "出産育児一時金")))
+    # 国道と都道府県道も割り当てる場合
+    o = rs["other_roads"]
+    unit_n = o["national"]["spending_thousand_yen"] * 1000 / o["national"]["length_m"]
+    unit_p = o["prefectural"]["spending_thousand_yen"] * 1000 / o["prefectural"]["length_m"]
+    wide = run(dict(base, pref="36000", muni="36208", road=dict(metersPerPerson=673.0, prefectural=80.7, national=203.4),
+                    options=dict(roadScope="all")))
+    close("道路: 国道の本人の費用(直近1年)", latest(wide, "national", "received", "住所から割り出した国道の費用"), 203.4 * unit_n, tol=100)
+    close("道路: 都道府県道の本人の費用(直近1年)", latest(wide, "local", "received", "住所から割り出した都道府県道の費用"), 80.7 * unit_p, tol=100)
+    close("道路: 国道の平均の差し引き(直近1年)", latest(wide, "national", "received", "平均の国道の費用(差し引き)"),
+          -o["national"]["spending_thousand_yen"] * 1000 / popsum, tol=1)
+    close("道路: 範囲を広げない場合は変わらない",
+          run(dict(base, pref="36000", muni="36208", road=dict(metersPerPerson=673.0, prefectural=80.7, national=203.4)))["publicBalance"]["total"],
+          remote["publicBalance"]["total"])
     # すでに年金を受けている人には受給権を計上しない
     res = run(dict(birthYear=1950, education="高校", school=base["school"], university="private", work="none", stopAge=65,
                    lastIncome=5000000, pension=dict(annual=1800000, startAge=65), pref="13000", filed=True,

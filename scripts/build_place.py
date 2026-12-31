@@ -39,7 +39,29 @@ def main():
     rows2 = sheet("d_genkyou02.xlsx")
     road_row = next(r for r in rows2 if r[0] is not None and str(r[0]).strip() == "市町村道")
     length_m = road_row[9]
+    # 表88〜90: 一般国道、主要地方道、一般都道府県道の事業費(千円)。表2: それぞれの実延長(m)
+    def total_spending(name):
+        row = next(r for r in sheet(name) if r[0] is not None and str(r[0]).replace("\u3000", "").replace(" ", "") == "合計")
+        c = [x for x in row if isinstance(x, (int, float))]
+        if abs(sum(c[:4]) - c[4]) > 1:
+            raise RuntimeError(f"{name}: 負担区分の和が計と一致しない")
+        return c[4]
+    def lengths(label):
+        return [r[9] for r in rows2 if r[0] is not None and str(r[0]).replace("\u3000", "").replace(" ", "") == label
+                and isinstance(r[9], (int, float))]
+    # 同じ見出しの行が複数ある。一般国道は、指定区間と指定区間外を合わせた最大の行が計。
+    # 「都道府県道」の見出しは、一般都道府県道、都道府県道の計、国道と都道府県道の計の3行にある。
+    # 都道府県道の計は、一般国道の計を足すと「国道と都道府県道の計」になる行。
+    national_length = max(lengths("一般国道"))
+    pref_candidates = lengths("都道府県道")
+    pref_length = next(c for c in pref_candidates if any(abs(c + national_length - d) < 1 for d in pref_candidates))
+    other = {
+        "national": {"spending_thousand_yen": total_spending("jigyouhi88.xlsx"), "length_m": national_length},
+        "prefectural": {"spending_thousand_yen": total_spending("jigyouhi89.xlsx") + total_spending("jigyouhi90.xlsx"),
+                        "length_m": pref_length},
+    }
     raw = {
+        "other_roads": other,
         "source": {"provider": "国土交通省", "statistic": f"道路統計年報{EDITION}",
                    "tables": {"表91 市町村道の事業費": BASE + "jigyouhi91.xlsx", "表2 道路現況総括": BASE + "d_genkyou02.xlsx"},
                    "fetched": datetime.date.today().isoformat()},
@@ -60,6 +82,10 @@ def main():
             "national_m_per_person": round(length_m / population, 2), "population": population,
             "definition": "市町村道の事業費の合計(維持、修繕、改良、橋の整備などを含む。国と都道府県の負担分も含む) ÷ 市町村道の実延長",
         },
+        **{f"road_{k}": {"spending_yen": v["spending_thousand_yen"] * 1000, "length_m": v["length_m"],
+                         "unit_yen_per_m_year": round(v["spending_thousand_yen"] * 1000 / v["length_m"], 1),
+                         "average_yen_per_person": round(v["spending_thousand_yen"] * 1000 / population)}
+           for k, v in other.items()},
         "water_pipe": {
             "renewal_yen_per_m": pipe_cost, "service_life_years": pipe_years,
             "unit_yen_per_m_year": round(pipe_cost / pipe_years, 1),
