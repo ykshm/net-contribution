@@ -275,8 +275,8 @@ form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none
     <summary><span class="s-title">これからの年(見込み)</span><span class="s-desc">現在の年齢の次の年から105歳の年までの見込みと、生涯の収支に使う。現在までの数字は変わらない。</span></summary>
     <fieldset>
       <label>性別(生存の割合に使う)<select id="sex"><option value="">指定しない(男と女の平均)</option><option value="male">男</option><option value="female">女</option></select><span class="hint">これからの各年の額に、現在の年齢の人がその年齢に生きている割合(<a class="term" href="#t-seizon">生存の割合</a>)をかける。その割合を、どの性別の表から取るかを選ぶ。</span></label>
-      <label>仕事をやめる年齢<input id="retireAge" type="number" inputmode="numeric" min="0" max="105" value="65"><span class="hint">働いている場合は、この年齢の前の年まで、今の働き方を続けるとして計算する。空欄なら65歳とする。</span></label>
-      <label>年金を受け取り始める年齢(60〜75歳)<input id="pensionAge" type="number" inputmode="numeric" min="60" max="75" value="65"><span class="hint">65歳より前にすると、年金は1か月につき0.4%減る。後にすると、1か月につき0.7%増える。年金の受給額を入力した場合は、入力した額と年齢を使う。空欄なら65歳とする。</span></label>
+      <label>仕事をやめる年齢<input id="retireAge" type="number" inputmode="numeric" min="0" max="105" value="65"><span class="hint">働いている場合は、この年齢の前の年まで、今の働き方を続けるとして計算する。空欄なら65歳とする。「働いていない」を選んだ場合は、この欄を使わない。</span></label>
+      <label>年金を受け取り始める年齢(60〜75歳)<input id="pensionAge" type="number" inputmode="numeric" min="60" max="75" value="65"><span class="hint">65歳より前にすると、年金は1か月につき0.4%減る。後にすると、1か月につき0.7%増える。60より小さい値は60歳、75より大きい値は75歳として計算する。年金の受給額を入力した場合は、入力した額と年齢を使う。空欄なら65歳とする。</span></label>
       <p class="hint wide" id="lifeHint" role="status"></p>
     </fieldset>
   </details>
@@ -366,13 +366,23 @@ tfoot th{text-align:left}
 .summary dl{margin:12px 0}
 /* 要約の表の下: これからの見込みと、生涯の差 */
 .summary .sumtable.three{width:100%;table-layout:auto}
-.summary .sumtable.three caption{caption-side:top;text-align:right;font-size:.8rem;color:var(--muted,#666);padding-bottom:2px}
+.summary .sumtable.three caption{caption-side:top;text-align:left;font-size:.8rem;line-height:1.5;color:var(--muted,#666);padding-bottom:2px}
 .summary .sumtable.three th[scope=row]{font-weight:400;font-size:.86rem;line-height:1.45}
 .summary .sumtable.three th,.summary .sumtable.three td{padding-left:4px;padding-right:4px}
 .summary .sumtable.three td{font-size:1rem;text-align:right}
 .summary .sumtable.three tr.diff td{font-size:1.1rem;font-weight:700}
 .lifetable td{font-weight:600}
 .lifetable tfoot th,.lifetable thead th{white-space:normal}
+/* 列が3つ以上ある表: 数字に「万円」を付けず、表の上に単位を書く。項目の名前は小さめにして、数字の列の幅を残す */
+table caption{caption-side:top;text-align:left;font-size:.8rem;line-height:1.5;color:var(--muted);padding-bottom:2px}
+.lifetable th[scope=row]{font-size:.86rem;line-height:1.45}
+.lifetable th,.lifetable td{padding-left:4px;padding-right:4px}
+.lifetable thead th:not(:first-child){white-space:nowrap}
+.lifetable tr.diff td{font-weight:700}
+/* 表の中の、行のまとまりの見出し */
+tr.group th{font-size:.82rem;font-weight:600;color:var(--muted);padding-top:14px;white-space:normal}
+.grouped tr.group th{color:var(--ink);font-size:.88rem}
+.grouped tbody th[scope=row]{padding-left:1em}
 /* 項目の名前の下に、長い値を置く一覧(これからの年の見込みの仮定) */
 dl.stack div{display:grid;gap:0}
 dl.stack dd{white-space:normal}
@@ -529,6 +539,10 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
     <div id="t-jukyuken"><dt>年金の受給権</dt><dd>保険料を納めたことで、将来受け取ることになる年金。受け取りに入れる設定にすると、保険料を納めた年ごとに、その年に増えた年金額(年額)に、受け取る年数をかけた額を計上する。(<a href="method.html#sec-7-3">7.3</a>)</dd></div>
     <div id="t-shogai"><dt>生涯の収支</dt><dd>現在までの収支に、これからの年の見込みを足した額。これからの年は、現在の年齢の次の年から105歳の年までを、現在の制度と現在の物価で計算する。各年の額には、生存の割合をかける。(<a href="method.html#sec-3-9">3.9</a>)</dd></div>
     <div id="t-seizon"><dt>生存の割合</dt><dd>現在の年齢の人が、ある年齢に生きている割合。簡易生命表(厚生労働省)の生存数から、「その年齢の生存数 ÷ 現在の年齢の生存数」で出す。性別を指定しない場合は、男と女の生存数の平均を使う。(<a href="method.html#sec-3-9">3.9</a>)</dd></div>
+    <div id="t-yomei"><dt>平均余命</dt><dd>その年齢の人が、平均してあと何年生きるかを表す値。簡易生命表(厚生労働省)の値で、性別を指定しない場合は、男と女の平均余命の平均である。表示するだけで、計算には使わない。(<a href="method.html#sec-3-9">3.9</a>)</dd></div>
+    <div id="t-hoshuhirei"><dt>報酬比例の分と、基礎年金の分</dt><dd>これからの年に受け取る年金の年額を、2つに分けたもの。報酬比例の分は、厚生年金の対象になる額(月給と賞与)の合計 × 5.481/1000 で、老齢厚生年金に当たる。基礎年金の分は、満額 × 保険料を納めた月数 ÷ 480 で、老齢基礎年金に当たる。(<a href="method.html#sec-3-9">3.9</a>、<a href="method.html#sec-7-3">7.3</a>)</dd></div>
+    <div id="t-kuriage"><dt>繰上げ、繰下げ</dt><dd>年金を65歳より前に受け取り始めること(繰上げ)と、後に受け取り始めること(繰下げ)。繰上げでは、年金が1か月につき0.4%減る。繰下げでは、1か月につき0.7%増える。率は、受け取り始めた後も変わらない。(<a href="method.html#sec-3-9">3.9</a>)</dd></div>
+    <div id="t-zaishoku"><dt>在職老齢年金(支給停止)</dt><dd>厚生年金に入って働きながら老齢厚生年金を受ける人の年金を、賃金と年金の合計に応じて減らす規則。減らす額を、支給停止の額と呼ぶ。基礎年金の分は減らさない。(<a href="method.html#sec-3-9">3.9</a>)</dd></div>
     <div id="t-daisango"><dt>第3号被保険者</dt><dd>会社員か公務員に扶養されている、20〜59歳の配偶者。自分では保険料を払わずに、基礎年金の加入期間になる。(<a href="method.html#sec-3-10">3.10</a>)</dd></div>
     <div id="t-haigushakojo"><dt>配偶者控除</dt><dd>配偶者を扶養している人の、所得税と住民税の計算で、所得から引く額。本人の所得が900万円以下の場合は、所得税で38万円、住民税で33万円(配偶者が70歳以上の場合は48万円、38万円)。本人の所得が900万円を超えると減り、1,000万円を超えると0になる。(<a href="method.html#sec-3-10">3.10</a>)</dd></div>
     <div id="t-doitoshi"><dt>同い年の平均的な会社員</dt><dd>本人が64歳までの場合に、比較のために計算する相手。本人と同じ生まれ年、同じ最終学歴で、年収が賃金統計の各年齢の平均額、業種と規模が全産業・全規模の平均、住んでいる場所が全国平均の会社員。働いていない人を含む、同い年全体の平均ではない。(<a href="method.html#sec-12">12章</a>)</dd></div>
@@ -538,6 +552,8 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
     <div id="t-kaigohoken"><dt>介護保険料(65歳以上)</dt><dd>65歳以上の人が払う、介護保険の保険料。40〜64歳の人の介護保険の保険料は、健康保険や国民健康保険の保険料と一緒に払うので、別の行(介護保険、国民健康保険の介護分)に出る。(<a href="method.html#sec-7-1">7.1</a>)</dd></div>
     <div id="t-kouki"><dt>後期高齢者医療の保険料</dt><dd>75歳以上の人が入る医療保険(後期高齢者医療制度)の保険料。75歳の年から、勤め先の健康保険と国民健康保険の保険料の代わりに計上する。(<a href="method.html#sec-7-1">7.1</a>)</dd></div>
     <div id="t-kaigokyufu"><dt>介護の給付</dt><dd>介護保険が、介護のサービスの費用として支払った額。この計算では、年齢階級ごとの支払いの合計を、その年齢の人口で割った1人当たりの額を、40歳からの各年に計上する。介護を受けていない人にも、同じ額を計上する。(<a href="method.html#sec-7-2">7.2</a>)</dd></div>
+    <div id="t-kintowari"><dt>均等割</dt><dd>税や保険料のうち、所得によらず、1人当たりにかかる定額の分。住民税、国民健康保険、後期高齢者医療の保険料にある。(<a href="method.html#sec-6-2">6.2</a>、<a href="method.html#sec-7-1">7.1</a>)</dd></div>
+    <div id="t-koteikakaku"><dt>公定価格</dt><dd>国が決めた、保育にかかる費用の額。子どもが保育所に通った年の公費を、この額の基本分で計算する。(<a href="method.html#sec-9-4">9.4</a>)</dd></div>
     <div id="t-zaigen"><dt>財源</dt><dd>公的部門の支出を賄った収入。この計算では、個人が払う税と保険料、会社が払う税、資産にかかる税とその他の税、税と保険料以外の収入、借入の5つに分ける。借入は、支出の合計から収入の合計を引いた額で、将来の税や保険料で返す分である。(<a href="method.html#sec-11-5">11.5</a>)</dd></div>
     <div id="t-kouseihi"><dt>構成比</dt><dd>全体に占める各部分の割合。「渡した額の行き先」では、公的部門全体の支出に占める、各分野の支出の割合を使う。(<a href="method.html#sec-11-1">11.1</a>)</dd></div>
     <div id="t-meimoku"><dt>名目の年収と、現在の物価に直した額</dt><dd>名目の年収は、その年の賃金の水準での年収。「その年の制度で計算する」を選ぶと、名目の年収にその年の税率と保険料率を当て、出た額を消費者物価指数の比で現在の物価に直す。(<a href="method.html#sec-8-1">8.1</a>)</dd></div>

@@ -1239,7 +1239,9 @@
         };
         if (working) Object.assign(fin, { work: input.work, income: fb, valueAdded: fb, industry: input.industry, size: input.size });
         else if (works) Object.assign(fin, { work: "none", stopAge: Math.min(a, Math.max(retireAge, age + 1)), lastIncome: 0 });
-        else Object.assign(fin, { work: "none", stopAge: input.stopAge, lastIncome: input.lastIncome, premiums: input.premiums });
+        // 働いていない人は、これからも働かない。働くのをやめた年齢が現在の年齢より後の入力は、現在の年齢の次の年にやめたとして渡す
+        // (そのまま渡すと、やめた年齢の前の年まで、これからの年にも年収が出る)。
+        else Object.assign(fin, { work: "none", stopAge: input.stopAge != null ? Math.min(input.stopAge, age + 1) : input.stopAge, lastIncome: input.lastIncome, premiums: input.premiums });
         const sub = compute(fin, { noLifetime: true, latestOnly: true, spousePension: spouse && a >= spouseStart ? SB : 0 });
         const r = sub.byAge[a];
         const row = { age: a, year: D.year + shift, survival, base: r.base, pension: pension && a >= pension.startAge ? pension.annual : 0,
@@ -1296,7 +1298,8 @@
       lifetime = {
         sex, table: LT.table, tableYear: LT.year, lastAge, fromAge: age + 1, years: rows.length,
         expectedYears: LT.ex[sex][age] != null ? LT.ex[sex][age] : null,   // 現在の年齢の平均余命
-        retireAge, lastWorkAge: works && rows.some((x) => x.age < retireAge) ? retireAge - 1 : null, // これからの年に働く最後の年齢
+        // lastWorkAge: これからの年に働く最後の年齢(年収がある最後の年。なければ null)。startWorkAge: 働き始める年齢
+        retireAge, lastWorkAge: rows.reduce((last, x) => (x.base > 0 && works && x.age < retireAge ? x.age : last), null), startWorkAge: startAge,
         pensionAge: startEff,
         // 年金。source は "input"(入力した受給額)か "formula"(式)。annual は、保険料を納め終えた後の年額(支給停止を引く前)。
         // first は、受け取り始めた年の額(その年までに納めた分。在職老齢年金による支給停止 stopped を引いた額が annual)。

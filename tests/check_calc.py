@@ -29,6 +29,8 @@ check_lifetime では、これからの年の見込みと生涯の収支(3.9)を
 build_lifetime.py と site/lifetime.js を通さずに読む。これからの各年の額は、会社員の年と、年金を受けて働いていない年を、Python で別に計算する。
 check_spouse では、扶養していた配偶者(3.10)を確かめる。配偶者控除の額は、出典の額(docs/method.md の 3.10 の表)を検算の中に書き、
 data/params/2026.json の表と突き合わせてから、所得税と住民税を別に計算する。
+check_invariants では、乱数の種を固定して作った400件の入力で、結果のどの値も有限で、合計の関係(収支、年齢ごとの和、財源の和、
+生涯 = 現在まで + これから)が成り立つことと、境界の入力、単調性、画面の欄の並びを確かめる。
 """
 import json
 import math
@@ -2302,7 +2304,7 @@ def check_funding():
       for (const f of ["data", "muni", "school", "history", "receipts_history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
       const A = globalThis.NCApp, NC = globalThis.NC;
       const input = JSON.parse(process.argv[2]), res = NC.compute(input), html = A.render(res, A.peerOf(input, res), input, []);
-      const card = html.slice(html.indexOf('id="sec-funding"'), html.indexOf('id="sec-common"'));
+      const card = html.slice(html.indexOf('id="sec-funding"'), html.indexOf('id="sec-dest"'));
       const Y = A.fundingByYear(), svg = A.figureFunding(340);
       console.log(JSON.stringify({ bad: /NaN|undefined|Infinity/.test(html), card: html.includes('id="sec-funding"'), toc: html.includes('href="#sec-funding"'),
         summary: ["受け取った額のうち、借入で賄われた分", "同、会社が払った税、資産にかかる税、税と保険料以外の収入で賄われた分"].map((t) => html.includes(t)),
@@ -3150,6 +3152,155 @@ def check_spouse():
                out, dict(bad=False, card=True, toc=True, note=True, saved=True, period=True, months=True, item=True, plain=[False, False]))
 
 
+# ---------- 多くの入力での、不変の関係と境界の点検 ----------
+def check_invariants():
+    """乱数の種を固定して作った入力で、結果のどの値も有限で、合計の関係が成り立つことを確かめる(docs/method.md の17章)。"""
+    print("例18: 多くの入力での不変の関係、境界、単調性")
+    script = r"""
+      for (const f of ["data", "muni", "school", "history", "receipts_history", "lifetime", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      const NC = globalThis.NC, D = globalThis.NC_DATA, A = globalThis.NCApp;
+      // 乱数(種を固定)
+      let seed = 20270101;
+      const R = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      const pick = (xs) => xs[Math.floor(R() * xs.length)], chance = (p) => R() < p;
+      const AGES = [0, 17, 18, 19, 30, 41, 59, 60, 64, 65, 69, 70, 74, 75, 90, 104, 105, 106, 126];
+      const INC = [0, 1, 1030000, 3000000, 6000000, 9500000, 20000000, 1e16];
+      const PREFS = Object.keys(D.public.pref), EDU = Object.keys(NC.EDUCATION);
+      function makeInput() {
+        const age = pick(AGES), work = pick(["employee", "employee", "public", "self", "none"]);
+        const x = { birthYear: D.year - age, education: pick(EDU), school: { elementary: pick(["public", "private"]), junior_high: "public", high: pick(["public", "private"]) },
+          university: pick(["national", "private", "public"]), work, filed: chance(0.85), children: [], places: [{ fromAge: 0, pref: pick(PREFS), muni: null }],
+          options: { commonAlloc: pick(["equal", "income", "mixed"]), pensionRights: chance(0.5), childrenShare: pick([0, 0.5, 1]), roadScope: pick(["municipal", "all"]), history: chance(0.5), spouseShare: pick([0, 0.5, 1]) } };
+        if (chance(0.3)) x.places.push({ fromAge: Math.min(age, 18), pref: pick(PREFS), muni: null, road: { metersPerPerson: pick([0.5, 50]), prefectural: 0.2, national: 0.1 } });
+        if (work === "employee" || work === "public") x.income = pick(INC);
+        if (work === "employee") { x.industry = "104"; x.size = "26"; }
+        if (work === "self") x.valueAdded = pick(INC);
+        if (work === "none") { if (chance(0.8)) x.stopAge = pick([0, 22, 60, 65, age, age + 1, age + 30, -5]); x.lastIncome = pick(INC); x.premiums = chance(0.3) ? 300000 : 0; }
+        if (chance(0.4) && age >= 20) { x.children = [x.birthYear + 20, x.birthYear + 20, D.year - pick([0, 5, 17, 18, 19])]; if (chance(0.5)) x.childcareFromAge = pick([0, 3]); }
+        if (chance(0.4)) x.incomeHistory = [{ age: pick([10, 25, age - 1, age, age + 1]), income: pick(INC) }, { age: 25, income: 3000000 }, { age: 30, income: -1 }, { age: "", income: "" }];
+        if (chance(0.3)) x.pension = { annual: pick([1, 800000, 2400000]), startAge: pick([60, 65, 75, age + 1, 0]) };
+        if (chance(0.5)) x.sex = pick(["male", "female"]);
+        if (chance(0.5)) x.retireAge = pick([0, 60, 65, 70, 106, 200, age, age + 1, -3]);
+        if (chance(0.5)) x.pensionAge = pick([60, 65, 75, 50, 90, age]);
+        if (chance(0.5)) { x.spouse = { dependent: true, fromAge: pick([0, 25, 60, age, age + 10, ""]) }; if (chance(0.5)) x.spouse.toAge = pick([0, 20, 45, 70, age + 5]); }
+        return x;
+      }
+      const bad = {}, hit = (k) => { bad[k] = (bad[k] || 0) + 1; };
+      const close = (x, y) => Math.abs(x - y) <= 1e-6 * Math.max(1, Math.abs(x), Math.abs(y));
+      const sum = (o) => Object.values(o).reduce((t, v) => t + v, 0);
+      const walk = (v) => v === undefined || (typeof v === "number" && !Number.isFinite(v)) || (typeof v === "string" && /NaN|Infinity|undefined/.test(v))
+        || (v !== null && typeof v === "object" && Object.values(v).some(walk));
+      const PUB = ["national", "local", "social"];
+      function check(input, res) {
+        if (walk(res)) hit("有限でない値");
+        for (const k of NC.LEDGERS) {
+          const t = res.totals[k];
+          if (!close(t.balance.total, t.paid.total - t.received.total)) hit("収支");
+          for (const s of ["paid", "received"]) for (const [label, v] of Object.entries(res.books[k][s])) {
+            if (!close(v.total, res.byAge.reduce((x, r) => x + (r[k][s][label] || 0), 0))) hit("年齢ごとの和");
+            if (!label.includes("差し引き") && (v.total < -1e-6 || res.byAge.some((r) => (r[k][s][label] || 0) < -1e-6))) hit("負の項目");
+          }
+        }
+        if (!close(res.publicBalance.total, PUB.reduce((x, k) => x + res.totals[k].balance.total, 0))) hit("公的部門の合計");
+        const fd = res.funding, lf = res.lifetime;
+        if (!close(fd.items.reduce((x, f) => x + f.total, 0), fd.split.total) || !close(fd.received.total, fd.split.total + fd.notSplit.total)) hit("財源の和");
+        for (const s of ["paid", "received", "balance"]) if (!close(lf.total[s], lf.present[s] + lf.future[s])) hit("生涯 = 現在まで + これから");
+        let prev = 1;
+        const f = { paid: 0, received: 0 };
+        for (const r of lf.byAge) {
+          if (!(r.survival >= 0 && r.survival <= 1 && r.survival <= prev + 1e-12)) hit("生存の割合");
+          prev = r.survival;
+          for (const k of PUB) for (const s of ["paid", "received"]) {
+            f[s] += sum(r[k][s]) * r.survival;
+            if (Object.entries(r[k][s]).some(([label, v]) => v < -1e-6 && !label.includes("差し引き"))) hit("これからの年の負の項目");
+          }
+        }
+        if (!close(f.paid, lf.future.paid) || !close(f.received, lf.future.received)) hit("これからの年の和");
+        if (lf.byAge.length !== Math.max(0, lf.lastAge - Math.max(res.age, -1))) hit("これからの年の数");
+        if (input.work === "none" && lf.byAge.some((r) => r.base > 0)) hit("働いていない人の、これからの年の年収");
+        if (lf.lastWorkAge !== lf.byAge.reduce((t, r) => (r.base > 0 ? r.age : t), null)) hit("働く最後の年齢");
+        if (lf.funding && !close(lf.funding.future.individual + lf.funding.future.borrowed + lf.funding.future.otherPayers, lf.future.received)) hit("これからの財源の和");
+      }
+      let n = 0, screens = 0;
+      for (let i = 0; i < 400; i++) {
+        const input = makeInput();
+        let res;
+        try { res = NC.compute(JSON.parse(JSON.stringify(input))); check(input, res); n++; } catch (e) { hit("例外: " + String(e).slice(0, 80)); continue; }
+        if (i % 8 === 0) {
+          try {
+            const peer = A.peerOf(input, res); check(NC.peerInput(input), peer);
+            const html = A.render(res, peer, input, []);
+            if (/NaN|undefined|Infinity|∞/.test(html)) hit("画面の数でない値");
+            screens++;
+          } catch (e) { hit("画面の例外: " + String(e).slice(0, 80)); }
+        }
+      }
+      console.log(JSON.stringify({ n, screens, bad }));
+    """
+    out = json.loads(subprocess.run(["node", "-e", script, str(ROOT)], capture_output=True, text=True, check=True).stdout)
+    same_value("(a) 400件の入力(年齢0〜126歳、年収0円〜1京円、選べる仮定の組み合わせ、配偶者、過去の年収、これからの年の入力)で、例外がなく、"
+               "有限でない値、合計の関係の不一致、負の項目がない。50件は画面も作る", out, dict(n=400, screens=50, bad={}))
+
+    base = dict(birthYear=1985, education="大学", school=SCHOOL_PUBLIC, university="private", work="employee", income=6000000,
+                industry="104", size="26", filed=True, places=[dict(fromAge=0, pref="13000", muni=None)])
+    # --- (b) 働いていない人で、働くのをやめた年齢が現在の年齢より後の入力: これからの年に年収を出さない ---
+    none = dict(birthYear=1976, education="大学", school=SCHOOL_PUBLIC, university="private", work="none", lastIncome=5000000, filed=True)
+    late, next_year = run(dict(none, stopAge=80))["lifetime"], run(dict(none, stopAge=51))["lifetime"]
+    same_value("(b) 50歳の働いていない人、やめた年齢80歳: これからの年に年収がある年の数と、働く最後の年齢",
+               [sum(1 for r in late["byAge"] if r["base"] > 0), late["lastWorkAge"]], [0, None])
+    close("(b) 同: これからの渡した額は、やめた年齢を51歳とした場合と同じ", late["future"]["paid"], next_year["future"]["paid"], tol=0.01)
+    close("(b) 同: 年金の年額も同じ", late["pension"]["annual"], next_year["pension"]["annual"], tol=0.01)
+    # --- (c) これからの年に働く最後の年齢 ---
+    same_value("(c) やめる年齢200歳: 働く最後の年齢は、計算の最後の105歳", run(dict(base, retireAge=200))["lifetime"]["lastWorkAge"], 105)
+    same_value("(c) 10歳の人で、やめる年齢15歳(働き始める22歳より前): 働く年がない", run(dict(base, birthYear=2016, retireAge=15))["lifetime"]["lastWorkAge"], None)
+    same_value("(c) 年収0円の会社員: 働く年がない", run(dict(base, income=0))["lifetime"]["lastWorkAge"], None)
+    same_value("(c) 10歳の人: 22歳の年から64歳の年まで働く", [run(dict(base, birthYear=2016))["lifetime"][k] for k in ("startWorkAge", "lastWorkAge")], [22, 64])
+
+    # --- (d) 単調性 ---
+    def paid(r):
+        return [sum(r["totals"][k]["paid"]["total"] for k in ("national", "local", "social")), r["lifetime"]["future"]["paid"], r["lifetime"]["pension"]["annual"]]
+    for tag, more in (("41歳の会社員", {}), ("60歳の公務員", dict(birthYear=1966, work="public")), ("41歳の自営業", dict(work="self"))):
+        rows = [paid(run(dict(base, **more, **({"valueAdded": v} if more.get("work") == "self" else {"income": v}))))
+                for v in (1, 1030000, 3000000, 6000000, 9000000, 9500000, 10000000, 20000000, 100000000)]
+        same_value(f"(d) {tag}: 年収を上げると、渡した額(累計)、これからの渡した額、年金の年額が減らない",
+                   all(b[i] >= a[i] - 0.5 for a, b in zip(rows, rows[1:]) for i in range(3)), True)
+    annual = [run(dict(base, pensionAge=a))["lifetime"]["pension"]["annual"] for a in (60, 62, 65, 68, 70, 75)]
+    same_value("(d) 年金を受け取り始める年齢を60、62、65、68、70、75歳と遅らせると、年額が増える", all(b > a for a, b in zip(annual, annual[1:])), True)
+    close("(d) 同: 75歳の年額 ÷ 65歳の年額 = 1.84", annual[5] / annual[2] * 1000, 1840, tol=0.001)
+    close("(d) 同: 60歳の年額 ÷ 65歳の年額 = 0.76", annual[0] / annual[2] * 1000, 760, tol=0.001)
+    future = [run(dict(base, retireAge=a))["lifetime"]["future"]["paid"] for a in (55, 60, 65, 70, 75, 80)]
+    same_value("(d) 仕事をやめる年齢を55歳から80歳まで遅らせると、これからの渡した額が増える(年収600万円)", all(b > a for a, b in zip(future, future[1:])), True)
+    shares = [run(dict(base, spouse=dict(dependent=True, fromAge=30), options=dict(spouseShare=s))) for s in (0, 0.5, 1)]
+    recv = [sum(r["totals"][k]["received"]["total"] for k in ("national", "local", "social")) for r in shares]
+    same_value("(d) 配偶者の分を入れる割合を上げると、受け取った額(累計と生涯)が増える",
+               [recv[0] < recv[1] < recv[2], shares[0]["lifetime"]["total"]["received"] < shares[1]["lifetime"]["total"]["received"] < shares[2]["lifetime"]["total"]["received"]], [True, True])
+    # 65〜74歳の会社員は、年収が1円でもあれば勤め先の健康保険に入っているとして計算する(7.1)。年収0円の年は、国民健康保険の均等割を計上する。
+    # このため、年収0円と1円の間では、渡した額が下がる
+    old0, old1 = (run(dict(base, birthYear=1957, income=v)) for v in (0, 1))
+    same_value("(d) 69歳の会社員: 年収0円の年は国民健康保険を計上し、年収1円の年は計上しない(7.1 の規則どおり)",
+               [any(k.startswith("国民健康保険") for k in r["books"]["social"]["paid"] if r["books"]["social"]["paid"][k]["latest"] > 0) for r in (old0, old1)], [True, False])
+
+    # --- (e) 画面: 並びの順、表の単位、要約の表が横に送れる枠に入っている ---
+    script = """
+      for (const f of ["data", "muni", "school", "history", "receipts_history", "lifetime", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      const A = globalThis.NCApp, NC = globalThis.NC, show = (input) => { const res = NC.compute(input); return A.render(res, A.peerOf(input, res), input, []); };
+      const base = JSON.parse(process.argv[2]);
+      const html = show(Object.assign({}, base, { children: [2015], spouse: { dependent: true, fromAge: 30 } }));
+      const ids = ["sec-summary", "sec-figures", "sec-ledgers", "sec-lifetime", "sec-funding", "sec-dest", "sec-common", "sec-scenario", "sec-children", "sec-spouse", "sec-notes"];
+      const order = (mark) => { const at = ids.map((id) => html.indexOf(mark(id))); return at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])); };
+      const none = show({ birthYear: 1976, education: "大学", school: base.school, university: "private", work: "none", stopAge: 80, lastIncome: 5000000, filed: true, options: {} });
+      const big = show(Object.assign({}, base, { income: 1e16 }));
+      console.log(JSON.stringify({ cards: order((id) => `id="${id}"`), toc: order((id) => `href="#${id}"`),
+        summary: html.includes('<div class="scroll"><table class="sumtable three">'), unit: (html.match(/<caption>単位は万円。/g) || []).length,
+        facts: html.includes("受け取った額のほうが多い年(0歳の年から現在までの42年のうち)"), group: (html.match(/<tr class="group">/g) || []).length,
+        none: none.includes("働いていない(これからも働かないとする)"), bad: /NaN|undefined|Infinity|∞/.test(html + none + big) }));
+    """
+    out = json.loads(subprocess.run(["node", "-e", script, str(ROOT), json.dumps(dict(base, options={}))], capture_output=True, text=True, check=True).stdout)
+    same_value("(e) 画面: 欄の並びと目次が、要約、図、所属先ごと、これから、財源、行き先、内訳、仮定、子ども、配偶者、前提の順。要約の表は横に送れる枠の中。"
+               "単位を表の上に書いた表が4つ(要約、生涯、財源で分けた場合、配偶者)。図2の下は項目と数字の行。表の中の見出しの行が4つ",
+               out, dict(cards=True, toc=True, summary=True, unit=4, facts=True, group=4, none=True, bad=False))
+
+
 if __name__ == "__main__":
     r = check_employee()
     check_self()
@@ -3168,6 +3319,7 @@ if __name__ == "__main__":
     check_income_history()
     check_lifetime()
     check_spouse()
+    check_invariants()
     t = r["totals"]
     print("例1の収支(万円): " + "、".join(
         f"{name} 累計{t[k]['balance']['total']/1e4:,.0f} 直近{t[k]['balance']['latest']/1e4:,.0f}"

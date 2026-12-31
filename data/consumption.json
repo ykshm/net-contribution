@@ -1,0 +1,3606 @@
+{
+ "description": "年収ごとの消費の割合(手取りのうち消費に回す割合)と、消費の額のうち標準税率の対象、軽減税率の対象、消費税がかからない支出の割合。家計調査の、世帯の年間収入階級別(と世帯主の定期収入階級別)の、1世帯当たり1か月間の可処分所得と消費支出から作る。scripts/build_consumption.py が data/raw/kakei_income_class.json から作る。手で編集しない。",
+ "year": 2025,
+ "source": [
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第2-3表 年間収入階級別1世帯当たり1か月間の収入と支出",
+   "sheet": "勤労・全国、無職",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409526&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330004&tclass3=000000330005",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第4-2表 年間収入階級別1世帯当たり支出金額,購入数量及び平均価格",
+   "sheet": "勤労",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409547&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330004&tclass3=000000330005",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第2-1表 世帯主の定期収入階級別1世帯当たり1か月間の収入と支出",
+   "sheet": "勤労",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409524&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330004&tclass3=000000330005",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第4-1表 都市階級・地方・都道府県庁所在市別1世帯当たり支出金額,購入数量及び平均価格",
+   "sheet": "無職",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409546&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330004&tclass3=000000330005",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第2-4表 年間収入五分位階級別1世帯当たり1か月間の収入と支出",
+   "sheet": "勤労・全国",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409527&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330004&tclass3=000000330005",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第4-3表 年間収入五分位階級別1世帯当たり支出金額,購入数量,平均価格及び購入頻度",
+   "sheet": "勤労（支出金額）",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409548&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330004&tclass3=000000330005",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第2-5表 年間収入十分位階級別1世帯当たり1か月間の収入と支出",
+   "sheet": "勤労",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409528&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330004&tclass3=000000330005",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第3-2表 世帯主の年齢階級別1世帯当たり1か月間の収入と支出",
+   "sheet": "無職",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409533&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330004&tclass3=000000330005",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第3-12表 (高齢者のいる世帯)世帯主の就業状態別1世帯当たり1か月間の収入と支出",
+   "sheet": "二人",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409543&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330004&tclass3=000000330005",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第5表 年間収入階級別1世帯当たり1か月間の収入と支出",
+   "sheet": "勤労",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409819&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330022&tclass3=000000330023",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第12表 年間収入階級別1世帯当たり品目別支出金額",
+   "sheet": "勤労",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409846&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330022&tclass3=000000330023",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第4表 年間収入五分位階級別1世帯当たり1か月間の収入と支出",
+   "sheet": "勤労",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409818&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330022&tclass3=000000330023",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第11表 年間収入五分位階級別1世帯当たり品目別支出金額",
+   "sheet": "勤労",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409845&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330022&tclass3=000000330023",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第1表 1世帯当たり1か月間の収入と支出",
+   "sheet": "単身，勤労，勤労以外，無職",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409815&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330022&tclass3=000000330023",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第3表 年間収入五分位・十分位階級別1世帯当たり1か月間の収入と支出",
+   "sheet": "勤労",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409804&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330019&tclass3=000000330020",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第10表 年間収入五分位階級別1世帯当たり品目別支出金額及び購入頻度",
+   "sheet": "総，勤労",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409811&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330019&tclass3=000000330020",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第9表 (高齢者のいる世帯)世帯主の就業状態別1世帯当たり1か月間の収入と支出",
+   "sheet": "総",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409810&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330019&tclass3=000000330020",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "総務省統計局",
+   "survey": "家計調査 家計収支編",
+   "year": 2025,
+   "table": "第1表 1世帯当たり1か月間の収入と支出",
+   "sheet": "総，勤労，勤労以外，無職",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409802&fileKind=0",
+   "list_url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001&cycle=7&year=20250&month=0&tclass1=000000330001&tclass2=000000330019&tclass3=000000330020",
+   "fetched": "2027-01-01"
+  },
+  {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "2025年度国民経済計算(年次推計)",
+   "table": "フロー編 制度部門別所得支出勘定 5.家計(個人企業を含む) (4)所得の使用勘定 a.可処分所得の使用勘定",
+   "sheet": "暦年（４）a",
+   "unit": "10億円",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/2025/tables/2025i5_jp.xlsx",
+   "fetched": "2027-01-01"
+  }
+ ],
+ "definitions": {
+  "propensity": "消費支出 ÷ 可処分所得(家計調査の平均消費性向)。表の額から計算した値。propensity_table_pct は表に載っている値(%、小数1位)。",
+  "disposable": "実収入 − 非消費支出(税、社会保険料など)。世帯員全員の分。年金、児童手当などの社会保障給付も実収入に入る。",
+  "consumption": "生活費。商品やサービスを買って実際に払った額(消費税を含む)。持家の帰属家賃は含まない。住宅の購入と、借金の返済は入らない。",
+  "annual_income": "過去1年間の収入。各年間収入階級の実収入の平均を12倍しても、その階級に入るとは限らない。世帯員全員の、税と社会保険料を引く前の額。",
+  "ratio": "propensity ÷ 二人以上の世帯のうち勤労者世帯の平均の propensity(0.6504)。data/public.json の consumption_propensity(同じ区分の平均)にかけて使う。",
+  "x_man": "直線で補うときの横の軸(万円)。futari_kinro_income、tanshin_kinro_income、futari_mushoku_income は階級の平均の年間収入。futari_kinro_head は階級の平均の世帯主収入(世帯主の勤め先収入。賞与を含む月額)× 12。",
+  "household_share": "その階級の世帯の割合(世帯数分布(抽出率調整)÷ 10,000)。",
+  "shares": "消費支出のうち、standard(標準税率10%の対象)、reduced(軽減税率8%の対象)、non_taxable(消費税がかからない支出)の割合。合計は1。税込みの額の割合。",
+  "consumption_tax_per_spending": "消費の額(税込み)に対する消費税の割合。standard ÷ 1.10 × 10% + reduced ÷ 1.08 × 8%。"
+ },
+ "base": {
+  "household": "二人以上の世帯のうち勤労者世帯",
+  "propensity": 0.6504,
+  "propensity_table_pct": 65,
+  "annual_income_man": 813,
+  "shares": {
+   "standard": 0.588,
+   "reduced": 0.2201,
+   "non_taxable": 0.1919
+  },
+  "non_taxable_detail": {
+   "家賃地代": 0.0331,
+   "医療(診療代、入院料)": 0.0192,
+   "授業料等": 0.0411,
+   "保険料": 0.0406,
+   "贈与金、仕送り金": 0.0367,
+   "その他": 0.0212
+  },
+  "consumption_tax_per_spending": 0.0698
+ },
+ "current": {
+  "consumption_propensity": {
+   "value": 0.65,
+   "year": 2025,
+   "basis": "二人以上の世帯のうち勤労者世帯の平均消費性向(消費支出 ÷ 可処分所得)",
+   "file": "data/public.json",
+   "source": "統計ダッシュボードの系列 0704010230000020010(家計調査)。scripts/build_public.py が最新年を取る。国民経済計算(SNA)の値は使っていない。"
+  },
+  "assumed_spending_shares": {
+   "standard": 0.65,
+   "reduced": 0.2,
+   "non_taxable": 0.15,
+   "file": "data/params/2026.json",
+   "status": "仮の値。家計調査の支出の内訳から求めた値に置き換える"
+  },
+  "consumption_tax_per_spending": 0.0739,
+  "handling_of_non_taxable": "site/calc.js の consumptionTax は、消費額 × standard と 消費額 × reduced にだけ税率をかける。残り(non_taxable)には消費税がかからないとして扱う。割合は年収によらず同じ。"
+ },
+ "comparison": {
+  "kakei_average_propensity": {
+   "二人以上の世帯のうち勤労者世帯": 0.6504,
+   "総世帯のうち勤労者世帯": 0.6405,
+   "単身世帯のうち勤労者世帯": 0.6097,
+   "二人以上の世帯のうち無職世帯": 1.1645,
+   "総世帯のうち無職世帯": 1.2131,
+   "単身世帯のうち無職世帯": 1.342
+  },
+  "kakei_note": "今の値(0.65)は、第2-3表の二人以上の世帯のうち勤労者世帯の平均(表の値 65%、額から計算すると 0.6504)と同じ。家計調査は、勤労者世帯と無職世帯だけ可処分所得を集計している。勤労者と無職以外の世帯(自営業、会社の役員など)と、世帯の全体の平均消費性向は、表にない。",
+  "average_shares_vs_current": {
+   "current": {
+    "standard": 0.65,
+    "reduced": 0.2,
+    "non_taxable": 0.15
+   },
+   "二人以上の世帯のうち勤労者世帯の平均": {
+    "standard": 0.588,
+    "reduced": 0.2201,
+    "non_taxable": 0.1919
+   },
+   "単身世帯のうち勤労者世帯の平均": {
+    "standard": 0.5626,
+    "reduced": 0.1677,
+    "non_taxable": 0.2697
+   },
+   "総世帯のうち勤労者世帯の平均": {
+    "standard": 0.5815,
+    "reduced": 0.2078,
+    "non_taxable": 0.2107
+   },
+   "二人以上の世帯のうち無職世帯の平均": {
+    "standard": 0.5443,
+    "reduced": 0.2949,
+    "non_taxable": 0.1608
+   }
+  },
+  "sna": {
+   "calendar_year": 2025,
+   "household_final_consumption_billion_yen": 341042.6,
+   "household_disposable_income_net_billion_yen": 340405.8,
+   "pension_entitlement_adjustment_billion_yen": -1323.9,
+   "saving_rate_pct": -0.6,
+   "propensity": 1.0058,
+   "propensity_formula": "最終消費支出 ÷ (可処分所得(純) + 年金受給権の変動調整(受取))",
+   "differences_from_kakei": [
+    "SNA の家計は、無職の世帯、自営業の世帯(個人企業)を含む全部の家計。家計調査の今の値は、二人以上の世帯のうち勤労者世帯だけ。",
+    "SNA の最終消費支出は、持ち家の帰属家賃を含む。家計調査の消費支出は、実際に払った額だけで、帰属家賃を含まない。",
+    "SNA の最終消費支出は、保険や金融の帰属サービス(保険料のうちサービスの分、FISIM)を含む。家計調査は、払った保険料の額を入れる(貯蓄型の保険料は消費支出に入れない)。",
+    "SNA の可処分所得(純)は、持ち家の営業余剰(帰属家賃から経費と固定資本減耗を引いた額)と、雇主の社会負担から出る給付を含む。家計調査の可処分所得は、現金の実収入から非消費支出を引いた額。",
+    "SNA の貯蓄率は、年金受給権の変動調整を可処分所得に足して計算する。",
+    "帰属家賃と帰属サービスには消費税がかからない。SNA の割合を手取りにかけると、消費税がかかる支出を多めに見積もる。"
+   ]
+  }
+ },
+ "tax_classification": {
+  "basis": "品目分類の表(1世帯当たり年間の支出金額)。品目分類は、他の世帯への贈り物も品目ごとに入れる。",
+  "reduced": "食料 − 酒類 − 外食(学校給食を除く) + 新聞。単身世帯の表は外食の内訳がないので、外食の全額を引く。",
+  "non_taxable": {
+   "家賃地代": "住宅の貸付けと土地の貸付けは非課税",
+   "火災・地震保険料": "保険料は非課税",
+   "医科診療代": "保険診療は非課税(自由診療の分は分けられないので、全額を非課税とした)",
+   "歯科診療代": "保険診療は非課税(自由診療の分は分けられないので、全額を非課税とした)",
+   "出産入院料": "助産は非課税",
+   "他の入院料": "保険診療は非課税(差額ベッド代などは分けられないので、全額を非課税とした)",
+   "自動車保険料(自賠責)": "保険料は非課税",
+   "自動車保険料(任意)": "保険料は非課税",
+   "自動車保険料以外の輸送機器保険料": "保険料は非課税",
+   "授業料等": "学校の授業料、入学金などは非課税(通信教育の費用なども入っているが、分けられない)",
+   "外国パック旅行費": "国際輸送と国外での役務は消費税の対象外(国内の手数料の分は分けられない)",
+   "信仰・祭祀費": "お布施、さい銭などは対価ではないので消費税の対象外",
+   "医療保険料": "保険料は非課税",
+   "他の非貯蓄型保険料": "保険料は非課税",
+   "寄付金": "対価ではないので消費税の対象外",
+   "保育費用": "保育所などの保育料は非課税(保育施設以外の利用の分も入っているが、分けられない)",
+   "介護サービス": "介護保険のサービスは非課税",
+   "贈与金": "現金の贈与は消費税の対象外",
+   "住宅関係負担費": "集合住宅の共益費などの負担費。住宅の貸付けに伴う共益費は非課税、管理組合に払う管理費は消費税の対象外",
+   "他の負担費": "半ば公的な会費、負担費。対価ではないので消費税の対象外",
+   "仕送り金": "現金の仕送りは消費税の対象外"
+  },
+  "standard": "消費支出 − 軽減税率の対象 − 消費税がかからない支出。",
+  "approximations": [
+   "外食(一般外食)は全額を標準税率とした。家計調査は、飲食店の持ち帰りと出前も外食に入れる。これらは軽減税率の対象なので、軽減税率の割合を少なめに見積もる。",
+   "新聞(家計調査では日刊新聞。一部買いを含む)は全額を軽減税率とした。軽減税率は、週2回以上発行の新聞の定期購読だけが対象。一部買いは標準税率なので、軽減税率の割合を少し多めに見積もる。",
+   "調味料のうち、みりん、料理酒など酒類に当たるものは標準税率だが、分けられないので軽減税率に入っている。",
+   "医科診療代、歯科診療代、入院料は全額を非課税とした。自由診療、差額ベッド代は標準税率だが、分けられない。",
+   "医薬品は全額を標準税率とした。家計調査は、医師の処方箋で院外の薬局から買った薬も医薬品に入れる。保険の調剤は非課税だが、分けられない。",
+   "教科書は全額を標準税率とした。家計調査の教科書は高校と大学の教科書で、非課税になるのは検定を受けた教科用図書だけなので、分けられない(二人以上の世帯のうち勤労者世帯の平均で年1,644円)。",
+   "整骨・鍼灸、マッサージ、人間ドックは標準税率とした。",
+   "こづかい(使途不明)、使途不明金、つきあい費は、全額を標準税率とした。",
+   "贈与金と仕送り金は、消費税がかからない支出とした。受け取った人がそれを使って払う消費税は、この計算に入らない。",
+   "単身世帯の表には、入院料、授業料等、保育費用の項目がない。その額は標準税率に入っている(単身世帯のうち勤労者世帯の教育は、第1表で月69円)。",
+   "家賃地代は、持ち家の世帯も含めた平均。借家の人の割合は、この値より高い。",
+   "住宅(建物)の購入にかかる消費税は、消費支出に入らないので、この計算に入らない。"
+  ]
+ },
+ "households": {
+  "futari_kinro_income": {
+   "label": "二人以上の世帯のうち勤労者世帯(年間収入階級別)",
+   "table": "第2-3表(用途分類、月額)、第4-2表(品目分類、年額)",
+   "x": "世帯の年間収入(階級の平均、万円)",
+   "average": {
+    "label": "平均",
+    "x_man": 813,
+    "annual_income_man": 813,
+    "household_share": 1.0,
+    "sample_households": 3913,
+    "household_size": 3.2,
+    "earners": 1.81,
+    "head_age": 51,
+    "real_income_month_yen": 653901,
+    "head_earnings_month_yen": 470986,
+    "disposable_month_yen": 532408,
+    "consumption_month_yen": 346297,
+    "propensity": 0.6504,
+    "propensity_table_pct": 65,
+    "ratio": 1.0,
+    "lower_man": null,
+    "upper_man": null,
+    "shares_basis": "この階級の品目分類の表の値",
+    "non_taxable_detail": {
+     "家賃地代": 0.0331,
+     "医療(診療代、入院料)": 0.0192,
+     "授業料等": 0.0411,
+     "保険料": 0.0406,
+     "贈与金、仕送り金": 0.0367,
+     "その他": 0.0212
+    },
+    "shares": {
+     "standard": 0.588,
+     "reduced": 0.2201,
+     "non_taxable": 0.1919
+    },
+    "consumption_tax_per_spending": 0.0698
+   },
+   "classes": [
+    {
+     "label": "200万円未満",
+     "x_man": 150,
+     "annual_income_man": 150,
+     "household_share": 0.007,
+     "sample_households": 29,
+     "household_size": 2.5,
+     "earners": 1.25,
+     "head_age": 57.2,
+     "real_income_month_yen": 171613,
+     "head_earnings_month_yen": 104851,
+     "disposable_month_yen": 156497,
+     "consumption_month_yen": 181933,
+     "propensity": 1.1625,
+     "propensity_table_pct": 116.3,
+     "ratio": 1.7873,
+     "lower_man": null,
+     "upper_man": 200,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0705,
+      "医療(診療代、入院料)": 0.0309,
+      "授業料等": 0.0642,
+      "保険料": 0.0332,
+      "贈与金、仕送り金": 0.0118,
+      "その他": 0.0131
+     },
+     "shares": {
+      "standard": 0.4906,
+      "reduced": 0.2858,
+      "non_taxable": 0.2236
+     },
+     "consumption_tax_per_spending": 0.0658
+    },
+    {
+     "label": "200～250万円",
+     "x_man": 223,
+     "annual_income_man": 223,
+     "household_share": 0.0137,
+     "sample_households": 54,
+     "household_size": 2.53,
+     "earners": 1.44,
+     "head_age": 54.8,
+     "real_income_month_yen": 236002,
+     "head_earnings_month_yen": 157538,
+     "disposable_month_yen": 211738,
+     "consumption_month_yen": 193935,
+     "propensity": 0.9159,
+     "propensity_table_pct": 91.6,
+     "ratio": 1.4082,
+     "lower_man": 200,
+     "upper_man": 250,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0765,
+      "医療(診療代、入院料)": 0.0135,
+      "授業料等": 0.0336,
+      "保険料": 0.0407,
+      "贈与金、仕送り金": 0.0154,
+      "その他": 0.0161
+     },
+     "shares": {
+      "standard": 0.5062,
+      "reduced": 0.298,
+      "non_taxable": 0.1958
+     },
+     "consumption_tax_per_spending": 0.0681
+    },
+    {
+     "label": "250～300万円",
+     "x_man": 274,
+     "annual_income_man": 274,
+     "household_share": 0.0141,
+     "sample_households": 58,
+     "household_size": 2.62,
+     "earners": 1.4,
+     "head_age": 57.5,
+     "real_income_month_yen": 334050,
+     "head_earnings_month_yen": 212546,
+     "disposable_month_yen": 290184,
+     "consumption_month_yen": 223256,
+     "propensity": 0.7694,
+     "propensity_table_pct": 76.9,
+     "ratio": 1.1828,
+     "lower_man": 250,
+     "upper_man": 300,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0481,
+      "医療(診療代、入院料)": 0.0168,
+      "授業料等": 0.0164,
+      "保険料": 0.0447,
+      "贈与金、仕送り金": 0.0322,
+      "その他": 0.0162
+     },
+     "shares": {
+      "standard": 0.551,
+      "reduced": 0.2747,
+      "non_taxable": 0.1744
+     },
+     "consumption_tax_per_spending": 0.0704
+    },
+    {
+     "label": "300～350万円",
+     "x_man": 324,
+     "annual_income_man": 324,
+     "household_share": 0.0188,
+     "sample_households": 89,
+     "household_size": 2.7,
+     "earners": 1.55,
+     "head_age": 55.7,
+     "real_income_month_yen": 314315,
+     "head_earnings_month_yen": 207604,
+     "disposable_month_yen": 278764,
+     "consumption_month_yen": 237375,
+     "propensity": 0.8515,
+     "propensity_table_pct": 85.2,
+     "ratio": 1.3092,
+     "lower_man": 300,
+     "upper_man": 350,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0771,
+      "医療(診療代、入院料)": 0.0161,
+      "授業料等": 0.0213,
+      "保険料": 0.0441,
+      "贈与金、仕送り金": 0.0207,
+      "その他": 0.0158
+     },
+     "shares": {
+      "standard": 0.5502,
+      "reduced": 0.2547,
+      "non_taxable": 0.1951
+     },
+     "consumption_tax_per_spending": 0.0689
+    },
+    {
+     "label": "350～400万円",
+     "x_man": 375,
+     "annual_income_man": 375,
+     "household_share": 0.0278,
+     "sample_households": 122,
+     "household_size": 2.72,
+     "earners": 1.54,
+     "head_age": 53.4,
+     "real_income_month_yen": 345709,
+     "head_earnings_month_yen": 253212,
+     "disposable_month_yen": 300549,
+     "consumption_month_yen": 244388,
+     "propensity": 0.8131,
+     "propensity_table_pct": 81.3,
+     "ratio": 1.2501,
+     "lower_man": 350,
+     "upper_man": 400,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0656,
+      "医療(診療代、入院料)": 0.023,
+      "授業料等": 0.0237,
+      "保険料": 0.0443,
+      "贈与金、仕送り金": 0.0476,
+      "その他": 0.022
+     },
+     "shares": {
+      "standard": 0.5234,
+      "reduced": 0.2503,
+      "non_taxable": 0.2263
+     },
+     "consumption_tax_per_spending": 0.0661
+    },
+    {
+     "label": "400～450万円",
+     "x_man": 424,
+     "annual_income_man": 424,
+     "household_share": 0.0368,
+     "sample_households": 155,
+     "household_size": 2.97,
+     "earners": 1.61,
+     "head_age": 54.4,
+     "real_income_month_yen": 393629,
+     "head_earnings_month_yen": 275600,
+     "disposable_month_yen": 339777,
+     "consumption_month_yen": 250945,
+     "propensity": 0.7386,
+     "propensity_table_pct": 73.9,
+     "ratio": 1.1355,
+     "lower_man": 400,
+     "upper_man": 450,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0533,
+      "医療(診療代、入院料)": 0.0198,
+      "授業料等": 0.021,
+      "保険料": 0.0515,
+      "贈与金、仕送り金": 0.0309,
+      "その他": 0.0124
+     },
+     "shares": {
+      "standard": 0.5508,
+      "reduced": 0.2604,
+      "non_taxable": 0.1889
+     },
+     "consumption_tax_per_spending": 0.0694
+    },
+    {
+     "label": "450～500万円",
+     "x_man": 474,
+     "annual_income_man": 474,
+     "household_share": 0.0509,
+     "sample_households": 197,
+     "household_size": 2.95,
+     "earners": 1.7,
+     "head_age": 54.1,
+     "real_income_month_yen": 400684,
+     "head_earnings_month_yen": 271752,
+     "disposable_month_yen": 348740,
+     "consumption_month_yen": 265146,
+     "propensity": 0.7603,
+     "propensity_table_pct": 76,
+     "ratio": 1.1689,
+     "lower_man": 450,
+     "upper_man": 500,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0351,
+      "医療(診療代、入院料)": 0.0217,
+      "授業料等": 0.0189,
+      "保険料": 0.0502,
+      "贈与金、仕送り金": 0.0193,
+      "その他": 0.0253
+     },
+     "shares": {
+      "standard": 0.5735,
+      "reduced": 0.256,
+      "non_taxable": 0.1706
+     },
+     "consumption_tax_per_spending": 0.0711
+    },
+    {
+     "label": "500～550万円",
+     "x_man": 521,
+     "annual_income_man": 521,
+     "household_share": 0.0594,
+     "sample_households": 249,
+     "household_size": 2.96,
+     "earners": 1.61,
+     "head_age": 51.3,
+     "real_income_month_yen": 435129,
+     "head_earnings_month_yen": 316918,
+     "disposable_month_yen": 370307,
+     "consumption_month_yen": 267694,
+     "propensity": 0.7229,
+     "propensity_table_pct": 72.3,
+     "ratio": 1.1114,
+     "lower_man": 500,
+     "upper_man": 550,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0484,
+      "医療(診療代、入院料)": 0.0207,
+      "授業料等": 0.0245,
+      "保険料": 0.0489,
+      "贈与金、仕送り金": 0.0269,
+      "その他": 0.018
+     },
+     "shares": {
+      "standard": 0.5619,
+      "reduced": 0.2508,
+      "non_taxable": 0.1873
+     },
+     "consumption_tax_per_spending": 0.0697
+    },
+    {
+     "label": "550～600万円",
+     "x_man": 573,
+     "annual_income_man": 573,
+     "household_share": 0.0645,
+     "sample_households": 260,
+     "household_size": 3.1,
+     "earners": 1.77,
+     "head_age": 51.4,
+     "real_income_month_yen": 476113,
+     "head_earnings_month_yen": 341473,
+     "disposable_month_yen": 401408,
+     "consumption_month_yen": 290605,
+     "propensity": 0.724,
+     "propensity_table_pct": 72.4,
+     "ratio": 1.113,
+     "lower_man": 550,
+     "upper_man": 600,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0327,
+      "医療(診療代、入院料)": 0.018,
+      "授業料等": 0.0449,
+      "保険料": 0.0481,
+      "贈与金、仕送り金": 0.029,
+      "その他": 0.0166
+     },
+     "shares": {
+      "standard": 0.5707,
+      "reduced": 0.2401,
+      "non_taxable": 0.1892
+     },
+     "consumption_tax_per_spending": 0.0697
+    },
+    {
+     "label": "600～650万円",
+     "x_man": 623,
+     "annual_income_man": 623,
+     "household_share": 0.0665,
+     "sample_households": 268,
+     "household_size": 3.14,
+     "earners": 1.79,
+     "head_age": 50.9,
+     "real_income_month_yen": 510551,
+     "head_earnings_month_yen": 373233,
+     "disposable_month_yen": 434227,
+     "consumption_month_yen": 292882,
+     "propensity": 0.6745,
+     "propensity_table_pct": 67.4,
+     "ratio": 1.037,
+     "lower_man": 600,
+     "upper_man": 650,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.039,
+      "医療(診療代、入院料)": 0.0171,
+      "授業料等": 0.0348,
+      "保険料": 0.048,
+      "贈与金、仕送り金": 0.035,
+      "その他": 0.0191
+     },
+     "shares": {
+      "standard": 0.5676,
+      "reduced": 0.2393,
+      "non_taxable": 0.193
+     },
+     "consumption_tax_per_spending": 0.0693
+    },
+    {
+     "label": "650～700万円",
+     "x_man": 673,
+     "annual_income_man": 673,
+     "household_share": 0.0678,
+     "sample_households": 275,
+     "household_size": 3.2,
+     "earners": 1.7,
+     "head_age": 49.9,
+     "real_income_month_yen": 534803,
+     "head_earnings_month_yen": 399664,
+     "disposable_month_yen": 448621,
+     "consumption_month_yen": 302707,
+     "propensity": 0.6747,
+     "propensity_table_pct": 67.5,
+     "ratio": 1.0374,
+     "lower_man": 650,
+     "upper_man": 700,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0301,
+      "医療(診療代、入院料)": 0.0202,
+      "授業料等": 0.0312,
+      "保険料": 0.0429,
+      "贈与金、仕送り金": 0.0188,
+      "その他": 0.0143
+     },
+     "shares": {
+      "standard": 0.6017,
+      "reduced": 0.2409,
+      "non_taxable": 0.1574
+     },
+     "consumption_tax_per_spending": 0.0725
+    },
+    {
+     "label": "700～750万円",
+     "x_man": 723,
+     "annual_income_man": 723,
+     "household_share": 0.0746,
+     "sample_households": 287,
+     "household_size": 3.29,
+     "earners": 1.81,
+     "head_age": 50.2,
+     "real_income_month_yen": 564114,
+     "head_earnings_month_yen": 419264,
+     "disposable_month_yen": 470221,
+     "consumption_month_yen": 322178,
+     "propensity": 0.6852,
+     "propensity_table_pct": 68.5,
+     "ratio": 1.0534,
+     "lower_man": 700,
+     "upper_man": 750,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.036,
+      "医療(診療代、入院料)": 0.0222,
+      "授業料等": 0.0384,
+      "保険料": 0.0438,
+      "贈与金、仕送り金": 0.028,
+      "その他": 0.0174
+     },
+     "shares": {
+      "standard": 0.5816,
+      "reduced": 0.2326,
+      "non_taxable": 0.1858
+     },
+     "consumption_tax_per_spending": 0.0701
+    },
+    {
+     "label": "750～800万円",
+     "x_man": 771,
+     "annual_income_man": 771,
+     "household_share": 0.0596,
+     "sample_households": 246,
+     "household_size": 3.3,
+     "earners": 1.77,
+     "head_age": 49.5,
+     "real_income_month_yen": 609451,
+     "head_earnings_month_yen": 449112,
+     "disposable_month_yen": 501895,
+     "consumption_month_yen": 318995,
+     "propensity": 0.6356,
+     "propensity_table_pct": 63.6,
+     "ratio": 0.9772,
+     "lower_man": 750,
+     "upper_man": 800,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0314,
+      "医療(診療代、入院料)": 0.0181,
+      "授業料等": 0.0257,
+      "保険料": 0.0456,
+      "贈与金、仕送り金": 0.0289,
+      "その他": 0.0212
+     },
+     "shares": {
+      "standard": 0.5908,
+      "reduced": 0.2383,
+      "non_taxable": 0.1709
+     },
+     "consumption_tax_per_spending": 0.0714
+    },
+    {
+     "label": "800～900万円",
+     "x_man": 845,
+     "annual_income_man": 845,
+     "household_share": 0.1174,
+     "sample_households": 461,
+     "household_size": 3.29,
+     "earners": 1.91,
+     "head_age": 50.2,
+     "real_income_month_yen": 671309,
+     "head_earnings_month_yen": 493398,
+     "disposable_month_yen": 550199,
+     "consumption_month_yen": 351913,
+     "propensity": 0.6396,
+     "propensity_table_pct": 64,
+     "ratio": 0.9834,
+     "lower_man": 800,
+     "upper_man": 900,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0298,
+      "医療(診療代、入院料)": 0.0176,
+      "授業料等": 0.0389,
+      "保険料": 0.0429,
+      "贈与金、仕送り金": 0.0299,
+      "その他": 0.0178
+     },
+     "shares": {
+      "standard": 0.5961,
+      "reduced": 0.2271,
+      "non_taxable": 0.1769
+     },
+     "consumption_tax_per_spending": 0.071
+    },
+    {
+     "label": "900～1,000万円",
+     "x_man": 942,
+     "annual_income_man": 942,
+     "household_share": 0.0851,
+     "sample_households": 319,
+     "household_size": 3.42,
+     "earners": 1.94,
+     "head_age": 49.6,
+     "real_income_month_yen": 731721,
+     "head_earnings_month_yen": 533620,
+     "disposable_month_yen": 593766,
+     "consumption_month_yen": 368518,
+     "propensity": 0.6206,
+     "propensity_table_pct": 62.1,
+     "ratio": 0.9542,
+     "lower_man": 900,
+     "upper_man": 1000,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0302,
+      "医療(診療代、入院料)": 0.0207,
+      "授業料等": 0.0506,
+      "保険料": 0.0412,
+      "贈与金、仕送り金": 0.0396,
+      "その他": 0.0252
+     },
+     "shares": {
+      "standard": 0.5745,
+      "reduced": 0.218,
+      "non_taxable": 0.2075
+     },
+     "consumption_tax_per_spending": 0.0684
+    },
+    {
+     "label": "1,000～1,250万円",
+     "x_man": 1098,
+     "annual_income_man": 1098,
+     "household_share": 0.1236,
+     "sample_households": 471,
+     "household_size": 3.36,
+     "earners": 1.99,
+     "head_age": 50.4,
+     "real_income_month_yen": 886834,
+     "head_earnings_month_yen": 633284,
+     "disposable_month_yen": 706395,
+     "consumption_month_yen": 444255,
+     "propensity": 0.6289,
+     "propensity_table_pct": 62.9,
+     "ratio": 0.9669,
+     "lower_man": 1000,
+     "upper_man": 1250,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0257,
+      "医療(診療代、入院料)": 0.0178,
+      "授業料等": 0.0436,
+      "保険料": 0.0339,
+      "贈与金、仕送り金": 0.0488,
+      "その他": 0.023
+     },
+     "shares": {
+      "standard": 0.6116,
+      "reduced": 0.1955,
+      "non_taxable": 0.1929
+     },
+     "consumption_tax_per_spending": 0.0701
+    },
+    {
+     "label": "1,250～1,500万円",
+     "x_man": 1347,
+     "annual_income_man": 1347,
+     "household_share": 0.0609,
+     "sample_households": 206,
+     "household_size": 3.38,
+     "earners": 2.01,
+     "head_age": 49.9,
+     "real_income_month_yen": 1050986,
+     "head_earnings_month_yen": 714509,
+     "disposable_month_yen": 828507,
+     "consumption_month_yen": 466906,
+     "propensity": 0.5636,
+     "propensity_table_pct": 56.4,
+     "ratio": 0.8664,
+     "lower_man": 1250,
+     "upper_man": 1500,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0229,
+      "医療(診療代、入院料)": 0.0203,
+      "授業料等": 0.0566,
+      "保険料": 0.0346,
+      "贈与金、仕送り金": 0.0546,
+      "その他": 0.0276
+     },
+     "shares": {
+      "standard": 0.5994,
+      "reduced": 0.1838,
+      "non_taxable": 0.2168
+     },
+     "consumption_tax_per_spending": 0.0681
+    },
+    {
+     "label": "1,500万円以上",
+     "x_man": 1883,
+     "annual_income_man": 1883,
+     "household_share": 0.0513,
+     "sample_households": 169,
+     "household_size": 3.51,
+     "earners": 1.97,
+     "head_age": 50.4,
+     "real_income_month_yen": 1431420,
+     "head_earnings_month_yen": 1041779,
+     "disposable_month_yen": 1064358,
+     "consumption_month_yen": 612334,
+     "propensity": 0.5753,
+     "propensity_table_pct": 57.5,
+     "ratio": 0.8845,
+     "lower_man": 1500,
+     "upper_man": null,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0259,
+      "医療(診療代、入院料)": 0.0194,
+      "授業料等": 0.0692,
+      "保険料": 0.0253,
+      "贈与金、仕送り金": 0.0502,
+      "その他": 0.0289
+     },
+     "shares": {
+      "standard": 0.6191,
+      "reduced": 0.162,
+      "non_taxable": 0.2189
+     },
+     "consumption_tax_per_spending": 0.0683
+    }
+   ]
+  },
+  "futari_kinro_head": {
+   "label": "二人以上の世帯のうち勤労者世帯(世帯主の定期収入階級別)",
+   "table": "第2-1表(用途分類、月額)",
+   "x": "世帯主収入(世帯主の勤め先収入。賞与を含む。階級の平均の月額 × 12、万円)",
+   "note": "階級は、その月の世帯主の定期収入(賞与を除く月額)で分けている。年間収入はこの表にない。階級の順と x_man の順が、上の2つの階級で入れ替わる(賞与の額の違い)。site/consumption.js は x_man の順に並べる。shares は、この階級の品目分類の表がないので、年間収入階級別の値から推計した。",
+   "average": {
+    "label": "平均",
+    "x_man": 565.2,
+    "annual_income_man": null,
+    "household_share": 1.0,
+    "sample_households": 3913,
+    "household_size": 3.2,
+    "earners": 1.81,
+    "head_age": 51,
+    "real_income_month_yen": 653901,
+    "head_earnings_month_yen": 470986,
+    "disposable_month_yen": 532408,
+    "consumption_month_yen": 346297,
+    "propensity": 0.6504,
+    "propensity_table_pct": 65,
+    "ratio": 1.0,
+    "head_regular_income_lower_yen_month": null,
+    "head_regular_income_upper_yen_month": null,
+    "shares_basis": "二人以上の世帯のうち勤労者世帯の全体の品目分類の表の値(第4-2表の平均)",
+    "shares": {
+     "standard": 0.588,
+     "reduced": 0.2201,
+     "non_taxable": 0.1919
+    },
+    "consumption_tax_per_spending": 0.0698
+   },
+   "classes": [
+    {
+     "label": "0～99,999円",
+     "x_man": 34.4,
+     "annual_income_man": null,
+     "household_share": 0.0899,
+     "sample_households": 317,
+     "household_size": 2.94,
+     "earners": 1.8,
+     "head_age": 57.7,
+     "real_income_month_yen": 152837,
+     "head_earnings_month_yen": 28667,
+     "disposable_month_yen": 135389,
+     "consumption_month_yen": 236637,
+     "propensity": 1.7478,
+     "propensity_table_pct": 174.8,
+     "ratio": 2.6872,
+     "head_regular_income_lower_yen_month": 0,
+     "head_regular_income_upper_yen_month": 100000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.5502,
+      "reduced": 0.2557,
+      "non_taxable": 0.194
+     },
+     "consumption_tax_per_spending": 0.069
+    },
+    {
+     "label": "100,000～149,999円",
+     "x_man": 163.8,
+     "annual_income_man": null,
+     "household_share": 0.0327,
+     "sample_households": 147,
+     "household_size": 2.54,
+     "earners": 1.71,
+     "head_age": 62.2,
+     "real_income_month_yen": 356072,
+     "head_earnings_month_yen": 136539,
+     "disposable_month_yen": 318377,
+     "consumption_month_yen": 278730,
+     "propensity": 0.8755,
+     "propensity_table_pct": 87.5,
+     "ratio": 1.346,
+     "head_regular_income_lower_yen_month": 100000,
+     "head_regular_income_upper_yen_month": 150000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.5661,
+      "reduced": 0.2456,
+      "non_taxable": 0.1882
+     },
+     "consumption_tax_per_spending": 0.0697
+    },
+    {
+     "label": "150,000～199,999円",
+     "x_man": 232.6,
+     "annual_income_man": null,
+     "household_share": 0.0556,
+     "sample_households": 243,
+     "household_size": 2.68,
+     "earners": 1.7,
+     "head_age": 59.8,
+     "real_income_month_yen": 408531,
+     "head_earnings_month_yen": 193856,
+     "disposable_month_yen": 361972,
+     "consumption_month_yen": 295661,
+     "propensity": 0.8168,
+     "propensity_table_pct": 81.7,
+     "ratio": 1.2558,
+     "head_regular_income_lower_yen_month": 150000,
+     "head_regular_income_upper_yen_month": 200000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.5772,
+      "reduced": 0.2398,
+      "non_taxable": 0.1829
+     },
+     "consumption_tax_per_spending": 0.0702
+    },
+    {
+     "label": "200,000～249,999円",
+     "x_man": 308.4,
+     "annual_income_man": null,
+     "household_share": 0.0781,
+     "sample_households": 348,
+     "household_size": 2.89,
+     "earners": 1.82,
+     "head_age": 54.8,
+     "real_income_month_yen": 438839,
+     "head_earnings_month_yen": 256986,
+     "disposable_month_yen": 382658,
+     "consumption_month_yen": 290246,
+     "propensity": 0.7585,
+     "propensity_table_pct": 75.8,
+     "ratio": 1.1661,
+     "head_regular_income_lower_yen_month": 200000,
+     "head_regular_income_upper_yen_month": 250000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.5706,
+      "reduced": 0.2403,
+      "non_taxable": 0.1892
+     },
+     "consumption_tax_per_spending": 0.0697
+    },
+    {
+     "label": "250,000～299,999円",
+     "x_man": 387.8,
+     "annual_income_man": null,
+     "household_share": 0.103,
+     "sample_households": 448,
+     "household_size": 3.03,
+     "earners": 1.86,
+     "head_age": 50.5,
+     "real_income_month_yen": 520724,
+     "head_earnings_month_yen": 323186,
+     "disposable_month_yen": 449653,
+     "consumption_month_yen": 291856,
+     "propensity": 0.6491,
+     "propensity_table_pct": 64.9,
+     "ratio": 0.9979,
+     "head_regular_income_lower_yen_month": 250000,
+     "head_regular_income_upper_yen_month": 300000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.569,
+      "reduced": 0.2397,
+      "non_taxable": 0.1913
+     },
+     "consumption_tax_per_spending": 0.0695
+    },
+    {
+     "label": "300,000～349,999円",
+     "x_man": 468.4,
+     "annual_income_man": null,
+     "household_share": 0.1157,
+     "sample_households": 477,
+     "household_size": 3.25,
+     "earners": 1.85,
+     "head_age": 47.9,
+     "real_income_month_yen": 577744,
+     "head_earnings_month_yen": 390340,
+     "disposable_month_yen": 493455,
+     "consumption_month_yen": 314105,
+     "propensity": 0.6365,
+     "propensity_table_pct": 63.7,
+     "ratio": 0.9786,
+     "head_regular_income_lower_yen_month": 300000,
+     "head_regular_income_upper_yen_month": 350000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.5941,
+      "reduced": 0.2391,
+      "non_taxable": 0.1668
+     },
+     "consumption_tax_per_spending": 0.0717
+    },
+    {
+     "label": "350,000～399,999円",
+     "x_man": 552.0,
+     "annual_income_man": null,
+     "household_share": 0.1082,
+     "sample_households": 428,
+     "household_size": 3.39,
+     "earners": 1.85,
+     "head_age": 46.9,
+     "real_income_month_yen": 645958,
+     "head_earnings_month_yen": 460041,
+     "disposable_month_yen": 538912,
+     "consumption_month_yen": 340690,
+     "propensity": 0.6322,
+     "propensity_table_pct": 63.2,
+     "ratio": 0.9719,
+     "head_regular_income_lower_yen_month": 350000,
+     "head_regular_income_upper_yen_month": 400000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.5906,
+      "reduced": 0.2292,
+      "non_taxable": 0.1803
+     },
+     "consumption_tax_per_spending": 0.0707
+    },
+    {
+     "label": "400,000～449,999円",
+     "x_man": 627.8,
+     "annual_income_man": null,
+     "household_share": 0.0983,
+     "sample_households": 372,
+     "household_size": 3.41,
+     "earners": 1.85,
+     "head_age": 47.8,
+     "real_income_month_yen": 705293,
+     "head_earnings_month_yen": 523139,
+     "disposable_month_yen": 579902,
+     "consumption_month_yen": 346148,
+     "propensity": 0.5969,
+     "propensity_table_pct": 59.7,
+     "ratio": 0.9177,
+     "head_regular_income_lower_yen_month": 400000,
+     "head_regular_income_upper_yen_month": 450000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.5933,
+      "reduced": 0.2282,
+      "non_taxable": 0.1786
+     },
+     "consumption_tax_per_spending": 0.0708
+    },
+    {
+     "label": "450,000～499,999円",
+     "x_man": 724.6,
+     "annual_income_man": null,
+     "household_share": 0.0838,
+     "sample_households": 319,
+     "household_size": 3.43,
+     "earners": 1.8,
+     "head_age": 47.8,
+     "real_income_month_yen": 796550,
+     "head_earnings_month_yen": 603821,
+     "disposable_month_yen": 638254,
+     "consumption_month_yen": 380876,
+     "propensity": 0.5967,
+     "propensity_table_pct": 59.7,
+     "ratio": 0.9175,
+     "head_regular_income_lower_yen_month": 450000,
+     "head_regular_income_upper_yen_month": 500000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.5806,
+      "reduced": 0.2143,
+      "non_taxable": 0.2051
+     },
+     "consumption_tax_per_spending": 0.0687
+    },
+    {
+     "label": "500,000～549,999円",
+     "x_man": 795.0,
+     "annual_income_man": null,
+     "household_share": 0.0668,
+     "sample_households": 251,
+     "household_size": 3.35,
+     "earners": 1.82,
+     "head_age": 49.6,
+     "real_income_month_yen": 869489,
+     "head_earnings_month_yen": 662523,
+     "disposable_month_yen": 690813,
+     "consumption_month_yen": 420339,
+     "propensity": 0.6085,
+     "propensity_table_pct": 60.8,
+     "ratio": 0.9355,
+     "head_regular_income_lower_yen_month": 500000,
+     "head_regular_income_upper_yen_month": 550000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.5999,
+      "reduced": 0.2026,
+      "non_taxable": 0.1975
+     },
+     "consumption_tax_per_spending": 0.0695
+    },
+    {
+     "label": "550,000～599,999円",
+     "x_man": 876.7,
+     "annual_income_man": null,
+     "household_share": 0.0493,
+     "sample_households": 169,
+     "household_size": 3.45,
+     "earners": 1.8,
+     "head_age": 49.3,
+     "real_income_month_yen": 892447,
+     "head_earnings_month_yen": 730592,
+     "disposable_month_yen": 697018,
+     "consumption_month_yen": 413753,
+     "propensity": 0.5936,
+     "propensity_table_pct": 59.4,
+     "ratio": 0.9126,
+     "head_regular_income_lower_yen_month": 550000,
+     "head_regular_income_upper_yen_month": 600000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.5967,
+      "reduced": 0.2046,
+      "non_taxable": 0.1988
+     },
+     "consumption_tax_per_spending": 0.0694
+    },
+    {
+     "label": "600,000～649,999円",
+     "x_man": 959.5,
+     "annual_income_man": null,
+     "household_share": 0.0305,
+     "sample_households": 106,
+     "household_size": 3.34,
+     "earners": 1.8,
+     "head_age": 50.2,
+     "real_income_month_yen": 978889,
+     "head_earnings_month_yen": 799570,
+     "disposable_month_yen": 758073,
+     "consumption_month_yen": 440322,
+     "propensity": 0.5808,
+     "propensity_table_pct": 58.1,
+     "ratio": 0.893,
+     "head_regular_income_lower_yen_month": 600000,
+     "head_regular_income_upper_yen_month": 650000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.6097,
+      "reduced": 0.1967,
+      "non_taxable": 0.1937
+     },
+     "consumption_tax_per_spending": 0.07
+    },
+    {
+     "label": "650,000～699,999円",
+     "x_man": 1045.6,
+     "annual_income_man": null,
+     "household_share": 0.0242,
+     "sample_households": 81,
+     "household_size": 3.45,
+     "earners": 1.87,
+     "head_age": 49.7,
+     "real_income_month_yen": 1063501,
+     "head_earnings_month_yen": 871340,
+     "disposable_month_yen": 811657,
+     "consumption_month_yen": 471795,
+     "propensity": 0.5813,
+     "propensity_table_pct": 58.1,
+     "ratio": 0.8937,
+     "head_regular_income_lower_yen_month": 650000,
+     "head_regular_income_upper_yen_month": 700000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.6001,
+      "reduced": 0.1831,
+      "non_taxable": 0.2169
+     },
+     "consumption_tax_per_spending": 0.0681
+    },
+    {
+     "label": "700,000～799,999円",
+     "x_man": 1145.7,
+     "annual_income_man": null,
+     "household_share": 0.0275,
+     "sample_households": 89,
+     "household_size": 3.55,
+     "earners": 1.74,
+     "head_age": 50.6,
+     "real_income_month_yen": 1125155,
+     "head_earnings_month_yen": 954731,
+     "disposable_month_yen": 855339,
+     "consumption_month_yen": 483166,
+     "propensity": 0.5649,
+     "propensity_table_pct": 56.5,
+     "ratio": 0.8685,
+     "head_regular_income_lower_yen_month": 700000,
+     "head_regular_income_upper_yen_month": 800000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.6016,
+      "reduced": 0.1814,
+      "non_taxable": 0.217
+     },
+     "consumption_tax_per_spending": 0.0681
+    },
+    {
+     "label": "800,000～899,999円",
+     "x_man": 1199.6,
+     "annual_income_man": null,
+     "household_share": 0.014,
+     "sample_households": 44,
+     "household_size": 3.37,
+     "earners": 1.57,
+     "head_age": 50.6,
+     "real_income_month_yen": 1136909,
+     "head_earnings_month_yen": 999686,
+     "disposable_month_yen": 873124,
+     "consumption_month_yen": 489621,
+     "propensity": 0.5608,
+     "propensity_table_pct": 56.1,
+     "ratio": 0.8621,
+     "head_regular_income_lower_yen_month": 800000,
+     "head_regular_income_upper_yen_month": 900000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.6025,
+      "reduced": 0.1804,
+      "non_taxable": 0.2171
+     },
+     "consumption_tax_per_spending": 0.0681
+    },
+    {
+     "label": "900,000～999,999円",
+     "x_man": 1458.8,
+     "annual_income_man": null,
+     "household_share": 0.006,
+     "sample_households": 21,
+     "household_size": 3.31,
+     "earners": 1.7,
+     "head_age": 50.4,
+     "real_income_month_yen": 1373460,
+     "head_earnings_month_yen": 1215661,
+     "disposable_month_yen": 990602,
+     "consumption_month_yen": 517256,
+     "propensity": 0.5222,
+     "propensity_table_pct": 52.2,
+     "ratio": 0.8028,
+     "head_regular_income_lower_yen_month": 900000,
+     "head_regular_income_upper_yen_month": 1000000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.6062,
+      "reduced": 0.1763,
+      "non_taxable": 0.2175
+     },
+     "consumption_tax_per_spending": 0.0682
+    },
+    {
+     "label": "1,000,000～1,099,999円",
+     "x_man": 1397.6,
+     "annual_income_man": null,
+     "household_share": 0.004,
+     "sample_households": 13,
+     "household_size": 3.2,
+     "earners": 1.57,
+     "head_age": 51.8,
+     "real_income_month_yen": 1314682,
+     "head_earnings_month_yen": 1164642,
+     "disposable_month_yen": 992440,
+     "consumption_month_yen": 577950,
+     "propensity": 0.5824,
+     "propensity_table_pct": 58.2,
+     "ratio": 0.8953,
+     "head_regular_income_lower_yen_month": 1000000,
+     "head_regular_income_upper_yen_month": 1100000,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.6144,
+      "reduced": 0.1672,
+      "non_taxable": 0.2184
+     },
+     "consumption_tax_per_spending": 0.0682
+    },
+    {
+     "label": "1,100,000～円",
+     "x_man": 2205.2,
+     "annual_income_man": null,
+     "household_share": 0.0123,
+     "sample_households": 42,
+     "household_size": 3.45,
+     "earners": 1.58,
+     "head_age": 50.7,
+     "real_income_month_yen": 1993583,
+     "head_earnings_month_yen": 1837649,
+     "disposable_month_yen": 1370042,
+     "consumption_month_yen": 701093,
+     "propensity": 0.5117,
+     "propensity_table_pct": 51.2,
+     "ratio": 0.7868,
+     "head_regular_income_lower_yen_month": 1100000,
+     "head_regular_income_upper_yen_month": null,
+     "shares_basis": "推計。二人以上の世帯のうち勤労者世帯の年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った値",
+     "shares": {
+      "standard": 0.6191,
+      "reduced": 0.162,
+      "non_taxable": 0.2189
+     },
+     "consumption_tax_per_spending": 0.0683
+    }
+   ]
+  },
+  "tanshin_kinro_income": {
+   "label": "単身世帯のうち勤労者世帯(年間収入階級別)",
+   "table": "第5表(用途分類、月額)、第12表(品目分類、年額)",
+   "x": "年間収入(階級の平均、万円)。単身なので本人の年収",
+   "note": "集計世帯数が少ない(全体で226世帯、100万円未満は4世帯)。",
+   "average": {
+    "label": "平均",
+    "x_man": 450,
+    "annual_income_man": 450,
+    "household_share": 1.0,
+    "sample_households": 226,
+    "household_size": 1,
+    "earners": null,
+    "head_age": null,
+    "real_income_month_yen": 386791,
+    "head_earnings_month_yen": null,
+    "disposable_month_yen": 314148,
+    "consumption_month_yen": 191523,
+    "propensity": 0.6097,
+    "propensity_table_pct": 61,
+    "ratio": 0.9373,
+    "lower_man": null,
+    "upper_man": null,
+    "shares_basis": "この階級の品目分類の表の値",
+    "non_taxable_detail": {
+     "家賃地代": 0.1465,
+     "医療(診療代、入院料)": 0.0179,
+     "授業料等": 0.0,
+     "保険料": 0.0287,
+     "贈与金、仕送り金": 0.0474,
+     "その他": 0.0291
+    },
+    "shares": {
+     "standard": 0.5626,
+     "reduced": 0.1677,
+     "non_taxable": 0.2697
+    },
+    "consumption_tax_per_spending": 0.0636
+   },
+   "classes": [
+    {
+     "label": "100万円未満",
+     "x_man": 71,
+     "annual_income_man": 71,
+     "household_share": 0.018,
+     "sample_households": 4,
+     "household_size": 1,
+     "earners": null,
+     "head_age": null,
+     "real_income_month_yen": 202906,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 168206,
+     "consumption_month_yen": 136227,
+     "propensity": 0.8099,
+     "propensity_table_pct": 81,
+     "ratio": 1.2451,
+     "lower_man": null,
+     "upper_man": 100,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.1912,
+      "医療(診療代、入院料)": 0.0635,
+      "授業料等": 0.0,
+      "保険料": 0.0293,
+      "贈与金、仕送り金": 0.0009,
+      "その他": 0.0357
+     },
+     "shares": {
+      "standard": 0.4621,
+      "reduced": 0.2174,
+      "non_taxable": 0.3206
+     },
+     "consumption_tax_per_spending": 0.0581
+    },
+    {
+     "label": "100～200万円",
+     "x_man": 146,
+     "annual_income_man": 146,
+     "household_share": 0.0772,
+     "sample_households": 19,
+     "household_size": 1,
+     "earners": null,
+     "head_age": null,
+     "real_income_month_yen": 195195,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 173426,
+     "consumption_month_yen": 138107,
+     "propensity": 0.7963,
+     "propensity_table_pct": 79.6,
+     "ratio": 1.2243,
+     "lower_man": 100,
+     "upper_man": 200,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.1767,
+      "医療(診療代、入院料)": 0.0156,
+      "授業料等": 0.0,
+      "保険料": 0.0345,
+      "贈与金、仕送り金": 0.0153,
+      "その他": 0.0241
+     },
+     "shares": {
+      "standard": 0.5448,
+      "reduced": 0.1889,
+      "non_taxable": 0.2662
+     },
+     "consumption_tax_per_spending": 0.0635
+    },
+    {
+     "label": "200～300万円",
+     "x_man": 255,
+     "annual_income_man": 255,
+     "household_share": 0.1555,
+     "sample_households": 45,
+     "household_size": 1,
+     "earners": null,
+     "head_age": null,
+     "real_income_month_yen": 234615,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 202183,
+     "consumption_month_yen": 142387,
+     "propensity": 0.7042,
+     "propensity_table_pct": 70.4,
+     "ratio": 1.0827,
+     "lower_man": 200,
+     "upper_man": 300,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.1518,
+      "医療(診療代、入院料)": 0.0131,
+      "授業料等": 0.0,
+      "保険料": 0.0388,
+      "贈与金、仕送り金": 0.0221,
+      "その他": 0.0164
+     },
+     "shares": {
+      "standard": 0.5359,
+      "reduced": 0.2219,
+      "non_taxable": 0.2422
+     },
+     "consumption_tax_per_spending": 0.0652
+    },
+    {
+     "label": "300～400万円",
+     "x_man": 349,
+     "annual_income_man": 349,
+     "household_share": 0.2305,
+     "sample_households": 52,
+     "household_size": 1,
+     "earners": null,
+     "head_age": null,
+     "real_income_month_yen": 300916,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 251367,
+     "consumption_month_yen": 168023,
+     "propensity": 0.6684,
+     "propensity_table_pct": 66.8,
+     "ratio": 1.0277,
+     "lower_man": 300,
+     "upper_man": 400,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.1664,
+      "医療(診療代、入院料)": 0.0233,
+      "授業料等": 0.0,
+      "保険料": 0.0319,
+      "贈与金、仕送り金": 0.0224,
+      "その他": 0.0249
+     },
+     "shares": {
+      "standard": 0.5349,
+      "reduced": 0.1962,
+      "non_taxable": 0.2689
+     },
+     "consumption_tax_per_spending": 0.0632
+    },
+    {
+     "label": "400～500万円",
+     "x_man": 442,
+     "annual_income_man": 442,
+     "household_share": 0.1761,
+     "sample_households": 39,
+     "household_size": 1,
+     "earners": null,
+     "head_age": null,
+     "real_income_month_yen": 386365,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 322112,
+     "consumption_month_yen": 186660,
+     "propensity": 0.5795,
+     "propensity_table_pct": 57.9,
+     "ratio": 0.8909,
+     "lower_man": 400,
+     "upper_man": 500,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.1406,
+      "医療(診療代、入院料)": 0.0228,
+      "授業料等": 0.0,
+      "保険料": 0.031,
+      "贈与金、仕送り金": 0.0349,
+      "その他": 0.0236
+     },
+     "shares": {
+      "standard": 0.5689,
+      "reduced": 0.1781,
+      "non_taxable": 0.253
+     },
+     "consumption_tax_per_spending": 0.0649
+    },
+    {
+     "label": "500～600万円",
+     "x_man": 547,
+     "annual_income_man": 547,
+     "household_share": 0.1402,
+     "sample_households": 27,
+     "household_size": 1,
+     "earners": null,
+     "head_age": null,
+     "real_income_month_yen": 437407,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 356412,
+     "consumption_month_yen": 200014,
+     "propensity": 0.5612,
+     "propensity_table_pct": 56.1,
+     "ratio": 0.8628,
+     "lower_man": 500,
+     "upper_man": 600,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.1303,
+      "医療(診療代、入院料)": 0.0082,
+      "授業料等": 0.0,
+      "保険料": 0.0229,
+      "贈与金、仕送り金": 0.068,
+      "その他": 0.0313
+     },
+     "shares": {
+      "standard": 0.5851,
+      "reduced": 0.1542,
+      "non_taxable": 0.2607
+     },
+     "consumption_tax_per_spending": 0.0646
+    },
+    {
+     "label": "600万円以上",
+     "x_man": 805,
+     "annual_income_man": 805,
+     "household_share": 0.2025,
+     "sample_households": 39,
+     "household_size": 1,
+     "earners": null,
+     "head_age": null,
+     "real_income_month_yen": 624699,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 477915,
+     "consumption_month_yen": 268091,
+     "propensity": 0.561,
+     "propensity_table_pct": 56.1,
+     "ratio": 0.8624,
+     "lower_man": 600,
+     "upper_man": null,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.1204,
+      "医療(診療代、入院料)": 0.0128,
+      "授業料等": 0.0,
+      "保険料": 0.0277,
+      "贈与金、仕送り金": 0.0742,
+      "その他": 0.0403
+     },
+     "shares": {
+      "standard": 0.5975,
+      "reduced": 0.1272,
+      "non_taxable": 0.2753
+     },
+     "consumption_tax_per_spending": 0.0637
+    }
+   ]
+  },
+  "futari_mushoku_income": {
+   "label": "二人以上の世帯のうち無職世帯(年間収入階級別)",
+   "table": "第2-3表(用途分類、月額)、第4-1表(品目分類、年額。全体の平均だけ)",
+   "x": "世帯の年間収入(階級の平均、万円)",
+   "note": "世帯主が無職の世帯。年金で暮らす世帯が多い。消費支出が可処分所得より多く、差は貯蓄の取り崩しなどで払っている。",
+   "average": {
+    "label": "平均",
+    "x_man": 395,
+    "annual_income_man": 395,
+    "household_share": 1.0,
+    "sample_households": 2599,
+    "household_size": 2.34,
+    "earners": 0.43,
+    "head_age": 75.6,
+    "real_income_month_yen": 263296,
+    "head_earnings_month_yen": null,
+    "disposable_month_yen": 227946,
+    "consumption_month_yen": 265439,
+    "propensity": 1.1645,
+    "propensity_table_pct": 116.4,
+    "ratio": 1.7903,
+    "lower_man": null,
+    "upper_man": null,
+    "shares_basis": "二人以上の世帯のうち無職世帯の全体の品目分類の表の値(第4-1表)",
+    "shares": {
+     "standard": 0.5443,
+     "reduced": 0.2949,
+     "non_taxable": 0.1608
+    },
+    "consumption_tax_per_spending": 0.0713
+   },
+   "classes": [
+    {
+     "label": "200万円未満",
+     "x_man": 154,
+     "annual_income_man": 154,
+     "household_share": 0.058,
+     "sample_households": 160,
+     "household_size": 2.15,
+     "earners": 0.24,
+     "head_age": 74.8,
+     "real_income_month_yen": 122763,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 108898,
+     "consumption_month_yen": 174207,
+     "propensity": 1.5997,
+     "propensity_table_pct": 160,
+     "ratio": 2.4595,
+     "lower_man": null,
+     "upper_man": 200,
+     "shares_basis": "この世帯の区分の全体の平均の値(階級別の品目分類の表がない)",
+     "shares": {
+      "standard": 0.5443,
+      "reduced": 0.2949,
+      "non_taxable": 0.1608
+     },
+     "consumption_tax_per_spending": 0.0713
+    },
+    {
+     "label": "200～300万円",
+     "x_man": 259,
+     "annual_income_man": 259,
+     "household_share": 0.2261,
+     "sample_households": 634,
+     "household_size": 2.25,
+     "earners": 0.26,
+     "head_age": 76.4,
+     "real_income_month_yen": 183073,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 164426,
+     "consumption_month_yen": 205628,
+     "propensity": 1.2506,
+     "propensity_table_pct": 125.1,
+     "ratio": 1.9227,
+     "lower_man": 200,
+     "upper_man": 300,
+     "shares_basis": "この世帯の区分の全体の平均の値(階級別の品目分類の表がない)",
+     "shares": {
+      "standard": 0.5443,
+      "reduced": 0.2949,
+      "non_taxable": 0.1608
+     },
+     "consumption_tax_per_spending": 0.0713
+    },
+    {
+     "label": "300～400万円",
+     "x_man": 345,
+     "annual_income_man": 345,
+     "household_share": 0.3527,
+     "sample_households": 912,
+     "household_size": 2.25,
+     "earners": 0.29,
+     "head_age": 76.5,
+     "real_income_month_yen": 243571,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 212838,
+     "consumption_month_yen": 253716,
+     "propensity": 1.1921,
+     "propensity_table_pct": 119.2,
+     "ratio": 1.8327,
+     "lower_man": 300,
+     "upper_man": 400,
+     "shares_basis": "この世帯の区分の全体の平均の値(階級別の品目分類の表がない)",
+     "shares": {
+      "standard": 0.5443,
+      "reduced": 0.2949,
+      "non_taxable": 0.1608
+     },
+     "consumption_tax_per_spending": 0.0713
+    },
+    {
+     "label": "400～500万円",
+     "x_man": 442,
+     "annual_income_man": 442,
+     "household_share": 0.1745,
+     "sample_households": 455,
+     "household_size": 2.41,
+     "earners": 0.55,
+     "head_age": 75.4,
+     "real_income_month_yen": 281574,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 243843,
+     "consumption_month_yen": 291705,
+     "propensity": 1.1963,
+     "propensity_table_pct": 119.6,
+     "ratio": 1.8392,
+     "lower_man": 400,
+     "upper_man": 500,
+     "shares_basis": "この世帯の区分の全体の平均の値(階級別の品目分類の表がない)",
+     "shares": {
+      "standard": 0.5443,
+      "reduced": 0.2949,
+      "non_taxable": 0.1608
+     },
+     "consumption_tax_per_spending": 0.0713
+    },
+    {
+     "label": "500～600万円",
+     "x_man": 542,
+     "annual_income_man": 542,
+     "household_share": 0.0883,
+     "sample_households": 204,
+     "household_size": 2.49,
+     "earners": 0.7,
+     "head_age": 73.5,
+     "real_income_month_yen": 346316,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 293697,
+     "consumption_month_yen": 346058,
+     "propensity": 1.1783,
+     "propensity_table_pct": 117.8,
+     "ratio": 1.8115,
+     "lower_man": 500,
+     "upper_man": 600,
+     "shares_basis": "この世帯の区分の全体の平均の値(階級別の品目分類の表がない)",
+     "shares": {
+      "standard": 0.5443,
+      "reduced": 0.2949,
+      "non_taxable": 0.1608
+     },
+     "consumption_tax_per_spending": 0.0713
+    },
+    {
+     "label": "600～800万円",
+     "x_man": 679,
+     "annual_income_man": 679,
+     "household_share": 0.0619,
+     "sample_households": 144,
+     "household_size": 2.55,
+     "earners": 0.83,
+     "head_age": 73.2,
+     "real_income_month_yen": 423715,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 353954,
+     "consumption_month_yen": 368340,
+     "propensity": 1.0406,
+     "propensity_table_pct": 104.1,
+     "ratio": 1.5999,
+     "lower_man": 600,
+     "upper_man": 800,
+     "shares_basis": "この世帯の区分の全体の平均の値(階級別の品目分類の表がない)",
+     "shares": {
+      "standard": 0.5443,
+      "reduced": 0.2949,
+      "non_taxable": 0.1608
+     },
+     "consumption_tax_per_spending": 0.0713
+    },
+    {
+     "label": "800万円以上",
+     "x_man": 1023,
+     "annual_income_man": 1023,
+     "household_share": 0.0386,
+     "sample_households": 90,
+     "household_size": 2.93,
+     "earners": 1.13,
+     "head_age": 71.9,
+     "real_income_month_yen": 596467,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 493110,
+     "consumption_month_yen": 392898,
+     "propensity": 0.7968,
+     "propensity_table_pct": 79.7,
+     "ratio": 1.225,
+     "lower_man": 800,
+     "upper_man": null,
+     "shares_basis": "この世帯の区分の全体の平均の値(階級別の品目分類の表がない)",
+     "shares": {
+      "standard": 0.5443,
+      "reduced": 0.2949,
+      "non_taxable": 0.1608
+     },
+     "consumption_tax_per_spending": 0.0713
+    }
+   ]
+  }
+ },
+ "other_tables": {
+  "futari_kinro_quintile": {
+   "label": "二人以上の世帯のうち勤労者世帯(年間収入五分位階級別)",
+   "bounds_source": "取れなかった。第2-4表の列の名前は1〜5だけで、境の年収が書かれていない。第5-7表(年間収入五分位階級別世帯分布)は年間収入階級との交差表で、境の値は載っていない。",
+   "average": {
+    "label": "平均",
+    "x_man": 813,
+    "annual_income_man": 813,
+    "household_share": 1.0,
+    "sample_households": 3913,
+    "household_size": 3.2,
+    "earners": 1.81,
+    "head_age": 51,
+    "real_income_month_yen": 653901,
+    "head_earnings_month_yen": 470986,
+    "disposable_month_yen": 532408,
+    "consumption_month_yen": 346297,
+    "propensity": 0.6504,
+    "propensity_table_pct": 65,
+    "ratio": 1.0,
+    "shares_basis": "この階級の品目分類の表の値",
+    "non_taxable_detail": {
+     "家賃地代": 0.0331,
+     "医療(診療代、入院料)": 0.0192,
+     "授業料等": 0.0411,
+     "保険料": 0.0406,
+     "贈与金、仕送り金": 0.0367,
+     "その他": 0.0212
+    },
+    "shares": {
+     "standard": 0.588,
+     "reduced": 0.2201,
+     "non_taxable": 0.1919
+    },
+    "consumption_tax_per_spending": 0.0698
+   },
+   "classes": [
+    {
+     "label": "第1五分位",
+     "x_man": 400,
+     "annual_income_man": 400,
+     "household_share": 0.2,
+     "sample_households": 832,
+     "household_size": 2.84,
+     "earners": 1.59,
+     "head_age": 54.3,
+     "real_income_month_yen": 364429,
+     "head_earnings_month_yen": 253117,
+     "disposable_month_yen": 316544,
+     "consumption_month_yen": 244375,
+     "propensity": 0.772,
+     "propensity_table_pct": 77.2,
+     "ratio": 1.1869,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0541,
+      "医療(診療代、入院料)": 0.0203,
+      "授業料等": 0.0245,
+      "保険料": 0.048,
+      "贈与金、仕送り金": 0.0272,
+      "その他": 0.0188
+     },
+     "shares": {
+      "standard": 0.5452,
+      "reduced": 0.262,
+      "non_taxable": 0.1928
+     },
+     "consumption_tax_per_spending": 0.069
+    },
+    {
+     "label": "第2五分位",
+     "x_man": 602,
+     "annual_income_man": 602,
+     "household_share": 0.2,
+     "sample_households": 818,
+     "household_size": 3.11,
+     "earners": 1.73,
+     "head_age": 50.6,
+     "real_income_month_yen": 493246,
+     "head_earnings_month_yen": 359323,
+     "disposable_month_yen": 417517,
+     "consumption_month_yen": 289109,
+     "propensity": 0.6924,
+     "propensity_table_pct": 69.2,
+     "ratio": 1.0646,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0358,
+      "医療(診療代、入院料)": 0.0182,
+      "授業料等": 0.0347,
+      "保険料": 0.0469,
+      "贈与金、仕送り金": 0.0292,
+      "その他": 0.0175
+     },
+     "shares": {
+      "standard": 0.5757,
+      "reduced": 0.2419,
+      "non_taxable": 0.1824
+     },
+     "consumption_tax_per_spending": 0.0703
+    },
+    {
+     "label": "第3五分位",
+     "x_man": 749,
+     "annual_income_man": 749,
+     "household_share": 0.2,
+     "sample_households": 795,
+     "household_size": 3.26,
+     "earners": 1.78,
+     "head_age": 50,
+     "real_income_month_yen": 593283,
+     "head_earnings_month_yen": 443924,
+     "disposable_month_yen": 490703,
+     "consumption_month_yen": 326824,
+     "propensity": 0.666,
+     "propensity_table_pct": 66.6,
+     "ratio": 1.024,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0339,
+      "医療(診療代、入院料)": 0.0196,
+      "授業料等": 0.0342,
+      "保険料": 0.0438,
+      "贈与金、仕送り金": 0.0256,
+      "その他": 0.0185
+     },
+     "shares": {
+      "standard": 0.5934,
+      "reduced": 0.231,
+      "non_taxable": 0.1756
+     },
+     "consumption_tax_per_spending": 0.0711
+    },
+    {
+     "label": "第4五分位",
+     "x_man": 924,
+     "annual_income_man": 924,
+     "household_share": 0.2,
+     "sample_households": 754,
+     "household_size": 3.37,
+     "earners": 1.94,
+     "head_age": 49.9,
+     "real_income_month_yen": 726989,
+     "head_earnings_month_yen": 528736,
+     "disposable_month_yen": 591049,
+     "consumption_month_yen": 375492,
+     "propensity": 0.6353,
+     "propensity_table_pct": 63.5,
+     "ratio": 0.9767,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0294,
+      "医療(診療代、入院料)": 0.0192,
+      "授業料等": 0.0433,
+      "保険料": 0.0398,
+      "贈与金、仕送り金": 0.0382,
+      "その他": 0.0225
+     },
+     "shares": {
+      "standard": 0.5917,
+      "reduced": 0.2159,
+      "non_taxable": 0.1924
+     },
+     "consumption_tax_per_spending": 0.0698
+    },
+    {
+     "label": "第5五分位",
+     "x_man": 1389,
+     "annual_income_man": 1389,
+     "household_share": 0.2,
+     "sample_households": 714,
+     "household_size": 3.41,
+     "earners": 2,
+     "head_age": 50.3,
+     "real_income_month_yen": 1091560,
+     "head_earnings_month_yen": 769833,
+     "disposable_month_yen": 846230,
+     "consumption_month_yen": 495685,
+     "propensity": 0.5858,
+     "propensity_table_pct": 58.6,
+     "ratio": 0.9006,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0235,
+      "医療(診療代、入院料)": 0.0189,
+      "授業料等": 0.0558,
+      "保険料": 0.0319,
+      "贈与金、仕送り金": 0.0518,
+      "その他": 0.0255
+     },
+     "shares": {
+      "standard": 0.61,
+      "reduced": 0.1826,
+      "non_taxable": 0.2073
+     },
+     "consumption_tax_per_spending": 0.069
+    }
+   ]
+  },
+  "futari_kinro_decile": {
+   "label": "二人以上の世帯のうち勤労者世帯(年間収入十分位階級別)",
+   "bounds_source": "取れなかった。第2-5表の列の名前は1〜10だけで、境の年収が書かれていない。第5-8表(年間収入十分位階級別世帯分布)は年間収入階級との交差表で、境の値は載っていない。",
+   "average": {
+    "label": "平均",
+    "x_man": 813,
+    "annual_income_man": 813,
+    "household_share": 1.0,
+    "sample_households": 3913,
+    "household_size": 3.2,
+    "earners": 1.81,
+    "head_age": 51,
+    "real_income_month_yen": 653901,
+    "head_earnings_month_yen": 470986,
+    "disposable_month_yen": 532408,
+    "consumption_month_yen": 346297,
+    "propensity": 0.6504,
+    "propensity_table_pct": 65,
+    "ratio": 1.0,
+    "shares": null
+   },
+   "classes": [
+    {
+     "label": "第1十分位",
+     "x_man": 321,
+     "annual_income_man": 321,
+     "household_share": 0.1,
+     "sample_households": 429,
+     "household_size": 2.72,
+     "earners": 1.5,
+     "head_age": 55,
+     "real_income_month_yen": 318290,
+     "head_earnings_month_yen": 222248,
+     "disposable_month_yen": 278278,
+     "consumption_month_yen": 227239,
+     "propensity": 0.8166,
+     "propensity_table_pct": 81.7,
+     "ratio": 1.2555,
+     "shares": null
+    },
+    {
+     "label": "第2十分位",
+     "x_man": 478,
+     "annual_income_man": 478,
+     "household_share": 0.1,
+     "sample_households": 403,
+     "household_size": 2.96,
+     "earners": 1.67,
+     "head_age": 53.7,
+     "real_income_month_yen": 410568,
+     "head_earnings_month_yen": 283985,
+     "disposable_month_yen": 354809,
+     "consumption_month_yen": 261511,
+     "propensity": 0.737,
+     "propensity_table_pct": 73.7,
+     "ratio": 1.1332,
+     "shares": null
+    },
+    {
+     "label": "第3十分位",
+     "x_man": 564,
+     "annual_income_man": 564,
+     "household_share": 0.1,
+     "sample_households": 407,
+     "household_size": 3.04,
+     "earners": 1.71,
+     "head_age": 50.9,
+     "real_income_month_yen": 466448,
+     "head_earnings_month_yen": 336708,
+     "disposable_month_yen": 394648,
+     "consumption_month_yen": 285518,
+     "propensity": 0.7235,
+     "propensity_table_pct": 72.3,
+     "ratio": 1.1123,
+     "shares": null
+    },
+    {
+     "label": "第4十分位",
+     "x_man": 641,
+     "annual_income_man": 641,
+     "household_share": 0.1,
+     "sample_households": 411,
+     "household_size": 3.19,
+     "earners": 1.76,
+     "head_age": 50.4,
+     "real_income_month_yen": 520045,
+     "head_earnings_month_yen": 381939,
+     "disposable_month_yen": 440386,
+     "consumption_month_yen": 292700,
+     "propensity": 0.6646,
+     "propensity_table_pct": 66.5,
+     "ratio": 1.0218,
+     "shares": null
+    },
+    {
+     "label": "第5十分位",
+     "x_man": 713,
+     "annual_income_man": 713,
+     "household_share": 0.1,
+     "sample_households": 386,
+     "household_size": 3.26,
+     "earners": 1.78,
+     "head_age": 50.3,
+     "real_income_month_yen": 556949,
+     "head_earnings_month_yen": 416723,
+     "disposable_month_yen": 463747,
+     "consumption_month_yen": 322586,
+     "propensity": 0.6956,
+     "propensity_table_pct": 69.6,
+     "ratio": 1.0694,
+     "shares": null
+    },
+    {
+     "label": "第6十分位",
+     "x_man": 786,
+     "annual_income_man": 786,
+     "household_share": 0.1,
+     "sample_households": 409,
+     "household_size": 3.26,
+     "earners": 1.79,
+     "head_age": 49.7,
+     "real_income_month_yen": 629617,
+     "head_earnings_month_yen": 471125,
+     "disposable_month_yen": 517658,
+     "consumption_month_yen": 331061,
+     "propensity": 0.6395,
+     "propensity_table_pct": 64,
+     "ratio": 0.9832,
+     "shares": null
+    },
+    {
+     "label": "第7十分位",
+     "x_man": 871,
+     "annual_income_man": 871,
+     "household_share": 0.1,
+     "sample_households": 381,
+     "household_size": 3.36,
+     "earners": 1.93,
+     "head_age": 49.8,
+     "real_income_month_yen": 684843,
+     "head_earnings_month_yen": 497818,
+     "disposable_month_yen": 560587,
+     "consumption_month_yen": 357574,
+     "propensity": 0.6379,
+     "propensity_table_pct": 63.8,
+     "ratio": 0.9807,
+     "shares": null
+    },
+    {
+     "label": "第8十分位",
+     "x_man": 978,
+     "annual_income_man": 978,
+     "household_share": 0.1,
+     "sample_households": 374,
+     "household_size": 3.38,
+     "earners": 1.96,
+     "head_age": 50.1,
+     "real_income_month_yen": 769134,
+     "head_earnings_month_yen": 559654,
+     "disposable_month_yen": 621512,
+     "consumption_month_yen": 393411,
+     "propensity": 0.633,
+     "propensity_table_pct": 63.3,
+     "ratio": 0.9732,
+     "shares": null
+    },
+    {
+     "label": "第9十分位",
+     "x_man": 1145,
+     "annual_income_man": 1145,
+     "household_share": 0.1,
+     "sample_households": 377,
+     "household_size": 3.36,
+     "earners": 2.02,
+     "head_age": 50.5,
+     "real_income_month_yen": 929306,
+     "head_earnings_month_yen": 650422,
+     "disposable_month_yen": 737645,
+     "consumption_month_yen": 447919,
+     "propensity": 0.6072,
+     "propensity_table_pct": 60.7,
+     "ratio": 0.9336,
+     "shares": null
+    },
+    {
+     "label": "第10十分位",
+     "x_man": 1632,
+     "annual_income_man": 1632,
+     "household_share": 0.1,
+     "sample_households": 337,
+     "household_size": 3.47,
+     "earners": 1.98,
+     "head_age": 50.2,
+     "real_income_month_yen": 1253814,
+     "head_earnings_month_yen": 889243,
+     "disposable_month_yen": 954814,
+     "consumption_month_yen": 543451,
+     "propensity": 0.5692,
+     "propensity_table_pct": 56.9,
+     "ratio": 0.8751,
+     "shares": null
+    }
+   ]
+  },
+  "tanshin_kinro_quintile": {
+   "label": "単身世帯のうち勤労者世帯(年間収入五分位階級別)",
+   "bounds_source": "表の列の名前(円の単位で書かれている)",
+   "average": {
+    "label": "平均",
+    "x_man": 450,
+    "annual_income_man": 450,
+    "household_share": 1.0,
+    "sample_households": 226,
+    "household_size": 1,
+    "earners": null,
+    "head_age": null,
+    "real_income_month_yen": 386791,
+    "head_earnings_month_yen": null,
+    "disposable_month_yen": 314148,
+    "consumption_month_yen": 191523,
+    "propensity": 0.6097,
+    "propensity_table_pct": 61,
+    "ratio": 0.9373,
+    "lower_man": null,
+    "upper_man": null,
+    "shares_basis": "この階級の品目分類の表の値",
+    "non_taxable_detail": {
+     "家賃地代": 0.1465,
+     "医療(診療代、入院料)": 0.0179,
+     "授業料等": 0.0,
+     "保険料": 0.0287,
+     "贈与金、仕送り金": 0.0474,
+     "その他": 0.0291
+    },
+    "shares": {
+     "standard": 0.5626,
+     "reduced": 0.1677,
+     "non_taxable": 0.2697
+    },
+    "consumption_tax_per_spending": 0.0636
+   },
+   "classes": [
+    {
+     "label": "第1五分位",
+     "x_man": 184,
+     "annual_income_man": 184,
+     "household_share": 0.2,
+     "sample_households": 55,
+     "household_size": 1,
+     "earners": null,
+     "head_age": null,
+     "real_income_month_yen": 222292,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 192978,
+     "consumption_month_yen": 145778,
+     "propensity": 0.7554,
+     "propensity_table_pct": 75.5,
+     "ratio": 1.1614,
+     "lower_man": null,
+     "upper_man": 270.0,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.1851,
+      "医療(診療代、入院料)": 0.0239,
+      "授業料等": 0.0,
+      "保険料": 0.0336,
+      "贈与金、仕送り金": 0.0158,
+      "その他": 0.0181
+     },
+     "shares": {
+      "standard": 0.5192,
+      "reduced": 0.2042,
+      "non_taxable": 0.2766
+     },
+     "consumption_tax_per_spending": 0.0623
+    },
+    {
+     "label": "第2五分位",
+     "x_man": 319,
+     "annual_income_man": 319,
+     "household_share": 0.2,
+     "sample_households": 49,
+     "household_size": 1,
+     "earners": null,
+     "head_age": null,
+     "real_income_month_yen": 289162,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 242076,
+     "consumption_month_yen": 161965,
+     "propensity": 0.6691,
+     "propensity_table_pct": 66.9,
+     "ratio": 1.0286,
+     "lower_man": 270.0,
+     "upper_man": 367.0,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.1541,
+      "医療(診療代、入院料)": 0.0193,
+      "授業料等": 0.0,
+      "保険料": 0.0312,
+      "贈与金、仕送り金": 0.0278,
+      "その他": 0.0257
+     },
+     "shares": {
+      "standard": 0.5374,
+      "reduced": 0.2045,
+      "non_taxable": 0.2581
+     },
+     "consumption_tax_per_spending": 0.064
+    },
+    {
+     "label": "第3五分位",
+     "x_man": 410,
+     "annual_income_man": 410,
+     "household_share": 0.2,
+     "sample_households": 43,
+     "household_size": 1,
+     "earners": null,
+     "head_age": null,
+     "real_income_month_yen": 360132,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 302107,
+     "consumption_month_yen": 179045,
+     "propensity": 0.5927,
+     "propensity_table_pct": 59.3,
+     "ratio": 0.9112,
+     "lower_man": 367.0,
+     "upper_man": 458.0,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.153,
+      "医療(診療代、入院料)": 0.0189,
+      "授業料等": 0.0,
+      "保険料": 0.0298,
+      "贈与金、仕送り金": 0.0249,
+      "その他": 0.0221
+     },
+     "shares": {
+      "standard": 0.5746,
+      "reduced": 0.1767,
+      "non_taxable": 0.2487
+     },
+     "consumption_tax_per_spending": 0.0653
+    },
+    {
+     "label": "第4五分位",
+     "x_man": 529,
+     "annual_income_man": 529,
+     "household_share": 0.2,
+     "sample_households": 41,
+     "household_size": 1,
+     "earners": null,
+     "head_age": null,
+     "real_income_month_yen": 431825,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 353467,
+     "consumption_month_yen": 199141,
+     "propensity": 0.5634,
+     "propensity_table_pct": 56.3,
+     "ratio": 0.8662,
+     "lower_man": 458.0,
+     "upper_man": 610.0,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.1363,
+      "医療(診療代、入院料)": 0.0198,
+      "授業料等": 0.0,
+      "保険料": 0.0292,
+      "贈与金、仕送り金": 0.0527,
+      "その他": 0.0336
+     },
+     "shares": {
+      "standard": 0.5642,
+      "reduced": 0.1642,
+      "non_taxable": 0.2716
+     },
+     "consumption_tax_per_spending": 0.0635
+    },
+    {
+     "label": "第5五分位",
+     "x_man": 809,
+     "annual_income_man": 809,
+     "household_share": 0.2,
+     "sample_households": 39,
+     "household_size": 1,
+     "earners": null,
+     "head_age": null,
+     "real_income_month_yen": 630544,
+     "head_earnings_month_yen": null,
+     "disposable_month_yen": 480115,
+     "consumption_month_yen": 271687,
+     "propensity": 0.5659,
+     "propensity_table_pct": 56.6,
+     "ratio": 0.87,
+     "lower_man": 610.0,
+     "upper_man": null,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.1244,
+      "医療(診療代、入院料)": 0.0119,
+      "授業料等": 0.0,
+      "保険料": 0.0235,
+      "贈与金、仕送り金": 0.087,
+      "その他": 0.0385
+     },
+     "shares": {
+      "standard": 0.5917,
+      "reduced": 0.1229,
+      "non_taxable": 0.2853
+     },
+     "consumption_tax_per_spending": 0.0629
+    }
+   ]
+  },
+  "sou_kinro_quintile": {
+   "label": "総世帯のうち勤労者世帯(年間収入五分位階級別)",
+   "bounds_source": "表の列の名前(円の単位で書かれている)",
+   "average": {
+    "label": "平均",
+    "x_man": 684,
+    "annual_income_man": 684,
+    "household_share": 1.0,
+    "sample_households": 4139,
+    "household_size": 2.42,
+    "earners": 1.52,
+    "head_age": 48.3,
+    "real_income_month_yen": 559173,
+    "head_earnings_month_yen": 434565,
+    "disposable_month_yen": 454952,
+    "consumption_month_yen": 291397,
+    "propensity": 0.6405,
+    "propensity_table_pct": 64.1,
+    "ratio": 0.9847,
+    "lower_man": null,
+    "upper_man": null,
+    "shares_basis": "この階級の品目分類の表の値",
+    "non_taxable_detail": {
+     "家賃地代": 0.0596,
+     "医療(診療代、入院料)": 0.0194,
+     "授業料等": 0.0316,
+     "保険料": 0.0378,
+     "贈与金、仕送り金": 0.0392,
+     "その他": 0.0231
+    },
+    "shares": {
+     "standard": 0.5815,
+     "reduced": 0.2078,
+     "non_taxable": 0.2107
+    },
+    "consumption_tax_per_spending": 0.0683
+   },
+   "classes": [
+    {
+     "label": "第1五分位",
+     "x_man": 267,
+     "annual_income_man": 267,
+     "household_share": 0.2,
+     "sample_households": 428,
+     "household_size": 1.38,
+     "earners": 1.11,
+     "head_age": 46.3,
+     "real_income_month_yen": 269226,
+     "head_earnings_month_yen": 231987,
+     "disposable_month_yen": 230325,
+     "consumption_month_yen": 171342,
+     "propensity": 0.7439,
+     "propensity_table_pct": 74.4,
+     "ratio": 1.1437,
+     "lower_man": null,
+     "upper_man": 384.0,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.1371,
+      "医療(診療代、入院料)": 0.0221,
+      "授業料等": 0.0086,
+      "保険料": 0.0356,
+      "贈与金、仕送り金": 0.0247,
+      "その他": 0.0205
+     },
+     "shares": {
+      "standard": 0.5307,
+      "reduced": 0.2207,
+      "non_taxable": 0.2486
+     },
+     "consumption_tax_per_spending": 0.0646
+    },
+    {
+     "label": "第2五分位",
+     "x_man": 461,
+     "annual_income_man": 461,
+     "household_share": 0.2,
+     "sample_households": 669,
+     "household_size": 1.94,
+     "earners": 1.31,
+     "head_age": 47.3,
+     "real_income_month_yen": 395840,
+     "head_earnings_month_yen": 325388,
+     "disposable_month_yen": 335773,
+     "consumption_month_yen": 224294,
+     "propensity": 0.668,
+     "propensity_table_pct": 66.8,
+     "ratio": 1.027,
+     "lower_man": 384.0,
+     "upper_man": 541.0,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0912,
+      "医療(診療代、入院料)": 0.0236,
+      "授業料等": 0.0124,
+      "保険料": 0.0403,
+      "贈与金、仕送り金": 0.0334,
+      "その他": 0.022
+     },
+     "shares": {
+      "standard": 0.5591,
+      "reduced": 0.218,
+      "non_taxable": 0.2229
+     },
+     "consumption_tax_per_spending": 0.067
+    },
+    {
+     "label": "第3五分位",
+     "x_man": 624,
+     "annual_income_man": 624,
+     "household_share": 0.2,
+     "sample_households": 939,
+     "household_size": 2.57,
+     "earners": 1.54,
+     "head_age": 48.2,
+     "real_income_month_yen": 503686,
+     "head_earnings_month_yen": 401613,
+     "disposable_month_yen": 419403,
+     "consumption_month_yen": 276686,
+     "propensity": 0.6597,
+     "propensity_table_pct": 66,
+     "ratio": 1.0143,
+     "lower_man": 541.0,
+     "upper_man": 710.0,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0576,
+      "医療(診療代、入院料)": 0.0165,
+      "授業料等": 0.0282,
+      "保険料": 0.0417,
+      "贈与金、仕送り金": 0.0325,
+      "その他": 0.0202
+     },
+     "shares": {
+      "standard": 0.5859,
+      "reduced": 0.2173,
+      "non_taxable": 0.1968
+     },
+     "consumption_tax_per_spending": 0.0694
+    },
+    {
+     "label": "第4五分位",
+     "x_man": 810,
+     "annual_income_man": 810,
+     "household_share": 0.2,
+     "sample_households": 1057,
+     "household_size": 2.98,
+     "earners": 1.73,
+     "head_age": 49.5,
+     "real_income_month_yen": 639314,
+     "head_earnings_month_yen": 494021,
+     "disposable_month_yen": 519622,
+     "consumption_month_yen": 330550,
+     "propensity": 0.6361,
+     "propensity_table_pct": 63.6,
+     "ratio": 0.978,
+     "lower_man": 710.0,
+     "upper_man": 933.0,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0406,
+      "医療(診療代、入院料)": 0.0184,
+      "授業料等": 0.034,
+      "保険料": 0.0414,
+      "贈与金、仕送り金": 0.0401,
+      "その他": 0.0207
+     },
+     "shares": {
+      "standard": 0.5878,
+      "reduced": 0.2171,
+      "non_taxable": 0.1952
+     },
+     "consumption_tax_per_spending": 0.0695
+    },
+    {
+     "label": "第5五分位",
+     "x_man": 1258,
+     "annual_income_man": 1258,
+     "household_share": 0.2,
+     "sample_households": 1047,
+     "household_size": 3.22,
+     "earners": 1.92,
+     "head_age": 50.2,
+     "real_income_month_yen": 987799,
+     "head_earnings_month_yen": 719815,
+     "disposable_month_yen": 769638,
+     "consumption_month_yen": 454115,
+     "propensity": 0.59,
+     "propensity_table_pct": 59,
+     "ratio": 0.9071,
+     "lower_man": 933.0,
+     "upper_man": null,
+     "shares_basis": "この階級の品目分類の表の値",
+     "non_taxable_detail": {
+      "家賃地代": 0.0297,
+      "医療(診療代、入院料)": 0.019,
+      "授業料等": 0.05,
+      "保険料": 0.0326,
+      "贈与金、仕送り金": 0.0509,
+      "その他": 0.0281
+     },
+     "shares": {
+      "standard": 0.6046,
+      "reduced": 0.1853,
+      "non_taxable": 0.2101
+     },
+     "consumption_tax_per_spending": 0.0687
+    }
+   ]
+  },
+  "sou_kinro_decile": {
+   "label": "総世帯のうち勤労者世帯(年間収入十分位階級別)",
+   "bounds_source": "表の列の名前(円の単位で書かれている)",
+   "average": {
+    "label": "平均",
+    "x_man": 684,
+    "annual_income_man": 684,
+    "household_share": 1.0,
+    "sample_households": 4139,
+    "household_size": 2.42,
+    "earners": 1.52,
+    "head_age": 48.3,
+    "real_income_month_yen": 559173,
+    "head_earnings_month_yen": 434565,
+    "disposable_month_yen": 454952,
+    "consumption_month_yen": 291397,
+    "propensity": 0.6405,
+    "propensity_table_pct": 64.1,
+    "ratio": 0.9847,
+    "lower_man": null,
+    "upper_man": null,
+    "shares": null
+   },
+   "classes": [
+    {
+     "label": "第1十分位",
+     "x_man": 200,
+     "annual_income_man": 200,
+     "household_share": 0.1,
+     "sample_households": 190,
+     "household_size": 1.31,
+     "earners": 1.08,
+     "head_age": 47,
+     "real_income_month_yen": 234644,
+     "head_earnings_month_yen": 197144,
+     "disposable_month_yen": 204350,
+     "consumption_month_yen": 158330,
+     "propensity": 0.7748,
+     "propensity_table_pct": 77.5,
+     "ratio": 1.1912,
+     "lower_man": null,
+     "upper_man": 287.0,
+     "shares": null
+    },
+    {
+     "label": "第2十分位",
+     "x_man": 335,
+     "annual_income_man": 335,
+     "household_share": 0.1,
+     "sample_households": 238,
+     "household_size": 1.45,
+     "earners": 1.14,
+     "head_age": 45.6,
+     "real_income_month_yen": 303808,
+     "head_earnings_month_yen": 266830,
+     "disposable_month_yen": 256301,
+     "consumption_month_yen": 184354,
+     "propensity": 0.7193,
+     "propensity_table_pct": 71.9,
+     "ratio": 1.1059,
+     "lower_man": 287.0,
+     "upper_man": 384.0,
+     "shares": null
+    },
+    {
+     "label": "第3十分位",
+     "x_man": 420,
+     "annual_income_man": 420,
+     "household_share": 0.1,
+     "sample_households": 291,
+     "household_size": 1.8,
+     "earners": 1.25,
+     "head_age": 45.8,
+     "real_income_month_yen": 373233,
+     "head_earnings_month_yen": 312095,
+     "disposable_month_yen": 318778,
+     "consumption_month_yen": 209155,
+     "propensity": 0.6561,
+     "propensity_table_pct": 65.6,
+     "ratio": 1.0087,
+     "lower_man": 384.0,
+     "upper_man": 466.0,
+     "shares": null
+    },
+    {
+     "label": "第4十分位",
+     "x_man": 503,
+     "annual_income_man": 503,
+     "household_share": 0.1,
+     "sample_households": 378,
+     "household_size": 2.09,
+     "earners": 1.37,
+     "head_age": 48.8,
+     "real_income_month_yen": 418446,
+     "head_earnings_month_yen": 338680,
+     "disposable_month_yen": 352768,
+     "consumption_month_yen": 239433,
+     "propensity": 0.6787,
+     "propensity_table_pct": 67.9,
+     "ratio": 1.0435,
+     "lower_man": 466.0,
+     "upper_man": 541.0,
+     "shares": null
+    },
+    {
+     "label": "第5十分位",
+     "x_man": 582,
+     "annual_income_man": 582,
+     "household_share": 0.1,
+     "sample_households": 434,
+     "household_size": 2.38,
+     "earners": 1.49,
+     "head_age": 48.1,
+     "real_income_month_yen": 475432,
+     "head_earnings_month_yen": 384908,
+     "disposable_month_yen": 394778,
+     "consumption_month_yen": 255254,
+     "propensity": 0.6466,
+     "propensity_table_pct": 64.7,
+     "ratio": 0.9941,
+     "lower_man": 541.0,
+     "upper_man": 622.0,
+     "shares": null
+    },
+    {
+     "label": "第6十分位",
+     "x_man": 667,
+     "annual_income_man": 667,
+     "household_share": 0.1,
+     "sample_households": 505,
+     "household_size": 2.76,
+     "earners": 1.6,
+     "head_age": 48.3,
+     "real_income_month_yen": 531939,
+     "head_earnings_month_yen": 418318,
+     "disposable_month_yen": 444029,
+     "consumption_month_yen": 298118,
+     "propensity": 0.6714,
+     "propensity_table_pct": 67.1,
+     "ratio": 1.0322,
+     "lower_man": 622.0,
+     "upper_man": 710.0,
+     "shares": null
+    },
+    {
+     "label": "第7十分位",
+     "x_man": 755,
+     "annual_income_man": 755,
+     "household_share": 0.1,
+     "sample_households": 509,
+     "household_size": 2.84,
+     "earners": 1.63,
+     "head_age": 49.7,
+     "real_income_month_yen": 598522,
+     "head_earnings_month_yen": 470089,
+     "disposable_month_yen": 489252,
+     "consumption_month_yen": 309353,
+     "propensity": 0.6323,
+     "propensity_table_pct": 63.2,
+     "ratio": 0.9721,
+     "lower_man": 710.0,
+     "upper_man": 804.0,
+     "shares": null
+    },
+    {
+     "label": "第8十分位",
+     "x_man": 865,
+     "annual_income_man": 865,
+     "household_share": 0.1,
+     "sample_households": 548,
+     "household_size": 3.11,
+     "earners": 1.83,
+     "head_age": 49.4,
+     "real_income_month_yen": 680106,
+     "head_earnings_month_yen": 517953,
+     "disposable_month_yen": 549991,
+     "consumption_month_yen": 351747,
+     "propensity": 0.6396,
+     "propensity_table_pct": 64,
+     "ratio": 0.9833,
+     "lower_man": 804.0,
+     "upper_man": 933.0,
+     "shares": null
+    },
+    {
+     "label": "第9十分位",
+     "x_man": 1026,
+     "annual_income_man": 1026,
+     "household_share": 0.1,
+     "sample_households": 526,
+     "household_size": 3.12,
+     "earners": 1.88,
+     "head_age": 50.3,
+     "real_income_month_yen": 818076,
+     "head_earnings_month_yen": 607923,
+     "disposable_month_yen": 650799,
+     "consumption_month_yen": 406582,
+     "propensity": 0.6247,
+     "propensity_table_pct": 62.5,
+     "ratio": 0.9605,
+     "lower_man": 933.0,
+     "upper_man": 1144.0,
+     "shares": null
+    },
+    {
+     "label": "第10十分位",
+     "x_man": 1489,
+     "annual_income_man": 1489,
+     "household_share": 0.1,
+     "sample_households": 521,
+     "household_size": 3.32,
+     "earners": 1.95,
+     "head_age": 50,
+     "real_income_month_yen": 1157522,
+     "head_earnings_month_yen": 831708,
+     "disposable_month_yen": 888478,
+     "consumption_month_yen": 501648,
+     "propensity": 0.5646,
+     "propensity_table_pct": 56.5,
+     "ratio": 0.8681,
+     "lower_man": 1144.0,
+     "upper_man": null,
+     "shares": null
+    }
+   ]
+  }
+ },
+ "retired": {
+  "note": "無職世帯の値。年間収入の階級別ではない区分。ratio は、二人以上の世帯のうち勤労者世帯の平均に対する比。",
+  "values": {
+   "futari_mushoku": {
+    "label": "二人以上の世帯のうち無職世帯",
+    "propensity": 1.1645,
+    "ratio": 1.7903,
+    "disposable_month_yen": 227946,
+    "consumption_month_yen": 265439,
+    "table_label": "平均"
+   },
+   "futari_mushoku_65plus": {
+    "label": "二人以上の世帯のうち無職世帯(世帯主が65歳以上)",
+    "propensity": 1.1425,
+    "ratio": 1.7566,
+    "disposable_month_yen": 231198,
+    "consumption_month_yen": 264149,
+    "table_label": "(再掲)65歳～"
+   },
+   "futari_mushoku_couple_65plus": {
+    "label": "二人以上の世帯のうち、65歳以上の夫婦一組の無職世帯",
+    "propensity": 1.1915,
+    "ratio": 1.8319,
+    "disposable_month_yen": 221544,
+    "consumption_month_yen": 263979,
+    "table_label": "(再掲)65歳以上の夫婦一組の世帯(無職世帯)"
+   },
+   "tanshin_mushoku": {
+    "label": "単身世帯のうち無職世帯",
+    "propensity": 1.342,
+    "ratio": 2.0632,
+    "disposable_month_yen": 112496,
+    "consumption_month_yen": 150965,
+    "table_label": "無職世帯"
+   },
+   "tanshin_mushoku_65plus": {
+    "label": "65歳以上の単身の無職世帯",
+    "propensity": 1.2531,
+    "ratio": 1.9265,
+    "disposable_month_yen": 118465,
+    "consumption_month_yen": 148445,
+    "table_label": "(再掲)高齢単身世帯のうち無職世帯"
+   },
+   "sou_mushoku": {
+    "label": "総世帯のうち無職世帯",
+    "propensity": 1.2131,
+    "ratio": 1.865,
+    "disposable_month_yen": 177108,
+    "consumption_month_yen": 214848,
+    "table_label": "無職世帯"
+   },
+   "sou_mushoku_65plus": {
+    "label": "総世帯のうち無職世帯(世帯主が65歳以上)",
+    "propensity": 1.1717,
+    "ratio": 1.8014,
+    "disposable_month_yen": 183620,
+    "consumption_month_yen": 215143,
+    "table_label": "(再掲)世帯主が65歳以上の無職世帯"
+   }
+  },
+  "futari_mushoku_by_head_age": [
+   {
+    "label": "平均",
+    "propensity": 1.1645,
+    "ratio": 1.7903,
+    "disposable_month_yen": 227946,
+    "consumption_month_yen": 265439
+   },
+   {
+    "label": "～59歳",
+    "propensity": 1.4273,
+    "ratio": 2.1944,
+    "disposable_month_yen": 188841,
+    "consumption_month_yen": 269540
+   },
+   {
+    "label": "60～64歳",
+    "propensity": 1.6357,
+    "ratio": 2.5148,
+    "disposable_month_yen": 175981,
+    "consumption_month_yen": 287859
+   },
+   {
+    "label": "65～69歳",
+    "propensity": 1.2087,
+    "ratio": 1.8583,
+    "disposable_month_yen": 245710,
+    "consumption_month_yen": 296997
+   },
+   {
+    "label": "70～74歳",
+    "propensity": 1.1498,
+    "ratio": 1.7678,
+    "disposable_month_yen": 248599,
+    "consumption_month_yen": 285844
+   },
+   {
+    "label": "75～79歳",
+    "propensity": 1.1476,
+    "ratio": 1.7644,
+    "disposable_month_yen": 226439,
+    "consumption_month_yen": 259868
+   },
+   {
+    "label": "80～84歳",
+    "propensity": 1.1364,
+    "ratio": 1.7471,
+    "disposable_month_yen": 212309,
+    "consumption_month_yen": 241265
+   },
+   {
+    "label": "85歳～",
+    "propensity": 1.0492,
+    "ratio": 1.6131,
+    "disposable_month_yen": 223254,
+    "consumption_month_yen": 234246
+   },
+   {
+    "label": "(再掲)60歳～",
+    "propensity": 1.1601,
+    "ratio": 1.7836,
+    "disposable_month_yen": 228691,
+    "consumption_month_yen": 265307
+   },
+   {
+    "label": "(再掲)65歳～",
+    "propensity": 1.1425,
+    "ratio": 1.7566,
+    "disposable_month_yen": 231198,
+    "consumption_month_yen": 264149
+   },
+   {
+    "label": "(再掲)75歳～",
+    "propensity": 1.1231,
+    "ratio": 1.7266,
+    "disposable_month_yen": 221235,
+    "consumption_month_yen": 248460
+   }
+  ],
+  "futari_mushoku_shares": {
+   "standard": 0.5443,
+   "reduced": 0.2949,
+   "non_taxable": 0.1608
+  },
+  "futari_mushoku_non_taxable_detail": {
+   "家賃地代": 0.011,
+   "医療(診療代、入院料)": 0.0328,
+   "授業料等": 0.0031,
+   "保険料": 0.0499,
+   "贈与金、仕送り金": 0.0384,
+   "その他": 0.0257
+  }
+ },
+ "rule_proposal": {
+  "status": "案。site/calc.js には入れていない。",
+  "steps": [
+   "消費の割合 = data/public.json の consumption_propensity.value × ratio(x)。x は本人のその年の年収(額面、万円)。",
+   "ratio(x) は、選んだ系列の x_man の点の間を直線で補う。最も低い点より下と、最も高い点より上は、端の値で固定する。",
+   "標準税率、軽減税率、消費税がかからない支出の割合も、同じ x で、同じ方法で補う(standard、reduced、non_taxable)。3つの合計は、直線で補っても1になる。",
+   "標準税率、軽減税率、消費税がかからない支出の割合は、階級ごとの違いが消費税の額に与える影響が小さい(消費の額に対する消費税の割合は、二人以上の世帯のうち勤労者世帯の年間収入階級別で6.6%〜7.2%、平均7.0%。今の値は7.4%)。階級ごとの値を使わず、平均(base.shares)を全員に使う方法もある。",
+   "給与がなく年金で暮らす年は、retired.values.sou_mushoku_65plus(総世帯のうち世帯主が65歳以上の無職世帯。単身も含む)の比を、年金の額によらず使う。割合は retired.futari_mushoku_shares(二人以上の世帯のうち無職世帯の平均)を使う。年間収入階級別の値(futari_mushoku_income)もあるが、世帯の年間収入の階級なので、本人の年金の額を x にすると実際より低い階級の値が当たる。"
+  ],
+  "series_options": {
+   "futari_kinro_income": "依頼の例の方法。世帯の年間収入を本人の年収とみなす。世帯で働く人が本人だけなら合う。共働きの世帯では、本人の年収は世帯の年間収入より低いので、実際より低い階級の値(高い割合)が当たる。",
+   "futari_kinro_head": "世帯主の勤め先収入(賞与を含む)を本人の年収とみなす。配偶者の収入がある世帯も、その世帯主の収入の位置に入るので、本人の年収から世帯の消費の割合を出す向きに合う。この系列を既定にする案を勧める。",
+   "tanshin_kinro_income": "単身の人に使える。年間収入が本人の年収と同じ。標本が少ない。"
+  },
+  "recommended_default": "futari_kinro_head",
+  "reasons": [
+   "サイトの入力は本人の年収で、手取りも本人の分だけで計算している。家計調査の階級別の表は世帯の単位なので、どの収入を本人の年収に当てるかを決める必要がある。",
+   "二人以上の世帯のうち勤労者世帯は、有業人員が平均1.81人、世帯主収入が実収入の72%。世帯の年間収入の平均は813万円、世帯主収入の年額は565万円。",
+   "年間収入階級別の曲線(futari_kinro_income)に、世帯主の年収を x として当てると、可処分所得で重み付けした平均の消費の割合は0.7172になり、表の平均0.6504より高い。世帯主の定期収入階級別の曲線(futari_kinro_head)では0.6525で、表の平均に近い(checks.average_if_applied_to_head_earnings)。",
+   "比は、二人以上の世帯のうち勤労者世帯の平均に対する値にした。今の値がその平均なので、今の値 × 比 は、2025年では階級の値そのものになる。今の値の年が変わっても、階級の間の比はこの表の年のまま使える。",
+   "階級の平均の年間収入の点で値を持つので、点の間は直線で補う。端の階級は上と下が開いていて、その外の値は表にないので、端の値で固定する。"
+  ],
+  "propensity_at_sample_incomes": {
+   "x_man": [
+    200,
+    300,
+    400,
+    500,
+    600,
+    800,
+    1000,
+    1500,
+    2000
+   ],
+   "futari_kinro_income": [
+    0.9936,
+    0.8121,
+    0.7751,
+    0.7396,
+    0.6973,
+    0.6372,
+    0.6237,
+    0.5669,
+    0.5753
+   ],
+   "futari_kinro_head": [
+    0.8446,
+    0.765,
+    0.6472,
+    0.6349,
+    0.6098,
+    0.6076,
+    0.581,
+    0.5216,
+    0.5146
+   ],
+   "tanshin_kinro_income": [
+    0.7507,
+    0.6871,
+    0.6196,
+    0.5694,
+    0.5612,
+    0.561,
+    0.561,
+    0.561,
+    0.561
+   ],
+   "note": "規則の案のとおりに補った消費の割合(比をかける前の、2025年の値)。"
+  },
+  "approximations": [
+   "世帯の年収と個人の年収の違い: 表の階級は世帯(または世帯主)の収入で分けている。本人が世帯主でない場合(配偶者の扶養の範囲で働く人など)は、どの系列も合わない。",
+   "共働き: 世帯の消費を、世帯員の手取りの割合で分けたとみなしている。実際の分け方は世帯ごとに違う。",
+   "世帯の人数: 二人以上の世帯の平均は3.2人。人数が多い世帯ほど消費の割合が高い傾向があるが、人数別と年収別を組み合わせた値は使っていない。単身は別の系列にした。",
+   "手取りの定義の違い: 家計調査の可処分所得は、世帯員全員の実収入(年金、児童手当などを含む)から、税と社会保険料(固定資産税なども含む)を引いた額。サイトの手取りは、本人の収入から本人の税と保険料を引いた額。",
+   "年間収入は過去1年間の額。その月の実収入の12倍とは違う。世帯主の定期収入階級は、その月の額で分けるので、一時的に収入が低い月の世帯が低い階級に入り、低い階級の消費の割合が高く出る。",
+   "1年分の横断面の値。同じ人の年収が変わったときの消費の変わり方とは違う(一時的に年収が低い年の世帯は、貯蓄を取り崩して消費を保つので、低い階級の割合は1を超える)。",
+   "勤労者世帯だけの値。世帯主が自営業、会社の役員の世帯は、可処分所得が集計されていないので入っていない。",
+   "集計世帯数が少ない階級がある(二人以上の世帯のうち勤労者世帯の200万円未満は29世帯、1,500万円以上は169世帯)。階級の順に並べても消費の割合が下がらない所があり、値は直していない(checks.reversals)。",
+   "無職世帯の消費の割合は1を超える。この値を年金の手取りにかけると、手取りより多い消費を計上する。差は、働いていた年の貯蓄などから払う分に当たる。"
+  ]
+ },
+ "checks": {
+  "table_propensity_max_abs_diff_pct_point": {
+   "futari_kinro_income": 0.0491,
+   "futari_kinro_head": 0.05,
+   "tanshin_kinro_income": 0.0488,
+   "futari_mushoku_income": 0.0482,
+   "futari_kinro_quintile": 0.0448,
+   "futari_kinro_decile": 0.0475,
+   "tanshin_kinro_quintile": 0.0413,
+   "sou_kinro_quintile": 0.0499,
+   "sou_kinro_decile": 0.0499,
+   "futari_mushoku_age": 0.0482,
+   "futari_mushoku_elderly": 0.0477,
+   "sou_elderly": 0.0458,
+   "sou_summary": 0.0499,
+   "tanshin_summary": 0.0341
+  },
+  "weighted_average": {
+   "futari_kinro_income": {
+    "weight_sum": 0.9998,
+    "disposable_month_yen": {
+     "weighted": 531707,
+     "table_average": 532408
+    },
+    "consumption_month_yen": {
+     "weighted": 346259,
+     "table_average": 346297
+    },
+    "propensity": {
+     "weighted": 0.6512,
+     "table_average": 0.6504
+    },
+    "annual_income_man": {
+     "weighted": 812.9,
+     "table_average": 813
+    }
+   },
+   "futari_kinro_head": {
+    "weight_sum": 0.9999,
+    "disposable_month_yen": {
+     "weighted": 530637,
+     "table_average": 532408
+    },
+    "consumption_month_yen": {
+     "weighted": 346244,
+     "table_average": 346297
+    },
+    "propensity": {
+     "weighted": 0.6525,
+     "table_average": 0.6504
+    }
+   },
+   "tanshin_kinro_income": {
+    "weight_sum": 1.0,
+    "disposable_month_yen": {
+     "weighted": 309266,
+     "table_average": 314148
+    },
+    "consumption_month_yen": {
+     "weighted": 189186,
+     "table_average": 191523
+    },
+    "propensity": {
+     "weighted": 0.6117,
+     "table_average": 0.6097
+    },
+    "annual_income_man": {
+     "weighted": 450.2,
+     "table_average": 450
+    }
+   },
+   "futari_mushoku_income": {
+    "weight_sum": 1.0001,
+    "disposable_month_yen": {
+     "weighted": 227966,
+     "table_average": 227946
+    },
+    "consumption_month_yen": {
+     "weighted": 265481,
+     "table_average": 265439
+    },
+    "propensity": {
+     "weighted": 1.1646,
+     "table_average": 1.1645
+    },
+    "annual_income_man": {
+     "weighted": 395.6,
+     "table_average": 395
+    }
+   },
+   "futari_kinro_quintile": {
+    "weight_sum": 1.0,
+    "disposable_month_yen": {
+     "weighted": 532409,
+     "table_average": 532408
+    },
+    "consumption_month_yen": {
+     "weighted": 346297,
+     "table_average": 346297
+    },
+    "propensity": {
+     "weighted": 0.6504,
+     "table_average": 0.6504
+    },
+    "annual_income_man": {
+     "weighted": 812.8,
+     "table_average": 813
+    }
+   },
+   "futari_kinro_decile": {
+    "weight_sum": 1.0,
+    "disposable_month_yen": {
+     "weighted": 532408,
+     "table_average": 532408
+    },
+    "consumption_month_yen": {
+     "weighted": 346297,
+     "table_average": 346297
+    },
+    "propensity": {
+     "weighted": 0.6504,
+     "table_average": 0.6504
+    },
+    "annual_income_man": {
+     "weighted": 812.9,
+     "table_average": 813
+    }
+   },
+   "tanshin_kinro_quintile": {
+    "weight_sum": 1.0,
+    "disposable_month_yen": {
+     "weighted": 314149,
+     "table_average": 314148
+    },
+    "consumption_month_yen": {
+     "weighted": 191523,
+     "table_average": 191523
+    },
+    "propensity": {
+     "weighted": 0.6097,
+     "table_average": 0.6097
+    },
+    "annual_income_man": {
+     "weighted": 450.2,
+     "table_average": 450
+    }
+   },
+   "sou_kinro_quintile": {
+    "weight_sum": 1.0,
+    "disposable_month_yen": {
+     "weighted": 454952,
+     "table_average": 454952
+    },
+    "consumption_month_yen": {
+     "weighted": 291397,
+     "table_average": 291397
+    },
+    "propensity": {
+     "weighted": 0.6405,
+     "table_average": 0.6405
+    },
+    "annual_income_man": {
+     "weighted": 684.0,
+     "table_average": 684
+    }
+   },
+   "sou_kinro_decile": {
+    "weight_sum": 1.0,
+    "disposable_month_yen": {
+     "weighted": 454952,
+     "table_average": 454952
+    },
+    "consumption_month_yen": {
+     "weighted": 291397,
+     "table_average": 291397
+    },
+    "propensity": {
+     "weighted": 0.6405,
+     "table_average": 0.6405
+    },
+    "annual_income_man": {
+     "weighted": 684.2,
+     "table_average": 684
+    }
+   }
+  },
+  "reversals": {
+   "futari_kinro_income": [
+    {
+     "label": "300～350万円",
+     "x_man": 324,
+     "propensity": 0.8515,
+     "previous_label": "250～300万円",
+     "previous_propensity": 0.7694
+    },
+    {
+     "label": "450～500万円",
+     "x_man": 474,
+     "propensity": 0.7603,
+     "previous_label": "400～450万円",
+     "previous_propensity": 0.7386
+    },
+    {
+     "label": "550～600万円",
+     "x_man": 573,
+     "propensity": 0.724,
+     "previous_label": "500～550万円",
+     "previous_propensity": 0.7229
+    },
+    {
+     "label": "650～700万円",
+     "x_man": 673,
+     "propensity": 0.6747,
+     "previous_label": "600～650万円",
+     "previous_propensity": 0.6745
+    },
+    {
+     "label": "700～750万円",
+     "x_man": 723,
+     "propensity": 0.6852,
+     "previous_label": "650～700万円",
+     "previous_propensity": 0.6747
+    },
+    {
+     "label": "800～900万円",
+     "x_man": 845,
+     "propensity": 0.6396,
+     "previous_label": "750～800万円",
+     "previous_propensity": 0.6356
+    },
+    {
+     "label": "1,000～1,250万円",
+     "x_man": 1098,
+     "propensity": 0.6289,
+     "previous_label": "900～1,000万円",
+     "previous_propensity": 0.6206
+    },
+    {
+     "label": "1,500万円以上",
+     "x_man": 1883,
+     "propensity": 0.5753,
+     "previous_label": "1,250～1,500万円",
+     "previous_propensity": 0.5636
+    }
+   ],
+   "futari_kinro_head": [
+    {
+     "label": "500,000～549,999円",
+     "x_man": 795.0,
+     "propensity": 0.6085,
+     "previous_label": "450,000～499,999円",
+     "previous_propensity": 0.5967
+    },
+    {
+     "label": "650,000～699,999円",
+     "x_man": 1045.6,
+     "propensity": 0.5813,
+     "previous_label": "600,000～649,999円",
+     "previous_propensity": 0.5808
+    },
+    {
+     "label": "1,000,000～1,099,999円",
+     "x_man": 1397.6,
+     "propensity": 0.5824,
+     "previous_label": "800,000～899,999円",
+     "previous_propensity": 0.5608
+    }
+   ],
+   "tanshin_kinro_income": [],
+   "futari_mushoku_income": [
+    {
+     "label": "400～500万円",
+     "x_man": 442,
+     "propensity": 1.1963,
+     "previous_label": "300～400万円",
+     "previous_propensity": 1.1921
+    }
+   ],
+   "futari_kinro_quintile": [],
+   "futari_kinro_decile": [
+    {
+     "label": "第5十分位",
+     "x_man": 713,
+     "propensity": 0.6956,
+     "previous_label": "第4十分位",
+     "previous_propensity": 0.6646
+    }
+   ],
+   "tanshin_kinro_quintile": [
+    {
+     "label": "第5五分位",
+     "x_man": 809,
+     "propensity": 0.5659,
+     "previous_label": "第4五分位",
+     "previous_propensity": 0.5634
+    }
+   ],
+   "sou_kinro_quintile": [],
+   "sou_kinro_decile": [
+    {
+     "label": "第4十分位",
+     "x_man": 503,
+     "propensity": 0.6787,
+     "previous_label": "第3十分位",
+     "previous_propensity": 0.6561
+    },
+    {
+     "label": "第6十分位",
+     "x_man": 667,
+     "propensity": 0.6714,
+     "previous_label": "第5十分位",
+     "previous_propensity": 0.6466
+    },
+    {
+     "label": "第8十分位",
+     "x_man": 865,
+     "propensity": 0.6396,
+     "previous_label": "第7十分位",
+     "previous_propensity": 0.6323
+    }
+   ]
+  },
+  "average_if_applied_to_head_earnings": {
+   "note": "二人以上の世帯のうち勤労者世帯の世帯主の年収(世帯主収入 × 12)を x として、それぞれの系列の曲線を当てた場合の、可処分所得で重み付けした平均の消費の割合。表の平均は 0.6504。",
+   "futari_kinro_income": 0.7172,
+   "futari_kinro_head": 0.6525
+  }
+ }
+}
