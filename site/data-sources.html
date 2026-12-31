@@ -81,6 +81,7 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <li><a href="#sec-18">18. 受け取りの各年度の額と、年度ごとの財源の割合(2027-01-01)</a></li>
 <li><a href="#sec-19">19. 生命表と、年金の受け取り方の規則、配偶者控除(2027-01-01)</a></li>
 <li><a href="#sec-20">20. 過去の制度の表と、高齢の年の保険料の値の、出典での確認(2026-12-31)</a></li>
+<li><a href="#sec-21">21. 年収の階級ごとの消費の割合(2027-01-01)</a></li>
 </ul>
 </div>
 </nav>
@@ -177,6 +178,10 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <tr>
 <td>20. 過去の制度の表と、高齢の年の保険料の値の、出典での確認(2026-12-31)</td>
 <td>未確認としていた値と、最も近い値で埋めていた値を、出典で確認した結果。値ごとの出典。未確認のまま残っている点</td>
+</tr>
+<tr>
+<td>21. 年収の階級ごとの消費の割合(2027-01-01)</td>
+<td>家計調査の、世帯主の定期収入階級別と年間収入階級別の表。消費の割合と、消費額のうち標準税率、軽減税率の対象の割合の作り方</td>
 </tr>
 </tbody>
 </table></div>
@@ -288,8 +293,8 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <tr>
 <td>所得に対する消費の割合</td>
 <td>家計調査(総務省)</td>
-<td>ダッシュボード API</td>
-<td>「二人以上の世帯のうち勤労者世帯 平均消費性向」の系列がある。年収階級別が必要なら e-Stat API</td>
+<td>ダッシュボード API。年収の階級ごとの値は e-Stat の統計表のファイル</td>
+<td>「二人以上の世帯のうち勤労者世帯 平均消費性向」の系列がある。年収の階級ごとの値は、21節</td>
 </tr>
 <tr>
 <td>総人口、都道府県別人口</td>
@@ -601,7 +606,7 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <li>私立の中学校と高校への補助の単価は都道府県ごとに違う。愛知県(高校)と青森県(中学校)の令和8年度の単価を代表値として使う。</li>
 <li>大学の学生1人当たりの額は、国立253.1万円、私立14.1万円になった。分母の学生数は学部の学生だけで、大学院生が入っていない。国立大学は大学院生が多いので、国立の額は過大である。大学院生を含む学生数に入れ替える必要がある。</li>
 <li>金融業、保険業の労働分配率は、国民経済計算の「経済活動別の国内総生産・要素所得」(<code>scripts/fetch_sna_industry.py</code>)から45.8%と出した。同じ表の市場生産者全体の値は72.7%で、法人企業統計の全産業・全規模の72.1%と近い。</li>
-<li>消費税の計算に使う、支出のうち標準税率、軽減税率、非課税の割合は、仮の値を置いてある。家計調査の支出の内訳から求めた値に置き換える。</li>
+<li>消費税の計算に使う、支出のうち標準税率の対象、軽減税率の対象、消費税がかからない支出の割合は、家計調査(2025年)の、二人以上の世帯のうち勤労者世帯の平均の値(58.8%、22.01%、19.19%)にした(21節)。</li>
 </ul>
 <h2 id="sec-10">10. 出典での確認(2026-12-26、ブラウザで閲覧)</h2>
 <p>9章で「未確認」としていた値を、出典のページを開いて確認した。</p>
@@ -1478,6 +1483,171 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <li>1998年の定額の特別減税は、計算では本人の分だけを引く(計算方法の15章の38番)。</li>
 <li><code>tests/check_calc.py</code>(check_history、check_children_history)は、1995年、1998年、2005年の雇用保険、児童手当拠出金、介護保険の料率と、減税、1997年度と1998年度の児童手当の限度額を、出典を読んで手で書いた値から計算して、計算ツールの値と突き合わせる。</li>
 </ul>
+<h2 id="sec-21">21. 年収の階級ごとの消費の割合(2027-01-01)</h2>
+<p>計算方法の 5.3(消費税)で使う。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>内容</th>
+<th>作り方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/raw/kakei_income_class.json</code></td>
+<td>家計調査 家計収支編(2025年)の統計表から写した値。世帯の区分と階級ごとの、可処分所得、消費支出、品目ごとの支出</td>
+<td>e-Stat の統計表(Excel)から読み取った(2027-01-01)。読み取りのスクリプトは、リポジトリに入っていない</td>
+</tr>
+<tr>
+<td><code>data/consumption.json</code></td>
+<td>階級ごとの消費の割合(消費支出 ÷ 可処分所得)、平均に対する比、消費額のうち標準税率の対象、軽減税率の対象、消費税がかからない支出の割合。無職世帯の値。品目の分類。表の値との照合の結果</td>
+<td><code>scripts/build_consumption.py</code></td>
+</tr>
+<tr>
+<td><code>site/consumption.js</code></td>
+<td>計算ツールが読む値(系列ごとの、階級の位置、比、割合。無職世帯の比と割合)</td>
+<td><code>scripts/build_consumption.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>計算に使う系列は、二人以上の世帯のうち勤労者世帯の、世帯主の定期収入階級別の表(第2-1表)である。階級の位置は、階級の平均の世帯主収入(世帯主の勤め先収入。賞与を含む月額)× 12 とした。</li>
+<li>この表の最も低い階級(月10万円未満。位置は34.4万円)は、補う点から外した。その月の世帯主の定期収入が少なかった世帯で、世帯にほかの収入があるためである。外す階級と理由は、<code>data/consumption.json</code> の <code>rule</code> の <code>exclude</code> に書いてあり、<code>scripts/build_consumption.py</code> の <code>EXCLUDE</code> で決めている。</li>
+<li>比は、階級の「消費支出 ÷ 可処分所得」を、二人以上の世帯のうち勤労者世帯の平均(0.6504)で割った値である。計算ツールは、<code>data/public.json</code> の消費の割合(0.65)に、この比をかける。</li>
+<li>給与がなく年金を受け取っている年には、総世帯のうち、世帯主が65歳以上の無職世帯の比(1.8014)を使う。</li>
+<li>標準税率の対象、軽減税率の対象、消費税がかからない支出の割合は、品目分類の表(年間収入階級別。第4-2表)の品目を、3つに分けて出した。分け方は <code>data/consumption.json</code> の <code>tax_classification</code> にある。世帯主の定期収入階級別の表には品目ごとの支出がないので、年間収入階級別の割合を、1か月の消費支出の額が同じになる位置で直線で補った。</li>
+<li>全員に同じ値を使う場合の割合(<code>data/params/2026.json</code> の <code>assumed_spending_shares</code>)は、二人以上の世帯のうち勤労者世帯の平均(58.8%、22.01%、19.19%)である。</li>
+<li>年間収入階級別、単身世帯、無職世帯の年間収入階級別の系列も <code>site/consumption.js</code> に入っているが、計算には使っていない。国民経済計算の値は、家計調査の値との比較のために <code>data/consumption.json</code> に入れてあり、計算には使っていない。</li>
+<li><code>tests/check_calc.py</code>(check_consumption)は、<code>data/consumption.json</code> の値から、<code>site/consumption.js</code> と計算ツールを通さずに、消費の割合と消費税を計算し直す。</li>
+</ul>
+<p>出典(<code>data/consumption.json</code> の <code>source</code>):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>統計</th>
+<th>表</th>
+<th>シート</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第2-3表 年間収入階級別1世帯当たり1か月間の収入と支出</td>
+<td>勤労・全国、無職</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409526&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第4-2表 年間収入階級別1世帯当たり支出金額,購入数量及び平均価格</td>
+<td>勤労</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409547&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第2-1表 世帯主の定期収入階級別1世帯当たり1か月間の収入と支出</td>
+<td>勤労</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409524&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第4-1表 都市階級・地方・都道府県庁所在市別1世帯当たり支出金額,購入数量及び平均価格</td>
+<td>無職</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409546&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第2-4表 年間収入五分位階級別1世帯当たり1か月間の収入と支出</td>
+<td>勤労・全国</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409527&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第4-3表 年間収入五分位階級別1世帯当たり支出金額,購入数量,平均価格及び購入頻度</td>
+<td>勤労（支出金額）</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409548&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第2-5表 年間収入十分位階級別1世帯当たり1か月間の収入と支出</td>
+<td>勤労</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409528&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第3-2表 世帯主の年齢階級別1世帯当たり1か月間の収入と支出</td>
+<td>無職</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409533&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第3-12表 (高齢者のいる世帯)世帯主の就業状態別1世帯当たり1か月間の収入と支出</td>
+<td>二人</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409543&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第5表 年間収入階級別1世帯当たり1か月間の収入と支出</td>
+<td>勤労</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409819&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第12表 年間収入階級別1世帯当たり品目別支出金額</td>
+<td>勤労</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409846&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第4表 年間収入五分位階級別1世帯当たり1か月間の収入と支出</td>
+<td>勤労</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409818&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第11表 年間収入五分位階級別1世帯当たり品目別支出金額</td>
+<td>勤労</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409845&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第1表 1世帯当たり1か月間の収入と支出</td>
+<td>単身，勤労，勤労以外，無職</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409815&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第3表 年間収入五分位・十分位階級別1世帯当たり1か月間の収入と支出</td>
+<td>勤労</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409804&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第10表 年間収入五分位階級別1世帯当たり品目別支出金額及び購入頻度</td>
+<td>総，勤労</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409811&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第9表 (高齢者のいる世帯)世帯主の就業状態別1世帯当たり1か月間の収入と支出</td>
+<td>総</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409810&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>総務省統計局「家計調査 家計収支編」2025年</td>
+<td>第1表 1世帯当たり1か月間の収入と支出</td>
+<td>総，勤労，勤労以外，無職</td>
+<td>https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409802&amp;fileKind=0</td>
+</tr>
+<tr>
+<td>内閣府 経済社会総合研究所「2025年度国民経済計算(年次推計)」</td>
+<td>フロー編 制度部門別所得支出勘定 5.家計(個人企業を含む) (4)所得の使用勘定 a.可処分所得の使用勘定</td>
+<td>暦年（４）a</td>
+<td>https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/2025/tables/2025i5_jp.xlsx</td>
+</tr>
+</tbody>
+</table></div>
 <p class="foot">このページは、リポジトリの docs/data-sources.md から scripts/build_docs.py で作った。</p>
 </article>
 </div>

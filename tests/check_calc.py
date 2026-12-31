@@ -29,6 +29,9 @@ check_lifetime では、これからの年の見込みと生涯の収支(3.9)を
 build_lifetime.py と site/lifetime.js を通さずに読む。これからの各年の額は、会社員の年と、年金を受けて働いていない年を、Python で別に計算する。
 check_spouse では、扶養していた配偶者(3.10)を確かめる。配偶者控除の額は、出典の額(docs/method.md の 3.10 の表)を検算の中に書き、
 data/params/2026.json の表と突き合わせてから、所得税と住民税を別に計算する。
+check_consumption では、消費の割合(5.3)を確かめる。年収の階級ごとの値は、data/consumption.json から、site/consumption.js を通さずに読み、
+点の上、点の間、端の外の値と、会社員、年金を受けている人、その年の制度、これからの年、配偶者の年金の消費税を、別に計算する。
+check_doc_examples では、docs/method.md の例(3.3、3.9、3.10、8.7、12章、付録Aの A.5 から A.14)に書いた数字が、計算ツールの結果と同じであることを確かめる。
 check_invariants では、乱数の種を固定して作った400件の入力で、結果のどの値も有限で、合計の関係(収支、年齢ごとの和、財源の和、
 生涯 = 現在まで + これから)が成り立つことと、境界の入力、単調性、画面の欄の並びを確かめる。
 """
@@ -46,6 +49,50 @@ MED = json.loads((ROOT / "data/medical.json").read_text())
 WAGE = json.loads((ROOT / "data/wage_profile.json").read_text())
 BONUS_MONTHS = 2.6
 failures = []
+# 消費の割合(docs/method.md の 5.3)。年収の階級ごとの値は、data/consumption.json から、site/consumption.js を通さずに読む
+CONS = json.loads((ROOT / "data/consumption.json").read_text())
+CONS_HEAD_ALL = sorted(CONS["households"][CONS["rule"]["series"]]["classes"], key=lambda c: c["x_man"])
+# 補う点から外す階級(data/consumption.json の rule.exclude)を除いた点
+CONS_EXCLUDE = [e["label"] for e in CONS["rule"]["exclude"] if e["series"] == CONS["rule"]["series"]]
+CONS_HEAD = [c for c in CONS_HEAD_ALL if c["label"] not in CONS_EXCLUDE]
+CONS_RETIRED = CONS["retired"]["values"][CONS["rule"]["retired"]]["ratio"]
+CONS_RETIRED_SHARES = CONS["retired"]["futari_mushoku_shares"]
+CONS_AVERAGE_SHARES = CONS["base"]["shares"]
+
+
+def cons_interpolate(x_man, value):
+    """世帯主の定期収入階級別の系列(外す階級を除いた点)の、年収 x_man(万円)の位置の値。点の間は直線、端の外は端の値。value は階級から値を取る関数"""
+    c = CONS_HEAD
+    if x_man <= c[0]["x_man"]:
+        return value(c[0])
+    if x_man >= c[-1]["x_man"]:
+        return value(c[-1])
+    i = next(k for k in range(1, len(c)) if c[k]["x_man"] >= x_man)
+    lo, hi = c[i - 1], c[i]
+    return value(lo) + (value(hi) - value(lo)) * (x_man - lo["x_man"]) / (hi["x_man"] - lo["x_man"])
+
+
+def cons_rule(income=0, retired=False, mode="income"):
+    """消費の割合と、標準税率、軽減税率の対象の割合。income は年収(今の賃金の水準の額、円。働いていて年金も受け取っている年は、年金の年額を足した額)。
+    retired は、給与がなく年金を受け取っている年。
+    返す値: (消費の割合, 標準税率の対象の割合, 軽減税率の対象の割合)"""
+    base = PUB["consumption_propensity"]["value"]
+    if mode == "income" and retired:
+        return base * CONS_RETIRED, CONS_RETIRED_SHARES["standard"], CONS_RETIRED_SHARES["reduced"]
+    if mode == "income" and income > 0:
+        x = income / 10000
+        return (base * cons_interpolate(x, lambda c: c["ratio"]), cons_interpolate(x, lambda c: c["shares"]["standard"]),
+                cons_interpolate(x, lambda c: c["shares"]["reduced"]))
+    return base, CONS_AVERAGE_SHARES["standard"], CONS_AVERAGE_SHARES["reduced"]
+
+
+def cons_tax(disposable, income=0, retired=False, mode="income", rate=None):
+    """消費税(国の分, 地方の分)。rate は (標準税率の国の分, 地方の分, 軽減税率の国の分, 地方の分)。省略すると2026年の率"""
+    propensity, standard, reduced = cons_rule(income, retired, mode)
+    sn, sl, rn, rl = rate or (0.078, 0.022, 0.0624, 0.0176)
+    spending = max(0, disposable) * propensity
+    std, red = spending * standard / (1 + sn + sl), spending * reduced / (1 + rn + rl)
+    return std * sn + red * rn, std * sl + red * rl
 
 
 def run(inp):
@@ -56,7 +103,7 @@ def run(inp):
 
 def run_without_receipts(inp):
     """受け取った額の年ごとの系列(site/receipts_history.js)を読み込まない環境で計算する。"""
-    script = ("for (const f of ['data', 'muni', 'school', 'history', 'calc']) require(process.argv[1] + '/site/' + f + '.js');"
+    script = ("for (const f of ['data', 'consumption', 'muni', 'school', 'history', 'calc']) require(process.argv[1] + '/site/' + f + '.js');"
               "let t = ''; process.stdin.on('data', (c) => (t += c)); process.stdin.on('end', () => "
               "process.stdout.write(JSON.stringify(globalThis.NC.compute(JSON.parse(t)))));")
     out = subprocess.run(["node", "-e", script, str(ROOT)], input=json.dumps(inp), capture_output=True, text=True, check=True).stdout
@@ -85,7 +132,7 @@ def bracket(taxable):
             return max(0, taxable * rate - sub)
 
 
-def employee_expected(salary, age, share):
+def employee_expected(salary, age, share, mode="income"):
     s = P["employee_social_insurance"]
     monthly = salary / (12 + BONUS_MONTHS)
     bonus = salary - monthly * 12
@@ -109,11 +156,10 @@ def employee_expected(salary, age, share):
     resident = res_base * 0.10 + (4000 if res_base > 0 else 0)
     forest = 1000 if res_base > 0 else 0
     disposable = salary - employee - income_tax - resident - forest
-    spending = disposable * PUB["consumption_propensity"]["value"]
-    std, red = spending * 0.65 / 1.10, spending * 0.20 / 1.08
+    ct_national, ct_local = cons_tax(disposable, salary, mode=mode)
     personnel = salary + employer
     return dict(employee=employee, employer=employer, income_tax=income_tax, resident=resident, forest=forest,
-                ct_national=std * 0.078 + red * 0.0624, ct_local=std * 0.022 + red * 0.0176,
+                ct_national=ct_national, ct_local=ct_local, disposable=disposable,
                 personnel=personnel, contribution=personnel / share)
 
 
@@ -198,9 +244,7 @@ def check_unfiled_and_none():
     close("申告なし: 所得税", latest(res, "national", "paid", "所得税"), 0)
     close("申告なし: 住民税", latest(res, "local", "paid", "住民税"), 0)
     close("申告なし: 社会保険に渡した額(累計)", res["totals"]["social"]["paid"]["total"], 0)
-    spending = 6000000 * PUB["consumption_propensity"]["value"]
-    close("申告なし: 消費税(国の分)", latest(res, "national", "paid", "消費税(国の分)"),
-          spending * 0.65 / 1.10 * 0.078 + spending * 0.20 / 1.08 * 0.0624)
+    close("申告なし: 消費税(国の分)", latest(res, "national", "paid", "消費税(国の分)"), cons_tax(6000000, 6000000)[0])
     res = run(dict(birthYear=1990, education="高校", school=school, university="private", work="none",
                    pref="13000", filed=True))
     close("働いたことがない: 勤め先の渡した額(累計)", res["totals"]["work"]["paid"]["total"], 0)
@@ -410,7 +454,7 @@ def check_history():
             return tax
         return tax - (min(tax * cut[1], cut[2]) if cut[0] == "rate" else min(tax, cut[1]))
 
-    def expected(y, salary, age):
+    def expected(y, salary, age, level):
         h = HAND[y]
         total_pay = lambda ym: ym >= "2003-04"  # 総報酬制
         monthly = salary / (12 + BONUS_MONTHS)
@@ -449,10 +493,10 @@ def check_history():
         resident = levy + (h["per_capita"] if res_base > 0 else 0)
         # 消費税
         ct = row_at(HR["consumption_tax"]["table"], f"{y}-06")  # この4つの年は、年の途中に率の変更がない
-        spending = (salary - employee - income_tax - resident) * PUB["consumption_propensity"]["value"]
-        net = spending * (0.65 + 0.20) / (1 + ct["rate"])
+        # 消費の割合と支出の割合は、今の賃金の水準の年収(level)の位置の値(2025年の値を全期間に使う)。率はその年の値
+        ct_n, ct_l = cons_tax(salary - employee - income_tax - resident, level, rate=(ct["national"], ct["local"], ct["national"], ct["local"]))
         return dict(pension=pension, employee=employee, employer=employer, income_tax=income_tax, resident=resident,
-                    consumption=net * (ct["national"] + ct["local"]), ct_national=net * ct["national"])
+                    consumption=ct_n + ct_l, ct_national=ct_n)
 
     w = WAGE["annual_income_yen"]["大学"]
     def grp(a):
@@ -467,9 +511,10 @@ def check_history():
 
     def compare(res, birth, income, y, tag=""):
         age, now = y - birth, 2026 - birth
-        nominal = income * w[grp(age)] / w[grp(now)] * wage[y] / wage[w_last]
+        level = income * w[grp(age)] / w[grp(now)]
+        nominal = level * wage[y] / wage[w_last]
         real = cpi[c_last] / cpi[y]
-        e = expected(y, nominal, age)
+        e = expected(y, nominal, age, level)
         row = res["byAge"][age]
         paid = lambda ledger, word: sum(v for k, v in row[ledger]["paid"].items() if word in k)
         close(f"{y}年{tag}: 給与(名目の額を現在の物価に直した額)", row["work"]["received"]["給与(額面)"], nominal * real)
@@ -498,7 +543,7 @@ def check_history():
         age_y, real = y - 1965, cpi[c_last] / cpi[y]
         nominal = 9000000 * w[grp(age_y)] / w[grp(2026 - 1965)] * wage[y] / wage[w_last]
         with_cut, HAND[y] = HAND[y], dict(HAND[y], cut=None)
-        without = expected(y, nominal, age_y)["income_tax"]
+        without = expected(y, nominal, age_y, 0)["income_tax"]
         HAND[y] = with_cut
         got = sum(v for k, v in res["byAge"][age_y]["national"]["paid"].items() if "所得税" in k)
         close(f"{y}年: 所得税の特別減税の額(減税がない場合の税額との差、名目)", without - got / real, amount)
@@ -534,7 +579,7 @@ def check_history():
     close("自営業 2005年: 個人事業税(現在の規則を名目の所得に当てる)", se["byAge"][30]["local"]["paid"]["個人事業税"],
           max(0, va - 2900000) * 0.05 * cpi[c_last] / cpi[2005])
     # 過去の制度の表を読み込まない環境では、選んでも現在の制度で計算する
-    script = ("for (const f of ['data', 'muni', 'school', 'calc']) require('./site/' + f + '.js');"
+    script = ("for (const f of ['data', 'consumption', 'muni', 'school', 'calc']) require('./site/' + f + '.js');"
               "let t = ''; process.stdin.on('data', (c) => (t += c)); process.stdin.on('end', () => "
               "process.stdout.write(JSON.stringify(globalThis.NC.compute(JSON.parse(t)).publicBalance)));")
     out = subprocess.run(["node", "-e", script], input=json.dumps(dict(base, options=dict(history=True))),
@@ -1006,7 +1051,7 @@ def check_excise():
         close(f"その年の制度で計算する場合: {label}({start}歳の年)", hist["byAge"][start][ledger]["paid"][label], annual, tol=0.01)
     close("その年の制度で計算する場合: 公的部門の収支の差(累計)", hist["publicBalance"]["total"] - hist_plain["publicBalance"]["total"], all_total, tol=0.01)
     # 比較の相手(同い年の平均的な会社員)には入れない
-    script = ("for (const f of ['data', 'muni', 'school', 'history', 'calc']) require('./site/' + f + '.js');"
+    script = ("for (const f of ['data', 'consumption', 'muni', 'school', 'history', 'calc']) require('./site/' + f + '.js');"
               "let t = ''; process.stdin.on('data', (c) => (t += c)); process.stdin.on('end', () => { const NC = globalThis.NC, i = JSON.parse(t);"
               "const a = NC.compute(NC.peerInput(i)); delete i.excise; const b = NC.compute(NC.peerInput(i));"
               "process.stdout.write(JSON.stringify({ excise: a.excise, same: JSON.stringify(a) === JSON.stringify(b) })); });")
@@ -1126,7 +1171,7 @@ def check_inspection():
 
     # (4) 画面の入力の読み方(site/app.js)。画面を開かずに、読み方の関数だけを呼ぶ。
     script = """
-      for (const f of ["data", "muni", "school", "history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "consumption", "muni", "school", "history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
       const A = globalThis.NCApp;
       console.log(JSON.stringify({
         kids_fullwidth: A.parseChildren("\uFF12\uFF10\uFF11\uFF15\u3001\uFF12\uFF10\uFF11\uFF18"),
@@ -1268,7 +1313,7 @@ def check_additions():
     peer_text = (f"{AVP['start_age']}歳まで平均的な会社員として働き、{AVP['start_age']}歳から平均的な厚生年金"
                  f"(年{AVP['employees_pension_monthly_yen'] * AVP['months_per_year'] / 10000:.1f}万円)を受けている人")
     script = """
-      for (const f of ["data", "muni", "school", "history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "consumption", "muni", "school", "history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
       const A = globalThis.NCApp, NC = globalThis.NC;
       const person = (birthYear) => ({ birthYear, education: "大学", school: { elementary: "public", junior_high: "public", high: "public" },
         university: "private", work: "employee", income: 6000000, industry: "104", size: "26", pref: "13000", filed: true, options: {} });
@@ -1634,9 +1679,8 @@ def check_elderly():
     close("(b) 社会保険に渡した額(直近1年)= 介護保険料 + 後期高齢者医療の保険料", res["totals"]["social"]["paid"]["latest"], e["premiums"], tol=0.01)
     close("(b) 計算式の保険料の合計", sum(x["amount"] for x in res["steps"] if x["ledger"] == "social" and x["side"] == "paid"),
           res["totals"]["social"]["paid"]["latest"], tol=0.01)
-    spending = (1800000 - e["premiums"] - it - rt - forest) * PUB["consumption_propensity"]["value"]
-    close("(b) 消費税(国の分): 手取りは、年金 − 保険料 − 税", latest(res, "national", "paid", "消費税(国の分)"),
-          spending * 0.65 / 1.10 * 0.078 + spending * 0.20 / 1.08 * 0.0624, tol=0.01)
+    close("(b) 消費税(国の分): 手取りは、年金 − 保険料 − 税。消費の割合は、世帯主が65歳以上の無職世帯の値", latest(res, "national", "paid", "消費税(国の分)"),
+          cons_tax(1800000 - e["premiums"] - it - rt - forest, retired=True)[0], tol=0.01)
     # 累計: 介護保険料は65〜76歳の12年、国民健康保険は65〜74歳の10年、後期高齢者医療の保険料は75、76歳の2年。どの年も同じ額
     e70 = expected(70, 1800000)
     close("(b) 介護保険料(65歳以上)(累計、12年分)", res["books"]["social"]["paid"][CP_LABEL]["total"], 12 * e["care"], tol=0.1)
@@ -1885,7 +1929,7 @@ def check_elderly():
 
     # --- (g) 比較の相手: 65歳以上では、65歳まで平均的な会社員として働き、65歳から平均的な厚生年金を受けている人 ---
     script = """
-      for (const f of ["data", "muni", "school", "history", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "consumption", "muni", "school", "history", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
       const NC = globalThis.NC, out = {};
       for (const y of [1950, 1961, 1962, 1990]) {
         const input = { birthYear: y, education: "高校", school: { elementary: "public", junior_high: "public", high: "public" }, university: "private",
@@ -2145,7 +2189,7 @@ def check_receipts_history():
     close("(g) 子どもの分を全部入れた場合: 国の受け取りの差 = 国から子どもへの支出", full["totals"]["national"]["received"]["total"] - fam["totals"]["national"]["received"]["total"],
           items["国から子どもへの支出"]["total"], tol=0.01)
     script = """
-      for (const f of ["data", "muni", "school", "history", "receipts_history", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
       const NC = globalThis.NC, input = JSON.parse(process.argv[2]);
       const peer = NC.compute(NC.peerInput(input));
       console.log(JSON.stringify({ history: !!(peer.history && peer.history.receipts), rows: peer.byAge.map((r) => [r.year, r.national.received["個人に切り分けられない支出"], r.local.received["個人に切り分けられない支出"]]) }));
@@ -2156,7 +2200,7 @@ def check_receipts_history():
 
     # (h) 画面: 計算の前提の文と、年ごとの明細の列
     script = """
-      for (const f of ["data", "muni", "school", "history", "receipts_history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
       const A = globalThis.NCApp, NC = globalThis.NC;
       const show = (input) => { const res = NC.compute(input); return A.render(res, A.peerOf(input, res), input, []); };
       const base = JSON.parse(process.argv[2]);
@@ -2301,7 +2345,7 @@ def check_funding():
 
     # 画面: 要約の行と、「受け取った額の財源」の欄(表が4つ、図3)が出る
     script = """
-      for (const f of ["data", "muni", "school", "history", "receipts_history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
       const A = globalThis.NCApp, NC = globalThis.NC;
       const input = JSON.parse(process.argv[2]), res = NC.compute(input), html = A.render(res, A.peerOf(input, res), input, []);
       const card = html.slice(html.indexOf('id="sec-funding"'), html.indexOf('id="sec-dest"'));
@@ -2466,7 +2510,7 @@ def check_income_history():
 
     # (g) 賃金の指数の表がない環境では、入力した額をそのまま使う
     script = """
-      for (const f of ["data", "muni", "school", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "consumption", "muni", "school", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
       const res = globalThis.NC.compute(JSON.parse(process.argv[2]));
       console.log(JSON.stringify({ base: res.byAge.map((r) => r.base), adjusted: res.incomeHistory.adjusted }));
     """
@@ -2478,7 +2522,7 @@ def check_income_history():
 
     # (h) 画面: 行の読み方、計算の前提の文、勤め先の欄の文、年ごとの一覧の列
     script = """
-      for (const f of ["data", "muni", "school", "history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "consumption", "muni", "school", "history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
       const A = globalThis.NCApp, NC = globalThis.NC;
       const show = (input) => { const res = NC.compute(input); return A.render(res, A.peerOf(input, res), input, []); };
       const base = JSON.parse(process.argv[2]), given = JSON.parse(process.argv[3]);
@@ -2512,7 +2556,7 @@ WAGE_GROUPS = [("～19歳", 0, 19), ("20～24歳", 20, 24), ("25～29歳", 25, 2
 
 def run_without_lifetime(inp):
     """生命表(site/lifetime.js)を読み込まない環境で計算する。"""
-    script = ("for (const f of ['data', 'muni', 'school', 'history', 'receipts_history', 'calc']) require(process.argv[1] + '/site/' + f + '.js');"
+    script = ("for (const f of ['data', 'consumption', 'muni', 'school', 'history', 'receipts_history', 'calc']) require(process.argv[1] + '/site/' + f + '.js');"
               "let t = ''; process.stdin.on('data', (c) => (t += c)); process.stdin.on('end', () => "
               "process.stdout.write(JSON.stringify(globalThis.NC.compute(JSON.parse(t)))));")
     out = subprocess.run(["node", "-e", script, str(ROOT)], input=json.dumps(inp), capture_output=True, text=True, check=True).stdout
@@ -2558,9 +2602,8 @@ def lt_pension_base(salary):
 
 
 def lt_consumption(disposable):
-    spending = max(0, disposable) * PUB["consumption_propensity"]["value"]
-    std, red = spending * 0.65 / 1.10, spending * 0.20 / 1.08
-    return std * 0.078 + red * 0.0624, std * 0.022 + red * 0.0176
+    """給与がなく年金を受け取っている年の消費税(国の分, 地方の分)"""
+    return cons_tax(disposable, retired=True)
 
 
 def lt_worker_year(salary, age, share, central, local):
@@ -2570,7 +2613,7 @@ def lt_worker_year(salary, age, share, central, local):
                 social=(e["employee"] + e["employer"], lt_med(age) + lt_care(age)), work=(e["contribution"], e["personnel"]))
 
 
-def lt_pensioner_year(age, pension, central, local, ded_income=0, ded_resident=0):
+def lt_pensioner_year(age, pension, central, local, ded_income=0, ded_resident=0, mode="income"):
     """65歳以上で、働いていない人の1年。pension は年金の受給額。所属先ごとの(渡した額, 受け取った額)。
     ded_income と ded_resident は、配偶者控除の額(所得税の分、住民税の分)。income_tax と resident に、所得税と住民税を入れる"""
     D, N, C, L = P["public_pension_deduction"], P["national_health_insurance"], P["care_premium_65_plus"], P["late_elderly_medical"]
@@ -2597,8 +2640,8 @@ def lt_pensioner_year(age, pension, central, local, ded_income=0, ded_resident=0
         income_tax = bracket(math.floor(max(0, misc - premiums - basic - ded_income) / 1000) * 1000) * 1.021
         base = max(0, misc - premiums - 430000)
         resident, forest = max(0, base - ded_resident) * 0.10 + (4000 if base > 0 else 0), (1000 if base > 0 else 0)
-    ct_n, ct_l = lt_consumption(pension - premiums - income_tax - resident - forest)
-    return dict(national=(income_tax + forest + ct_n, central), local=(resident + ct_l, local),
+    ct_n, ct_l = cons_tax(pension - premiums - income_tax - resident - forest, retired=True, mode=mode)
+    return dict(national=(income_tax + forest + ct_n, central), local=(resident + ct_l, local), ct=(ct_n, ct_l),
                 social=(premiums, pension + lt_med(age) + lt_care(age)), work=(0, 0), income_tax=income_tax, resident=resident)
 
 
@@ -2856,7 +2899,7 @@ def check_lifetime():
 
     # --- (j) 比較の相手: 同じ計算をする ---
     script = """
-      for (const f of ["data", "muni", "school", "history", "receipts_history", "lifetime", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "lifetime", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
       const NC = globalThis.NC, out = {};
       for (const [name, input] of Object.entries(JSON.parse(process.argv[2]))) { const pi = NC.peerInput(input); out[name] = { input: pi, res: NC.compute(pi) }; }
       console.log(JSON.stringify(out));
@@ -2927,7 +2970,7 @@ def check_lifetime():
     # --- (l) 画面 ---
     script = """
       const life = process.argv[3] === "life";
-      for (const f of ["data", "muni", "school", "history", "receipts_history"].concat(life ? ["lifetime"] : [], ["calc", "app"])) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history"].concat(life ? ["lifetime"] : [], ["calc", "app"])) require(process.argv[1] + "/site/" + f + ".js");
       const A = globalThis.NCApp, NC = globalThis.NC, input = JSON.parse(process.argv[2]);
       const res = NC.compute(input), html = A.render(res, A.peerOf(input, res), input, []);
       console.log(JSON.stringify({ bad: /NaN|undefined|Infinity/.test(html), card: html.includes('id="sec-lifetime"'), toc: html.includes('href="#sec-lifetime"'),
@@ -3138,7 +3181,7 @@ def check_spouse():
 
     # --- (j) 画面 ---
     script = """
-      for (const f of ["data", "muni", "school", "history", "receipts_history", "lifetime", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "lifetime", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
       const A = globalThis.NCApp, NC = globalThis.NC, show = (input) => { const res = NC.compute(input); return A.render(res, A.peerOf(input, res), input, []); };
       const base = JSON.parse(process.argv[2]), html = show(Object.assign({}, base, { spouse: { dependent: true, fromAge: 30 }, options: { spouseShare: 1 } })), plain = show(base);
       console.log(JSON.stringify({ bad: /NaN|undefined|Infinity/.test(html), card: html.includes('id="sec-spouse"'), toc: html.includes('href="#sec-spouse"'),
@@ -3157,8 +3200,9 @@ def check_invariants():
     """乱数の種を固定して作った入力で、結果のどの値も有限で、合計の関係が成り立つことを確かめる(docs/method.md の17章)。"""
     print("例18: 多くの入力での不変の関係、境界、単調性")
     script = r"""
-      for (const f of ["data", "muni", "school", "history", "receipts_history", "lifetime", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "lifetime", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
       const NC = globalThis.NC, D = globalThis.NC_DATA, A = globalThis.NCApp;
+      if (!globalThis.NC_CONSUMPTION) throw new Error("年収の階級ごとの消費の割合を読み込んでいない");
       // 乱数(種を固定)
       let seed = 20270101;
       const R = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -3170,7 +3214,7 @@ def check_invariants():
         const age = pick(AGES), work = pick(["employee", "employee", "public", "self", "none"]);
         const x = { birthYear: D.year - age, education: pick(EDU), school: { elementary: pick(["public", "private"]), junior_high: "public", high: pick(["public", "private"]) },
           university: pick(["national", "private", "public"]), work, filed: chance(0.85), children: [], places: [{ fromAge: 0, pref: pick(PREFS), muni: null }],
-          options: { commonAlloc: pick(["equal", "income", "mixed"]), pensionRights: chance(0.5), childrenShare: pick([0, 0.5, 1]), roadScope: pick(["municipal", "all"]), history: chance(0.5), spouseShare: pick([0, 0.5, 1]) } };
+          options: { commonAlloc: pick(["equal", "income", "mixed"]), pensionRights: chance(0.5), childrenShare: pick([0, 0.5, 1]), roadScope: pick(["municipal", "all"]), history: chance(0.5), spouseShare: pick([0, 0.5, 1]), consumption: pick(["income", "average"]) } };
         if (chance(0.3)) x.places.push({ fromAge: Math.min(age, 18), pref: pick(PREFS), muni: null, road: { metersPerPerson: pick([0.5, 50]), prefectural: 0.2, national: 0.1 } });
         if (work === "employee" || work === "public") x.income = pick(INC);
         if (work === "employee") { x.industry = "104"; x.size = "26"; }
@@ -3259,9 +3303,10 @@ def check_invariants():
     # --- (d) 単調性 ---
     def paid(r):
         return [sum(r["totals"][k]["paid"]["total"] for k in ("national", "local", "social")), r["lifetime"]["future"]["paid"], r["lifetime"]["pension"]["annual"]]
-    for tag, more in (("41歳の会社員", {}), ("60歳の公務員", dict(birthYear=1966, work="public")), ("41歳の自営業", dict(work="self"))):
+    for tag, more in (("41歳の会社員", {}), ("60歳の公務員", dict(birthYear=1966, work="public")), ("41歳の自営業", dict(work="self")),
+                      ("41歳の会社員、消費の割合が全員同じ値", dict(options=dict(consumption="average")))):
         rows = [paid(run(dict(base, **more, **({"valueAdded": v} if more.get("work") == "self" else {"income": v}))))
-                for v in (1, 1030000, 3000000, 6000000, 9000000, 9500000, 10000000, 20000000, 100000000)]
+                for v in (1, 1030000, 3000000, 6000000, 9000000, 9500000, 10000000, 13976000, 14588000, 20000000, 100000000)]
         same_value(f"(d) {tag}: 年収を上げると、渡した額(累計)、これからの渡した額、年金の年額が減らない",
                    all(b[i] >= a[i] - 0.5 for a, b in zip(rows, rows[1:]) for i in range(3)), True)
     annual = [run(dict(base, pensionAge=a))["lifetime"]["pension"]["annual"] for a in (60, 62, 65, 68, 70, 75)]
@@ -3282,7 +3327,7 @@ def check_invariants():
 
     # --- (e) 画面: 並びの順、表の単位、要約の表が横に送れる枠に入っている ---
     script = """
-      for (const f of ["data", "muni", "school", "history", "receipts_history", "lifetime", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "lifetime", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
       const A = globalThis.NCApp, NC = globalThis.NC, show = (input) => { const res = NC.compute(input); return A.render(res, A.peerOf(input, res), input, []); };
       const base = JSON.parse(process.argv[2]);
       const html = show(Object.assign({}, base, { children: [2015], spouse: { dependent: true, fromAge: 30 } }));
@@ -3299,6 +3344,369 @@ def check_invariants():
     same_value("(e) 画面: 欄の並びと目次が、要約、図、所属先ごと、これから、財源、行き先、内訳、仮定、子ども、配偶者、前提の順。要約の表は横に送れる枠の中。"
                "単位を表の上に書いた表が4つ(要約、生涯、財源で分けた場合、配偶者)。図2の下は項目と数字の行。表の中の見出しの行が4つ",
                out, dict(cards=True, toc=True, summary=True, unit=4, facts=True, group=4, none=True, bad=False))
+
+
+# ---------- 消費の割合(docs/method.md の 5.3) ----------
+def check_consumption():
+    """年収の階級ごとの消費の割合。値は data/consumption.json から読み、site/consumption.js と site/calc.js を通さずに計算し直す。"""
+    print("例19: 消費の割合(5.3)。年収の階級ごとの値と、全員同じ値")
+    base_p = PUB["consumption_propensity"]["value"]
+    # --- (a) 値の写し ---
+    same_value("(a) data/params/2026.json の支出の割合は、家計調査の平均(data/consumption.json の base.shares)と同じで、合計が1",
+               [P["consumption_tax"]["assumed_spending_shares"], round(sum(P["consumption_tax"]["assumed_spending_shares"].values()), 9)],
+               [CONS["base"]["shares"], 1.0])
+    script = """
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "lifetime", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
+      const NC = globalThis.NC, C = globalThis.NC_CONSUMPTION, S = C.series[C.rule.default];
+      const xs = JSON.parse(process.argv[2]);
+      console.log(JSON.stringify({ series: C.rule.default, retiredKey: C.rule.retired, exclude: C.rule.exclude.map((e) => [e.series, e.x_man]), x: S.x_man, ratio: S.ratio, standard: S.standard, reduced: S.reduced,
+        rules: xs.map((x) => { const r = NC.consumptionRule("income", x, false); return [r.kind, r.propensity, r.standard, r.reduced]; }),
+        retired: (() => { const r = NC.consumptionRule("income", 0, true); return [r.kind, r.propensity, r.standard, r.reduced]; })(),
+        retiredWithIncome: NC.consumptionRule("income", 5000000, true).kind,
+        average: (() => { const r = NC.consumptionRule("average", 6000000, false); return [r.kind, r.propensity, r.standard, r.reduced]; })(),
+        none: (() => { const r = NC.consumptionRule("income", 0, false); return [r.kind, r.propensity, r.standard, r.reduced]; })(),
+        line: [NC.interpolate([1, 3], [10, 30], 0), NC.interpolate([1, 3], [10, 30], 1), NC.interpolate([1, 3], [10, 30], 2), NC.interpolate([1, 3], [10, 30], 3), NC.interpolate([1, 3], [10, 30], 9)] }));
+    """
+    # 点の上(163.8万円、552万円、2,205.2万円)、点の間(200万円、600万円、1,428.2万円)、端の外(1円、外した階級の34.4万円、100万円、3,000万円、1京円)
+    xs = [1638000, 5520000, 22052000, 2000000, 6000000, 14282000, 1, 344000, 1000000, 30000000, 1e16]
+    out = json.loads(subprocess.run(["node", "-e", script, str(ROOT), json.dumps(xs)], capture_output=True, text=True, check=True).stdout)
+    same_value("(a) 使う系列と、年金の年に使う区分", [out["series"], out["retiredKey"]], [CONS["rule"]["series"], CONS["rule"]["retired"]])
+    same_value("(a) site/consumption.js の系列(年収、比、標準税率と軽減税率の対象の割合)は、data/consumption.json の階級を年収の順に並べた値と同じ",
+               [out["x"], out["ratio"], out["standard"], out["reduced"]],
+               [[c["x_man"] for c in CONS_HEAD_ALL], [c["ratio"] for c in CONS_HEAD_ALL], [c["shares"]["standard"] for c in CONS_HEAD_ALL], [c["shares"]["reduced"] for c in CONS_HEAD_ALL]])
+    same_value("(a) 補う点から外す階級は、世帯主の定期収入階級別の最も低い階級(34.4万円)の1つで、site/consumption.js の規則にも同じ階級がある",
+               [CONS_EXCLUDE, [e["x_man"] for e in CONS["rule"]["exclude"]], out["exclude"], len(CONS_HEAD), CONS_HEAD[0]["x_man"]],
+               [["0～99,999円"], [34.4], [["futari_kinro_head", 34.4]], len(CONS_HEAD_ALL) - 1, 163.8])
+    same_value("(a) 直線で補う関数: 端より下、点の上、点の間、点の上、端より上", out["line"], [10, 10, 20, 30, 30])
+    # --- (b) 補い方 ---
+    for x, (kind, propensity, standard, reduced) in zip(xs, out["rules"]):
+        want = cons_rule(x)
+        ok = kind == "income" and all(abs(g - w) < 1e-12 for g, w in zip((propensity, standard, reduced), want))
+        print(f"  {'一致' if ok else '不一致'} (b) 年収{x:,.0f}円: 消費の割合 {propensity:.6f}、標準税率の対象 {standard:.6f}、軽減税率の対象 {reduced:.6f} / 検算 {want[0]:.6f}、{want[1]:.6f}、{want[2]:.6f}")
+        if not ok:
+            failures.append(f"消費の割合: 年収{x}")
+    lo, hi = CONS_HEAD[0], CONS_HEAD[-1]
+    close("(b) 点の上(552万円): 消費の割合 × 1,000,000 は、全員同じ値 × その階級の比", out["rules"][1][1] * 1e6, base_p * next(c["ratio"] for c in CONS_HEAD if c["x_man"] == 552) * 1e6, tol=1e-6)
+    close("(b) 点の間(1,428.2万円は、1,397.6万円と1,458.8万円の中央): 2つの階級の比の平均", out["rules"][5][1] * 1e6,
+          base_p * (CONS_HEAD[-3]["ratio"] + CONS_HEAD[-2]["ratio"]) / 2 * 1e6, tol=1e-6)
+    close("(b) 端の外(1円、34.4万円、100万円): 外した階級を除いた、最も低い階級(163.8万円)の値で固定", sum(out["rules"][k][1] for k in (6, 7, 8)) / 3 * 1e6, base_p * lo["ratio"] * 1e6, tol=1e-6)
+    close("(b) 同: 163.8万円の階級の比 × 10,000", lo["ratio"] * 1e4, 13460, tol=0)
+    close("(b) 端の外(3,000万円と1京円): 最も高い階級の値で固定", (out["rules"][9][1] + out["rules"][10][1]) / 2 * 1e6, base_p * hi["ratio"] * 1e6, tol=1e-6)
+    same_value("(b) 補った割合は、標準税率の対象 + 軽減税率の対象 が1以下で、どちらも0以上",
+               all(0 <= s and 0 <= r and s + r <= 1 for _, _, s, r in out["rules"]), True)
+    same_value("(b) 給与がなく年金を受け取っている年: 世帯主が65歳以上の無職世帯の比と、無職世帯の割合。年収を渡しても同じ",
+               [out["retired"], out["retiredWithIncome"]], [["retired", base_p * CONS_RETIRED, CONS_RETIRED_SHARES["standard"], CONS_RETIRED_SHARES["reduced"]], "retired"])
+    same_value("(b) 全員同じ値: 比は1、割合は家計調査の平均", out["average"], ["average", base_p, CONS_AVERAGE_SHARES["standard"], CONS_AVERAGE_SHARES["reduced"]])
+    same_value("(b) 給与も年金もない年: 全員同じ値", out["none"], ["average", base_p, CONS_AVERAGE_SHARES["standard"], CONS_AVERAGE_SHARES["reduced"]])
+
+    # --- (c) 会社員の直近1年(年収300万円、600万円、1,200万円、3,000万円)。2つの選択肢 ---
+    share = LAB["industries"]["104"]["by_size"]["26"]["share"]
+    base = dict(birthYear=1985, education="大学", school=SCHOOL_PUBLIC, university="private", work="employee",
+                industry="104", size="26", filed=True, places=[dict(fromAge=0, pref="13000", muni=None)])
+    ct = lambda r: (latest(r, "national", "paid", "消費税(国の分)"), latest(r, "local", "paid", "消費税(地方の分)"))
+    results = {}
+    for income in (3000000, 6000000, 12000000, 30000000):
+        for mode in ("average", "income"):
+            r = results[(income, mode)] = run(dict(base, income=income, options=dict(consumption=mode)))
+            e = employee_expected(income, 41, share, mode)
+            close(f"(c) 年収{income // 10000:,}万円、{mode}: 消費税(国の分)", ct(r)[0], e["ct_national"], tol=0.01)
+            close(f"(c) 年収{income // 10000:,}万円、{mode}: 消費税(地方の分)", ct(r)[1], e["ct_local"], tol=0.01)
+            u = r["consumption"]["latest"]
+            close(f"(c) 同: 結果に返す消費の割合 × 手取り = 消費の額", u["spending"], e["disposable"] * cons_rule(income, mode=mode)[0], tol=0.01)
+            same_value(f"(c) 同: 使った規則の種類と、選んだ値", [u["kind"], r["consumption"]["mode"], r["options"]["consumption"]], [mode, mode, mode])
+    r6 = results[(6000000, "income")]
+    same_value("(c) 選択肢を指定しない場合は、年収の階級ごとの値", run(dict(base, income=6000000))["books"], r6["books"])
+    same_value("(c) 選択肢にほかの値を入れた場合は、全員同じ値", run(dict(base, income=6000000, options=dict(consumption="x")))["books"], results[(6000000, "average")]["books"])
+    same_value("(c) 選択肢で変わる項目は、消費税(国の分、地方の分)だけ",
+               sorted({f"{k}/{s}/{label}" for k in ("work", "national", "local", "social") for s in ("paid", "received")
+                       for label in r6["books"][k][s] if r6["books"][k][s][label] != results[(6000000, "average")]["books"][k][s][label]}),
+               ["local/paid/消費税(地方の分)", "national/paid/消費税(国の分)"])
+    same_value("(c) 年収の階級ごとの値では、年収300万円の消費税(累計)は全員同じ値より多く、1,200万円と3,000万円では少ない",
+               [sum(results[(i, "income")]["books"][k]["paid"][f"消費税({n})"]["total"] for k, n in (("national", "国の分"), ("local", "地方の分")))
+                > sum(results[(i, "average")]["books"][k]["paid"][f"消費税({n})"]["total"] for k, n in (("national", "国の分"), ("local", "地方の分")))
+                for i in (3000000, 12000000, 30000000)], [True, False, False])
+    # 年ごとの額: 各年の年収(今の賃金の水準の額)の位置の値を使う
+    w = WAGE["annual_income_yen"]["大学"]
+    grp = lambda a: next(n for n in w if (0 if n.startswith("～") else int(n[:2])) <= a <= (19 if n.startswith("～") else 999 if n.endswith("歳～") else int(n[3:5])))
+    for a in (22, 30, 40):
+        salary = 6000000 * w[grp(a)] / w[grp(41)]
+        e = employee_expected(salary, a, share)
+        close(f"(c) 年収600万円の人の{a}歳の年(年収{salary:,.0f}円): 消費税(国の分)", r6["byAge"][a]["national"]["paid"]["消費税(国の分)"], e["ct_national"], tol=0.01)
+
+    # --- (d) 年金の年、自営業、働いていて年金も受け取っている年、給与も年金もない年 ---
+    central = PUB["central"]["common_cost_per_capita_yen"]
+    tokyo = PUB["local"]["by_pref"]["13000"]["common_cost_per_capita_yen"]
+    old = dict(birthYear=1950, education="高校", school=SCHOOL_PUBLIC, university="private", work="none", stopAge=65, lastIncome=5000000, filed=True,
+               pension=dict(annual=2000000, startAge=65), places=[dict(fromAge=0, pref="13000", muni=None)])
+    for mode in ("average", "income"):
+        r = run(dict(old, options=dict(consumption=mode)))
+        y = lt_pensioner_year(76, 2000000, central, tokyo, mode=mode)
+        close(f"(d) 76歳、年金200万円、{mode}: 消費税(国の分)", ct(r)[0], y["ct"][0], tol=0.01)
+        close(f"(d) 同: 消費税(地方の分)", ct(r)[1], y["ct"][1], tol=0.01)
+        same_value(f"(d) 同: 使った規則の種類", r["consumption"]["latest"]["kind"], "retired" if mode == "income" else "average")
+        close(f"(d) 同: 70歳の年の消費税(国の分)", r["byAge"][70]["national"]["paid"]["消費税(国の分)"], lt_pensioner_year(70, 2000000, central, tokyo, mode=mode)["ct"][0], tol=0.01)
+        e = employee_expected(5000000 * WAGE["annual_income_yen"]["高校"]["55～59歳"] / WAGE["annual_income_yen"]["高校"]["60～64歳"], 55, share, mode)
+        close(f"(d) 同: 働いていた55歳の年の消費税(国の分)は、その年の年収の位置の値", r["byAge"][55]["national"]["paid"]["消費税(国の分)"], e["ct_national"], tol=0.01)
+    both = run(dict(base, birthYear=1958, income=4000000, pension=dict(annual=1500000, startAge=65)))["consumption"]["latest"]
+    same_value("(d) 68歳で年収400万円、年金150万円: 年収と年金の合計(550万円)の位置の値を使う", [both["kind"], both["xMan"], both["withPension"]], ["income", 550, True])
+    close("(d) 同: 消費の割合 × 1,000,000", both["propensity"] * 1e6, cons_rule(5500000)[0] * 1e6, tol=1e-6)
+    # 年金200万円の人が、年収0円、1円、100万円、300万円で働く場合(70歳)
+    rows = []
+    for income in (0, 1, 1000000, 3000000):
+        inp = dict(base, birthYear=1956, pension=dict(annual=2000000, startAge=65), **(dict(income=income) if income else dict(work="none", stopAge=65, lastIncome=4000000)))
+        u = run(inp)["consumption"]["latest"]
+        want = cons_rule(income + 2000000, retired=income == 0)[0]
+        close(f"(d) 70歳、年金200万円、年収{income:,}円: 消費の割合 × 1,000,000", u["propensity"] * 1e6, want * 1e6, tol=1e-6)
+        rows.append(u["propensity"])
+    same_value("(d) 同: 年収1円、100万円、300万円の順に、消費の割合が下がる。年収0円(無職世帯の値)は、年収1円より高い", [rows[1] > rows[2] > rows[3], rows[0] > rows[1]], [True, True])
+    self_emp = run(dict(base, work="self", valueAdded=8000000))["consumption"]["latest"]
+    same_value("(d) 自営業、付加価値800万円: 付加価値を年収の位置として使う", [self_emp["kind"], self_emp["xMan"], self_emp["withPension"]], ["income", 800, False])
+    self_old = run(dict(base, birthYear=1956, work="self", valueAdded=0, pension=dict(annual=1200000, startAge=65)))["consumption"]["latest"]
+    same_value("(d) 自営業で付加価値0円、年金120万円: 無職世帯の値", self_old["kind"], "retired")
+    welfare = run(dict(birthYear=1980, education="高校", school=SCHOOL_PUBLIC, university="private", work="none", filed=True, welfare=dict(annual=1500000, startAge=40)))
+    same_value("(d) 給与も年金もなく、生活保護だけがある人: 全員同じ値", welfare["consumption"]["latest"]["kind"], "average")
+    close("(d) 同: 消費税(国の分)", ct(welfare)[0], cons_tax(1500000, mode="average")[0], tol=0.01)
+    nothing = run(dict(birthYear=1990, education="高校", school=SCHOOL_PUBLIC, university="private", work="none", filed=True))
+    same_value("(d) 収入がない人: 消費税は0で、使った割合は返さない", [ct(nothing), nothing["consumption"]["latest"]], [(0, 0), None])
+
+    # --- (e) その年の制度を選んだ場合、これからの年、比較の相手、配偶者の年金 ---
+    hist = {m: run(dict(base, income=6000000, options=dict(history=True, consumption=m))) for m in ("average", "income")}
+    close("(e) その年の制度: 直近1年の消費税は、現在の制度と同じ", sum(ct(hist["income"])), sum(ct(r6)), tol=0.01)
+    hist_script = """
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "lifetime", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
+      const H = globalThis.NC_HISTORY, y = Number(process.argv[2]), h = H.years[y];
+      console.log(JSON.stringify({ ct: h.p.consumption_tax, real: h.rf }));
+    """
+    for a in (25, 33):   # 2010年(消費税5%、軽減税率がない)と2018年(8%)
+        yr = 1985 + a
+        h = json.loads(subprocess.run(["node", "-e", hist_script, str(ROOT), str(yr)], capture_output=True, text=True, check=True).stdout)
+        level = hist["income"]["byAge"][a]["base"]
+        pa, std, red = cons_rule(level)
+        got = {m: hist[m]["byAge"][a]["national"]["paid"]["消費税(国の分)"] + hist[m]["byAge"][a]["local"]["paid"]["消費税(地方の分)"] for m in hist}
+        # 手取りは同じなので、2つの選択肢の消費税の比は、消費の割合 ×(標準税率の対象 + 軽減税率の対象)の比になる(その年は2つの率が同じ)
+        same_value(f"(e) その年の制度、{yr}年: 標準税率と軽減税率が同じ率", h["ct"]["standard"]["total"], h["ct"]["reduced"]["total"])
+        close(f"(e) 同: 年収の階級ごとの値 ÷ 全員同じ値(消費税。年収は今の賃金の水準で{level:,.0f}円) × 1,000,000", got["income"] / got["average"] * 1e6,
+              pa * (std + red) / (base_p * (CONS_AVERAGE_SHARES["standard"] + CONS_AVERAGE_SHARES["reduced"])) * 1e6, tol=0.01)
+    L6 = r6["lifetime"]
+    e = employee_expected(6000000 * w["50～54歳"] / w[grp(41)], 50, share)
+    close("(e) これからの年(50歳の年): 消費税(国の分)は、その年の年収の位置の値", L6["byAge"][50 - 42]["national"]["paid"]["消費税(国の分)"], e["ct_national"], tol=0.01)
+    y = lt_pensioner_year(80, L6["pension"]["annual"], central, tokyo)
+    close("(e) これからの年(80歳の年): 消費税(国の分)は、無職世帯の値", L6["byAge"][80 - 42]["national"]["paid"]["消費税(国の分)"], y["ct"][0], tol=0.01)
+    peer_script = """
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "lifetime", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
+      const NC = globalThis.NC, input = JSON.parse(process.argv[2]);
+      const out = {};
+      for (const m of ["average", "income"]) { const p = NC.compute(NC.peerInput(Object.assign({}, input, { options: { consumption: m } })));
+        out[m] = [p.consumption.mode, p.consumption.latest.kind, p.books.national.paid["消費税(国の分)"].latest, p.lifetime.future.paid]; }
+      console.log(JSON.stringify(out));
+    """
+    peer = json.loads(subprocess.run(["node", "-e", peer_script, str(ROOT), json.dumps(dict(base, income=6000000))], capture_output=True, text=True, check=True).stdout)
+    same_value("(e) 比較の相手: 本人と同じ選択肢で計算する", [peer["average"][:2], peer["income"][:2]], [["average", "average"], ["income", "income"]])
+    close("(e) 同: 直近1年の消費税(国の分)。年収は賃金統計の平均", peer["income"][2], employee_expected(w[grp(41)], 41, share)["ct_national"], tol=0.01)
+    same_value("(e) 同: これからの渡した額は、選択肢で変わる", peer["average"][3] != peer["income"][3], True)
+    kid = {m: run(dict(base, income=6000000, children=[2015], options=dict(childrenShare=1, consumption=m))) for m in ("average", "income")}
+    same_value("(e) 子どもの分(収入がないので消費税は0): 選択肢で変わらない", kid["average"]["children"]["items"], kid["income"]["children"]["items"])
+    sp = {m: run(dict(base, income=6000000, spouse=dict(dependent=True, fromAge=30), options=dict(spouseShare=1, consumption=m)))["lifetime"] for m in ("average", "income")}
+    sp_pension = sp["income"]["spouse"]["pension"]["annual"]
+    for m in ("average", "income"):
+        close(f"(e) 配偶者の年金にかかる消費税(国の分、65歳の年)、{m}", sp[m]["byAge"][65 - 42]["national"]["paid"]["配偶者の分: 消費税(国の分)"],
+              cons_tax(sp_pension, retired=True, mode=m)[0], tol=0.01)
+
+    # --- (f) 年収の階級ごとの値を読み込まない環境 ---
+    script = """
+      for (const f of ["data", "muni", "school", "history", "receipts_history", "lifetime", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
+      const r = globalThis.NC.compute(JSON.parse(process.argv[2]));
+      console.log(JSON.stringify({ mode: r.consumption.mode, option: r.options.consumption, year: r.consumption.year, books: r.books, future: r.lifetime.future }));
+    """
+    for tag, opts in (("選択肢を指定しない", {}), ("年収の階級ごとの値を選ぶ", dict(consumption="income"))):
+        out = json.loads(subprocess.run(["node", "-e", script, str(ROOT), json.dumps(dict(base, income=6000000, options=opts))], capture_output=True, text=True, check=True).stdout)
+        avg = results[(6000000, "average")]
+        same_value(f"(f) 読み込まない環境、{tag}: 全員同じ値として計算する", [out["mode"], out["option"], out["year"], out["books"] == avg["books"], out["future"] == avg["lifetime"]["future"]],
+                   ["average", "average", None, True, True])
+
+    # --- (g) docs/method.md の 5.3 の表(年収ごとの消費の割合と、消費の額に対する消費税の割合) ---
+    text = (ROOT / "docs/method.md").read_text()
+    section = text[text.index("### 5.3 消費税"):text.index("### 5.4 ")]
+    rows = [[c.strip() for c in line.strip().strip("|").split("|")] for line in section.splitlines() if line.startswith("| ")]
+    want = []
+    for man in (100, 200, 400, 600, 800, 1000, 1500, 2000):
+        pa, std, red = cons_rule(man * 10000)
+        want.append([f"{man:,}万円", f"{pa * 100:.1f}%", f"{std * 100:.1f}%", f"{red * 100:.1f}%", f"{(1 - std - red) * 100:.1f}%", f"{(std / 1.10 * 0.10 + red / 1.08 * 0.08) * 100:.2f}%"])
+    pa, std, red = cons_rule(mode="average")
+    want.append(["全員同じ値", f"{pa * 100:.1f}%", f"{std * 100:.1f}%", f"{red * 100:.1f}%", f"{(1 - std - red) * 100:.1f}%", f"{(std / 1.10 * 0.10 + red / 1.08 * 0.08) * 100:.2f}%"])
+    pa, std, red = cons_rule(retired=True)
+    want.append(["給与がなく年金を受け取っている年", f"{pa * 100:.1f}%", f"{std * 100:.1f}%", f"{red * 100:.1f}%", f"{(1 - std - red) * 100:.1f}%", f"{(std / 1.10 * 0.10 + red / 1.08 * 0.08) * 100:.2f}%"])
+    same_value("(g) docs/method.md の 5.3 の表(年収100万円〜2,000万円、全員同じ値、年金の年)の数字が、別に計算した値と同じ", [r for r in rows if r[0] in [x[0] for x in want]], want)
+    # 5.3 の例(70歳、高校卒、年金200万円の人が、年収0円、1円、100万円、300万円で働く場合)
+    want = []
+    for income in (0, 1, 1000000, 3000000):
+        inp = dict(base, birthYear=1956, education="高校", pension=dict(annual=2000000, startAge=65),
+                   **(dict(income=income) if income else dict(work="none", stopAge=65, lastIncome=4000000)))
+        r = run(inp)
+        u = r["consumption"]["latest"]
+        want.append([f"{income:,}円", "無職世帯の値" if income == 0 else f"{round((income + 2000000) / 10000):,}万円", f"{cons_rule(income + 2000000, retired=income == 0)[0] * 100:.1f}%",
+                     f"{round(u['disposable']):,}円", f"{round(u['spending']):,}円", f"{round(sum(ct(r))):,}円"])
+        close(f"(g) 5.3 の例、年収{income:,}円: 消費額 = 手取り × 消費の割合", u["spending"], u["disposable"] * cons_rule(income + 2000000, retired=income == 0)[0], tol=0.01)
+    same_value("(g) docs/method.md の 5.3 の例(年金200万円の人の、年収ごとの消費の割合、手取り、消費額、消費税)の数字が、計算と同じ", [r for r in rows if r[0] in [x[0] for x in want]], want)
+
+    # --- (h) 画面 ---
+    script = """
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "lifetime", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      const A = globalThis.NCApp, NC = globalThis.NC, show = (input) => { const res = NC.compute(input); return A.render(res, A.peerOf(input, res), input, []); };
+      const base = JSON.parse(process.argv[2]);
+      const inc = show(base), avg = show(Object.assign({}, base, { options: { consumption: "average" } }));
+      const old = show({ birthYear: 1950, education: "高校", school: base.school, university: "private", work: "none", stopAge: 65, lastIncome: 5000000, filed: true, pension: { annual: 2000000, startAge: 65 }, options: {} });
+      console.log(JSON.stringify({ bad: /NaN|undefined|Infinity/.test(inc + avg + old),
+        formula: [inc.includes(process.argv[3]), avg.includes("× 消費の割合65%(全員同じ値)"), old.includes("(全員同じ値65% × 世帯主が65歳以上の無職世帯の比1.8014)")],
+        note: [inc.includes("世帯主の収入の階級ごとの値を、各年の年収(今の賃金の水準の額)の位置に当てた。"), avg.includes("消費の割合は、全員に同じ値(65.0%)を使った。"), old.includes("直近1年の消費の割合は117.1%(世帯主が65歳以上の無職世帯の値)")] }));
+    """
+    pa = cons_rule(6000000)[0]
+    pc = lambda x: f"{x * 100:.3f}".rstrip("0").rstrip(".") + "%"
+    text = f"× 消費の割合{pc(pa)}(全員同じ値{pc(base_p)} × 年収6,000,000円の位置の比{round(pa / base_p, 4):g})"
+    out = json.loads(subprocess.run(["node", "-e", script, str(ROOT), json.dumps(dict(base, income=6000000, options={})), text], capture_output=True, text=True, check=True).stdout)
+    same_value("(h) 画面: 消費税の計算式に、使った消費の割合と、その出し方(年収の位置の比、全員同じ値、無職世帯の比)が出る。計算の前提に、消費の割合の文が出る",
+               out, dict(bad=False, formula=[True, True, True], note=[True, True, True]))
+
+
+# ---------- docs/method.md の例の数字 ----------
+def check_doc_examples():
+    """docs/method.md の例(3.9、3.10、8.7、12章、付録A)に書いた数字が、計算ツールの結果と同じであることを確かめる。"""
+    print("例20: docs/method.md の例の数字")
+    text = (ROOT / "docs/method.md").read_text()
+
+    def section(start, end):
+        i = text.index(start)
+        return text[i:text.index(end, i + len(start))]
+    man = lambda v: f"{abs(round(v / 1e4)):,}"
+    sman = lambda v: ("−" if round(v / 1e4) < 0 else "+") + man(v) + "万円"
+    yen = lambda v: f"{abs(round(v)):,}"
+    syen = lambda v: ("−" if round(v) < 0 else "+") + yen(v) + "円"
+
+    def has(name, sec, tokens):
+        missing = [x for x in tokens if x not in sec]
+        print(f"  {'一致' if not missing else '不一致'} {name}: {len(tokens)}個の数字" + (f"。文書にない数字: {missing[:8]}" if missing else ""))
+        if missing:
+            failures.append(name)
+
+    base = dict(birthYear=1985, education="大学", school=SCHOOL_PUBLIC, university="private", work="employee", income=6000000,
+                industry="104", size="26", filed=True, places=[dict(fromAge=0, pref="13000", muni=None)])
+    r = run(base)
+    L, T = r["lifetime"], r["totals"]
+    pub = lambda x, side, k: sum(x["totals"][led][side][k] for led in ("national", "local", "social"))
+    # 3.9 の表
+    has("3.9 の例の表(現在まで、これから、生涯の、渡した額と収支)", section("### 3.9 ", "### 3.10 "),
+        [man(L[p]["paid"]) + "万円" for p in ("present", "future", "total")] + [sman(L[p]["balance"]) for p in ("present", "future", "total")])
+    # A.5、A.6
+    u = r["consumption"]["latest"]
+    a5 = section("### A.5 ", "### A.6 ")
+    has("A.5 の消費税の式(手取り、消費額、標準税率と軽減税率の対象、消費税、国に渡した額、国の収支)", a5,
+        [yen(u["disposable"]) + "円", yen(u["spending"]) + "円", yen(u["spending"] * u["standard"] / 1.10) + "円", yen(u["spending"] * u["reduced"] / 1.08) + "円",
+         yen(latest(r, "national", "paid", "消費税(国の分)")) + "円", yen(latest(r, "local", "paid", "消費税(地方の分)")) + "円",
+         yen(T["national"]["paid"]["latest"]) + "円", "−" + yen(T["national"]["balance"]["latest"]) + "円",
+         f"{u['ratio']:.4f}", f"{u['propensity'] * 100:.2f}%", f"{u['standard'] * 100:.2f}%", f"{u['reduced'] * 100:.2f}%"])
+    a6 = section("### A.6 ", "### A.7 ")
+    tokens = []
+    for k in ("work", "national", "local", "social"):
+        tokens += [yen(T[k]["paid"]["latest"]) + "円", yen(T[k]["received"]["latest"]) + "円", syen(T[k]["balance"]["latest"]),
+                   man(T[k]["paid"]["total"]) + "万円", man(T[k]["received"]["total"]) + "万円", sman(T[k]["balance"]["total"])]
+    tokens += [yen(pub(r, "paid", "latest")) + "円", yen(pub(r, "received", "latest")) + "円", syen(r["publicBalance"]["latest"]),
+               man(pub(r, "paid", "total")) + "万円", man(pub(r, "received", "total")) + "万円", sman(r["publicBalance"]["total"])]
+    for k, label in (("national", "所得税"), ("national", "消費税(国の分)"), ("local", "住民税"), ("local", "消費税(地方の分)")):
+        tokens.append(f"{label}{man(r['books'][k]['paid'][label]['total'])}万円")
+    has("A.6 のまとめの表と、累計の主な項目", a6, tokens)
+    # A.7
+    tokens = []
+    for c in ("equal", "mixed", "income"):
+        for rights in (False, True):
+            x = run(dict(base, options=dict(commonAlloc=c, pensionRights=rights)))
+            tokens.append(f"| {sman(x['publicBalance']['total'])} | {syen(x['publicBalance']['latest'])} |")
+    has("A.7 の6通りの表", section("### A.7 ", "### A.8 "), tokens)
+    # A.8
+    groups = {}
+    for d in r["destinations"]:
+        for key in ("future", "target"):
+            groups[d[key]] = groups.get(d[key], 0) + d["latest"]
+    has("A.8 の、渡した額の行き先(直近1年)", section("### A.8 ", "### A.9 "), [yen(pub(r, "paid", "latest")) + "円"] + [f"| {yen(v)}円 |" for v in groups.values()])
+    # A.9、A.13 の比較の相手、12章
+    peer_script = """
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "lifetime", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
+      const NC = globalThis.NC, p = NC.compute(NC.peerInput(JSON.parse(process.argv[2])));
+      console.log(JSON.stringify({ totals: p.totals, publicBalance: p.publicBalance, lifetime: { present: p.lifetime.present, future: p.lifetime.future, total: p.lifetime.total, pension: p.lifetime.pension, funding: p.lifetime.funding } }));
+    """
+    peer_of = lambda inp: json.loads(subprocess.run(["node", "-e", peer_script, str(ROOT), json.dumps(inp)], capture_output=True, text=True, check=True).stdout)
+    peer = peer_of(base)
+    has("A.9 の表(本人と比較の相手の収支の累計)", section("### A.9 ", "### A.10 "),
+        [f"| {sman(T[k]['balance']['total'])} | {sman(peer['totals'][k]['balance']['total'])} |" for k in ("work", "national", "local", "social")]
+        + [f"| {sman(r['publicBalance']['total'])} | {sman(peer['publicBalance']['total'])} |"])
+    peer_line = f"現在まで {sman(peer['lifetime']['present']['balance'])}、これから {sman(peer['lifetime']['future']['balance'])}、生涯 {sman(peer['lifetime']['total']['balance'])}"
+    has("12章の、A.1 の例の相手の収支", section("## 12. 比較の相手", "## 13. "), [peer_line, f"年金は年{yen(peer['lifetime']['pension']['annual'])}円"])
+    old_peer = peer_of(dict(birthYear=1950, education="高校", school=SCHOOL_PUBLIC, university="private", work="none", filed=True))
+    has("12章の、1950年生まれ、高校卒の人の相手の収支", section("## 12. 比較の相手", "## 13. "),
+        [f"累計 {sman(old_peer['publicBalance']['total'])}、直近1年 {sman(old_peer['publicBalance']['latest'])}"])
+    # A.10
+    fd = r["funding"]
+    has("A.10 の、個人が払う税と保険料で賄われた分だけを受け取りとした場合の収支", section("### A.10 ", "### A.11 "),
+        [syen(fd["individualOnly"]["balance"]["latest"]), syen(fd["individualOnly"]["balance"]["total"]), yen(fd["paid"]["total"]), yen(fd["paid"]["latest"])])
+    # A.11
+    ih = run(dict(base, incomeHistory=[dict(age=25, income=3000000), dict(age=30, income=4500000), dict(age=35, income=7000000)]))
+    tokens = [f"| {man(ih['totals'][k]['paid']['total'])}万円 | {man(ih['totals'][k]['received']['total'])}万円 | {sman(ih['totals'][k]['balance']['total'])} | {sman(T[k]['balance']['total'])} |"
+              for k in ("work", "national", "local", "social")]
+    tokens.append(f"| {man(pub(ih, 'paid', 'total'))}万円 | {man(pub(ih, 'received', 'total'))}万円 | {sman(ih['publicBalance']['total'])} | {sman(r['publicBalance']['total'])} |")
+    has("A.11 の表(過去の年収を入力した場合)", section("### A.11 ", "### A.12 "), tokens)
+    has("3.3 の例の、公的部門の収支の累計と、渡した額", section("### 3.3 ", "### 3.4 "),
+        [sman(ih["publicBalance"]["total"]), sman(r["publicBalance"]["total"]), man(pub(r, "paid", "total")) + "万円", man(pub(ih, "paid", "total")) + "万円",
+         f"{round((ih['publicBalance']['total'] - r['publicBalance']['total']) / 1e4):,}万円大きい"])
+    # A.12、8.7
+    h = run(dict(base, options=dict(history=True)))
+    sm = lambda v: ("−" if round(v / 1e4) < 0 else "+") + man(v)
+    tokens = [f"| {man(T[k]['paid']['total'])} | {man(T[k]['received']['total'])} | {sm(T[k]['balance']['total'])} | {man(h['totals'][k]['paid']['total'])} | {man(h['totals'][k]['received']['total'])} | {sm(h['totals'][k]['balance']['total'])} |"
+              for k in ("work", "national", "local", "social")]
+    tokens.append(f"| {man(pub(r, 'paid', 'total'))} | {man(pub(r, 'received', 'total'))} | {sm(r['publicBalance']['total'])} | {man(pub(h, 'paid', 'total'))} | {man(pub(h, 'received', 'total'))} | {sm(h['publicBalance']['total'])} |")
+    has("A.12 の表(その年の制度で計算した場合)", section("### A.12 ", "### A.13 "), tokens)
+    b80 = dict(base, birthYear=1980, income=12000000)
+    x0, x1 = run(b80), run(dict(b80, options=dict(history=True)))
+    ct_total = lambda x: x["books"]["national"]["paid"]["消費税(国の分)"]["total"] + x["books"]["local"]["paid"]["消費税(地方の分)"]["total"]
+    tokens = [f"| {name} | {man(x0['totals'][k][s]['total'])} | {man(x1['totals'][k][s]['total'])} |"
+              for name, k, s in (("国に渡した額", "national", "paid"), ("自治体に渡した額", "local", "paid"), ("社会保険に渡した額", "social", "paid"),
+                                 ("国からの受け取り", "national", "received"), ("自治体からの受け取り", "local", "received"), ("社会保険からの受け取り", "social", "received"))]
+    tokens += [f"| 公的部門の収支 | {sm(x0['publicBalance']['total'])} | {sm(x1['publicBalance']['total'])} |", f"消費税({man(ct_total(x0))}万円から{man(ct_total(x1))}万円)"]
+    has("8.7 の例の表と、消費税の累計", section("### 8.7 ", "### 8.8 "), tokens)
+    # A.13
+    a13 = section("### A.13 ", "### A.14 ")
+    tokens = []
+    for a in (42, 50, 59, 64, 65, 75, 85, 95, 105):
+        row = L["byAge"][a - 42]
+        tokens.append(f"| {yen(row['paid'])}円 | {yen(row['received'])}円 | {syen(row['balance'])} | {sman(row['cumulative'])} |")
+    for k in ("national", "local", "social"):
+        tokens.append("| " + " | ".join(x for p in ("present", "future", "total") for x in (man(L[p][k]["paid"]), man(L[p][k]["received"]), sm(L[p][k]["balance"]))) + " |")
+    tokens.append("| " + " | ".join(x for p in ("present", "future", "total") for x in (man(L[p]["paid"]), man(L[p]["received"]), sm(L[p]["balance"]))) + " |")
+    ct_future = L["items"]["national"]["paid"]["消費税(国の分)"] + L["items"]["local"]["paid"]["消費税(地方の分)"]
+    io = L["funding"]["individualOnly"]
+    tokens += [f"| 消費税 | {man(ct_future)}万円 |", f"| 収支 | {sman(io['present']['balance'])} | {sman(io['future']['balance'])} | {sman(io['total']['balance'])} |", peer_line]
+    row65 = L["byAge"][65 - 42]
+    tokens.append(f"消費税(国の分){yen(row65['national']['paid']['消費税(国の分)'])}円、消費税(地方の分){yen(row65['local']['paid']['消費税(地方の分)'])}円")
+    for more in (dict(sex="male"), dict(sex="female"), dict(pensionAge=60), dict(pensionAge=70), dict(retireAge=70), dict(retireAge=70, pensionAge=70), dict(income=12000000)):
+        x = run(dict(base, **more))["lifetime"]
+        tokens.append(f"| {yen(x['pension']['annual'])}円 | {sman(x['present']['balance'])} | {sman(x['future']['balance'])} | {sman(x['total']['balance'])} |")
+    old70 = run(dict(birthYear=1956, education="高校", school=SCHOOL_PUBLIC, university="private", work="none", stopAge=65, lastIncome=4000000, filed=True,
+                     pension=dict(annual=1800000, startAge=65), places=[dict(fromAge=0, pref="13000", muni=None)]))["lifetime"]
+    tokens.append(f"渡した額{man(old70['future']['paid'])}万円、受け取り{man(old70['future']['received'])}万円、収支 {sman(old70['future']['balance'])}")
+    tokens.append(f"生涯の収支は {sman(old70['total']['balance'])}")
+    has("A.13 の表(これからの各年、現在までとこれからと生涯、内訳、入力を変えた場合)と、70歳の人の例", a13, tokens)
+    # A.14、3.10
+    a14 = section("### A.14 ", "## 付録B")
+    tokens = []
+    sp = {}
+    for name, share in (("入れない", 0), ("半分", 0.5), ("全部", 1)):
+        x = sp[share] = run(dict(base, spouse=dict(dependent=True, fromAge=30), options=dict(spouseShare=share)))
+        tokens.append(f"| {name} | {sman(x['publicBalance']['total'])} | {sman(x['lifetime']['future']['balance'])} | {sman(x['lifetime']['total']['balance'])} |")
+    items = sp[1]["lifetime"]["spouse"]["items"]
+    tokens += [f"| 渡した額: 消費税(国の分) | {man(items['消費税(国の分)']['amount'])}万円 |", f"| 渡した額: 消費税(地方の分) | {man(items['消費税(地方の分)']['amount'])}万円 |",
+               f"= {yen(sp[1]['lifetime']['byAge'][65 - 42]['national']['paid']['配偶者の分: 消費税(国の分)'])}円",
+               f"{man(L['future']['paid'])}万円から{man(sp[0]['lifetime']['future']['paid'])}万円になる"]
+    has("A.14 の表(配偶者の分を入れる割合ごとの収支、これからの年の配偶者の消費税)", a14, tokens)
+    has("3.10 の例の、公的部門の収支の累計", section("### 3.10 ", "## 4. "),
+        [f"配偶者の入力がない場合が {sman(r['publicBalance']['total'])}、割合が「入れない」の場合が {sman(sp[0]['publicBalance']['total'])}、「全部」の場合が {sman(sp[1]['publicBalance']['total'])}"])
 
 
 if __name__ == "__main__":
@@ -3320,6 +3728,8 @@ if __name__ == "__main__":
     check_lifetime()
     check_spouse()
     check_invariants()
+    check_consumption()
+    check_doc_examples()
     t = r["totals"]
     print("例1の収支(万円): " + "、".join(
         f"{name} 累計{t[k]['balance']['total']/1e4:,.0f} 直近{t[k]['balance']['latest']/1e4:,.0f}"

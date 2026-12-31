@@ -1,5 +1,5 @@
 {
- "note": "総務省統計局「家計調査 家計収支編」2025年の統計表(e-Stat の Excel)から読み取った値。読み取りは /home/claude/research/kakei/scripts/extract_kakei.py で行った(リポジトリには入れていない)。表にない行は rows_not_in_table に名前を書き、値は作っていない。表の「...」と「-」は null。sna_household は、比べるために取った国民経済計算の家計の値。",
+ "note": "総務省統計局「家計調査 家計収支編」2025年の統計表(e-Stat の Excel)から読み取った値。読み取りのスクリプトは、リポジトリに入れていない。表にない行は rows_not_in_table に名前を書き、値は作っていない。表の「...」と「-」は null。sna_household は、比べるために取った国民経済計算の家計の値。",
  "survey": "家計調査 家計収支編",
  "provider": "総務省統計局",
  "year": 2025,

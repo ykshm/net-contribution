@@ -224,14 +224,61 @@
     return { incomeTax: pick(table.income_tax), residentTax: pick(table.resident_tax), elderly: age >= t.elderly_age };
   }
 
+  // 系列(xs の昇順の点と、同じ長さの値 ys)の、x での値。点の間は直線で補い、端の外は端の値で固定する。
+  function interpolate(xs, ys, x) {
+    const n = xs.length;
+    if (!(x > xs[0])) return ys[0];
+    if (x >= xs[n - 1]) return ys[n - 1];
+    let i = 1;
+    while (xs[i] < x) i++;
+    return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
+  }
+
+  // 年収の階級ごとの値の系列(NC_CONSUMPTION.series の1つ)から、補う点から外す階級(NC_CONSUMPTION.rule.exclude)を除いた系列。
+  // 外す階級は、系列の名前と階級の位置(x_man)で決める。除いた後の最も低い点より下は、その点の値で固定される(interpolate)。
+  const consumptionSeries = {};
+  function seriesOf(C, key) {
+    if (!consumptionSeries[key]) {
+      const S = C.series[key], skip = (C.rule.exclude || []).filter((e) => e.series === key).map((e) => e.x_man);
+      const keep = S.x_man.map((x, i) => i).filter((i) => !skip.includes(S.x_man[i]));
+      const pickAll = (values) => keep.map((i) => values[i]);
+      consumptionSeries[key] = { label: S.label, x_man: pickAll(S.x_man), ratio: pickAll(S.ratio), standard: pickAll(S.standard), reduced: pickAll(S.reduced) };
+    }
+    return consumptionSeries[key];
+  }
+
+  // 消費の割合(手取りのうち消費に回す割合)と、消費のうち標準税率の対象、軽減税率の対象の割合(docs/method.md の 5.3)。
+  // mode が "income" で、年収の階級ごとの値(NC_CONSUMPTION。site/consumption.js)がある場合:
+  //   retired が true(給与がなく年金を受け取っている年)は、世帯主が65歳以上の無職世帯の比と割合。年金の額によらない。
+  //   income(年収。自営業は付加価値。今の賃金の水準の額。働いていて年金も受け取っている年は、年金の年額を足した額)が
+  //   0より大きい年は、その額の位置の比と割合。
+  //   どちらでもない年(給与も年金もなく、生活保護や金融所得だけがある年)は、全員同じ値。
+  // それ以外は、全員同じ値(比は1、割合は制度の値 R の assumed_spending_shares)。
+  // 返す値: kind("average"、"income"、"retired")、xMan(年収、万円)、ratio(全員同じ値に対する比)、propensity、standard、reduced。
+  function consumptionRule(mode, income, retired, R = P) {
+    const C = mode === "income" ? root.NC_CONSUMPTION : null;
+    const base = D.public.consumption_propensity, sh = R.consumption_tax.assumed_spending_shares;
+    const rule = (kind, xMan, ratio, standard, reduced) => ({ kind, xMan, ratio, propensity: base * ratio, standard, reduced });
+    if (C && retired) {
+      const r = C.retired[C.rule.retired];
+      return Object.assign(rule("retired", null, r.ratio, C.retired_shares.standard, C.retired_shares.reduced), { label: r.label });
+    }
+    if (C && income > 0) {
+      const S = seriesOf(C, C.rule.default), x = income / 10000;
+      return Object.assign(rule("income", x, interpolate(S.x_man, S.ratio, x), interpolate(S.x_man, S.standard, x), interpolate(S.x_man, S.reduced, x)), { label: S.label });
+    }
+    return rule("average", null, 1, sh.standard, sh.reduced);
+  }
+
   // 消費税。手取りに消費の割合をかけ、標準税率と軽減税率の支出に分ける。
-  function consumptionTax(disposable, R = P) {
-    const c = R.consumption_tax, sh = c.assumed_spending_shares;
-    const spending = Math.max(0, disposable) * D.public.consumption_propensity;
-    const std = spending * sh.standard / (1 + c.standard.total);
-    const red = spending * sh.reduced / (1 + c.reduced.total);
+  // rule は、消費の割合と、標準税率、軽減税率の対象の割合(consumptionRule の返す値)。省略すると、全員同じ値。
+  function consumptionTax(disposable, R = P, rule = null) {
+    const c = R.consumption_tax, u = rule || consumptionRule("average", 0, false, R);
+    const spending = Math.max(0, disposable) * u.propensity;
+    const std = spending * u.standard / (1 + c.standard.total);
+    const red = spending * u.reduced / (1 + c.reduced.total);
     return {
-      spending, std, red,
+      spending, std, red, rule: u,
       national: std * c.standard.national + red * c.reduced.national,
       local: std * c.standard.local + red * c.reduced.local,
     };
@@ -266,8 +313,12 @@
     const startAge = Number.isFinite(givenStart) ? Math.max(0, Math.round(givenStart)) : edu.start;
     const works = input.work !== "none";
     // 選べる仮定(docs/method.md の10章)。指定がなければ、初めの設定の計算をする。
-    const opt = Object.assign({ commonAlloc: "equal", pensionRights: false, childrenShare: 0, roadScope: "municipal", history: false, spouseShare: 0 }, input.options);
+    const opt = Object.assign({ commonAlloc: "equal", pensionRights: false, childrenShare: 0, roadScope: "municipal", history: false, spouseShare: 0, consumption: "income" }, input.options);
     opt.history = !!(opt.history && root.NC_HISTORY); // 過去の制度の表がない環境では、現在の制度を当てはめる
+    // 消費の割合: "income"(年収の階級ごとの値)か "average"(全員同じ値)。年収の階級ごとの値の表がない環境と、ほかの値は、全員同じ値
+    opt.consumption = opt.consumption === "income" && root.NC_CONSUMPTION ? "income" : "average";
+    // 消費税の計算に使った、消費の割合(直近1年の値。消費がなければ null)
+    let consumptionLatest = null;
     // 扶養していた配偶者の分を本人に足す割合(0、0.5、1)。数でない値と負の値は0、1より大きい値は1
     opt.spouseShare = Math.min(1, Math.max(0, Number(opt.spouseShare) || 0));
     const W = D.allocation.work_income_per_capita, PB = P.pension_benefit;
@@ -792,7 +843,8 @@
       // 消費税は、本人と同じ規則(手取り × 消費の割合)を、配偶者の年金の額に当てる
       if (spouse && now && internal.spousePension > 0) {
         addSpouse("social", "received", "年金", internal.spousePension, a);
-        const sct = consumptionTax(internal.spousePension, P);
+        // 配偶者は、給与がなく年金を受け取っている人として、消費の割合を決める
+        const sct = consumptionTax(internal.spousePension, P, consumptionRule(opt.consumption, 0, true, P));
         addSpouse("national", "paid", "消費税(国の分)", sct.national, a);
         addSpouse("local", "paid", "消費税(地方の分)", sct.local, a);
       }
@@ -855,13 +907,24 @@
       }
 
       const deducted = insurance + tx.incomeTax + tx.residentTax + tx.forestTax + businessTax + financeNational + financeLocal;
-      const ct = consumptionTax(cash - deducted, R);
+      // 消費の割合: 年収(自営業は付加価値)がある年は、その年収(今の賃金の水準の額)の位置の値。
+      // 働いていて年金も受け取っている年は、年収に年金の年額を足した額の位置の値。
+      // 年収がなく年金を受け取っている年は、無職世帯の値(docs/method.md の 5.3)。
+      const withPension = base > 0 && pension > 0;
+      const cr = consumptionRule(opt.consumption, base > 0 ? base + pension : 0, !(base > 0) && pension > 0, R);
+      const ct = consumptionTax(cash - deducted, R, cr);
       add("national", "paid", "消費税(国の分)", ct.national * rf, a);
       add("local", "paid", "消費税(地方の分)", ct.local * rf, a);
       if (now && ct.spending) {
-        const sh = C.assumed_spending_shares;
+        consumptionLatest = { kind: cr.kind, xMan: cr.xMan, withPension: cr.kind === "income" && withPension, ratio: cr.ratio, propensity: cr.propensity, standard: cr.standard, reduced: cr.reduced,
+          nonTaxable: 1 - cr.standard - cr.reduced, label: cr.label || null, disposable: Math.max(0, cash - deducted), spending: ct.spending };
+        const sh = cr, n4 = (x) => parseFloat(x.toFixed(4));
+        const xName = (kind === "self" ? "付加価値" : "年収") + (withPension ? "と年金の合計" : "");
+        const how = cr.kind === "income" ? `(全員同じ値${pc(D.public.consumption_propensity)} × ${xName}${yen(base + (withPension ? pension : 0))}の位置の比${n4(cr.ratio)})`
+          : cr.kind === "retired" ? `(全員同じ値${pc(D.public.consumption_propensity)} × 世帯主が65歳以上の無職世帯の比${n4(cr.ratio)})`
+            : opt.consumption === "income" ? "(給与も年金もない年なので、全員同じ値)" : "(全員同じ値)";
         step("national", "paid", "消費(計算の前提)",
-          `手取り(収入${yen(cash)} − 税と保険料${yen(deducted)}) × 消費の割合${pc(D.public.consumption_propensity)}`, ct.spending);
+          `手取り(収入${yen(cash)} − 税と保険料${yen(deducted)}) × 消費の割合${pc(cr.propensity)}${how}`, ct.spending);
         step("national", "paid", "消費税(国の分)",
           `標準税率の対象(消費の${pc(sh.standard)}、税抜き${yen(ct.std)}) × ${pc(C.standard.national)} + 軽減税率の対象(消費の${pc(sh.reduced)}、税抜き${yen(ct.red)}) × ${pc(C.reduced.national)}`, ct.national);
         step("local", "paid", "消費税(地方の分)",
@@ -1002,7 +1065,7 @@
         .map((p) => ({ fromAge: Math.max(0, p.fromAge - born), pref: p.pref, muni: p.muni, road: p.road }));
       const child = compute({ birthYear: by, education: "高校", school: { elementary: "public", junior_high: "public", high: "public" },
         university: "private", work: "none", places: childPlaces, filed: true,
-        options: { commonAlloc: opt.commonAlloc, roadScope: opt.roadScope, history: opt.history } }, { noLifetime: true, latestOnly: internal.latestOnly });
+        options: { commonAlloc: opt.commonAlloc, roadScope: opt.roadScope, history: opt.history, consumption: opt.consumption } }, { noLifetime: true, latestOnly: internal.latestOnly });
       for (const r of child.byAge) {
         const pa = by - input.birthYear + r.age; // その年の本人の年齢
         if (pa > age || r.age > CHILD_UNTIL_AGE) break;
@@ -1235,7 +1298,7 @@
           // 現在いる子どもだけ。きょうだいの順位を数える年齢までの子を渡す
           children: kids.filter((y) => D.year - y + shift <= siblingAge).map((y) => y - shift), childcareFromAge: input.childcareFromAge,
           spouse: input.spouse, pension,
-          options: { commonAlloc: opt.commonAlloc, roadScope: opt.roadScope, childrenShare: opt.childrenShare, spouseShare: opt.spouseShare },
+          options: { commonAlloc: opt.commonAlloc, roadScope: opt.roadScope, childrenShare: opt.childrenShare, spouseShare: opt.spouseShare, consumption: opt.consumption },
         };
         if (working) Object.assign(fin, { work: input.work, income: fb, valueAdded: fb, industry: input.industry, size: input.size });
         else if (works) Object.assign(fin, { work: "none", stopAge: Math.min(a, Math.max(retireAge, age + 1)), lastIncome: 0 });
@@ -1353,6 +1416,11 @@
           school: [RH.school.first, RH.school.last], medical: [Math.max(RH.medical.first, D.cpi.first), RH.medical.last],
           medicalBase: RH.medical.base, cpiFirst: D.cpi.first, seriesFirst: RH.central.first } : null } : null,
       publicPaid, common, destinations, commonBreakdown,
+      // 消費税の計算に使った、消費の割合(docs/method.md の 5.3)。mode は "income"(年収の階級ごとの値)か "average"(全員同じ値)。
+      // base は全員同じ値。latest は直近1年に使った値(kind、位置に使った額 xMan(万円。年収。withPension が true なら年収と年金の合計)、
+      // 比、消費の割合、標準税率と軽減税率の対象の割合、手取り、消費の額)。消費がなければ null。
+      consumption: { mode: opt.consumption, base: D.public.consumption_propensity, shares: P.consumption_tax.assumed_spending_shares,
+        year: root.NC_CONSUMPTION ? root.NC_CONSUMPTION.year : null, latest: consumptionLatest },
       // 受け取った額を、公的部門の支出の財源の割合で分けた額と、個人が払う税と保険料で賄われた分だけを受け取りとした場合の収支
       funding,
       // 過去の年収の入力。入力がなければ null。used は計算に使った点、ignored は使わなかった点と理由
@@ -1390,5 +1458,5 @@
   }
 
   root.NC = { compute, peerInput, averageIncome, employeeInsurance, selfInsurance, incomeTaxes, employmentIncome, spouseDeduction,
-    pensionIncome, carePremium, lateElderlyPremium, careBenefit, consumptionTax, laborShare, EDUCATION, LEDGERS };
+    pensionIncome, carePremium, lateElderlyPremium, careBenefit, consumptionTax, consumptionRule, interpolate, laborShare, EDUCATION, LEDGERS };
 })(typeof window !== "undefined" ? window : globalThis);

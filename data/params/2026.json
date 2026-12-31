@@ -146,13 +146,19 @@
   },
   "status": "2026-12-26 に出典のページで確認",
   "assumed_spending_shares": {
-   "standard": 0.65,
-   "reduced": 0.2,
-   "non_taxable": 0.15
+   "standard": 0.588,
+   "reduced": 0.2201,
+   "non_taxable": 0.1919
   },
-  "assumed_spending_shares_status": "仮の値。家計調査の支出の内訳から求めた値に置き換える",
+  "assumed_spending_shares_status": "家計調査(2025年)の、二人以上の世帯のうち勤労者世帯の平均の支出の内訳から求めた値。data/consumption.json の base.shares を写した。消費の割合を全員同じ値にする場合と、年収の階級ごとの値(site/consumption.js)がない環境で使う",
   "source": [
    "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6303.htm"
+  ],
+  "assumed_spending_shares_source": [
+   {
+    "title": "総務省統計局「家計調査 家計収支編」2025年 第4-2表 年間収入階級別1世帯当たり支出金額,購入数量及び平均価格(勤労)",
+    "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409547&fileKind=0"
+   }
   ]
  },
  "financial_income_tax": {

@@ -66,8 +66,8 @@
     [/^付加価値$/, "売上から、仕入、外部に支払った経費、減価償却費を引いた額。"],
     [/^所得税$/, "復興特別所得税を含む。年金を受けている年は、受給額から公的年金等控除(年金の受給額から引ける額)を引いた額を、所得に入れる。配偶者控除は、配偶者を扶養していた期間を入力した場合に、その年の所得から引く。扶養控除などの、ほかの所得控除は入れていない。"],
     [/^森林環境税$/, "年1,000円の国税。住民税と一緒に集められる。"],
-    [/^消費税\(国の分\)$/, "手取りの所得に消費の割合をかけて消費額を推計し、税率をかけた額のうち、国に入る分。"],
-    [/^消費税\(地方の分\)$/, "手取りの所得に消費の割合をかけて消費額を推計し、税率をかけた額のうち、自治体に入る分(地方消費税)。"],
+    [/^消費税\(国の分\)$/, "手取りの所得に消費の割合をかけて消費額を推計し、税率をかけた額のうち、国に入る分。消費の割合は「選べる仮定」で、年収の階級ごとの値と、全員同じ値から選べる。使った割合は、下の計算式にある。"],
+    [/^消費税\(地方の分\)$/, "手取りの所得に消費の割合をかけて消費額を推計し、税率をかけた額のうち、自治体に入る分(地方消費税)。消費の割合は「選べる仮定」で、年収の階級ごとの値と、全員同じ値から選べる。使った割合は、「国」の欄の消費税の計算式にある。"],
     [/^住民税$/, "所得に比例する分と、定額の均等割の合計。年金を受けている年は、受給額から公的年金等控除(年金の受給額から引ける額)を引いた額を、所得に入れる。配偶者控除は、配偶者を扶養していた期間を入力した場合に、その年の所得から引く。調整控除と、扶養控除などの、ほかの所得控除は入れていない。"],
     [/^個人事業税$/, "自営業の所得にかかる自治体の税。"],
     [/^固定資産税$/, "入力した額。直近1年にだけ計上する。"],
@@ -707,7 +707,7 @@
       ${foldNotes("notes/scenario", [
         `「支出の配り方」は、${term("kyotsu", "個人に切り分けられない支出")}を各人に配る方法。均等に割る方法は「全員が同じだけ使っている」という見方、所得に比例させる方法は「守られる所得や資産が大きい人ほど多く使っている」という見方に当たる。どちらが正しいかを決める根拠は、統計にはない。`,
         `「${term("jukyuken", "年金の受給権")}」を入れると、保険料を納めた年ごとに、将来受け取る年金のうちその年に増えた分を、受け取りに入れる。`,
-        "子どもの分を入れる割合、道路の範囲、過去の年の制度は、この表では、入力の欄で選んでいる値のままで計算している。",
+        "子どもの分を入れる割合、配偶者の分を入れる割合、道路の範囲、過去の年の制度、消費の割合は、この表では、入力の欄で選んでいる値のままで計算している。",
       ], "表の読み方")}
     </article>`;
   }
@@ -1207,6 +1207,16 @@
       // 20〜59歳に、働いていない年がある人にだけ出す
       L.push(`${NH.not_working_with_income_ages[0] - 1}歳以下の働いていない年には、国民年金と国民健康保険の保険料を計上していない。「支払っている社会保険料」に額を入れると、その額を計上する。`);
     }
+    if (res.consumption) {
+      const cs = res.consumption, u = cs.latest, CS = root.NC_CONSUMPTION;
+      const now = !u ? "直近1年は、手取りがないので、消費税を計上していない。"
+        : u.kind === "income" ? `直近1年の消費の割合は${pct(u.propensity)}(${res.kind === "self" ? "付加価値" : "年収"}${u.withPension ? "と年金の合計" : ""}${manText(u.xMan * 10000)}の位置の値)、消費の額は${manText(u.spending)}。`
+          : u.kind === "retired" ? `直近1年の消費の割合は${pct(u.propensity)}(世帯主が65歳以上の無職世帯の値)、消費の額は${manText(u.spending)}。`
+            : `直近1年の消費の割合は${pct(u.propensity)}、消費の額は${manText(u.spending)}。`;
+      L.push(cs.mode === "income"
+        ? `消費税は、手取りに${term("shohiwariai", "消費の割合")}をかけた額から計算した。消費の割合は、家計調査(${cs.year}年)の、世帯主の収入の階級ごとの値を、各年の年収(今の賃金の水準の額${res.kind === "self" ? "。自営業は付加価値" : ""})の位置に当てた。働いていて年金も受け取っている年は、年収と年金の合計の位置に当てた。給与がなく年金を受け取っている年は、世帯主が65歳以上の無職世帯の値(${pct(cs.base * CS.retired[CS.rule.retired].ratio)})を使った。給与も年金もない年は、全員同じ値(${pct(cs.base)})を使った。${now}`
+        : `消費税は、手取りに${term("shohiwariai", "消費の割合")}をかけた額から計算した。消費の割合は、全員に同じ値(${pct(cs.base)})を使った。${now}`);
+    }
     if (res.funding) {
       const fd = res.funding;
       L.push(`受け取った額の財源は、各年に受け取った額を、その年の年度の公的部門の支出の財源の割合(${fd.sharesFirst}〜${fd.sharesLast}年度)で分けて、足した。`
@@ -1341,6 +1351,11 @@
     $("perCapitaIncome").textContent = `${D.allocation.work_income_year}年度は${yenText(D.allocation.work_income_per_capita)}`;
     $("peerPension").textContent = peerPension();
     // 公的部門の支出のうち、個人が払う税と保険料で賄われた割合
+    // 消費の割合の、全員同じ値と、無職世帯の値
+    const CS = root.NC_CONSUMPTION;
+    $("consumptionBase").textContent = pct(D.public.consumption_propensity);
+    $("consumptionYear").textContent = CS ? CS.year : D.public.consumption_propensity_year;
+    $("consumptionRetired").textContent = CS ? pct(D.public.consumption_propensity * CS.retired[CS.rule.retired].ratio) : "値を読み込んでいない";
     const fund = D.allocation.funding, fundTotal = fund.items.reduce((t, f) => t + f.yen, 0);
     $("fundingShare").textContent = `${fund.year}年度は、支出の${pct(1 - fund.items.find((f) => f.key === "individual").yen / fundTotal)}`;
   }
@@ -1401,7 +1416,7 @@
       medicalRatio: medicalRatioOf($("medicalPercent").value),
       options: { commonAlloc: $("commonAlloc").value, pensionRights: $("pensionRights").value === "yes",
         childrenShare: parseFloat($("childrenShare").value) || 0, roadScope: $("roadScope").value,
-        history: $("history").value === "yes", spouseShare: parseFloat($("spouseShare").value) || 0 },
+        history: $("history").value === "yes", spouseShare: parseFloat($("spouseShare").value) || 0, consumption: $("consumption").value },
     };
     // たばこ、酒、ガソリン、自動車。量は空欄を0、始めた年齢は空欄を20歳、やめた年齢は空欄を「現在も続けている」として扱う
     const blank = (id) => ($(id).value.trim() === "" || !Number.isFinite(parseFloat($(id).value)) ? null : parseFloat($(id).value));
@@ -1578,6 +1593,8 @@
     $("fx-pensionRights").innerHTML = input.pension ? "年金の受給額を入力しているので、どちらを選んでも結果は変わらない。"
       : list("pensionRights", "pensionRights", (v) => v === "yes");
     $("fx-history").innerHTML = list("history", "history", (v) => v === "yes");
+    $("fx-consumption").innerHTML = root.NC_CONSUMPTION ? list("consumption", "consumption", (v) => v)
+      : "年収の階級ごとの値を読み込んでいないので、どちらを選んでも、全員に同じ値を使う。";
     $("fx-spouseShare").innerHTML = res.spouse ? list("spouseShare", "spouseShare", (v) => parseFloat(v) || 0)
       : "配偶者を入力していないので、どれを選んでも結果は変わらない。";
   }

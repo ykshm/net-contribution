@@ -20,6 +20,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# 直線で補う点から外す階級: (系列, 階級の名前)。理由は main の中で、表の値を入れて書く。
+# 世帯主の定期収入階級別の最も低い階級は、その月の世帯主の定期収入が少なかった世帯で、世帯にはほかの収入がある。
+EXCLUDE = [("futari_kinro_head", "0～99,999円")]
+
 BASE_TABLE = "futari_kinro_class"   # 比の分母にする世帯の区分(data/public.json の値と同じ区分)
 
 # 消費税がかからない支出とした品目(品目分類の表の項目名)と、理由
@@ -306,14 +310,30 @@ def main():
     assert abs(cur["value"] - base) < 0.0006, (cur["value"], base)   # 今の値は同じ統計の同じ区分の平均(小数1位の%)
     avg_sh = A[0]["shares"]
 
-    def at(rows, x):
-        cls = sorted(rows[1:], key=lambda c: c["x_man"])
+    def at(rows, x, skip=()):
+        cls = sorted((c for c in rows[1:] if c["label"] not in skip), key=lambda c: c["x_man"])
         return r4(interp(x, [c["x_man"] for c in cls], [c["propensity"] for c in cls]))
 
-    def applied_average(curve_rows):
+    # 補う点から外す階級と、その理由(表の値を入れて書く)
+    series_rows = {"futari_kinro_income": A, "futari_kinro_head": B, "tanshin_kinro_income": C, "futari_mushoku_income": R}
+    exclude = []
+    for key, label in EXCLUDE:
+        c = find(series_rows[key][1:], label)
+        nxt = sorted((x for x in series_rows[key][1:] if x["label"] != label), key=lambda x: x["x_man"])[0]
+        exclude.append({
+            "series": key, "label": label, "x_man": c["x_man"], "propensity": c["propensity"], "ratio": c["ratio"],
+            "reason": "その月の世帯主の定期収入が少なかった世帯の階級である。世帯主収入は月%s円で、世帯の実収入(月%s円)の%.0f%%である。"
+                      "世帯にはほかの収入があり、この階級の消費の割合(%s)は、年収%s万円の人の消費の割合を表していない。"
+                      "補う点は、次の階級(%s。%s万円)からとし、それより下は、その階級の値で固定する。"
+                      % ("{:,}".format(c["head_earnings_month_yen"]), "{:,}".format(c["real_income_month_yen"]),
+                         c["head_earnings_month_yen"] / c["real_income_month_yen"] * 100, c["propensity"], c["x_man"], nxt["label"], nxt["x_man"]),
+        })
+    skip_head = [e["label"] for e in exclude if e["series"] == "futari_kinro_head"]
+
+    def applied_average(curve_rows, skip=()):
         """世帯主の定期収入階級別の表の各階級の世帯主収入(年額)を x として curve_rows の曲線を当て、
-        世帯の割合と可処分所得で重み付けした平均の消費の割合。"""
-        num = sum(c["household_share"] * c["disposable_month_yen"] * at(curve_rows, c["x_man"]) for c in B[1:])
+        世帯の割合と可処分所得で重み付けした平均の消費の割合。skip は、補う点から外す階級。"""
+        num = sum(c["household_share"] * c["disposable_month_yen"] * at(curve_rows, c["x_man"], skip) for c in B[1:])
         den = sum(c["household_share"] * c["disposable_month_yen"] for c in B[1:])
         return r4(num / den)
 
@@ -322,6 +342,8 @@ def main():
                 "可処分所得で重み付けした平均の消費の割合。表の平均は %.4f。" % base,
         "futari_kinro_income": applied_average(A),
         "futari_kinro_head": applied_average(B),
+        "futari_kinro_head_excluding": applied_average(B, skip_head),
+        "futari_kinro_head_excluding_note": "補う点から外す階級(rule.exclude)を外して当てた場合。",
     }
     sample_x = [200, 300, 400, 500, 600, 800, 1000, 1500, 2000]
     f = raw["files"]
@@ -376,7 +398,9 @@ def main():
                                         "status": params["consumption_tax"]["assumed_spending_shares_status"]},
             "consumption_tax_per_spending": r4(effective_rate(cur_sh)),
             "handling_of_non_taxable": "site/calc.js の consumptionTax は、消費額 × standard と 消費額 × reduced にだけ税率をかける。"
-                                       "残り(non_taxable)には消費税がかからないとして扱う。割合は年収によらず同じ。",
+                                       "残り(non_taxable)には消費税がかからないとして扱う。"
+                                       "全員同じ値を使う場合は、この割合(assumed_spending_shares)を全員に使う。"
+                                       "年収の階級ごとの値を使う場合は、年収の位置の割合を使う(rule)。",
         },
         "comparison": {
             "kakei_average_propensity": {
@@ -475,11 +499,24 @@ def main():
             "futari_mushoku_shares": R[0]["shares"],
             "futari_mushoku_non_taxable_detail": tax_shares(T["futari_mushoku_class"]["items_annual"]["rows"], 0)[1],
         },
-        "rule_proposal": {
-            "status": "案。site/calc.js には入れていない。",
+        "rule": {
+            "status": "site/calc.js に入れた規則(docs/method.md の 5.3)。初めの設定で使う。「全員に同じ値を使う」を選んだ場合は、base の値を全員に使う。",
+            "series": "futari_kinro_head",
+            "x": "本人のその年の年収(額面。今の賃金の水準の額、万円)。自営業は付加価値。働いていて年金も受け取っている年は、年収 + 年金の年額。",
+            "between": "点の間は直線で補う",
+            "outside": "外す階級を除いた、最も低い点より下と、最も高い点より上は、端の値で固定する",
+            "exclude": exclude,
+            "retired": "sou_mushoku_65plus",
+            "retired_note": "給与がなく年金を受け取っている年(年収が0円で、年金がある年)は、retired.values のこの区分の比を、年金の額によらず使う。"
+                            "割合は retired.futari_mushoku_shares を使う。",
+            "no_income_note": "給与も年金もない年(生活保護や金融所得だけがある年)は、base の値を使う。",
+        },
+        "rule_background": {
+            "status": "規則を決めたときの検討。入れた規則は rule にある。",
             "steps": [
                 "消費の割合 = data/public.json の consumption_propensity.value × ratio(x)。x は本人のその年の年収(額面、万円)。",
-                "ratio(x) は、選んだ系列の x_man の点の間を直線で補う。最も低い点より下と、最も高い点より上は、端の値で固定する。",
+                "ratio(x) は、選んだ系列の x_man の点の間を直線で補う。最も低い点より下と、最も高い点より上は、端の値で固定する。"
+                "世帯主の定期収入階級別の系列では、最も低い階級を点から外す(rule.exclude)。",
                 "標準税率、軽減税率、消費税がかからない支出の割合も、同じ x で、同じ方法で補う(standard、reduced、non_taxable)。3つの合計は、直線で補っても1になる。",
                 "標準税率、軽減税率、消費税がかからない支出の割合は、階級ごとの違いが消費税の額に与える影響が小さい"
                 "(消費の額に対する消費税の割合は、二人以上の世帯のうち勤労者世帯の年間収入階級別で%.1f%%〜%.1f%%、平均%.1f%%。今の値は%.1f%%)。"
@@ -513,9 +550,9 @@ def main():
             "propensity_at_sample_incomes": {
                 "x_man": sample_x,
                 "futari_kinro_income": [at(A, x) for x in sample_x],
-                "futari_kinro_head": [at(B, x) for x in sample_x],
+                "futari_kinro_head": [at(B, x, skip_head) for x in sample_x],
                 "tanshin_kinro_income": [at(C, x) for x in sample_x],
-                "note": "規則の案のとおりに補った消費の割合(比をかける前の、2025年の値)。",
+                "note": "補った消費の割合(比をかける前の、2025年の値)。futari_kinro_head は、rule.exclude の階級を外して補った値。",
             },
             "approximations": [
                 "世帯の年収と個人の年収の違い: 表の階級は世帯(または世帯主)の収入で分けている。本人が世帯主でない場合(配偶者の扶養の範囲で働く人など)は、どの系列も合わない。",
@@ -538,8 +575,10 @@ def main():
         "table": "家計調査 家計収支編 %d年" % out["year"],
         "base": {"household": out["base"]["household"], "propensity": out["base"]["propensity"],
                  "standard": avg_sh["standard"], "reduced": avg_sh["reduced"], "non_taxable": avg_sh["non_taxable"]},
-        "rule": {"x": "本人の年収(万円)", "between": "linear", "outside": "clamp", "default": "futari_kinro_head",
-                 "retired": "sou_mushoku_65plus"},
+        # exclude: 補う点から外す階級(系列、階級の位置、理由)。site/calc.js は、この階級を除いた点で補う
+        "rule": {"x": "本人の年収(万円)。働いていて年金も受け取っている年は、年収 + 年金の年額", "between": "linear", "outside": "clamp",
+                 "default": "futari_kinro_head", "retired": "sou_mushoku_65plus",
+                 "exclude": [{k: e[k] for k in ("series", "label", "x_man", "reason")} for e in exclude]},
         "series": {
             "futari_kinro_income": js_series("二人以上の世帯のうち勤労者世帯(年間収入階級別)", "世帯の年間収入(万円)", A),
             "futari_kinro_head": js_series("二人以上の世帯のうち勤労者世帯(世帯主の定期収入階級別)", "世帯主収入の年額(万円)", B, sort=True),

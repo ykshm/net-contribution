@@ -25,6 +25,7 @@ python3 scripts/build_allocation.py  # 機能別支出の構成比と、1人当�
 python3 scripts/build_history.py     # 過去の年の制度の値(税、社会保険料、児童手当)を data/history.json と site/history.js に作る(--fetch で賃金と物価の系列を取り直す)
 python3 scripts/build_care.py        # 年齢階級別の、人口1人当たりの介護の給付額を data/care.json に作る(data/raw/elderly_research.json から)
 python3 scripts/build_lifetime.py    # 年齢ごとの生存数と平均余命を data/lifetime.json と site/lifetime.js に作る(data/raw/life_table.json から)
+python3 scripts/build_consumption.py # 年収の階級ごとの消費の割合を data/consumption.json と site/consumption.js に作る(data/raw/kakei_income_class.json から)
 ```
 
 サイトが読むデータ、説明のページ、検算:

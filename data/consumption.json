@@ -232,14 +232,14 @@
    "source": "統計ダッシュボードの系列 0704010230000020010(家計調査)。scripts/build_public.py が最新年を取る。国民経済計算(SNA)の値は使っていない。"
   },
   "assumed_spending_shares": {
-   "standard": 0.65,
-   "reduced": 0.2,
-   "non_taxable": 0.15,
+   "standard": 0.588,
+   "reduced": 0.2201,
+   "non_taxable": 0.1919,
    "file": "data/params/2026.json",
-   "status": "仮の値。家計調査の支出の内訳から求めた値に置き換える"
+   "status": "家計調査(2025年)の、二人以上の世帯のうち勤労者世帯の平均の支出の内訳から求めた値。data/consumption.json の base.shares を写した。消費の割合を全員同じ値にする場合と、年収の階級ごとの値(site/consumption.js)がない環境で使う"
   },
-  "consumption_tax_per_spending": 0.0739,
-  "handling_of_non_taxable": "site/calc.js の consumptionTax は、消費額 × standard と 消費額 × reduced にだけ税率をかける。残り(non_taxable)には消費税がかからないとして扱う。割合は年収によらず同じ。"
+  "consumption_tax_per_spending": 0.0698,
+  "handling_of_non_taxable": "site/calc.js の consumptionTax は、消費額 × standard と 消費額 × reduced にだけ税率をかける。残り(non_taxable)には消費税がかからないとして扱う。全員同じ値を使う場合は、この割合(assumed_spending_shares)を全員に使う。年収の階級ごとの値を使う場合は、年収の位置の割合を使う(rule)。"
  },
  "comparison": {
   "kakei_average_propensity": {
@@ -253,9 +253,9 @@
   "kakei_note": "今の値(0.65)は、第2-3表の二人以上の世帯のうち勤労者世帯の平均(表の値 65%、額から計算すると 0.6504)と同じ。家計調査は、勤労者世帯と無職世帯だけ可処分所得を集計している。勤労者と無職以外の世帯(自営業、会社の役員など)と、世帯の全体の平均消費性向は、表にない。",
   "average_shares_vs_current": {
    "current": {
-    "standard": 0.65,
-    "reduced": 0.2,
-    "non_taxable": 0.15
+    "standard": 0.588,
+    "reduced": 0.2201,
+    "non_taxable": 0.1919
    },
    "二人以上の世帯のうち勤労者世帯の平均": {
     "standard": 0.588,
@@ -3194,13 +3194,33 @@
    "その他": 0.0257
   }
  },
- "rule_proposal": {
-  "status": "案。site/calc.js には入れていない。",
+ "rule": {
+  "status": "site/calc.js に入れた規則(docs/method.md の 5.3)。初めの設定で使う。「全員に同じ値を使う」を選んだ場合は、base の値を全員に使う。",
+  "series": "futari_kinro_head",
+  "x": "本人のその年の年収(額面。今の賃金の水準の額、万円)。自営業は付加価値。働いていて年金も受け取っている年は、年収 + 年金の年額。",
+  "between": "点の間は直線で補う",
+  "outside": "外す階級を除いた、最も低い点より下と、最も高い点より上は、端の値で固定する",
+  "exclude": [
+   {
+    "series": "futari_kinro_head",
+    "label": "0～99,999円",
+    "x_man": 34.4,
+    "propensity": 1.7478,
+    "ratio": 2.6872,
+    "reason": "その月の世帯主の定期収入が少なかった世帯の階級である。世帯主収入は月28,667円で、世帯の実収入(月152,837円)の19%である。世帯にはほかの収入があり、この階級の消費の割合(1.7478)は、年収34.4万円の人の消費の割合を表していない。補う点は、次の階級(100,000～149,999円。163.8万円)からとし、それより下は、その階級の値で固定する。"
+   }
+  ],
+  "retired": "sou_mushoku_65plus",
+  "retired_note": "給与がなく年金を受け取っている年(年収が0円で、年金がある年)は、retired.values のこの区分の比を、年金の額によらず使う。割合は retired.futari_mushoku_shares を使う。",
+  "no_income_note": "給与も年金もない年(生活保護や金融所得だけがある年)は、base の値を使う。"
+ },
+ "rule_background": {
+  "status": "規則を決めたときの検討。入れた規則は rule にある。",
   "steps": [
    "消費の割合 = data/public.json の consumption_propensity.value × ratio(x)。x は本人のその年の年収(額面、万円)。",
-   "ratio(x) は、選んだ系列の x_man の点の間を直線で補う。最も低い点より下と、最も高い点より上は、端の値で固定する。",
+   "ratio(x) は、選んだ系列の x_man の点の間を直線で補う。最も低い点より下と、最も高い点より上は、端の値で固定する。世帯主の定期収入階級別の系列では、最も低い階級を点から外す(rule.exclude)。",
    "標準税率、軽減税率、消費税がかからない支出の割合も、同じ x で、同じ方法で補う(standard、reduced、non_taxable)。3つの合計は、直線で補っても1になる。",
-   "標準税率、軽減税率、消費税がかからない支出の割合は、階級ごとの違いが消費税の額に与える影響が小さい(消費の額に対する消費税の割合は、二人以上の世帯のうち勤労者世帯の年間収入階級別で6.6%〜7.2%、平均7.0%。今の値は7.4%)。階級ごとの値を使わず、平均(base.shares)を全員に使う方法もある。",
+   "標準税率、軽減税率、消費税がかからない支出の割合は、階級ごとの違いが消費税の額に与える影響が小さい(消費の額に対する消費税の割合は、二人以上の世帯のうち勤労者世帯の年間収入階級別で6.6%〜7.2%、平均7.0%。今の値は7.0%)。階級ごとの値を使わず、平均(base.shares)を全員に使う方法もある。",
    "給与がなく年金で暮らす年は、retired.values.sou_mushoku_65plus(総世帯のうち世帯主が65歳以上の無職世帯。単身も含む)の比を、年金の額によらず使う。割合は retired.futari_mushoku_shares(二人以上の世帯のうち無職世帯の平均)を使う。年間収入階級別の値(futari_mushoku_income)もあるが、世帯の年間収入の階級なので、本人の年金の額を x にすると実際より低い階級の値が当たる。"
   ],
   "series_options": {
@@ -3261,7 +3281,7 @@
     0.561,
     0.561
    ],
-   "note": "規則の案のとおりに補った消費の割合(比をかける前の、2025年の値)。"
+   "note": "補った消費の割合(比をかける前の、2025年の値)。futari_kinro_head は、rule.exclude の階級を外して補った値。"
   },
   "approximations": [
    "世帯の年収と個人の年収の違い: 表の階級は世帯(または世帯主)の収入で分けている。本人が世帯主でない場合(配偶者の扶養の範囲で働く人など)は、どの系列も合わない。",
@@ -3600,7 +3620,9 @@
   "average_if_applied_to_head_earnings": {
    "note": "二人以上の世帯のうち勤労者世帯の世帯主の年収(世帯主収入 × 12)を x として、それぞれの系列の曲線を当てた場合の、可処分所得で重み付けした平均の消費の割合。表の平均は 0.6504。",
    "futari_kinro_income": 0.7172,
-   "futari_kinro_head": 0.6525
+   "futari_kinro_head": 0.6525,
+   "futari_kinro_head_excluding": 0.6325,
+   "futari_kinro_head_excluding_note": "補う点から外す階級(rule.exclude)を外して当てた場合。"
   }
  }
 }

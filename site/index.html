@@ -282,7 +282,7 @@ form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none
   </details>
 
   <details class="more" data-group="assume">
-    <summary><span class="s-title">選べる仮定</span><span class="s-desc">決め手がない計算の規則を、6つ切り替えられる。選択肢ごとの結果を、それぞれの欄の下に出す。</span></summary>
+    <summary><span class="s-title">選べる仮定</span><span class="s-desc">決め手がない計算の規則を、7つ切り替えられる。選択肢ごとの結果を、それぞれの欄の下に出す。</span></summary>
     <fieldset class="assume">
       <div class="opt">
         <label>個人に切り分けられない支出の配り方<select id="commonAlloc"><option value="equal">人口で均等に割る</option><option value="mixed">全員のための支出だけ所得に比例させる</option><option value="income">すべて仕事の所得に比例させる</option></select></label>
@@ -313,6 +313,11 @@ form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none
         <label>過去の年の制度と金額(税と保険料、公的部門の支出、児童手当、高校の就学支援金)<select id="history"><option value="no">現在の制度を当てはめる</option><option value="yes">その年の制度で計算する</option></select></label>
         <p class="hint">「現在の制度を当てはめる」は、過去の年にも、現在の税率、保険料率、公的部門の支出の額を使う。「その年の制度で計算する」は、渡した額には、各年の税率と保険料率を使う。受け取った額には、国と自治体の個人に切り分けられない支出、公立の小学校と中学校と高校の経費、医療の給付の各年度の額と、各年の児童手当の制度を使う。出た額は、現在の物価に直す。大学への支出、2000年からの介護の給付、年金の受給権は、どちらを選んでも現在の水準のままである。1999年までの介護の給付は、「その年の制度で計算する」では計上しない。収支が動く向きは、生まれ年と年収で変わる。</p>
         <p class="hint fx" id="fx-history"></p>
+      </div>
+      <div class="opt">
+        <label>消費税の計算に使う、消費の割合<select id="consumption"><option value="income">年収の階級ごとの値を使う</option><option value="average">全員に同じ値を使う</option></select></label>
+        <p class="hint">消費税は、手取り(収入から税と保険料を引いた額)に<a class="term" href="#t-shohiwariai">消費の割合</a>をかけた額から計算する。「年収の階級ごとの値を使う」は、家計調査(<span id="consumptionYear"></span>年)の、世帯主の収入の階級ごとの値を、本人の年収の位置に当てる。年収が高い階級ほど、消費の割合は低い。働いていて年金も受け取っている年は、年収と年金の合計の位置に当てる。給与がなく年金を受け取っている年は、世帯主が65歳以上の無職世帯の値(<span id="consumptionRetired"></span>)を使う。「全員に同じ値を使う」は、二人以上の世帯のうち勤労者世帯の平均(<span id="consumptionBase"></span>)を、全員に使う。国と自治体に渡した額のうち、消費税が変わる。</p>
+        <p class="hint fx" id="fx-consumption"></p>
       </div>
     </fieldset>
   </details>
@@ -486,7 +491,7 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
     </ul>
   </details>
   <details>
-    <summary>計算に置いた仮定(23項目)</summary>
+    <summary>計算に置いた仮定(24項目)</summary>
     <ul>
       <li>過去の年収は、現在の年収に、賃金統計の年齢別の平均年収の比をかけて推計している。過去の年収を入力した場合は、入力した額を賃金の指数の比で今の賃金の水準に直し、入力した年と年の間を直線で補う。</li>
       <li>受け取った額の財源は、各年に受け取った額を、その年の年度の公的部門の支出の財源の割合で分けて、足している。割合は1994〜2025年度の値があり、1993年以前の年には1994年度の割合を使う。</li>
@@ -494,6 +499,7 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
       <li>年金の受給権(将来受け取る年金)を、受け取りに入れるかどうかを選べる。入れない場合、年金の保険料は渡した額にだけ出てくる。</li>
       <li>渡した額の行き先は、公的部門全体の支出の構成比で分けている。税と保険料の種類ごとの使い道は区別していない。</li>
       <li>会社員の寄与は、業種と資本金の区分ごとの労働分配率から出している。同じ区分なら、寄与は人件費に比例する。</li>
+      <li>消費税は、手取りに消費の割合をかけた額から計算している。消費の割合は、家計調査の、世帯主の収入の階級ごとの値を、本人の年収の位置に当てている。世帯の値を、本人1人の手取りに当てている。給与がなく年金を受け取っている年は、世帯主が65歳以上の無職世帯の値を使う。「選べる仮定」で、全員に同じ値を使う計算に変えられる。</li>
       <li>金融所得と固定資産税は、直近1年にだけ計上している。</li>
       <li>たばこ、酒、ガソリン、自動車にかかる税は、入力した現在の使い方が、始めた年齢から続いていたとして、2026年の税額で計算している。自動車重量税は、排気量の区分ごとに車両重量を仮定している。同い年の平均的な会社員と、子どもの分には入れていない。</li>
       <li>医療の給付は、同じ年齢の1人当たりの平均額である。本人の医療費が平均の何%かを入力すると、全期間にその割合をかける。</li>
@@ -552,6 +558,7 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
     <div id="t-kaigohoken"><dt>介護保険料(65歳以上)</dt><dd>65歳以上の人が払う、介護保険の保険料。40〜64歳の人の介護保険の保険料は、健康保険や国民健康保険の保険料と一緒に払うので、別の行(介護保険、国民健康保険の介護分)に出る。(<a href="method.html#sec-7-1">7.1</a>)</dd></div>
     <div id="t-kouki"><dt>後期高齢者医療の保険料</dt><dd>75歳以上の人が入る医療保険(後期高齢者医療制度)の保険料。75歳の年から、勤め先の健康保険と国民健康保険の保険料の代わりに計上する。(<a href="method.html#sec-7-1">7.1</a>)</dd></div>
     <div id="t-kaigokyufu"><dt>介護の給付</dt><dd>介護保険が、介護のサービスの費用として支払った額。この計算では、年齢階級ごとの支払いの合計を、その年齢の人口で割った1人当たりの額を、40歳からの各年に計上する。介護を受けていない人にも、同じ額を計上する。(<a href="method.html#sec-7-2">7.2</a>)</dd></div>
+    <div id="t-shohiwariai"><dt>消費の割合</dt><dd>手取り(収入から、税と社会保険料を引いた額)のうち、消費に回す割合。家計調査の「消費支出 ÷ 可処分所得」の値を使う。消費税は、手取りにこの割合をかけた額から計算する。初めの設定では、世帯主の収入の階級ごとの値を、本人の年収の位置に当てる。無職の世帯では、1を超える。貯蓄の取り崩しなどで払う分があるためである。(<a href="method.html#sec-5-3">5.3</a>)</dd></div>
     <div id="t-kintowari"><dt>均等割</dt><dd>税や保険料のうち、所得によらず、1人当たりにかかる定額の分。住民税、国民健康保険、後期高齢者医療の保険料にある。(<a href="method.html#sec-6-2">6.2</a>、<a href="method.html#sec-7-1">7.1</a>)</dd></div>
     <div id="t-koteikakaku"><dt>公定価格</dt><dd>国が決めた、保育にかかる費用の額。子どもが保育所に通った年の公費を、この額の基本分で計算する。(<a href="method.html#sec-9-4">9.4</a>)</dd></div>
     <div id="t-zaigen"><dt>財源</dt><dd>公的部門の支出を賄った収入。この計算では、個人が払う税と保険料、会社が払う税、資産にかかる税とその他の税、税と保険料以外の収入、借入の5つに分ける。借入は、支出の合計から収入の合計を引いた額で、将来の税や保険料で返す分である。(<a href="method.html#sec-11-5">11.5</a>)</dd></div>
@@ -568,6 +575,7 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
 <script src="history.js"></script>
 <script src="receipts_history.js"></script>
 <script src="lifetime.js"></script>
+<script src="consumption.js"></script>
 <script src="calc.js"></script>
 <script src="app.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

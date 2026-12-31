@@ -5,6 +5,7 @@ require("../site/school.js");
 require("../site/history.js");
 require("../site/receipts_history.js");
 require("../site/lifetime.js");
+require("../site/consumption.js");
 require("../site/calc.js");
 let text = "";
 process.stdin.on("data", (c) => (text += c));
