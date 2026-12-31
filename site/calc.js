@@ -201,6 +201,9 @@
     const allShare = D.allocation.common_all_share; // 個人に切り分けられない支出のうち、全員のための支出の割合
     const commonEqual = { total: 0, latest: 0 }, commonScaled = { total: 0, latest: 0 };
     const rightsOn = opt.pensionRights && !input.pension; // すでに年金を受けている人は、入力した受給額だけを計上する
+    // 本人の医療費が、同じ年齢の平均の何倍か(入力値。指定がなければ1)。全期間に同じ値を使う。子どもの分には使わない。
+    const medRatio = Number.isFinite(input.medicalRatio) ? Math.max(0, input.medicalRatio) : 1;
+    const medical = { ratio: medRatio, average: { total: 0, latest: 0 }, own: { total: 0, latest: 0 } };
     const lastWorkAge = works ? age : (input.stopAge != null ? input.stopAge - 1 : -1);
     const refAge = Math.max(startAge, Math.min(lastWorkAge, age));
     const books = {}, byAge = [], steps = [];
@@ -244,7 +247,7 @@
     const roadAverageOf = (pl) => (pl && pl.muni ? pl.muni.perCapita.roads
       : root.NC_MUNI ? root.NC_MUNI.national.roads : D.place.road_unit * D.place.road_national_m_per_person);
     const roadInfo = (r, pl) => (r ? { metersPerPerson: r.metersPerPerson, own: r.metersPerPerson * D.place.road_unit, average: roadAverageOf(pl),
-      pipe: r.metersPerPerson * D.place.pipe_unit, all: opt.roadScope === "all",
+      pipe: r.metersPerPerson * D.place.pipe_unit, sewer: r.metersPerPerson * D.place.sewer_unit, all: opt.roadScope === "all",
       prefectural: r.prefectural || 0, national: r.national || 0,
       ownPrefectural: (r.prefectural || 0) * D.place.pref_unit, ownNational: (r.national || 0) * D.place.national_unit } : null);
     const E = P.education, S = P.employee_social_insurance, C = P.consumption_tax;
@@ -352,14 +355,18 @@
 
       // --- 受け取り: 医療、年金、生活保護 ---
       const med = D.medical.by_age[group(MEDICAL_GROUPS, a)];
-      add("social", "received", "医療の給付", med.benefit, a);
+      const medOwn = med.benefit * medRatio;
+      add("social", "received", "医療の給付", medOwn, a);
+      medical.average.total += med.benefit; medical.own.total += medOwn;
+      if (now) { medical.average.latest += med.benefit; medical.own.latest += medOwn; }
       const pension = input.pension && a >= input.pension.startAge ? input.pension.annual : 0;
       const welfare = input.welfare && a >= input.welfare.startAge ? input.welfare.annual : 0;
       add("social", "received", "年金", pension, a);
       add("local", "received", "生活保護", welfare, a);
       if (now) {
         step("social", "received", "医療の給付",
-          `${group(MEDICAL_GROUPS, a)}の1人当たり国民医療費${yen(med.per_capita)} × 保険が給付した割合${pc(med.share)}`, med.benefit);
+          `${group(MEDICAL_GROUPS, a)}の1人当たり国民医療費${yen(med.per_capita)} × 保険が給付した割合${pc(med.share)}`
+          + (medRatio !== 1 ? ` × 平均に対する本人の医療費の割合${pc(medRatio)}(入力値)` : ""), medOwn);
         if (pension) step("social", "received", "年金", "入力値", pension);
         if (welfare) step("local", "received", "生活保護", "入力値", welfare);
       }
@@ -502,9 +509,22 @@
     // --- 子ども ---
     // 子ども自身への公的な支出(子どもを1人の人として計算したもの)と、児童手当、出産育児一時金を出す。
     // childrenShare(0、0.5、1)の割合だけ、本人の受け取りに入れる。0でも、別の表に表示するために計算する。
+    // 「その年の制度で計算する」を選んだ場合は、児童手当だけを各年の制度(NC_HISTORY.child_allowance)で計算する(docs/method.md の 13.7)。
     const CH = P.children;
     const kids = (input.children || []).filter((y) => Number.isFinite(y) && y > input.birthYear && y <= D.year).sort((x, y) => x - y);
     const childItems = {}, childCost = { total: 0, latest: 0 };
+    const HA = opt.history ? root.NC_HISTORY.child_allowance : null;
+    const lost = { total: 0, latest: 0 }, currentRule = { total: 0 };
+    // その制度での、ある年齢と順位の子の月額。対象でなければ0。
+    const allowanceOf = (rule, childAge, rank) => {
+      const band = rule.bands.find((b) => childAge <= b[0]);
+      return band ? band[1][Math.min(rank, 3) - 1] : 0;
+    };
+    // 限度額。扶養親族等の数 n ごとの表(0〜5人)は、6人以上で1人につき step を足す。表が1つの額だけの期間は、n によらずその額。
+    const limitOf = (t, col, n, step) => {
+      const i = Math.min(n, t[col].length - 1);
+      return t[col][i] + (t[col].length > 1 ? (n - i) * step : 0);
+    };
     function addChild(ledger, label, amount, pa) {
       if (!amount) return;
       const it = childItems[label] || (childItems[label] = { ledger, total: 0, latest: 0 });
@@ -523,11 +543,36 @@
         addChild("national", "国から子どもへの支出", sumValues(r.national.received), pa);
         addChild("local", "自治体から子どもへの支出(学校を含む)", sumValues(r.local.received), pa);
         addChild("social", "子どもの医療の給付", sumValues(r.social.received), pa);
-        if (r.age <= CH.allowance.max_age) {
-          // その年に、上から何番目の子か。年上のきょうだいは一定の年齢まで数に入れる。
-          const rank = kids.filter((o) => o <= by && by + r.age - o <= CH.allowance.count_siblings_until_age).length;
-          const m = CH.allowance.monthly_yen;
-          addChild("local", "児童手当", 12 * (rank >= 3 ? m.third_child_and_later : r.age < 3 ? m.under_3 : m.age_3_and_over), pa);
+        // その年に、上から何番目の子か。年上のきょうだいは一定の年齢まで数に入れる。
+        const rank = kids.filter((o) => o <= by && by + r.age - o <= CH.allowance.count_siblings_until_age).length;
+        const m = CH.allowance.monthly_yen;
+        // 現在の制度の額
+        const current = r.age <= CH.allowance.max_age
+          ? 12 * (rank >= 3 ? m.third_child_and_later : r.age < 3 ? m.under_3 : m.age_3_and_over) : 0;
+        currentRule.total += current;
+        const hist = HA && pa !== age ? regime(r.year) : null;
+        if (hist) {
+          // その年の制度の額。本人のその年の名目の年収(自営業は付加価値)を、限度額と比べる。
+          const income = byAge[pa].nominal || 0;
+          const col = kind === "self" ? "income" : "salary";
+          let full = 0, actual = 0;
+          for (const [index, months] of HA.years[hist.year]) {
+            const rule = HA.rules[index], L = rule.limit;
+            const monthly = allowanceOf(rule, r.age, rank);
+            let paidMonthly = monthly;
+            if (L && monthly) {
+              // 扶養親族等の数: その年に児童手当の対象の年齢にある子の数。配偶者は数えない。
+              const n = kids.filter((o) => r.year >= o && r.year - o <= rule.max_age).length;
+              if (L.upper && income >= limitOf(L.upper, col, n, L.step)) paidMonthly = 0;   // 特例給付の上限以上: 支給なし
+              else if (income >= limitOf(L, col, n, L.step)) paidMonthly = L.over;         // 限度額以上: 特例給付の額(ない期間は0)
+            }
+            full += months * monthly;
+            actual += months * paidMonthly;
+          }
+          addChild("local", "児童手当", actual * hist.real, pa); // 消費者物価指数で現在の物価に直す
+          lost.total += (full - actual) * hist.real;
+        } else {
+          addChild("local", "児童手当", current, pa);
         }
         if (r.age === 0) addChild("social", "出産育児一時金", CH.childbirth_lump_sum_yen, pa);
         const cost = CH.rearing_cost.annual_yen_by_age[r.age] || 0;
@@ -589,7 +634,11 @@
       road: roadInfo(road, pref), roadGrown: roadInfo(roadGrown, prefGrown || pref),
       localCommon, books, totals, publicBalance: pub, byAge, steps,
       everWorked: startAge <= lastWorkAge,
-      children: kids.length ? { years: kids, items: childItems, privateCost: childCost, share: opt.childrenShare } : null,
+      medical,
+      // lostToIncomeLimit: その年の制度で、所得制限がなければ受け取れた児童手当 − 実際の額(現在の物価)。現在の制度には所得制限がないので、直近1年は0。
+      // allowanceCurrentRule: 現在の制度を全期間に当てた場合の児童手当。byRegime: 児童手当を各年の制度で計算したか。
+      children: kids.length ? { years: kids, items: childItems, privateCost: childCost, share: opt.childrenShare,
+        lostToIncomeLimit: lost, allowanceCurrentRule: currentRule, byRegime: !!HA } : null,
       options: opt, rightsSkipped: opt.pensionRights && !rightsOn,
       history: opt.history ? { first: root.NC_HISTORY.first, wageLatest: root.NC_HISTORY.wage_latest, cpiLatest: root.NC_HISTORY.cpi_latest } : null,
       publicPaid, common, destinations, commonBreakdown,

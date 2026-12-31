@@ -38,6 +38,34 @@
    }
   ]
  },
+ "sewer_pipe": {
+  "renewal_yen_per_m": 61000,
+  "service_life_years": 50,
+  "unit_yen_per_m_year": 1220.0,
+  "definition": "下水道管(管径250mm以下)の更新の単価 ÷ 標準耐用年数",
+  "septic_tank": {
+   "install_cost_yen": 837000,
+   "public_share": 0.4,
+   "definition": "下水道がない地域で使う合併処理浄化槽(5人槽)の標準的な設置費用と、個人が設置する場合の公費の割合"
+  },
+  "source": [
+   {
+    "title": "公共施設等更新費用試算ソフトの下水道管の単価(自治体の公共施設等総合管理計画に載っている表)",
+    "url": "https://www.city.fukushima.fukushima.jp/material/files/group/18/keihi.pdf",
+    "status": "2026-12-31に出典で確認"
+   },
+   {
+    "title": "下水道管の標準耐用年数50年(国土交通省)",
+    "url": "https://www.mlit.go.jp/mizukokudo/sewerage/crd_sewerage_tk_000135.html",
+    "status": "2026-12-31に出典で確認"
+   },
+   {
+    "title": "浄化槽の標準的な設置費用と費用負担(環境省)",
+    "url": "https://www.env.go.jp/recycle/jokaso/grant/pdf/yosanseido.pdf",
+    "status": "2026-12-31に出典で確認"
+   }
+  ]
+ },
  "rule": {
   "radius_m": 2000,
   "step_m": 10,

@@ -6,6 +6,8 @@
 累計については、合計の整合(受け取りと渡した額の内訳の和、公的部門の合計)を確かめる。
 「渡した額をその年の制度で計算する」場合(docs/method.md の 13.9)は、1995年、2005年、2015年の税と保険料を、
 調べた表(data/raw/history_research.json)から別に計算して突き合わせる。
+医療費の割合(7.2)と、児童手当をその年の制度で計算する場合(13.7)は、check_medical_ratio と check_children_history で確かめる。
+児童手当は、調べた表(data/raw/children_research.json)から、build_history.py と site/history.js を通さずに計算し直す。
 """
 import json
 import math
@@ -483,12 +485,186 @@ def check_history():
         plain["publicBalance"]["total"] / 1e4, res["publicBalance"]["total"] / 1e4))
 
 
+def check_medical_ratio():
+    """本人の医療費が平均の何%かを入力した場合(docs/method.md の 7.2)。"""
+    print("例6: 医療費の割合(例1と同じ人。平均の50%)")
+    base = dict(birthYear=1980, education="大学", school=dict(elementary="public", junior_high="public", high="public"),
+                university="private", work="employee", income=12000000, industry="123", size="25", pref="23000", filed=True,
+                children=[2010, 2014])
+    age = 2026 - 1980
+
+    def benefit(a):  # 国民医療費の年齢階級(0～4歳、…、90歳以上)の、保険から給付された額
+        for name, v in MED["by_age"].items():
+            lo = int(name.split("～")[0].replace("歳以上", ""))
+            hi = 999 if name.endswith("以上") else int(name.split("～")[1].replace("歳", ""))
+            if lo <= a <= hi:
+                return v["benefit_per_capita_yen"]
+    average = sum(benefit(a) for a in range(age + 1))
+    plain = run(base)
+    one = run(dict(base, medicalRatio=1))
+    half = run(dict(base, medicalRatio=0.5))
+    med = lambda r: r["books"]["social"]["received"]["医療の給付"]
+    close("指定なし: 医療の給付(累計)は年齢別の平均額の合計", med(plain)["total"], average, tol=0)
+    close("指定なし: 100%を指定した場合と同じ(違う項目の数)",
+          sum(1 for k in ("books", "totals", "byAge", "steps", "publicBalance", "children", "medical") if plain[k] != one[k]), 0, tol=0)
+    close("50%: 医療の給付(累計)は平均の場合の半分", med(half)["total"], average / 2, tol=0)
+    close("50%: 医療の給付(直近1年)は平均の場合の半分", med(half)["latest"], benefit(age) / 2, tol=0)
+    close("50%: 返す値の平均の場合の額(累計)", half["medical"]["average"]["total"], average, tol=0)
+    close("50%: 返す値の本人の額(累計)", half["medical"]["own"]["total"], med(half)["total"], tol=0)
+    close("50%: 返す値の本人の額(直近1年)", half["medical"]["own"]["latest"], med(half)["latest"], tol=0)
+    close("50%: 公的部門の収支の差(累計)は医療の給付の差", half["publicBalance"]["total"] - plain["publicBalance"]["total"], average / 2, tol=0.01)
+    close("50%: 計算式の金額", next(x["amount"] for x in half["steps"] if x["label"] == "医療の給付"), benefit(age) / 2, tol=0)
+    close("50%: 子どもの医療の給付は変わらない", half["children"]["items"]["子どもの医療の給付"]["total"],
+          plain["children"]["items"]["子どもの医療の給付"]["total"], tol=0)
+    close("0%: 医療の給付は計上されない", run(dict(base, medicalRatio=0))["totals"]["social"]["received"]["total"],
+          plain["totals"]["social"]["received"]["total"] - average, tol=0.01)
+
+
+def check_children_history():
+    """児童手当をその年の制度で計算する場合(docs/method.md の 13.7)。調べた表から月ごとに計算し直す。"""
+    print("例7: 児童手当をその年の制度で計算する(所得制限を含む)")
+    raw = ROOT / "data/raw"
+    V = json.loads((raw / "children_research.json").read_text())["items"]["child_allowance_history"]["values"]
+    periods = V["periods"]
+    # 期間の始まりと終わりの月、対象の満年齢の上限。表を読んで手で書いた(年だけの行は1月から。1984、1985年は最初の行で埋める)
+    SPANS = [("1984-01", "1991-12", 6), ("1992-01", "1999-12", 2), ("2000-01", "2003-12", 6), ("2004-01", "2005-12", 9),
+             ("2006-01", "2007-03", 12), ("2007-04", "2010-03", 12), ("2010-04", "2011-09", 15), ("2011-10", "2012-03", 15),
+             ("2012-04", "2024-09", 15), ("2024-10", "9999-12", 18)]
+    SAL = V["income_limit_model_household_annual_income_man_yen"]
+    INC = V["income_limit_model_household_income_base_man_yen"]
+    T12, TUP = V["income_limit_table_2012_06_to_2024_09_man_yen"], V["upper_limit_table_2022_10_to_2024_09_man_yen"]
+
+    def idx(name):
+        return {int(v["time"][:4]): v["value"] for v in json.loads((raw / f"dashboard_history_{name}.json").read_text())["values"]}
+    cpi = idx("cpi_total")
+    male = {**idx("wage_male_to2019"), **idx("wage_male")}
+    female = {**idx("wage_female_to2019"), **idx("wage_female")}
+    wage = {y: (male[y] + female[y]) / 2 for y in male}
+    w_last, c_last = max(wage), max(cpi)
+
+    def monthly(i, ca, rank):
+        """期間 i の制度での、満年齢 ca、上から rank 番目の子の月額"""
+        m = periods[i]["monthly_yen"]
+        if ca > SPANS[i][2]:
+            return 0
+        by_rank = lambda t: t["third_child_and_later"] if rank >= 3 else t["first_and_second_child"]
+        if i == 0:    # 第2子以降
+            return 0 if rank == 1 else m["second_child"] if rank == 2 else m["third_child_and_later"]
+        if i <= 4:
+            return by_rank(m)
+        if i == 5:    # 乳幼児加算
+            return m["under_3"] if ca < 3 else by_rank(m["age_3_to_elementary"])
+        if i == 6:    # 子ども手当
+            return m["all"]
+        if i <= 8:
+            return m["under_3"] if ca < 3 else by_rank(m["age_3_to_elementary"]) if ca <= 12 else m["junior_high"]
+        return m["third_child_and_later"] if rank >= 3 else m["under_3"] if ca < 3 else m["age_3_to_high_school_age"]
+
+    def paid(ym, full, income, n, self_employed):
+        """所得制限を当てた月額。income は本人のその年の名目の年収(自営業は付加価値)、n は対象の年齢にある子の数"""
+        if not full:
+            return 0
+        if ym <= "2010-03":  # 夫婦と児童2人の世帯の額。会社員は特例給付の限度額(収入)、自営業は児童手当の限度額(所得)
+            key = "until_2001_reform" if ym <= "2000-12" else "from_2001_reform" if ym <= "2005-12" else "from_2006_reform"
+            limit = INC[key]["allowance"] if self_employed else SAL[key]["special_benefit_employees"]
+            return 0 if income >= round(limit * 10000) else full
+        if "2012-06" <= ym <= "2024-09":
+            col = "income" if self_employed else "annual_income_guide"
+            limit = lambda t: round((t[str(min(n, 5))][col] + max(0, n - 5) * t["per_additional_dependent"]) * 10000)
+            if ym >= "2022-10" and income >= limit(TUP):
+                return 0
+            if income >= limit(T12):
+                return V["special_benefit"]["from_2012_06"]["monthly_yen"]
+        return full
+
+    def grp(w, a):
+        for name in w:
+            lo = 0 if name.startswith("～") else int(name[:2])
+            hi = 19 if name.startswith("～") else (999 if name.endswith("歳～") else int(name[3:5]))
+            if lo <= a <= hi: return name
+
+    def expected(birth, education, start, income, kids, self_employed=False):
+        """[その年の制度の児童手当の累計, 所得制限で受けられなかった額の累計, 現在の制度を全期間に当てた額]。現在の物価"""
+        w = WAGE["annual_income_yen"][education]
+        got = lost = current = 0
+        for by in kids:
+            for ca in range(0, 2026 - by + 1):
+                y = by + ca
+                rank = sum(1 for o in kids if o <= by and y - o <= 22)
+                now_rule = 12 * (30000 if rank >= 3 else 15000 if ca < 3 else 10000) if ca <= 18 else 0
+                current += now_rule
+                if y == 2026:  # 直近の年は現在の制度
+                    got += now_rule
+                    continue
+                pa = y - birth
+                nominal = income * w[grp(w, pa)] / w[grp(w, 2026 - birth)] * wage[min(y, w_last)] / wage[w_last] if pa >= start else 0
+                real = cpi[c_last] / cpi[min(y, c_last)]
+                for mo in range(1, 13):
+                    ym = f"{y}-{mo:02d}"
+                    i = next(k for k, sp in enumerate(SPANS) if sp[0] <= ym <= sp[1])
+                    n = sum(1 for o in kids if 0 <= y - o <= SPANS[i][2])
+                    full = monthly(i, ca, rank)
+                    actual = paid(ym, full, nominal, n, self_employed)
+                    got += actual * real
+                    lost += (full - actual) * real
+        return got, lost, current
+
+    school = dict(elementary="public", junior_high="public", high="public")
+    def person(birth, education, income, kids, **more):
+        return dict(dict(birthYear=birth, education=education, school=school, university="private", work="employee", income=income,
+                         industry="104", size="26", pref="13000", filed=True, children=kids), **more)
+
+    def compare(tag, inp, birth, education, start, income, kids, self_employed=False):
+        res = run(dict(inp, options=dict(history=True)))
+        got, lost, current = expected(birth, education, start, income, kids, self_employed)
+        c = res["children"]
+        close(f"{tag}: 児童手当(累計)", c["items"].get("児童手当", {"total": 0})["total"], got)
+        close(f"{tag}: 所得制限で受けられなかった額(累計)", c["lostToIncomeLimit"]["total"], lost)
+        close(f"{tag}: 所得制限で受けられなかった額(直近1年)", c["lostToIncomeLimit"]["latest"], 0, tol=0)
+        close(f"{tag}: 現在の制度を全期間に当てた場合の児童手当", c["allowanceCurrentRule"]["total"], current, tol=0)
+        return res, lost
+
+    # (b) 選ばない場合は、子どもの結果が変わらない
+    kids = [2010, 2014]
+    rich = person(1980, "大学", 20000000, kids)
+    plain, off = run(rich), run(dict(rich, options=dict(history=False)))
+    close("選ばない場合: 子どもの項目は指定なしと同じ(違う項目の数)",
+          sum(1 for k in ("items", "privateCost", "years", "share") if off["children"][k] != plain["children"][k]), 0, tol=0)
+    close("選ばない場合: 公的部門の収支(累計)は指定なしと同じ", off["publicBalance"]["total"], plain["publicBalance"]["total"], tol=0)
+    close("選ばない場合: 児童手当は現在の制度を全期間に当てた額", off["children"]["items"]["児童手当"]["total"],
+          off["children"]["allowanceCurrentRule"]["total"], tol=0)
+    close("選ばない場合: 所得制限で受けられなかった額は0", off["children"]["lostToIncomeLimit"]["total"], 0, tol=0)
+    # (c) 年収の高い人と低い人
+    res, lost = compare("年収2,000万円", rich, 1980, "大学", 22, 20000000, kids)
+    if lost <= 0:
+        failures.append("年収2,000万円: 受けられなかった額が正にならない")
+    for k in ("国から子どもへの支出", "自治体から子どもへの支出(学校を含む)", "子どもの医療の給付", "出産育児一時金"):
+        close(f"選んだ場合: {k}は変わらない", res["children"]["items"][k]["total"], plain["children"]["items"][k]["total"], tol=0)
+    low = person(1980, "大学", 4000000, kids)
+    res, lost = compare("年収400万円", low, 1980, "大学", 22, 4000000, kids)
+    close("年収400万円: 検算でも受けられなかった額は0", lost, 0, tol=0)
+    close("年収400万円: 受けられなかった額は0", res["children"]["lostToIncomeLimit"]["total"], 0, tol=0)
+    # 2010年3月までの制度(第何子か、対象の年齢の変更、特例給付の限度額)と、自営業(所得の限度額)
+    compare("1960年生まれ、子ども3人(1989、1996、2001年)", person(1960, "高校", 9000000, [1989, 1996, 2001]),
+            1960, "高校", 18, 9000000, [1989, 1996, 2001])
+    compare("1958年生まれ、子ども2人(1984、1987年)", person(1958, "高校", 5000000, [1984, 1987]), 1958, "高校", 18, 5000000, [1984, 1987])
+    se = dict(person(1975, "高校", 0, [2001, 2003, 2008]), work="self", valueAdded=9000000)
+    compare("自営業、付加価値900万円、子ども3人", se, 1975, "高校", 18, 9000000, [2001, 2003, 2008], self_employed=True)
+    # 子どもの分を本人の受け取りに入れた場合、収支の差は表の合計と一致する
+    full = run(dict(rich, options=dict(history=True, childrenShare=1)))
+    none = run(dict(rich, options=dict(history=True)))
+    close("選んだ場合: 全部を入れた収支の差", none["publicBalance"]["total"] - full["publicBalance"]["total"],
+          sum(v["total"] for v in none["children"]["items"].values()))
+
+
 if __name__ == "__main__":
     r = check_employee()
     check_self()
     check_unfiled_and_none()
     check_options()
     check_history()
+    check_medical_ratio()
+    check_children_history()
     t = r["totals"]
     print("例1の収支(万円): " + "、".join(
         f"{name} 累計{t[k]['balance']['total']/1e4:,.0f} 直近{t[k]['balance']['latest']/1e4:,.0f}"

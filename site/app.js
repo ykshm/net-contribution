@@ -15,6 +15,8 @@
   }
   const tone = (yen) => (Math.round(yen / 10000) > 0 ? "pos" : Math.round(yen / 10000) < 0 ? "neg" : "zero");
   const pct = (x) => (x * 100).toFixed(1) + "%";
+  // 入力した割合の表示。小数は必要な桁だけ出す(50%、12.5%)
+  const ratioText = (x) => parseFloat((x * 100).toFixed(2)) + "%";
 
   const yenText = (n) => Math.round(n).toLocaleString("ja-JP") + "円";
   // 年ごとの表は万円、小数1桁
@@ -199,6 +201,13 @@
     const rows = Object.entries(c.items);
     const sum = (k) => rows.reduce((t, [, v]) => t + v[k], 0);
     const shareText = c.share === 1 ? "全額を本人の受け取りに入れている。" : c.share === 0.5 ? "半分を本人の受け取りに入れている。" : "本人の受け取りには入れていない。";
+    // 児童手当を各年の制度で計算した場合だけ、所得制限で受けられなかった額と、現在の制度を当てた場合の額を出す
+    const regimeRows = c.byRegime ? `<div><dt>所得制限で受けられなかった児童手当(累計)</dt><dd>${man(c.lostToIncomeLimit.total)}</dd></div>
+        <div><dt>同(直近1年)</dt><dd>${man(c.lostToIncomeLimit.latest)}</dd></div>
+        <div><dt>現在の制度を全期間に当てた場合の児童手当(累計)</dt><dd>${man(c.allowanceCurrentRule.total)}</dd></div>` : "";
+    const allowanceNote = c.byRegime
+      ? "児童手当は、各年の制度の額(子ども手当と特例給付を含む)を、消費者物価指数で現在の物価に直した。所得制限は、本人を受給者とみなし、本人のその年の名目の年収だけで判定した。限度額の表の扶養親族の数には、その年に児童手当の対象の年齢にある子だけを数え、配偶者は数えていない。現在の制度には所得制限がないので、直近1年の受けられなかった額は0になる。出産育児一時金は現在の制度の額。"
+      : "児童手当と出産育児一時金は現在の制度の額。";
     return `<article class="card total">
       <h3>子ども(${c.years.length}人。${c.years.join("年、")}年生まれ)</h3>
       <p class="caption">公的部門が子どもに使った額と、子どもについて支給された額。${shareText}</p>
@@ -206,8 +215,9 @@
         ${rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${man(v.total)}</td><td>${man(v.latest)}</td></tr>`).join("")}
         </tbody><tfoot><tr><th scope="row">計</th><td>${man(sum("total"))}</td><td>${man(sum("latest"))}</td></tr></tfoot></table></div>
       <dl><div><dt>家計が払った子育ての費用(統計の平均、累計)</dt><dd>${man(c.privateCost.total)}</dd></div>
-        <div><dt>同(直近1年)</dt><dd>${man(c.privateCost.latest)}</dd></div></dl>
-      <p class="note">子どもへの支出は、子どもを1人の人として、本人と同じ方法で計算した(住んでいる場所は本人と同じ、学校は公立)。児童手当と出産育児一時金は現在の制度の額。保育所への公費、育児休業給付、子どもの医療費の助成は入っていない。</p>
+        <div><dt>同(直近1年)</dt><dd>${man(c.privateCost.latest)}</dd></div>
+        ${regimeRows}</dl>
+      <p class="note">子どもへの支出は、子どもを1人の人として、本人と同じ方法で計算した(住んでいる場所は本人と同じ、学校は公立、医療の給付は年齢別の平均)。${allowanceNote}保育所への公費、育児休業給付、子どもの医療費の助成は入っていない。</p>
       <p class="note">家計が払った費用は、国立成育医療研究センターの2024年の調査の年齢別の平均(預貯金と保険を除く)。本人の実際の額ではない。公的部門の収支には入れていない。子どもが将来払う税と保険料も入れていない。</p>
     </article>`;
   }
@@ -231,10 +241,12 @@
         <div><dt>国道(1人当たり ${r.national.toFixed(1)}m)の費用(年)</dt><dd>${yenText(r.ownNational)}</dd></div>
         <div><dt>同、全国平均</dt><dd>${yenText(P.national_avg)}</dd></div>` : ""}
         <div><dt>水道管の費用(年、収支には入れない)</dt><dd>${yenText(r.pipe)}</dd></div>
+        <div><dt>下水道管の費用(年、収支には入れない)</dt><dd>${yenText(r.sewer)}</dd></div>
       </dl>
       <p class="note">規則: 住所から半径${P.radius_m / 1000}kmの道路を${P.step_m}mごとに区切り、各区間を、最も近い「人が住んでいる約500m四方の区画」に割り当てた。本人の区画に割り当たった市区町村道の長さを、区画の人口で割った。通過する車や、区画の外から来る人の利用は考えていない。</p>
       <p class="note">道路の費用 = 1人当たりの長さ × 市町村道の事業費の全国平均(1m当たり年${yenText(P.road_unit)}、${P.road_year}年度)。自治体の受け取りでは、平均の道路の費用と入れ替えた。${r.all ? `国道(1m当たり年${yenText(P.national_unit)})と都道府県道(同${yenText(P.pref_unit)})も、同じ規則で割り当てて入れ替えた。高速道路は入れていない。` : `国道と都道府県道は入れ替えていない${others ? `(この区画に割り当たった長さ: ${others})` : ""}。`}</p>
       <p class="note">水道管の費用 = 道路と同じ長さの水道管があるとみなし、1m当たり年${yenText(P.pipe_unit)}(更新の工事費${yenText(P.pipe_cost)} ÷ ${P.pipe_years}年)をかけた。水道は料金と公費の両方で賄われているので、公的部門の収支には入れていない。</p>
+      <p class="note">下水道管の費用 = 道路と同じ長さの下水道管があるとみなし、1m当たり年${yenText(P.sewer_unit)}(更新の単価${yenText(P.sewer_cost)} ÷ ${P.sewer_years}年)をかけた。下水道も料金と公費の両方で賄われているので、収支には入れていない。下水道がない地域では合併処理浄化槽を使う。標準的な設置費用は${yenText(P.septic_cost)}(5人槽)で、個人が設置する場合はその${Math.round(P.septic_public_share * 100)}%が公費になる。</p>
     </article>`;
   }
 
@@ -274,7 +286,7 @@
     if (res.history) {
       const h = res.history;
       L.push(`渡した額(税と社会保険料)と、給与、会社負担の社会保険料、寄与は、その年の制度で計算した。各年の名目の年収(今の水準の年収 × その年の賃金の指数 ÷ 最新年の指数)にその年の税率と保険料率を当て、出た額を消費者物価指数で現在の物価に直した。賃金の指数は${h.wageLatest}年まで、消費者物価指数は${h.cpiLatest}年までの値があり、それより後の年は最新年の値を使った。`);
-      L.push(`受け取りの側は、現在の給付の水準のままである。過去の制度の表は${h.first}年からで${res.byAge.some((r) => r.regimeYear && r.regimeYear !== r.year && (r.base > 0 || Object.keys(r.national.paid).length)) ? `、${h.first - 1}年以前の年は${h.first}年の制度と指数で計算した` : "ある"}。国民健康保険、個人事業税、労災保険は現在の規則を使った。出典で確認できていない値は、最も近い確認済みの年の値で埋めている(計算方法の13.9)。`);
+      L.push(`受け取りの側は、児童手当を除いて、現在の給付の水準のままである。過去の制度の表は${h.first}年からで${res.byAge.some((r) => r.regimeYear && r.regimeYear !== r.year && (r.base > 0 || Object.keys(r.national.paid).length)) ? `、${h.first - 1}年以前の年は${h.first}年の制度と指数で計算した` : "ある"}。国民健康保険、個人事業税、労災保険は現在の規則を使った。出典で確認できていない値は、最も近い確認済みの年の値で埋めている(計算方法の13.9)。`);
     } else {
       L.push("過去の各年も、現在の税率、保険料率、給付の水準で計算した。");
     }
@@ -300,19 +312,23 @@
     }
     if (!input.filed) L.push("所得を申告していないので、所得税、住民税、個人事業税、社会保険料を0とした。");
     if (res.kind === "self") L.push("付加価値の全額を事業の所得として、税と保険料を計算した。国民健康保険は横浜市の料率を使った。");
-    L.push(`医療の給付は、各年齢の1人当たりの平均額(${D.medical.year}年度)。本人が実際に使った額ではない。`);
+    L.push(res.medical.ratio === 1
+      ? `医療の給付は、各年齢の1人当たりの平均額(${D.medical.year}年度)。本人が実際に使った額ではない。`
+      : `医療の給付は、各年齢の1人当たりの平均額(${D.medical.year}年度)の${ratioText(res.medical.ratio)}とした(入力値)。全期間に同じ割合を使った。同い年の平均的な会社員と、子どもの分には、平均額を使った。`);
     return `<ul class="plain">${L.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   }
 
   function render(res, peer, input, place, placeGrown) {
     const pub = res.publicBalance, ppub = peer.publicBalance;
     const localNote = "自治体の支出の多くは国からの移転で賄われている。そのため自治体の収支は赤字に、国の収支は黒字に寄る。";
+    const md = res.medical;
+    const socialNote = md.ratio === 1 ? "" : `医療の給付は、同じ年齢の平均の${ratioText(md.ratio)}とした。平均の場合との差は累計${man(md.own.total - md.average.total, true)}、直近1年${man(md.own.latest - md.average.latest, true)}。`;
     return `
       <div class="cards">
         ${workCard(res, peer)}
         ${balanceCard(res, peer, "national")}
         ${balanceCard(res, peer, "local", localNote)}
-        ${balanceCard(res, peer, "social")}
+        ${balanceCard(res, peer, "social", socialNote)}
       </div>
       <article class="card total">
         <h3>公的部門の合計(国 + 自治体 + 社会保険)</h3>
@@ -362,6 +378,8 @@
       prefGrown: $("prefGrown").value || null, muniGrown: $("muniGrown").value || null, filed: $("filed").value === "yes",
       financialIncome: yen("financialIncome"), propertyTax: yen("propertyTax"),
       children: $("children").value.split(/[^0-9]+/).filter(Boolean).map(Number),
+      // 本人の医療費が同じ年齢の平均の何%か。空欄と、数でない値は100%として扱う。
+      medicalRatio: Number.isFinite(parseFloat($("medicalPercent").value)) ? Math.max(0, parseFloat($("medicalPercent").value)) / 100 : 1,
       options: { commonAlloc: $("commonAlloc").value, pensionRights: $("pensionRights").value === "yes",
         childrenShare: parseFloat($("childrenShare").value) || 0, roadScope: $("roadScope").value,
         history: $("history").value === "yes" },

@@ -100,10 +100,10 @@ button:disabled{opacity:.6;cursor:default}
     <label>子どもの分を本人の受け取りに入れる割合<select id="childrenShare"><option value="0">入れない(別に表示する)</option><option value="0.5">半分(親2人で分ける)</option><option value="1">全部</option></select></label>
     <label>住所から割り出す道路の範囲<select id="roadScope"><option value="municipal">市区町村道だけ</option><option value="all">国道と都道府県道も含める</option></select></label>
     <label>年金の受給権(将来受け取る年金)<select id="pensionRights"><option value="no">受け取りに入れない</option><option value="yes">受け取りに入れる</option></select></label>
-    <label>過去の年の税と保険料<select id="history"><option value="no">現在の制度を当てはめる</option><option value="yes">その年の制度で計算する(渡した額だけ)</option></select></label>
+    <label>過去の年の税と保険料<select id="history"><option value="no">現在の制度を当てはめる</option><option value="yes">その年の制度で計算する(渡した額と児童手当)</option></select></label>
   </fieldset>
   <details>
-    <summary>年金、生活保護、金融所得、固定資産税を入力する</summary>
+    <summary>年金、生活保護、金融所得、固定資産税、医療費の割合を入力する</summary>
     <fieldset>
       <label>公的年金の受給額(年、万円)<input id="pensionAnnual" type="number" inputmode="decimal" min="0" value="0"></label>
       <label>年金を受け始めた年齢<input id="pensionStart" type="number" inputmode="numeric" min="0" max="100" value="65"></label>
@@ -111,6 +111,7 @@ button:disabled{opacity:.6;cursor:default}
       <label>生活保護を受け始めた年齢<input id="welfareStart" type="number" inputmode="numeric" min="0" max="100" value="0"></label>
       <label>金融所得(配当、利子、売却益。年、万円)<input id="financialIncome" type="number" inputmode="decimal" min="0" value="0"></label>
       <label>固定資産税(年、万円)<input id="propertyTax" type="number" inputmode="decimal" min="0" value="0"></label>
+      <label>自分の医療費は、同じ年齢の平均の何%か(分からなければ100)<input id="medicalPercent" type="number" inputmode="decimal" value="100" min="0"></label>
     </fieldset>
   </details>
 </form>
@@ -182,6 +183,8 @@ tfoot th{text-align:left}
     <li>渡した額の行き先は、公的部門全体の支出の構成比で分けている。税と保険料の種類ごとの使い道は区別していない。</li>
     <li>会社員の寄与は、業種と資本金の区分ごとの労働分配率から出している。同じ区分なら、寄与は人件費に比例する。</li>
     <li>金融所得と固定資産税は、直近1年にだけ計上している。</li>
+    <li>医療の給付は、同じ年齢の1人当たりの平均額である。本人の医療費が平均の何%かを入力すると、全期間にその割合をかける。</li>
+    <li>過去の年の税と保険料を「その年の制度で計算する」にすると、児童手当も各年の制度(額、対象の年齢、所得制限)で計算する。所得制限は本人の年収だけで判定する。</li>
     <li>住民税の調整控除、配偶者控除や扶養控除などの所得控除は入れていない。</li>
   </ul>
   <h3>使っている統計</h3>

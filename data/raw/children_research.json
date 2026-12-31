@@ -1,0 +1,982 @@
+{
+  "fetched": "2026-12-31",
+  "items": {
+    "child_allowance_current": {
+      "values": {
+        "eligible_age": "0歳から18歳に達する日以後の最初の3月31日まで(高校生年代まで)",
+        "monthly_yen": {
+          "under_3": {
+            "first_and_second_child": 15000,
+            "third_child_and_later": 30000
+          },
+          "age_3_to_high_school_age": {
+            "first_and_second_child": 10000,
+            "third_child_and_later": 30000
+          }
+        },
+        "income_limit": false,
+        "third_child_counting": "児童と兄姉等を年齢の上の子から数える。兄姉等には、18歳年度末を過ぎて22歳に達する日以後の最初の3月31日までの間にあり、親等に経済的負担のある子を含む",
+        "third_child_count_upper_age": 22,
+        "payment_months": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ],
+        "payment_covers": "各支給月に前月分までの2か月分(年6回)"
+      },
+      "effective": "2024-10(令和6年10月分から。最初の支給は2024年12月)",
+      "source": [
+        {
+          "title": "児童手当制度のご案内|こども家庭庁",
+          "url": "https://www.cfa.go.jp/policies/kokoseido/jidouteate/annai"
+        },
+        {
+          "title": "もっと子育て応援!児童手当|こども家庭庁",
+          "url": "https://www.cfa.go.jp/policies/kokoseido/jidouteate/mottoouen"
+        },
+        {
+          "title": "児童手当Q&A|こども家庭庁",
+          "url": "https://www.cfa.go.jp/policies/kokoseido/jidouteate/faq/ippan"
+        },
+        {
+          "title": "子育て世帯の家計を応援|こども家庭庁(「所得によらず、支給の対象」)",
+          "url": "https://www.cfa.go.jp/resources/strategy/kakei-oen"
+        },
+        {
+          "title": "もっと子育て応援!児童手当|政府広報オンライン",
+          "url": "https://www.gov-online.go.jp/tokusyu/jidoteate/"
+        }
+      ],
+      "status": "confirmed",
+      "note": "月額は子ども1人当たりの円。所得制限がないことは、こども家庭庁「子育て世帯の家計を応援」と政府広報オンラインの記載で確認(「ご案内」ページ自体には所得制限の語がない)。第3子の数え方の詳細はこども家庭庁のPDF(未読)に委ねられている。"
+    },
+    "child_allowance_history": {
+      "values": {
+        "periods": [
+          {
+            "from": "1986(昭和61年改正。完全実施の年月は未確認)",
+            "to": "1991-12",
+            "eligible": "第2子以降、義務教育就学前",
+            "monthly_yen": {
+              "second_child": 2500,
+              "third_child_and_later": 5000
+            },
+            "income_limit": true,
+            "status": "confirmed(額と対象)。所得制限の額は未確認"
+          },
+          {
+            "from": "1992-01",
+            "to": "2000(平成12年改正の前)",
+            "eligible": "第1子から、3歳未満(既受給者への経過措置を経て1994年1月に完全実施)",
+            "monthly_yen": {
+              "first_and_second_child": 5000,
+              "third_child_and_later": 10000
+            },
+            "income_limit": true,
+            "status": "confirmed(額と対象)。1990年代の各年の所得制限の額は未確認"
+          },
+          {
+            "from": "2000(平成12年)",
+            "to": "2004(平成16年改正の前)",
+            "eligible": "義務教育就学前まで",
+            "monthly_yen": {
+              "first_and_second_child": 5000,
+              "third_child_and_later": 10000
+            },
+            "income_limit": true,
+            "status": "confirmed(対象)。額は白書に変更の記載がなく前期間と同じと読んだ"
+          },
+          {
+            "from": "2004(平成16年)",
+            "to": "2006(平成18年改正の前)",
+            "eligible": "小学校第3学年修了前まで",
+            "monthly_yen": {
+              "first_and_second_child": 5000,
+              "third_child_and_later": 10000
+            },
+            "income_limit": true,
+            "status": "confirmed(対象)"
+          },
+          {
+            "from": "2006(平成18年)",
+            "to": "2007-03",
+            "eligible": "小学校第6学年修了前まで",
+            "monthly_yen": {
+              "first_and_second_child": 5000,
+              "third_child_and_later": 10000
+            },
+            "income_limit": true,
+            "status": "confirmed"
+          },
+          {
+            "from": "2007(平成19年。乳幼児加算)",
+            "to": "2010-03",
+            "eligible": "小学校修了前まで",
+            "monthly_yen": {
+              "under_3": 10000,
+              "age_3_to_elementary": {
+                "first_and_second_child": 5000,
+                "third_child_and_later": 10000
+              }
+            },
+            "income_limit": true,
+            "payment_months": [
+              2,
+              6,
+              10
+            ],
+            "status": "confirmed"
+          },
+          {
+            "from": "2010-04",
+            "to": "2011-09",
+            "name": "子ども手当",
+            "eligible": "中学校修了まで",
+            "monthly_yen": {
+              "all": 13000
+            },
+            "income_limit": false,
+            "status": "confirmed"
+          },
+          {
+            "from": "2011-10",
+            "to": "2012-03",
+            "name": "子ども手当(特別措置法)",
+            "eligible": "中学校修了まで",
+            "monthly_yen": {
+              "under_3": 15000,
+              "age_3_to_elementary": {
+                "first_and_second_child": 10000,
+                "third_child_and_later": 15000
+              },
+              "junior_high": 10000
+            },
+            "income_limit": false,
+            "status": "confirmed"
+          },
+          {
+            "from": "2012-04",
+            "to": "2024-09",
+            "name": "児童手当",
+            "eligible": "中学校修了まで",
+            "monthly_yen": {
+              "under_3": 15000,
+              "age_3_to_elementary": {
+                "first_and_second_child": 10000,
+                "third_child_and_later": 15000
+              },
+              "junior_high": 10000,
+              "special_benefit_above_income_limit": 5000
+            },
+            "income_limit": true,
+            "income_limit_applies_from": "2012-06分から",
+            "special_benefit_upper_limit_from": "2022-10支給分から(所得上限限度額以上は特例給付も不支給)",
+            "payment_months": [
+              2,
+              6,
+              10
+            ],
+            "status": "confirmed"
+          },
+          {
+            "from": "2024-10",
+            "to": null,
+            "name": "児童手当(現行)",
+            "eligible": "高校生年代まで",
+            "monthly_yen": {
+              "under_3": 15000,
+              "age_3_to_high_school_age": 10000,
+              "third_child_and_later": 30000
+            },
+            "income_limit": false,
+            "payment_months": [
+              2,
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "status": "confirmed"
+          }
+        ],
+        "income_limit_model_household_annual_income_man_yen": {
+          "model": "夫婦と児童2人の世帯、年収ベース、単位は万円",
+          "until_2001_reform": {
+            "allowance": 432.5,
+            "special_benefit_employees": 670.0
+          },
+          "from_2001_reform": {
+            "allowance": 596.3,
+            "special_benefit_employees": 780.0
+          },
+          "from_2006_reform": {
+            "allowance": 780.0,
+            "special_benefit_employees": 860.0
+          },
+          "fy2009": {
+            "non_employee": 780,
+            "employee": 860
+          },
+          "from_2012_06": {
+            "income_limit": 960
+          },
+          "from_2022_10_payment": {
+            "income_limit": 960,
+            "upper_limit_for_special_benefit": 1200
+          }
+        },
+        "income_limit_model_household_income_base_man_yen": {
+          "model": "夫婦と子2人(4人世帯)、所得ベース、単位は万円",
+          "until_2001_reform": {
+            "allowance": 284,
+            "special_benefit": 475
+          },
+          "from_2001_reform": {
+            "allowance": 415,
+            "special_benefit": 574
+          },
+          "from_2006_reform": {
+            "allowance": 574.0,
+            "special_benefit": 646.0
+          },
+          "from_2012_06": {
+            "income_limit": 736
+          }
+        },
+        "income_limit_table_2012_06_to_2024_09_man_yen": {
+          "unit": "万円。キーは扶養親族等の数",
+          "0": {
+            "income": 622,
+            "annual_income_guide": 833.3
+          },
+          "1": {
+            "income": 660,
+            "annual_income_guide": 875.6
+          },
+          "2": {
+            "income": 698,
+            "annual_income_guide": 917.8
+          },
+          "3": {
+            "income": 736,
+            "annual_income_guide": 960
+          },
+          "4": {
+            "income": 774,
+            "annual_income_guide": 1002
+          },
+          "5": {
+            "income": 812,
+            "annual_income_guide": 1040
+          },
+          "per_additional_dependent": 38,
+          "per_additional_elderly_dependent": 44
+        },
+        "upper_limit_table_2022_10_to_2024_09_man_yen": {
+          "unit": "万円。キーは扶養親族等の数。この額以上は特例給付も支給されない",
+          "0": {
+            "income": 858,
+            "annual_income_guide": 1071
+          },
+          "1": {
+            "income": 896,
+            "annual_income_guide": 1124
+          },
+          "2": {
+            "income": 934,
+            "annual_income_guide": 1162
+          },
+          "3": {
+            "income": 972,
+            "annual_income_guide": 1200
+          },
+          "4": {
+            "income": 1010,
+            "annual_income_guide": 1238
+          },
+          "5": {
+            "income": 1048,
+            "annual_income_guide": 1276
+          },
+          "per_additional_dependent": 38,
+          "per_additional_elderly_dependent": 44
+        },
+        "special_benefit": {
+          "pre_2010": "1982年(昭和57年)導入。所得制限で手当を受けられない被用者等に、より高い限度額の範囲で児童手当と同額を支給(費用は事業主負担)",
+          "from_2012_06": {
+            "monthly_yen": 5000,
+            "target": "所得制限限度額以上の世帯の児童1人当たり"
+          },
+          "upper_limit_from": "2022-10支給分",
+          "ended": "2024-10分から所得制限がなくなり、特例給付の区分もなくなった"
+        },
+        "unconfirmed_parts": [
+          "1990年から2000年までの各年の所得制限限度額(政令で毎年改定)。確認できたのは2001年改正の直前の額だけ",
+          "2000年・2004年・2006年改正の施行月",
+          "1992年1月から1994年1月までの経過措置の段階ごとの対象年齢"
+        ]
+      },
+      "effective": "1986年改正から2024年10月改正まで",
+      "source": [
+        {
+          "title": "平成21年版厚生労働白書 資料編 児童手当制度と支給状況・主な沿革",
+          "url": "https://www.mhlw.go.jp/wp/hakusyo/kousei/09-2/kousei-data/pdf/21010707.pdf"
+        },
+        {
+          "title": "平成19年版厚生労働白書 資料編 児童手当制度の主な沿革",
+          "url": "https://www.mhlw.go.jp/wp/hakusyo/kousei/07-3/kousei-data/PDF/030707.pdf"
+        },
+        {
+          "title": "児童手当制度の概要(平成21年度、厚生労働省審議会資料)",
+          "url": "https://www.mhlw.go.jp/shingi/2009/02/dl/s0227-7a_0180.pdf"
+        },
+        {
+          "title": "児童手当法の一部を改正する法律の施行について(平成3年5月30日 発児第99号)",
+          "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00ta9263&dataType=1&pageNo=1"
+        },
+        {
+          "title": "平成22年度における子ども手当の支給に関する法律案の概要(厚生労働省)",
+          "url": "https://www.mhlw.go.jp/seisaku/kaigi/2010/01/dl/k0122-1a.pdf"
+        },
+        {
+          "title": "平成23年版厚生労働白書 資料編 子ども手当制度",
+          "url": "https://www.mhlw.go.jp/wp/hakusyo/kousei/11-2/kousei-data/PDF/23010707.pdf"
+        },
+        {
+          "title": "児童手当法の一部を改正する法律の概要(厚生労働省、平成24年)",
+          "url": "https://www.mhlw.go.jp/stf/shingi/2r9852000002kwbz-att/2r9852000002kwge.pdf"
+        },
+        {
+          "title": "全国児童福祉主管課長会議資料 子ども手当管理室関係(厚生労働省)",
+          "url": "https://www.mhlw.go.jp/stf/shingi/2r98520000023yot-att/2r98520000023ysw.pdf"
+        },
+        {
+          "title": "国立社会保障・人口問題研究所 資料 解題 14 児童手当",
+          "url": "https://www.ipss.go.jp/publication/j/shiryou/no.79/data/kaidai/14.Child%20Allowance.pdf"
+        },
+        {
+          "title": "児童手当(本則給付)所得制限限度額表|こども家庭庁",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/1c6d2629-ef70-43fd-971d-27231e0d9e1f/b1a43a9f/20230929_policies_kokoseido_jidouteate_gaiyou_03.pdf"
+        },
+        {
+          "title": "特例給付の支給対象外となる主たる生計維持者の所得・収入基準|こども家庭庁",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/1c6d2629-ef70-43fd-971d-27231e0d9e1f/adb9790a/20230929_policies_kokoseido_jidouteate_gaiyou_04.pdf"
+        },
+        {
+          "title": "児童手当制度、子ども・子育て支援新制度の概要等について(令和4年11月 内閣府子ども・子育て本部)",
+          "url": "https://www5.cao.go.jp/keizai2/mynumber/20221109/shiryo_1-5.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "月額は円、限度額は万円。2000年以降の額・対象・所得制限のモデル年収、2012年以降の扶養親族数別の表、特例給付、子ども手当は確認済み。1990年代の所得制限の各年の額は公的資料で見つからず未確認(unconfirmed_parts を参照)。国立国会図書館の調査資料は検索で見つからなかった。白書の表は年だけを示すため、改正の施行月は一部未確認。"
+    },
+    "childbirth_lump_sum": {
+      "values": {
+        "covered_by_obstetric_compensation_system_22weeks_or_later_yen": 500000,
+        "not_covered_or_under_22weeks_yen": 488000,
+        "per": "1児につき(多胎は人数分)",
+        "requirement": "妊娠4か月(85日)以上の出産",
+        "previous_amount_yen": 420000
+      },
+      "effective": "2023-04-01以降の出産",
+      "source": [
+        {
+          "title": "出産育児一時金等について|厚生労働省",
+          "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/shussan"
+        },
+        {
+          "title": "出産育児一時金|協会けんぽ",
+          "url": "https://www.kyoukaikenpo.or.jp/benefit/childbirth/002/index.html"
+        },
+        {
+          "title": "子どもが生まれたとき(出産育児一時金)|協会けんぽ よくあるご質問",
+          "url": "https://www.kyoukaikenpo.or.jp/faq/benefit/006/index.html"
+        }
+      ],
+      "status": "confirmed",
+      "note": "単位は円。50万円は産科医療補償制度に加入する医療機関等で在胎22週以降に出産した場合。未加入の医療機関等での出産と、加入機関での22週未満の出産は48.8万円。"
+    },
+    "childcare_leave_benefit": {
+      "values": {
+        "childcare_leave_benefit": {
+          "rate_first_180_days": 0.67,
+          "rate_from_day_181": 0.5,
+          "formula": "休業開始時賃金日額 × 支給日数 × 給付率。賃金日額は休業開始前6か月の賃金総額(賞与を除く) ÷ 180",
+          "daily_wage_upper_yen": 16540,
+          "daily_wage_lower_yen": 3203,
+          "monthly_wage_upper_yen": 496200,
+          "monthly_wage_lower_yen": 96090,
+          "benefit_upper_per_30days_yen": {
+            "rate_67": 332454,
+            "rate_50": 248100
+          },
+          "benefit_lower_per_30days_yen": {
+            "rate_67": 64380,
+            "rate_50": 48045
+          },
+          "previous_year_2025_08_to_2026_07": {
+            "benefit_upper_per_30days_yen": {
+              "rate_67": 323811,
+              "rate_50": 241650
+            },
+            "monthly_wage_upper_yen": 483300,
+            "monthly_wage_lower_yen": 90420
+          }
+        },
+        "postpartum_papa_leave_benefit": {
+          "name": "出生時育児休業給付金",
+          "rate": 0.67,
+          "max_days": 28,
+          "benefit_upper_28days_yen": 310290,
+          "previous_year_upper_yen": 302223
+        },
+        "post_birth_leave_support_benefit": {
+          "name": "出生後休業支援給付金",
+          "started": "2025-04-01",
+          "rate": 0.13,
+          "max_days": 28,
+          "combined_rate_with_leave_benefit": 0.8,
+          "benefit_upper_28days_yen": 60205,
+          "benefit_lower_28days_yen": 11658,
+          "previous_year_upper_yen": 58640,
+          "requirement": "本人が対象期間に通算14日以上の育児休業を取得し、配偶者も14日以上取得していること(配偶者の育児休業を要件としない場合の定めあり)"
+        },
+        "reduced_hours_work_benefit": {
+          "name": "育児時短就業給付金",
+          "started": "2025-04-01",
+          "rate_of_wage_paid": 0.1,
+          "condition": "2歳未満の子を養育するための時短就業。支給対象月の賃金が開始時賃金月額の90%以下のとき賃金×10%。90%超100%未満は支給率を逓減(支給率% = 9000 ÷ 賃金率% − 90)。100%以上は不支給",
+          "payment_limit_yen": 484121,
+          "minimum_yen": 2562,
+          "previous_year": {
+            "payment_limit_yen": 471393,
+            "minimum_yen": 2411
+          }
+        },
+        "maternity_allowance_health_insurance": {
+          "name": "出産手当金",
+          "daily_formula": "支給開始日以前の継続した12か月間の各月の標準報酬月額の平均 ÷ 30 × 2/3",
+          "rate": 0.6667,
+          "period": "出産日(予定日より遅れた場合は予定日)以前42日(多胎は98日)から出産日の翌日以降56日までのうち、会社を休み給与の支払いがなかった期間",
+          "if_insured_less_than_12_months": "加入期間の標準報酬月額の平均と、全被保険者平均(支給開始日が2025-04-01以降は32万円)の低い方を使う",
+          "average_standard_remuneration_cap_yen": 320000
+        }
+      },
+      "effective": "上限額・下限額は2026-08-01から2027-07-31まで",
+      "source": [
+        {
+          "title": "高年齢雇用継続給付、介護休業給付、育児休業等給付の受給者の皆さまへ(令和8年8月1日からの支給限度額)|厚生労働省",
+          "url": "https://www.mhlw.go.jp/content/001728499.pdf"
+        },
+        {
+          "title": "育児休業等給付の内容と支給申請手続(2026年8月1日改訂版)|厚生労働省",
+          "url": "https://www.mhlw.go.jp/content/11600000/001461102.pdf"
+        },
+        {
+          "title": "Q&A~育児休業等給付~(令和8年8月版)|厚生労働省",
+          "url": "https://www.mhlw.go.jp/content/11600000/001551858.pdf"
+        },
+        {
+          "title": "育児時短就業給付の内容と支給申請手続(2026年8月1日時点版)|厚生労働省",
+          "url": "https://www.mhlw.go.jp/content/11600000/001395102.pdf"
+        },
+        {
+          "title": "出産手当金について|協会けんぽ よくあるご質問",
+          "url": "https://www.kyoukaikenpo.or.jp/faq/benefit/007/index.html"
+        }
+      ],
+      "status": "confirmed",
+      "note": "額は円、率は小数。上限額・下限額は支給日数30日(出生時育児休業給付金と出生後休業支援給付金は28日)の場合。上限・下限は賃金日額の上限16,540円・下限3,203円から計算した額と一致することを検算した。毎年8月1日に改定。"
+    },
+    "high_school_support": {
+      "values": {
+        "fy2026": {
+          "income_limit": false,
+          "annual_upper_yen": {
+            "public_full_time": 118800,
+            "national_full_time": 115200,
+            "private_full_time": 457200,
+            "private_correspondence": 337200
+          },
+          "monthly_yen": {
+            "public_full_time": 9900,
+            "national": 9600,
+            "private_full_time_and_part_time_max": 38100,
+            "private_correspondence_max": 28100,
+            "public_part_time": 2700,
+            "public_correspondence": 520
+          },
+          "cost_share": "公立・私立は国3/4、都道府県1/4。国立は国10/10",
+          "budget_oku_yen": 5824,
+          "transition": "2026年3月31日以前から在籍する生徒などで新制度の対象外となる場合は、旧制度と同等の支援(所得に応じた額)を受ける経過措置がある"
+        },
+        "fy2025": {
+          "income_limit": "就学支援金は年収約910万円未満。910万円以上は高校生等臨時支援金(令和7年度限り)で同額",
+          "annual_upper_yen": {
+            "base_income_under_about_9_1m": 118800,
+            "temporary_support_income_about_9_1m_or_more": 118800,
+            "private_income_under_about_5_9m": 396000,
+            "private_correspondence": 297000
+          },
+          "budget_oku_yen": 4074
+        },
+        "changes_from_fy2025": [
+          "所得制限をなくした(令和7年度は臨時支援金で年収約910万円以上にも11万8,800円を支給していた)",
+          "私立全日制の上限を39万6,000円(年収約590万円未満だけ)から45万7,200円(所得を問わない)に引き上げた",
+          "私立通信制の上限を29万7,000円から33万7,200円に引き上げた"
+        ]
+      },
+      "effective": "2026-04(令和8年度)",
+      "source": [
+        {
+          "title": "高等学校等就学支援金制度に関するQ&A|文部科学省",
+          "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/1342600.htm"
+        },
+        {
+          "title": "令和8年度(2026年度)版 高校生の「授業料支援制度」が新しくなります|文部科学省",
+          "url": "https://www.mext.go.jp/content/000439495.pdf"
+        },
+        {
+          "title": "高等学校等就学支援金等(令和8年度予算)|文部科学省",
+          "url": "https://www.mext.go.jp/content/20260408-mxt_shuukyo03-100002595_1.pdf"
+        },
+        {
+          "title": "高等学校等就学支援金・高校生等臨時支援金リーフレット(概要版、令和7年度)|文部科学省",
+          "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/20250411-mxt_shuukyo03-100002595-01.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "額は年額の円(monthly_yen は月額)。支給額は授業料が上限額より低ければ授業料の額まで。令和7年度の年収区分の額はリーフレットの図から読み取った。年収の目安は世帯構成で変わる。"
+    },
+    "free_preschool": {
+      "values": {
+        "age_3_to_5": "幼稚園、保育所、認定こども園等を利用する3歳から5歳までの全ての子どもの利用料が無償。期間は満3歳になった後の4月1日から小学校入学前までの3年間(幼稚園は満3歳から)",
+        "age_0_to_2": "住民税非課税世帯だけ無償",
+        "monthly_upper_yen": {
+          "kindergarten_not_in_new_system": 25700,
+          "kindergarten_extended_care": 11300,
+          "unlicensed_age_3_to_5": 37000,
+          "unlicensed_age_0_to_2_tax_exempt_household": 42000
+        },
+        "not_covered": [
+          "通園送迎費",
+          "食材料費",
+          "行事費"
+        ],
+        "side_dish_fee_exemption": "年収360万円未満相当の世帯の子どもと全世帯の第3子以降は副食費を免除",
+        "multi_child_age_0_to_2": "保育所等を利用する最年長の子を第1子と数え、第2子は半額、第3子以降は無償。年収360万円未満相当の世帯は第1子の年齢を問わない",
+        "started": "2019-10",
+        "user_fee_age_0_to_2_national_standard_monthly_yen_standard_hours": {
+          "tax_exempt_or_welfare": 0,
+          "up_to_about_3_3m": 19500,
+          "up_to_about_3_6m": 30000,
+          "up_to_about_4_7m": 30000,
+          "up_to_about_6_4m": 44500,
+          "up_to_about_9_3m": 61000,
+          "up_to_about_11_3m": 80000,
+          "about_11_3m_or_more": 104000
+        }
+      },
+      "effective": "2019-10から(2026年時点で継続)",
+      "source": [
+        {
+          "title": "幼児教育・保育の無償化概要|こども家庭庁",
+          "url": "https://www.cfa.go.jp/policies/kokoseido/mushouka/gaiyou"
+        },
+        {
+          "title": "保育政策関係資料集 令和8年4月|こども家庭庁(開始時期、0〜2歳の利用者負担の国基準)",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/e4b817c9-5282-4ccc-b0d5-ce15d7b5018c/b9bfd72b/20260507_policies_hoiku_231.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "上限額は月額の円。0〜2歳の利用者負担は国が定める上限(3号認定、保育標準時間、世帯年収の目安別)で、実際の保育料は市町村が決める。"
+    },
+    "childcare_public_cost": {
+      "values": {
+        "national_grant": {
+          "name": "子どものための教育・保育給付交付金(国の交付金。事業主拠出金の充当分を含むと読める)",
+          "fy2026_initial_thousand_yen": 1875765537,
+          "fy2025_initial_thousand_yen": 1800177141,
+          "fy2025_after_supplement_thousand_yen": 1886190578,
+          "fy2024_initial_thousand_yen": 1661736359,
+          "fy2023_after_supplement_thousand_yen": 1656826253,
+          "fy2025_employer_contribution_applied_oku_yen": 3760,
+          "covers": "私立の施設型給付(保育所、認定こども園、新制度の幼稚園)と地域型保育給付。公立施設の分は市町村が10/10を負担し地方交付税で措置されるため、この交付金に入らない"
+        },
+        "cost_share": {
+          "private_facility": "国1/2、都道府県1/4、市町村1/4(0〜2歳相当分は事業主拠出金を充当した残りをこの割合で負担)",
+          "private_nursery_fy2025": {
+            "employer_contribution": 0.2086,
+            "national": 0.3957,
+            "prefecture": 0.19785,
+            "municipality": 0.19785
+          },
+          "public_facility": "市町村10/10",
+          "parents_vs_public": "私立保育所の運営費はおおむね保育料2:公費8"
+        },
+        "children_using_nurseries": {
+          "2026-04-01": {
+            "total": 2646756,
+            "age_0": 132780,
+            "age_1_2": 931485,
+            "age_3_plus": 1582491,
+            "capacity": 3016417
+          },
+          "2025-04-01": {
+            "total": 2678417,
+            "age_0": 130437,
+            "age_1_2": 946659,
+            "age_3_plus": 1601321
+          },
+          "2024-04-01": {
+            "total": 2705058
+          },
+          "2023-04-01": {
+            "total": 2717335
+          },
+          "scope": "保育所、幼保連携型認定こども園などの特定教育・保育施設、特定地域型保育事業(2号・3号認定)"
+        },
+        "total_public_spending_reference": {
+          "name": "社会保障費用統計(OECD基準 社会支出)家族・現物給付「就学前教育・保育」",
+          "fiscal_year": 2023,
+          "amount_million_yen": 5481951,
+          "includes": "国の保育・子ども子育て支援の経費に加え、地方単独事業(公立保育所・公立幼稚園・公立認定こども園の経費、私立施設への助成、認可外保育への助成、保育料の軽減)と、幼稚園に関する初等中等教育等振興費・私立学校振興費を含む。決算値",
+          "kindergarten_children_2023_05_01": 841824,
+          "integrated_centers_children_2023_05_01": 843280
+        },
+        "per_child_annual_yen_reference_computed": {
+          "value": 1540238,
+          "formula": "2023年度の就学前教育・保育 5,481,951百万円 ÷ (保育所等利用児童数 2,717,335人 + 幼稚園在園者数 841,824人)",
+          "caveat": "調査担当の計算であり公的機関の公表値ではない。分母に認定こども園の1号認定の子と認可外保育施設の子が入っていないため高めに出る。年齢別には分けられない"
+        },
+        "unit_price_examples_monthly_yen": {
+          "mof_labeled_example": {
+            "condition": "保育所、地域区分20/100地域、保育標準時間。財務省の令和6年度予算執行調査の資料に記載(単価の年度は未確認)",
+            "capacity_20": {
+              "age_4_plus": 132240,
+              "age_3": 140530
+            },
+            "capacity_21_to_30": {
+              "age_4_plus": 95300,
+              "age_3": 103590
+            }
+          },
+          "fy2026_table_first_block": {
+            "condition": "令和8年度の単価表(別表第2 保育所)の最初のブロック。地域区分と定員区分の見出しを読み取れなかった。表の構成と前年度までの額の並びから20/100地域・定員20人と推定",
+            "standard_hours": {
+              "age_4_plus": 150500,
+              "age_3": 160100,
+              "age_1_2": 236430,
+              "age_0": 332430
+            },
+            "short_hours": {
+              "age_4_plus": 118510,
+              "age_3": 128110,
+              "age_1_2": 204440,
+              "age_0": 300440
+            },
+            "status": "unconfirmed(区分の対応が推定)"
+          },
+          "staffing_ratio": {
+            "age_0": "3:1",
+            "age_1_2": "6:1",
+            "age_3": "20:1",
+            "age_4_plus": "30:1"
+          }
+        }
+      },
+      "effective": "交付金は令和8年度当初予算、利用児童数は2026-04-01、公費総額の参考値は2023年度決算",
+      "source": [
+        {
+          "title": "令和8年度予算案の概要(事業別の資料集)|こども家庭庁",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/88749a20-e454-4a5b-9da8-3a32e1788a23/b7a315b7/20260126_policies_budget_95.pdf"
+        },
+        {
+          "title": "保育政策関係資料集 令和8年4月|こども家庭庁",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/e4b817c9-5282-4ccc-b0d5-ce15d7b5018c/b9bfd72b/20260507_policies_hoiku_231.pdf"
+        },
+        {
+          "title": "令和7年度予算案について(事業主団体との協議の場 資料2)|こども家庭庁",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/1bd66626-02b3-4966-8f38-20659fea0f1f/25b96670/20250318_councils_jigyounushi-kyougi_1bd66626_02.pdf"
+        },
+        {
+          "title": "保育所等関連状況取りまとめ(令和8年4月1日)|こども家庭庁",
+          "url": "https://www.cfa.go.jp/policies/hoiku/torimatome/r8"
+        },
+        {
+          "title": "保育所等関連状況取りまとめ(令和8年4月1日)全体版PDF|こども家庭庁",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/68234dca-5d01-4ec2-ac2f-86f598c55b5c/faf00807/20260825_%20policies_hoiku_torimatome_r%EF%BC%98_03.pdf"
+        },
+        {
+          "title": "保育所等関連状況取りまとめ(令和7年4月1日)|こども家庭庁",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/b0a8057b-34bf-4c20-84fb-ae592708ca9b/c853cacb/20250828_policies_hoiku_torimatome_r7_01.pdf"
+        },
+        {
+          "title": "令和5年度 社会保障費用統計|国立社会保障・人口問題研究所",
+          "url": "https://www.ipss.go.jp/ss-cost/j/fsss-R05/R05.pdf"
+        },
+        {
+          "title": "令和5年度学校基本統計(確定値)|文部科学省",
+          "url": "https://www.mext.go.jp/content/20230823-mxt_chousa01-000031377_001.pdf"
+        },
+        {
+          "title": "予算執行調査(令和6年度)子どものための教育・保育給付|財務省",
+          "url": "https://www.mof.go.jp/policy/budget/topics/budget_execution_audit/fy2024/sy0610/03.pdf"
+        },
+        {
+          "title": "令和8年度 公定価格単価表 別表第2 保育所(保育認定)|こども家庭庁",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/53ec92db-e390-44ea-bdb8-9c86b3d33fcf/fbbf58e5/20260409_policies_kokoseido_law_law_435.pdf"
+        }
+      ],
+      "status": "unconfirmed",
+      "note": "確認できたもの: 国の交付金の額、負担割合、保育所等の利用児童数(年齢3区分)、国と地方を合わせた就学前教育・保育の公的支出(2023年度決算、幼稚園を含む)。確認できなかったもの: 「子どものための教育・保育給付」の国と地方の合計額を示す予算資料(こども家庭庁の資料は交付金の額と負担割合だけを載せている)、年齢別の子ども1人当たり公費の公表値。公定価格の単価表PDFは金額を読めたが、地域区分・定員区分の見出しとの対応を取れなかった。1人当たり年額(約154万円)は調査担当の参考計算。年齢別の額が必要なら、単価表PDFを人が開いて定員区分を決め、基本分単価×12から利用者負担を引く方法が残る。"
+    },
+    "child_rearing_cost": {
+      "values": {
+        "ncchd_2024": {
+          "survey": "日本における0〜18歳の子育てに要する費用の調査:ウェブアンケート調査2024(国立成育医療研究センター)",
+          "survey_date": "2024-11",
+          "target": "第一子が0〜18歳(高校3年生まで)の母親。有効回答4,166人(総回答6,408人)",
+          "items": [
+            "衣類・服飾雑貨費",
+            "食費",
+            "生活用品費",
+            "医療費",
+            "保育費",
+            "学校教育費",
+            "学校外教育費",
+            "学校外活動費",
+            "携帯電話料金",
+            "おこづかい",
+            "お祝い行事関係費",
+            "預貯金・保険",
+            "レジャー・旅行費"
+          ],
+          "annual_yen_by_age": {
+            "0歳": {
+              "total_incl_savings_insurance_yen": 958436,
+              "savings_insurance_yen": 372527,
+              "total_excl_savings_insurance_yen_computed": 585909
+            },
+            "1歳": {
+              "total_incl_savings_insurance_yen": 1035651,
+              "savings_insurance_yen": 195648,
+              "total_excl_savings_insurance_yen_computed": 840003
+            },
+            "2歳": {
+              "total_incl_savings_insurance_yen": 897528,
+              "savings_insurance_yen": 188061,
+              "total_excl_savings_insurance_yen_computed": 709467
+            },
+            "3歳": {
+              "total_incl_savings_insurance_yen": 1103294,
+              "savings_insurance_yen": 180789,
+              "total_excl_savings_insurance_yen_computed": 922505
+            },
+            "4歳": {
+              "total_incl_savings_insurance_yen": 1027328,
+              "savings_insurance_yen": 182342,
+              "total_excl_savings_insurance_yen_computed": 844986
+            },
+            "5歳": {
+              "total_incl_savings_insurance_yen": 944837,
+              "savings_insurance_yen": 149968,
+              "total_excl_savings_insurance_yen_computed": 794869
+            },
+            "6歳(未就学)": {
+              "total_incl_savings_insurance_yen": 1036774,
+              "savings_insurance_yen": 141065,
+              "total_excl_savings_insurance_yen_computed": 895709
+            },
+            "小学1年": {
+              "total_incl_savings_insurance_yen": 1318813,
+              "savings_insurance_yen": 190998,
+              "total_excl_savings_insurance_yen_computed": 1127815
+            },
+            "小学2年": {
+              "total_incl_savings_insurance_yen": 1141391,
+              "savings_insurance_yen": 148587,
+              "total_excl_savings_insurance_yen_computed": 992804
+            },
+            "小学3年": {
+              "total_incl_savings_insurance_yen": 1309572,
+              "savings_insurance_yen": 159400,
+              "total_excl_savings_insurance_yen_computed": 1150172
+            },
+            "小学4年": {
+              "total_incl_savings_insurance_yen": 1190690,
+              "savings_insurance_yen": 145615,
+              "total_excl_savings_insurance_yen_computed": 1045075
+            },
+            "小学5年": {
+              "total_incl_savings_insurance_yen": 1302575,
+              "savings_insurance_yen": 179129,
+              "total_excl_savings_insurance_yen_computed": 1123446
+            },
+            "小学6年": {
+              "total_incl_savings_insurance_yen": 1206400,
+              "savings_insurance_yen": 143433,
+              "total_excl_savings_insurance_yen_computed": 1062967
+            },
+            "中学1年": {
+              "total_incl_savings_insurance_yen": 1911892,
+              "savings_insurance_yen": 504372,
+              "total_excl_savings_insurance_yen_computed": 1407520
+            },
+            "中学2年": {
+              "total_incl_savings_insurance_yen": 1561764,
+              "savings_insurance_yen": 145727,
+              "total_excl_savings_insurance_yen_computed": 1416037
+            },
+            "中学3年": {
+              "total_incl_savings_insurance_yen": 1583681,
+              "savings_insurance_yen": 179067,
+              "total_excl_savings_insurance_yen_computed": 1404614
+            },
+            "高校1年": {
+              "total_incl_savings_insurance_yen": 2310650,
+              "savings_insurance_yen": 366348,
+              "total_excl_savings_insurance_yen_computed": 1944302
+            },
+            "高校2年": {
+              "total_incl_savings_insurance_yen": 2042773,
+              "savings_insurance_yen": 227741,
+              "total_excl_savings_insurance_yen_computed": 1815032
+            },
+            "高校3年": {
+              "total_incl_savings_insurance_yen": 1817907,
+              "savings_insurance_yen": 173985,
+              "total_excl_savings_insurance_yen_computed": 1643922
+            }
+          },
+          "total_0_to_high3_incl_savings_yen": 25701956,
+          "total_0_to_high3_excl_savings_yen": 21727154,
+          "total_0_to_junior_high3_incl_savings_yen": 19530626,
+          "total_0_to_junior_high3_excl_savings_yen": 16323898,
+          "status": "confirmed"
+        },
+        "cabinet_office_fy2009": {
+          "survey": "平成21年度インターネットによる子育て費用に関する調査(内閣府政策統括官(共生社会政策担当))",
+          "target": "第1子一人当たりの年間子育て費用額(預貯金・保険を含む)",
+          "annual_yen_by_stage": {
+            "未就園児": 843225,
+            "保育所・幼稚園児": 1216547,
+            "小学生": 1153541,
+            "中学生": 1555567
+          },
+          "total_0_to_junior_high3_incl_savings_yen": 18995250,
+          "total_0_to_junior_high3_excl_savings_yen": 16133974,
+          "status": "unconfirmed(一次資料を開けず、二次出典で確認)",
+          "reason": "内閣府の報告書PDFは国立国会図書館のWARPにしか残っておらず、WebFetchで開けなかった。就学区分別の額は都市再生機構(UR)のページが報告書全体版P29を出典として載せている数値、15年間の合計は成育医療研究センターの発表資料が比較用に載せている数値。各歳の額は未確認"
+        },
+        "mext_learning_cost_fy2025": {
+          "survey": "令和7年度子供の学習費調査(文部科学省、2026-12-23公表)",
+          "period": "2025-04-01から2026-03-31",
+          "annual_yen_per_child": {
+            "public_kindergarten": {
+              "total": 189323,
+              "school_education": 74600,
+              "school_lunch": 17273,
+              "out_of_school": 97450
+            },
+            "private_kindergarten": {
+              "total": 398051,
+              "school_education": 176070,
+              "school_lunch": 37617,
+              "out_of_school": 184364
+            },
+            "public_elementary": {
+              "total": 385555,
+              "school_education": 76393,
+              "school_lunch": 29353,
+              "out_of_school": 279809
+            },
+            "private_elementary": {
+              "total": 2039850,
+              "school_education": 1114815,
+              "school_lunch": 64530,
+              "out_of_school": 860505
+            },
+            "public_junior_high": {
+              "total": 564208,
+              "school_education": 165323,
+              "school_lunch": 29123,
+              "out_of_school": 369762
+            },
+            "private_junior_high": {
+              "total": 1814210,
+              "school_education": 1248568,
+              "school_lunch": 8703,
+              "out_of_school": 556939
+            },
+            "public_high_school_full_time": {
+              "total": 596459,
+              "school_education": 345463,
+              "school_lunch": null,
+              "out_of_school": 250996
+            },
+            "private_high_school_full_time": {
+              "total": 1209430,
+              "school_education": 839572,
+              "school_lunch": null,
+              "out_of_school": 369858
+            }
+          },
+          "status": "confirmed"
+        },
+        "mext_learning_cost_fy2023": {
+          "survey": "令和5年度子供の学習費調査(文部科学省、2026-01-16訂正後)",
+          "period": "2023-04-01から2024-03-31",
+          "annual_yen_per_child_total": {
+            "public_kindergarten": 184646,
+            "private_kindergarten": 347338,
+            "public_elementary": 366599,
+            "private_elementary": 1741516,
+            "public_junior_high": 542450,
+            "private_junior_high": 1560359,
+            "public_high_school_full_time": 596954,
+            "private_high_school_full_time": 1179261
+          },
+          "status": "confirmed"
+        }
+      },
+      "effective": "成育医療研究センター調査は2024年11月、学習費調査は2025年度",
+      "source": [
+        {
+          "title": "0歳〜高校3年生の子育てにかかる年間費用の調査結果を公開(2025-10-16)|国立成育医療研究センター",
+          "url": "https://www.ncchd.go.jp/press/2025/1016.html"
+        },
+        {
+          "title": "同 プレスリリースPDF(表1 年齢・学年別の年間子育て費用)",
+          "url": "https://www.ncchd.go.jp/press/2025/1016.pdf"
+        },
+        {
+          "title": "日本における0〜18歳の子育てに要する費用の調査:ウェブアンケート調査2024(日本公衆衛生雑誌73巻2号)",
+          "url": "https://www.jsph.jp/docs/magazine/2026/02/73-2_p176.pdf"
+        },
+        {
+          "title": "令和7年度子供の学習費調査の結果(2026-12-23)|文部科学省",
+          "url": "https://www.mext.go.jp/content/20261223-mxt_chousa01-000054245_1.pdf"
+        },
+        {
+          "title": "令和5年度子供の学習費調査結果のポイント(訂正後、2026-01-16)|文部科学省",
+          "url": "https://www.mext.go.jp/content/20260116-mxt_chousa01-000039333_1.pdf"
+        },
+        {
+          "title": "子育てにかかる費用の相場(内閣府平成21年度調査の就学区分別の額を引用)|UR都市機構",
+          "url": "https://www.ur-net.go.jp/chintai/college/202105/000677.html"
+        },
+        {
+          "title": "平成21年度インターネットによる子育て費用に関する調査 概要(PDF)(WARP保存。開けなかった一次資料)",
+          "url": "https://warp.da.ndl.go.jp/info:ndljp/pid/13024511/www8.cao.go.jp/shoushi/shoushika/research/cyousa21/net_hiyo/g_mokuji_pdf.html"
+        }
+      ],
+      "status": "confirmed",
+      "note": "単位は円、子ども1人当たりの年額。成育医療研究センター調査は第一子が対象で、未就学は満年齢(0〜6歳の7区分)、就学後は学年の計19区分。19区分の合計が発表の「18年間の合計」と一致することを検算した。預貯金・保険を除いた各歳の額は、表の総額から預貯金・保険の行を引いた計算値(合計は発表値と一致)。学習費調査は教育費だけで、食費などの生活費を含まない。内閣府平成21年度調査の部分だけ未確認(一次資料を開けず)。"
+    }
+  }
+}

@@ -22,7 +22,7 @@ python3 scripts/build_estat.py       # data/raw/estat/ から労働分配率、�
 python3 scripts/build_place.py      # 道路統計年報から道路の単価を data/place.json に作る
 python3 scripts/build_mesh.py       # 500m区画の人口(2020年国勢調査)を site/mesh/ に作る
 python3 scripts/build_allocation.py  # 機能別支出の構成比と、1人当たりの仕事の所得を data/allocation.json に作る
-python3 scripts/build_history.py     # 過去の年の制度の値を data/history.json と site/history.js に作る(--fetch で賃金と物価の系列を取り直す)
+python3 scripts/build_history.py     # 過去の年の制度の値(税、社会保険料、児童手当)を data/history.json と site/history.js に作る(--fetch で賃金と物価の系列を取り直す)
 ```
 
 サイトが読むデータと検算:

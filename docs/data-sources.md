@@ -86,7 +86,7 @@ e-Stat API が必要なのは、労働分配率、年齢別の年収、年齢別
 | `scripts/fetch_school_municipal.py` | 統計ダッシュボード API。市区町村と都道府県の小学校費と中学校費、児童生徒数、教員数(2018〜2022年度) | `data/raw/dashboard_school_municipal.json` |
 | `scripts/build_school_municipal.py` | 上から計算した、市区町村ごとの公立小中学校の1人当たり経費 | `data/school_municipal.json`、`site/school.js` |
 | `scripts/build_allocation.py` | 上の表と、GFS の利子、国民医療費、人口から計算 | `data/allocation.json` |
-| `scripts/build_history.py` | 統計ダッシュボード API(消費者物価指数と賃金の5系列。全国、暦年)と、過去の制度の表 `data/raw/history_research.json` | `data/raw/dashboard_history_*.json`、`data/history.json`、`site/history.js` |
+| `scripts/build_history.py` | 統計ダッシュボード API(消費者物価指数と賃金の5系列。全国、暦年)と、過去の制度の表 `data/raw/history_research.json`、児童手当の表 `data/raw/children_research.json` | `data/raw/dashboard_history_*.json`、`data/history.json`、`site/history.js` |
 
 `data/public.json` の主な値:
 
@@ -207,16 +207,17 @@ e-Stat API が必要なのは、労働分配率、年齢別の年収、年齢別
 
 ## 14. 過去の制度の表と、賃金と物価の指数(2026-12-31)
 
-計算方法の 13.9(渡した額をその年の制度で計算する)で使う。
+計算方法の 13.9(渡した額をその年の制度で計算する)と、13.7(児童手当をその年の制度で計算する)で使う。
 
 | ファイル | 内容 | 作り方 |
 |---|---|---|
 | `data/raw/history_research.json` | 1984〜2026年の、所得税、住民税、消費税、厚生年金、健康保険、介護保険、雇用保険、児童手当拠出金、国民年金の表。項目ごとに basis(暦年、年度、変更日)、table、source、status、note | 公的な出典を調べて記入した |
+| `data/raw/children_research.json` | 子どもに関する制度の表(児童手当の現在の制度と過去の制度、出産育児一時金、育児休業給付、高校の就学支援金、幼児教育と保育の無償化、保育の公費、子育ての費用)。項目ごとに values、source、status、note。計算には `items.child_allowance_history`(期間ごとの対象、月額、所得制限の限度額、特例給付)だけを使う | 公的な出典を調べて記入した(2026-12-31) |
 | `data/raw/dashboard_history_cpi_total.json` | 消費者物価指数(総合)2025年基準の年平均。系列 `0703010601010090000`。1970〜2025年 | `scripts/build_history.py --fetch` |
 | `data/raw/dashboard_history_wage_male_to2019.json`、`..._wage_male.json` | きまって支給する現金給与額(男)。系列 `0302120101000010010`(1975〜2019年)、`0302120101000010011`(2020〜2024年)。千円 | 同上 |
 | `data/raw/dashboard_history_wage_female_to2019.json`、`..._wage_female.json` | きまって支給する現金給与額(女)。系列 `0302120201000010010`(1975〜2019年)、`0302120201000010011`(2020〜2024年)。千円 | 同上 |
-| `data/history.json` | 年ごとの制度の値(1984〜2025年)、賃金と物価の指数と係数、出典、埋めた箇所(`fills`)、未確認の箇所(`unconfirmed`)、近似(`approximations`) | `scripts/build_history.py` |
-| `site/history.js` | 計算ツールが読む形(`NC_HISTORY`)。1984〜2025年の制度の値と、名目にする係数、現在の物価に直す係数 | 同上 |
+| `data/history.json` | 年ごとの制度の値(1984〜2025年)、賃金と物価の指数と係数、児童手当の制度(`child_allowance`。期間、限度額、年ごとの制度の番号と月数)、出典、埋めた箇所(`fills`)、未確認の箇所(`unconfirmed`)、近似(`approximations`) | `scripts/build_history.py` |
+| `site/history.js` | 計算ツールが読む形(`NC_HISTORY`)。1984〜2025年の制度の値と、名目にする係数、現在の物価に直す係数。`NC_HISTORY.child_allowance` に児童手当の制度(`rules`)と、年ごとの [制度の番号, 月数](`years`) | 同上 |
 
 - 統計ダッシュボードの全国の賃金の系列で、1984年より前から2024年まで続くものは、賃金構造基本統計調査の「きまって支給する現金給与額」と「所定内給与額」の男と女だけである(出典の表示は「社会・人口統計体系」)。男女計の系列はない。年収の定義(きまって支給する現金給与額 × 12 + 賞与)に近い「きまって支給する現金給与額」を使い、男と女の額の単純平均を指数にした。
 - この系列は2019年までと2020年からに分かれている。2020年に推計方法が変わったためで、重なる年はない。
@@ -224,3 +225,4 @@ e-Stat API が必要なのは、労働分配率、年齢別の年収、年齢別
 - 消費者物価指数は、基準年ごとに別の系列になっている。最新の2025年基準を使った。年平均の値は原数値だけである。
 - `scripts/build_history.py` は、調べた表の2026年12月の値が `data/params/2026.json` と一致することを確かめる。一致しなければ止まる。
 - 調べた表で未確認の行と、表に行がない期間は、最も近い確認済みの行の値で埋めた。一覧は計算方法の 13.9 にある。
+- 児童手当の表は、1986年の改正からである。1990年代の所得制限の限度額、一部の改正の月、1992〜1994年の経過措置は確認できていない。埋め方は計算方法の 13.7 にある。`scripts/build_history.py` は、表の最後の期間の額と対象が `data/params/2026.json` の `children.allowance` と一致することを確かめる。

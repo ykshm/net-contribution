@@ -6,11 +6,12 @@
 
 読むファイル:
   data/raw/history_research.json    過去の制度の表(公的な出典で調べたもの。項目ごとに table、source、status、note)
+  data/raw/children_research.json   子どもに関する制度の表。items.child_allowance_history(児童手当の期間ごとの額、対象、所得制限)を使う
   data/raw/dashboard_history_*.json 賃金と消費者物価指数の系列(このスクリプトが取得して保存する)
   data/params/2026.json             2026年の制度。調べた表の最新の行と一致することを確かめる
 
 作るファイル:
-  data/history.json   年ごとの制度の値、賃金と物価の指数、出典、埋めた箇所、未確認の箇所
+  data/history.json   年ごとの制度の値、賃金と物価の指数、児童手当の制度、出典、埋めた箇所、未確認の箇所
   site/history.js     計算ツールが読む形(1984〜2025年。2026年は data/params/2026.json を使う)
 
 年の途中で変わる率と上限は、月数で按分して1年の値にする。
@@ -19,6 +20,7 @@
 import datetime
 import json
 import pathlib
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -163,6 +165,168 @@ def quick_table(steps):
 
 def pct(x):
     return f"{x * 100:.4g}%"
+
+
+# --- 児童手当(docs/method.md の 13.7) ---
+# 支給対象の書き方: (第何子から, 対象の満年齢の上限)。年度の区切りは使わず、その年に達する満年齢で近似する。
+ELIGIBLE = [
+    ("第2子以降、義務教育就学前", 2, 6), ("第1子から、3歳未満", 1, 2), ("義務教育就学前まで", 1, 6),
+    ("小学校第3学年修了前まで", 1, 9), ("小学校第6学年修了前まで", 1, 12), ("小学校修了前まで", 1, 12),
+    ("中学校修了まで", 1, 15), ("高校生年代まで", 1, 18)]
+# 月額の表の、年齢の区分のキーと、その区分の満年齢の上限
+AGE_BANDS = [("under_3", 2), ("age_3_to_elementary", 12), ("junior_high", 15), ("age_3_to_high_school_age", 18)]
+
+
+def allowance_bands(monthly, max_age):
+    """月額の表を [[満年齢の上限, [第1子の額, 第2子の額, 第3子以降の額]], ...] にする。"""
+    def ranks(v):
+        if isinstance(v, dict):
+            both = v.get("first_and_second_child")
+            return [both or 0, both if both is not None else v.get("second_child", 0), v["third_child_and_later"]]
+        return [v, v, v]
+    third = monthly.get("third_child_and_later")
+    out = []
+    for key, top in AGE_BANDS:
+        if key in monthly:
+            a = ranks(monthly[key])
+            if third is not None:  # 現行の制度: 第3子以降は年齢によらず同じ額
+                a[2] = third
+            out.append([top, a])
+    if not out:
+        out = [[max_age, ranks(monthly["all"] if "all" in monthly else monthly)]]
+    assert out[-1][0] == max_age, (monthly, max_age)
+    return out
+
+
+def child_allowance(P):
+    """児童手当の制度を、月ごとに決め、年ごとの [制度の番号, 月数] の一覧にする。
+
+    制度が変わる月が表に年しか書かれていない場合は、前の行の終わりの翌月、それも分からなければその年の1月から当てる。
+    所得制限の限度額は、会社員と公務員には収入の目安(salary)、自営業には所得の額(income)を使う。
+    2010年3月までの会社員と公務員は、特例給付(児童手当と同額)の限度額で判定する。
+    """
+    item = json.loads((RAW / "children_research.json").read_text(encoding="utf-8"))["items"]["child_allowance_history"]
+    V = item["values"]
+    man = lambda x: round(x * 10000)
+
+    def parse(text):  # "1992-01"、"2000(平成12年)"、"2012-06分から" → (年, 月または None)
+        m = re.match(r"(\d{4})(?:-(\d{2}))?", str(text))
+        return int(m.group(1)), int(m.group(2)) if m.group(2) else None
+
+    # 期間の始まりの月
+    periods, assumed = [], []
+    for i, r in enumerate(V["periods"]):
+        assert r["status"].startswith("confirmed"), r
+        y, mo = parse(r["from"])
+        if mo is None and i and parse(V["periods"][i - 1]["to"])[1] is not None:
+            py, pm = parse(V["periods"][i - 1]["to"])
+            start = py * 12 + pm  # 前の行の終わりの翌月
+            assert start // 12 == y, r
+        else:
+            start = y * 12 + (mo or 1) - 1
+            if mo is None:
+                assumed.append(y)
+        text = r["eligible"]
+        min_rank, max_age = next((a, b) for t, a, b in ELIGIBLE if text.startswith(t) and (text == t or text[len(t)] == "("))
+        bands = allowance_bands(r["monthly_yen"], max_age)
+        assert all(b[1][k] == 0 for b in bands for k in range(min_rank - 1)) and all(b[1][min_rank - 1] > 0 for b in bands), r
+        periods.append({"start": start, "name": r.get("name", "児童手当"), "eligible": text, "min_rank": min_rank,
+                        "max_age": max_age, "bands": bands, "income_limit": r["income_limit"], "row": r})
+    for i, p in enumerate(periods):
+        p["end"] = periods[i + 1]["start"] - 1 if i + 1 < len(periods) else END
+        ty, tm = parse(p["row"]["to"]) if p["row"].get("to") else (None, None)
+        assert tm is None or ty * 12 + tm - 1 == p["end"], p["row"]  # 月まで書かれた終わりは、次の行の始まりの前月と一致する
+    first = periods[0]
+    if first["start"] > START:  # 表より前の期間は、最も近い行(最初の行)で埋める
+        fills.append({"item": "児童手当の額と対象", "period": f"{label(START)}〜{label(first['start'] - 1)}", "reason": "表に行がない",
+                      "used": f"{label(first['start'])}〜{label(first['end'])} の行の値({first['eligible']})"})
+
+    # 所得制限の限度額。[始まりの月, 終わりの月, 限度額]
+    sal, inc = V["income_limit_model_household_annual_income_man_yen"], V["income_limit_model_household_income_base_man_yen"]
+    t12, tup = V["income_limit_table_2012_06_to_2024_09_man_yen"], V["upper_limit_table_2022_10_to_2024_09_man_yen"]
+    last_old = next(p for p in periods if p["row"].get("name") == "子ども手当")["start"] - 1  # 子ども手当の前月(2010年3月)
+    p12 = next(p for p in periods if "income_limit_applies_from" in p["row"])
+    y, mo = parse(p12["row"]["income_limit_applies_from"]); from12 = y * 12 + mo - 1
+    y, mo = parse(p12["row"]["special_benefit_upper_limit_from"]); from_upper = y * 12 + mo - 1
+    special = V["special_benefit"]["from_2012_06"]["monthly_yen"]
+    assert special == p12["row"]["monthly_yen"]["special_benefit_above_income_limit"]
+    assert sal["fy2009"] == {"non_employee": sal["from_2006_reform"]["allowance"], "employee": sal["from_2006_reform"]["special_benefit_employees"]}
+    assert t12["3"] == {"income": inc["from_2012_06"]["income_limit"], "annual_income_guide": sal["from_2012_06"]["income_limit"]}
+    assert tup["3"]["annual_income_guide"] == sal["from_2022_10_payment"]["upper_limit_for_special_benefit"]
+    assert t12["per_additional_dependent"] == tup["per_additional_dependent"]
+
+    def model(key):  # 夫婦と児童2人の世帯の額だけが分かる期間。子の数によらず同じ額を使う
+        return {"salary": [man(sal[key]["special_benefit_employees"])], "income": [man(inc[key]["allowance"])], "step": 0,
+                "over": 0, "upper": None, "basis": "夫婦と児童2人の世帯の額。会社員と公務員は特例給付の限度額(収入の目安)、自営業は児童手当の限度額(所得)"}
+
+    def table(t):  # 扶養親族等の数(0〜5人)ごとの額
+        return {"salary": [man(t[str(n)]["annual_income_guide"]) for n in range(6)], "income": [man(t[str(n)]["income"]) for n in range(6)]}
+    step = man(t12["per_additional_dependent"])
+    basis12 = "扶養親族等の数ごとの額。会社員と公務員は収入の目安、自営業は所得の額"
+    limits = [
+        [START, 2001 * 12 - 1, model("until_2001_reform")],
+        [2001 * 12, 2006 * 12 - 1, model("from_2001_reform")],
+        [2006 * 12, last_old, model("from_2006_reform")],
+        [from12, from_upper - 1, dict(table(t12), step=step, over=special, upper=None, basis=basis12)],
+        [from_upper, p12["end"], dict(table(t12), step=step, over=special, upper=table(tup), basis=basis12)],
+    ]
+    fills.append({"item": "児童手当の所得制限の限度額", "period": f"{label(START)}〜{label(2000 * 12 - 1)}", "reason": "未確認(1999年以前の各年の額)",
+                  "used": f"2001年の改正の直前の額(収入の目安{limits[0][2]['salary'][0]:,}円、所得{limits[0][2]['income'][0]:,}円)"})
+
+    # 月ごとの制度をまとめ、同じ内容のものに番号を付ける
+    rules, keys, years = [], {}, {}
+    for yr in range(FIRST, LAST + 1):
+        segs = []
+        for m in range(yr * 12, yr * 12 + 12):
+            p = next(x for x in periods if x["start"] <= m <= x["end"]) if m >= first["start"] else first
+            lim = next((x[2] for x in limits if x[0] <= m <= x[1]), None)
+            assert (lim is not None) == bool(p["income_limit"]) or (p is p12 and m < from12), (label(m), p["row"])
+            rule = {"name": p["name"], "min_rank": p["min_rank"], "max_age": p["max_age"], "bands": p["bands"],
+                    "limit": {k: v for k, v in lim.items() if k != "basis"} if lim else None}
+            key = json.dumps(rule, ensure_ascii=False, sort_keys=True)
+            if key not in keys:
+                keys[key] = len(rules)
+                rules.append(rule)
+            if segs and segs[-1][0] == keys[key]:
+                segs[-1][1] += 1
+            else:
+                segs.append([keys[key], 1])
+        years[str(yr)] = segs
+
+    # 2026年の制度が data/params/2026.json と一致することを確かめる
+    now, A = rules[years[str(LAST)][0][0]], P["children"]["allowance"]
+    m = A["monthly_yen"]
+    assert years[str(LAST)] == [[years[str(LAST)][0][0], 12]] and now["limit"] is None and now["max_age"] == A["max_age"] and now["bands"] == [
+        [2, [m["under_3"], m["under_3"], m["third_child_and_later"]]],
+        [A["max_age"], [m["age_3_and_over"], m["age_3_and_over"], m["third_child_and_later"]]]], "児童手当の表と data/params/2026.json が一致しない"
+
+    unconfirmed = [
+        "児童手当の所得制限の限度額(1984〜1999年): 各年の額を確認していない。2001年の改正の直前の額で埋めた",
+        f"児童手当の改正の月({'、'.join(str(y) for y in assumed)}年)と、所得制限の限度額の改定の月(2001年、2006年): 確認していない。表の年の1月から当てた",
+        "児童手当の1992年1月から1994年1月までの経過措置: 段階ごとの対象の年齢を確認していない。1992年1月から新しい対象(第1子から、3歳未満)を当てた",
+        "児童手当の2000年と2004年の改正の後の月額: 白書に変更の記載がないので、前の期間と同じと読んだ額",
+        "児童手当の第何子かの数え方(2024年9月まで): 確認していない。現在の数え方(22歳までの年上のきょうだいを数える)を全期間に使う",
+        "特例給付の上限(表では2022年10月支給分から): 2022年10月分から当てた。10月の支給が6〜9月分を指すなら、実際の開始は4か月早い",
+        "児童手当の1984年、1985年の額と対象: 表に行がない。1986年からの行の値で埋めた",
+    ]
+    approximations = [
+        "児童手当の対象の年齢は、年度の区切りを使わず、その年に達する満年齢で決める(3歳未満は2歳まで、義務教育就学前は6歳まで、小学校第3学年修了前は9歳まで、小学校修了前は12歳まで、中学校修了までは15歳まで、高校生年代までは18歳まで)",
+        "児童手当は、年の途中で制度が変わった年に、月ごとの制度の額を足す",
+        "児童手当の所得制限は、本人(受給者とみなす)のその年の名目の年収で判定する。本来は前年の所得で、6月分から翌年5月分までを判定する",
+        "児童手当の所得制限で比べる額: 会社員と公務員は年収と収入の目安、自営業は名目の付加価値と所得の限度額。限度額以上を超えた扱いにする",
+        "2010年3月までの会社員と公務員は、特例給付(児童手当と同額)の限度額で判定する。特例給付は児童手当として計上する",
+        "2010年3月までの限度額は、夫婦と児童2人の世帯の額を、子の数によらず使う",
+        "2012年6月からの限度額の表の扶養親族等の数は、その年に児童手当の対象の年齢にある子の数とする。配偶者は数えない。6人以上は1人につき38万円を足す(収入の目安にも同じ額を足す)",
+    ]
+    doc = {
+        "note": "data/raw/children_research.json の items.child_allowance_history から作る。years は年ごとの [rules の番号, 月数]",
+        "periods": [{"from": label(p["start"]), "to": label(p["end"]) if p["end"] < END else None,
+                     "name": p["name"], "eligible": p["eligible"], "min_rank": p["min_rank"], "max_age": p["max_age"],
+                     "bands": p["bands"], "status": p["row"]["status"]} for p in periods],
+        "limits": [{"from": label(a), "to": label(b), **lim} for a, b, lim in limits],
+        "rules": rules, "years": years, "source": item["source"], "status": item["status"],
+    }
+    return doc, {"rules": rules, "years": {y: v for y, v in years.items() if int(y) < LAST}}, unconfirmed, approximations
 
 
 def main():
@@ -313,7 +477,10 @@ def main():
     years[str(LAST)] = {"wage_index": y26["wage_index"], "cpi": y26["cpi"], "nominal_factor": 1, "real_factor": 1,
                         "same_as": "data/params/2026.json"}
 
-    # --- 未確認の箇所と近似(docs/method.md の 13.9 と同じ内容) ---
+    # --- 児童手当(docs/method.md の 13.7) ---
+    allowance_doc, allowance_site, allowance_unconfirmed, allowance_approximations = child_allowance(P)
+
+    # --- 未確認の箇所と近似(docs/method.md の 13.9 と 13.7 と同じ内容) ---
     unconfirmed = [
         "所得税の特別減税(1994〜1996年、1998年): 率と上限を公的な出典で確認できていない。計算に入れていない",
         "所得税の速算表の控除額(2006年以前): 区分と税率から計算した値。公的な速算表とは照合していない",
@@ -356,7 +523,7 @@ def main():
              "health_insurance_rate": "健康保険", "care_insurance_rate": "介護保険", "employment_insurance_rate": "雇用保険",
              "child_allowance_contribution_rate": "児童手当拠出金(子ども・子育て拠出金)", "national_pension_premium": "国民年金"}
     out = {
-        "note": "scripts/build_history.py が data/raw/history_research.json と統計ダッシュボードの系列から作る。手で編集しない。",
+        "note": "scripts/build_history.py が data/raw/history_research.json、data/raw/children_research.json と統計ダッシュボードの系列から作る。手で編集しない。",
         "period": [FIRST, LAST],
         "index": {
             "wage": {"name": "賃金構造基本統計調査 きまって支給する現金給与額(一般労働者、6月分、千円)。男と女の額の単純平均",
@@ -368,11 +535,13 @@ def main():
             "formula": "名目の年収 = 今の水準の年収 × nominal_factor。現在の物価に直した額 = 名目の額 × real_factor",
         },
         "years": years,
+        "child_allowance": allowance_doc,
         "fills": fills,
-        "unconfirmed": unconfirmed,
-        "approximations": approximations,
+        "unconfirmed": unconfirmed + allowance_unconfirmed,
+        "approximations": approximations + allowance_approximations,
         "sources": {names[k]: {"status": v["status"], "basis": v["basis"], "source": v["source"]} for k, v in R.items() if k != "_meta"},
-        "research": {"file": "data/raw/history_research.json", "researched_on": R["_meta"]["researched_on"]},
+        "research": {"file": "data/raw/history_research.json", "researched_on": R["_meta"]["researched_on"],
+                     "children_file": "data/raw/children_research.json"},
     }
     path = ROOT / "data" / "history.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -386,7 +555,8 @@ def main():
             "years": {y: {"nf": v["nominal_factor"], "rf": v["real_factor"],
                           "p": strip({k: v[k] for k in ("income_tax", "resident_tax", "consumption_tax",
                                                         "employee_social_insurance", "national_pension")})}
-                      for y, v in years.items() if int(y) < LAST}}
+                      for y, v in years.items() if int(y) < LAST},
+            "child_allowance": allowance_site}
     text = ("// scripts/build_history.py が作る。手で編集しない。\n"
             "(function (root) {\n  root.NC_HISTORY = " + json.dumps(site, ensure_ascii=False, separators=(",", ":")) + ";\n"
             "})(typeof window !== 'undefined' ? window : globalThis);\n")
