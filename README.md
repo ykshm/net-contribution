@@ -12,8 +12,10 @@
 ```
 python3 scripts/fetch_dashboard.py   # 統計ダッシュボード API(登録不要)
 python3 scripts/fetch_sna.py         # 内閣府 国民経済計算(openpyxl が必要)
+python3 scripts/fetch_sna_extra.py   # 内閣府 国民経済計算(機能別支出、所得の発生勘定)
 python3 scripts/build_public.py      # data/raw/ から data/public.json を作る
 python3 scripts/build_estat.py       # data/raw/estat/ から労働分配率、年齢別年収、医療費のファイルを作る
+python3 scripts/build_allocation.py  # 機能別支出の構成比と、1人当たりの仕事の所得を data/allocation.json に作る
 ```
 
 サイトが読むデータと検算:

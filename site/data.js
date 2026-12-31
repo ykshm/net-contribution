@@ -312,6 +312,39 @@
      "national_university_students": 608869,
      "private_university_students": 2193170,
      "university_students_note": "令和7年度学校基本調査(2025年5月1日現在)。学部、大学院、専攻科などの合計。私立には別に短期大学の学生数を足す"
+    },
+    "pension_benefit": {
+     "basic_full_monthly_yen": 70608,
+     "basic_full_months": 480,
+     "basic_ages": [
+      20,
+      59
+     ],
+     "earnings_related_multiplier": 0.005481,
+     "start_age": 65,
+     "life_expectancy_at_65": {
+      "male": 19.68,
+      "female": 24.52
+     },
+     "receiving_years": 22.1,
+     "receiving_years_basis": "65歳の平均余命(令和7年簡易生命表)の男女の単純平均。65歳から受け始め、この年数だけ受け取るとする",
+     "source": [
+      {
+       "item": "老齢基礎年金(満額)の月額。令和8年度",
+       "url": "https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202604/0401.html",
+       "status": "2026-12-31に出典で確認"
+      },
+      {
+       "item": "報酬比例部分の乗率(平成15年4月以降の加入期間、5.481/1000)",
+       "url": "https://www.nenkin.go.jp/service/yougo/hagyo/hoshuhirei.html",
+       "status": "2026-12-31に出典で確認"
+      },
+      {
+       "item": "65歳の平均余命。令和7年簡易生命表",
+       "url": "https://www.mhlw.go.jp/toukei/saikin/hw/life/life25/dl/life25-02.pdf",
+       "status": "2026-12-31に出典で確認"
+      }
+     ]
     }
    },
    "assumptions": {
@@ -1405,6 +1438,230 @@
       "70歳～": 10747800
      }
     }
+   },
+   "allocation": {
+    "functions_year": 2024,
+    "functions": [
+     {
+      "key": "pension",
+      "label": "老齢(現金の給付。年金など)",
+      "target": "特定の人",
+      "future": "つながらない",
+      "share": 0.193397,
+      "shared_share": 0.0
+     },
+     {
+      "key": "medical_u75",
+      "label": "医療(75歳未満)",
+      "target": "特定の人",
+      "future": "分けられない",
+      "share": 0.100236,
+      "shared_share": 0.001495
+     },
+     {
+      "key": "medical_75",
+      "label": "医療(75歳以上)",
+      "target": "特定の人",
+      "future": "つながらない",
+      "share": 0.066325,
+      "shared_share": 0.000989
+     },
+     {
+      "key": "old_age_service",
+      "label": "老齢(現物の給付など)",
+      "target": "特定の人",
+      "future": "つながらない",
+      "share": 0.055566,
+      "shared_share": 0.015182
+     },
+     {
+      "key": "transport",
+      "label": "運輸(道路など)",
+      "target": "特定の地域や産業",
+      "future": "分けられない",
+      "share": 0.051102,
+      "shared_share": 0.122113
+     },
+     {
+      "key": "family",
+      "label": "家庭、児童",
+      "target": "特定の人",
+      "future": "つながる",
+      "share": 0.04954,
+      "shared_share": 0.04345
+     },
+     {
+      "key": "administration",
+      "label": "一般行政など",
+      "target": "全員",
+      "future": "分けられない",
+      "share": 0.046573,
+      "shared_share": 0.111289
+     },
+     {
+      "key": "school",
+      "label": "学校教育(就学前から高校まで)",
+      "target": "特定の人",
+      "future": "つながる",
+      "share": 0.041125,
+      "shared_share": 0.013271
+     },
+     {
+      "key": "other_economy",
+      "label": "その他の産業と経済",
+      "target": "特定の地域や産業",
+      "future": "分けられない",
+      "share": 0.038328,
+      "shared_share": 0.091587
+     },
+     {
+      "key": "defense",
+      "label": "防衛",
+      "target": "全員",
+      "future": "分けられない",
+      "share": 0.036106,
+      "shared_share": 0.086278
+     },
+     {
+      "key": "interest",
+      "label": "国債などの利子の支払い",
+      "target": "全員",
+      "future": "分けられない",
+      "share": 0.035944,
+      "shared_share": 0.085891
+     },
+     {
+      "key": "survivors",
+      "label": "遺族",
+      "target": "特定の人",
+      "future": "分けられない",
+      "share": 0.031691,
+      "shared_share": 0.001577
+     },
+     {
+      "key": "order",
+      "label": "警察、消防、裁判所、刑務所",
+      "target": "全員",
+      "future": "分けられない",
+      "share": 0.030298,
+      "shared_share": 0.072398
+     },
+     {
+      "key": "environment",
+      "label": "廃棄物、下水、環境",
+      "target": "特定の地域や産業",
+      "future": "分けられない",
+      "share": 0.029558,
+      "shared_share": 0.07063
+     },
+     {
+      "key": "agriculture",
+      "label": "農林水産業",
+      "target": "特定の地域や産業",
+      "future": "分けられない",
+      "share": 0.025316,
+      "shared_share": 0.060495
+     },
+     {
+      "key": "disability",
+      "label": "傷病、障害",
+      "target": "特定の人",
+      "future": "分けられない",
+      "share": 0.022836,
+      "shared_share": 0.003706
+     },
+     {
+      "key": "other_education",
+      "label": "その他の教育",
+      "target": "特定の人",
+      "future": "つながる",
+      "share": 0.019592,
+      "shared_share": 0.03019
+     },
+     {
+      "key": "housing",
+      "label": "住宅、地域開発、上水道",
+      "target": "特定の地域や産業",
+      "future": "分けられない",
+      "share": 0.01939,
+      "shared_share": 0.046335
+     },
+     {
+      "key": "research",
+      "label": "研究開発",
+      "target": "全員",
+      "future": "つながる",
+      "share": 0.018211,
+      "shared_share": 0.043516
+     },
+     {
+      "key": "public_health",
+      "label": "公衆衛生など",
+      "target": "全員",
+      "future": "分けられない",
+      "share": 0.016854,
+      "shared_share": 0.021075
+     },
+     {
+      "key": "energy",
+      "label": "燃料、エネルギー",
+      "target": "特定の地域や産業",
+      "future": "分けられない",
+      "share": 0.015475,
+      "shared_share": 0.036978
+     },
+     {
+      "key": "welfare",
+      "label": "生活保護など",
+      "target": "特定の人",
+      "future": "分けられない",
+      "share": 0.012721,
+      "shared_share": 0.000421
+     },
+     {
+      "key": "higher_education",
+      "label": "高等教育",
+      "target": "特定の人",
+      "future": "つながる",
+      "share": 0.011553,
+      "shared_share": 0.011653
+     },
+     {
+      "key": "culture",
+      "label": "娯楽、文化",
+      "target": "特定の人",
+      "future": "分けられない",
+      "share": 0.010561,
+      "shared_share": 0.008456
+     },
+     {
+      "key": "other_social",
+      "label": "その他の社会保護",
+      "target": "特定の人",
+      "future": "分けられない",
+      "share": 0.010205,
+      "shared_share": 0.007228
+     },
+     {
+      "key": "unemployment",
+      "label": "失業",
+      "target": "特定の人",
+      "future": "分けられない",
+      "share": 0.006447,
+      "shared_share": 0.001728
+     },
+     {
+      "key": "aid",
+      "label": "対外経済援助",
+      "target": "国外",
+      "future": "分けられない",
+      "share": 0.005051,
+      "shared_share": 0.01207
+     }
+    ],
+    "common_all_share": 0.420447,
+    "work_income_per_capita": 2350908,
+    "work_income_year": 2025
    },
    "medical": {
     "year": 2023,

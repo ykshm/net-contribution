@@ -171,10 +171,78 @@ def check_unfiled_and_none():
     close("働いたことがない: 国に渡した額(累計)", res["totals"]["national"]["paid"]["total"], 0)
 
 
+def check_options():
+    print("例4: 選べる仮定(例1と同じ人。所得に比例させて配り、年金の受給権を入れる)")
+    raw = ROOT / "data/raw"
+    inc = json.loads((raw / "sna_income.json").read_text())
+    def item(label):
+        return next(i for i in inc["items"] if i["label"] == label)["values"][inc["years"].index(2025)]
+    per_capita = round((item("(1)賃金・俸給") + item("(2)混合所得(純)")) * 1e9 / PUB["population"]["national"])
+    base = dict(birthYear=1980, education="大学", school=dict(elementary="public", junior_high="public", high="public"),
+                university="private", work="employee", income=12000000, industry="123", size="25", pref="23000", filed=True)
+    plain = run(base)
+    res = run(dict(base, options=dict(commonAlloc="income", pensionRights=True)))
+    age = 2026 - 1980
+    central = PUB["central"]["common_cost_per_capita_yen"]
+    local = PUB["local"]["by_pref"]["23000"]["common_cost_per_capita_yen"]
+    close("所得比例: 国の個人に切り分けられない支出(直近1年)",
+          latest(res, "national", "received", "個人に切り分けられない支出"), central * 12000000 / per_capita)
+    close("所得比例: 自治体の個人に切り分けられない支出(直近1年)",
+          latest(res, "local", "received", "個人に切り分けられない支出"), local * 12000000 / per_capita)
+    salary_total = plain["books"]["work"]["received"]["給与(額面)"]["total"]
+    close("所得比例: 国の個人に切り分けられない支出(累計)",
+          res["books"]["national"]["received"]["個人に切り分けられない支出"]["total"], central * salary_total / per_capita, tol=5)
+    # 年金の受給権
+    monthly = 12000000 / (12 + BONUS_MONTHS)
+    bonus = 12000000 - monthly * 12
+    pen_base = min(monthly, 650000) * 12 + 2 * min(bonus / 2, 1500000)
+    close("受給権(報酬比例の分、直近1年)", latest(res, "social", "received", "年金の受給権(報酬比例の分)"), pen_base * 5.481 / 1000 * 22.1)
+    close("受給権(基礎年金の分、直近1年)", latest(res, "social", "received", "年金の受給権(基礎年金の分)"), 70608 * 12 / 40 * 22.1)
+    close("受給権(基礎年金の分、累計)", res["books"]["social"]["received"]["年金の受給権(基礎年金の分)"]["total"],
+          (age - 22 + 1) * 70608 * 12 / 40 * 22.1)
+    close("渡した額は仮定によらず同じ", res["publicPaid"]["total"], plain["publicPaid"]["total"])
+    # 行き先: 公的部門の支出の構成比を、元の表から計算し直す
+    cofog = json.loads((raw / "sna_cofog.json").read_text())
+    rows = {i["code"]: i["values"]["2024"] for i in cofog["items"]}
+    gfs = json.loads((raw / "sna_gfs.json").read_text())
+    interest = next(i for i in gfs["items"] if i["code"] == "24")["values"]["一般政府"][gfs["years"].index(2024)]
+    total = sum(rows["total"][1:]) + interest
+    dest = {d["key"]: d for d in res["destinations"]}
+    paid = res["publicPaid"]["total"]
+    close("行き先: 老齢(現金の給付)", dest["pension"]["total"], paid * rows["10.2"][4] / total, tol=paid * 2e-6)
+    close("行き先: 防衛", dest["defense"]["total"], paid * sum(sum(rows[c][1:]) for c in ("2.1", "2.2", "2.3", "2.5")) / total, tol=paid * 2e-6)
+    close("行き先: 利子の支払い", dest["interest"]["total"], paid * interest / total, tol=paid * 2e-6)
+    close("行き先の合計 = 渡した額", sum(d["total"] for d in res["destinations"]), paid, tol=paid * 2e-5)
+    close("内訳の合計 = 個人に切り分けられない支出", sum(d["total"] for d in res["commonBreakdown"]), res["common"]["total"],
+          tol=res["common"]["total"] * 2e-5)
+    close("公的部門の収支の差 = 受け取りの差",
+          plain["publicBalance"]["total"] - res["publicBalance"]["total"],
+          sum(res["totals"][k]["received"]["total"] - plain["totals"][k]["received"]["total"] for k in ("national", "local", "social")))
+    # 全員のための支出だけ所得に比例させる場合
+    alloc = json.loads((ROOT / "data/allocation.json").read_text())["functions"]["items"]
+    all_share = sum(f["shared_yen"] for f in alloc if f["target"] == "全員") / sum(f["shared_yen"] for f in alloc)
+    mixed = run(dict(base, options=dict(commonAlloc="mixed")))
+    want = central * (all_share * 12000000 / per_capita + 1 - all_share)
+    close("一部を所得比例: 国の個人に切り分けられない支出(直近1年)",
+          latest(mixed, "national", "received", "個人に切り分けられない支出"), want, tol=want * 2e-5)
+    close("一部を所得比例: 内訳の合計", sum(d["total"] for d in mixed["commonBreakdown"]), mixed["common"]["total"],
+          tol=mixed["common"]["total"] * 2e-5)
+    eq, inc_ = plain["common"]["total"], res["common"]["total"]
+    close("一部を所得比例: 累計は均等割りと所得比例の加重平均", mixed["common"]["total"],
+          all_share * inc_ + (1 - all_share) * eq, tol=eq * 2e-5)
+    # すでに年金を受けている人には受給権を計上しない
+    res = run(dict(birthYear=1950, education="高校", school=base["school"], university="private", work="none", stopAge=65,
+                   lastIncome=5000000, pension=dict(annual=1800000, startAge=65), pref="13000", filed=True,
+                   options=dict(commonAlloc="equal", pensionRights=True)))
+    close("受給中: 受給権の計上なし", latest_sum(res, "social", "received", "受給権")
+          + sum(v["total"] for k, v in res["books"]["social"]["received"].items() if "受給権" in k), 0)
+
+
 if __name__ == "__main__":
     r = check_employee()
     check_self()
     check_unfiled_and_none()
+    check_options()
     t = r["totals"]
     print("例1の収支(万円): " + "、".join(
         f"{name} 累計{t[k]['balance']['total']/1e4:,.0f} 直近{t[k]['balance']['latest']/1e4:,.0f}"

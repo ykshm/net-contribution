@@ -75,6 +75,11 @@ form details fieldset{margin-top:12px}
     <label data-work="none">やめる直前の年収(額面、万円)<input id="lastIncome" type="number" inputmode="decimal" min="0" value="0"></label>
     <label data-work="none">支払っている社会保険料(年、万円)<input id="premiums" type="number" inputmode="decimal" min="0" value="0"></label>
   </fieldset>
+  <fieldset>
+    <legend>仮定(切り替えられる)</legend>
+    <label>個人に切り分けられない支出の配り方<select id="commonAlloc"><option value="equal">人口で均等に割る</option><option value="mixed">全員のための支出だけ所得に比例させる</option><option value="income">すべて仕事の所得に比例させる</option></select></label>
+    <label>年金の受給権(将来受け取る年金)<select id="pensionRights"><option value="no">受け取りに入れない</option><option value="yes">受け取りに入れる</option></select></label>
+  </fieldset>
   <details>
     <summary>年金、生活保護、金融所得、固定資産税を入力する</summary>
     <fieldset>
@@ -119,6 +124,8 @@ tfoot th{text-align:left}
 .yearly tbody th{text-align:right}
 .total details summary{cursor:pointer;color:var(--accent);font-size:.9rem;font-weight:500}
 .sub{font-size:1.15rem;margin-top:8px}
+.card h4{font:600 .95rem var(--body);margin:12px 0 0}
+.current th,.current td{font-weight:600;background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .plain{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:.92rem;max-width:46em}
 </style>
 <section id="resultSection" aria-live="polite">
@@ -148,7 +155,9 @@ tfoot th{text-align:left}
   </ul>
   <h3>仮定</h3>
   <ul>
-    <li>国と自治体の支出のうち、防衛、警察、道路など個人に切り分けられない分は、人口で均等に割っている。</li>
+    <li>国と自治体の支出のうち、防衛、警察、道路など個人に切り分けられない分は、配り方を3つから選べる(人口で均等に割る、全員のための支出だけ仕事の所得に比例させる、すべて仕事の所得に比例させる)。結果の欄に、それぞれの場合の収支を並べている。</li>
+    <li>年金の受給権(将来受け取る年金)を、受け取りに入れるかどうかを選べる。入れない場合、年金の保険料は渡した額にだけ出てくる。</li>
+    <li>渡した額の行き先は、公的部門全体の支出の構成比で分けている。税と保険料の種類ごとの使い道は区別していない。</li>
     <li>会社員の寄与は、業種と資本金の区分ごとの労働分配率から出している。同じ区分なら、寄与は人件費に比例する。</li>
     <li>金融所得と固定資産税は、直近1年にだけ計上している。</li>
     <li>住民税の調整控除、配偶者控除や扶養控除などの所得控除は入れていない。</li>

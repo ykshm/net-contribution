@@ -16,8 +16,8 @@ def load(name):
 
 
 def main():
-    public, labor, wage, medical, params = (load(n) for n in
-        ("public.json", "labor_share.json", "wage_profile.json", "medical.json", "params/2026.json"))
+    public, labor, wage, medical, params, alloc = (load(n) for n in
+        ("public.json", "labor_share.json", "wage_profile.json", "medical.json", "params/2026.json", "allocation.json"))
     data = {
         "year": 2026,
         "params": params,
@@ -50,6 +50,14 @@ def main():
             "finance": labor["finance_insurance"]["share"],
         },
         "wage": {"year": wage["year"], "income": wage["annual_income_yen"]},
+        "allocation": {
+            "functions_year": alloc["functions"]["fiscal_year"],
+            "functions": [{k: f[k] for k in ("key", "label", "target", "future", "share", "shared_share")}
+                          for f in sorted(alloc["functions"]["items"], key=lambda f: -f["total_yen"])],
+            "common_all_share": round(sum(f["shared_share"] for f in alloc["functions"]["items"] if f["target"] == "全員"), 6),
+            "work_income_per_capita": alloc["work_income"]["per_capita_yen"],
+            "work_income_year": alloc["work_income"]["fiscal_year"],
+        },
         "medical": {"year": medical["fiscal_year"],
                     "by_age": {a: {"per_capita": v["per_capita_yen"], "share": v["insurance_share"],
                                    "benefit": v["benefit_per_capita_yen"]} for a, v in medical["by_age"].items()}},

@@ -308,5 +308,38 @@
   "national_university_students": 608869,
   "private_university_students": 2193170,
   "university_students_note": "令和7年度学校基本調査(2025年5月1日現在)。学部、大学院、専攻科などの合計。私立には別に短期大学の学生数を足す"
+ },
+ "pension_benefit": {
+  "basic_full_monthly_yen": 70608,
+  "basic_full_months": 480,
+  "basic_ages": [
+   20,
+   59
+  ],
+  "earnings_related_multiplier": 0.005481,
+  "start_age": 65,
+  "life_expectancy_at_65": {
+   "male": 19.68,
+   "female": 24.52
+  },
+  "receiving_years": 22.1,
+  "receiving_years_basis": "65歳の平均余命(令和7年簡易生命表)の男女の単純平均。65歳から受け始め、この年数だけ受け取るとする",
+  "source": [
+   {
+    "item": "老齢基礎年金(満額)の月額。令和8年度",
+    "url": "https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202604/0401.html",
+    "status": "2026-12-31に出典で確認"
+   },
+   {
+    "item": "報酬比例部分の乗率(平成15年4月以降の加入期間、5.481/1000)",
+    "url": "https://www.nenkin.go.jp/service/yougo/hagyo/hoshuhirei.html",
+    "status": "2026-12-31に出典で確認"
+   },
+   {
+    "item": "65歳の平均余命。令和7年簡易生命表",
+    "url": "https://www.mhlw.go.jp/toukei/saikin/hw/life/life25/dl/life25-02.pdf",
+    "status": "2026-12-31に出典で確認"
+   }
+  ]
  }
 }

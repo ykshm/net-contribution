@@ -140,11 +140,91 @@
     return `<article class="card"><h3>勤め先</h3>${body}${breakdown(res, "work")}</article>`;
   }
 
+  const ALLOC_NAMES = { equal: "人口で均等に割る", mixed: "全員のための支出だけ所得に比例させる", income: "すべて仕事の所得に比例させる" };
+
+  // 選べる仮定の組み合わせごとに、公的部門の収支を並べる
+  function scenarioTable(res, input) {
+    const rows = [];
+    for (const c of ["equal", "mixed", "income"]) for (const r of [false, true]) {
+      const current = c === res.options.commonAlloc && r === res.options.pensionRights;
+      const x = current ? res : NC.compute(Object.assign({}, input, { options: { commonAlloc: c, pensionRights: r } }));
+      const b = x.publicBalance;
+      rows.push(`<tr${current ? ' class="current"' : ""}><th scope="row">${ALLOC_NAMES[c]}${current ? "(表示中)" : ""}</th>`
+        + `<td>${r ? (x.rightsSkipped ? "入れない(受給中)" : "入れる") : "入れない"}</td>`
+        + `<td class="${tone(b.total)}">${man(b.total, true)}</td><td class="${tone(b.latest)}">${man(b.latest, true)}</td></tr>`);
+    }
+    return `<h4>仮定を変えた場合の、公的部門の収支</h4>
+      <p class="caption">「支出の配り方」は、個人に切り分けられない支出を各人に配る方法。</p>
+      <div class="scroll"><table><thead><tr><th scope="col">支出の配り方</th><th scope="col">年金の受給権</th><th scope="col">累計</th><th scope="col">直近1年</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  }
+
+  // 項目を key の値ごとに合計する
+  function groupBy(list, key, order) {
+    const m = {};
+    for (const d of list) {
+      const g = m[d[key]] || (m[d[key]] = { share: 0, total: 0, latest: 0 });
+      g.share += d.share; g.total += d.total; g.latest += d.latest;
+    }
+    return order.filter((k) => m[k]).map((k) => [k, m[k]]);
+  }
+  const shareRow = (name, v, extra) => `<tr><th scope="row">${esc(name)}</th><td>${pct(v.share)}</td><td>${man(v.total)}</td><td>${man(v.latest)}</td>${extra || ""}</tr>`;
+  const shareHead = (title, extra) => `<thead><tr><th scope="col">${title}</th><th scope="col">構成比</th><th scope="col">累計</th><th scope="col">直近1年</th>${extra || ""}</tr></thead>`;
+  const TARGETS = ["全員", "特定の人", "特定の地域や産業", "国外"];
+  const FUTURES = ["つながる", "つながらない", "分けられない"];
+
+  // 公的部門に渡した額の行き先
+  function destinationCard(res) {
+    const paid = res.publicPaid;
+    if (!paid.total) {
+      return `<article class="card total"><h3>渡した額の行き先</h3><p class="caption">公的部門に渡した額がないので、行き先は出さない。</p></article>`;
+    }
+    const d = res.destinations;
+    return `<article class="card total">
+      <h3>渡した額の行き先</h3>
+      <p class="caption">国、自治体、社会保険に渡した額(累計 ${man(paid.total)}、直近1年 ${man(paid.latest)})を、公的部門全体の支出(${D.allocation.functions_year}年度)の構成比で分けた。</p>
+      <div class="scroll"><table>${shareHead("将来の生産につながるか")}<tbody>${groupBy(d, "future", FUTURES).map(([k, v]) => shareRow(k, v)).join("")}</tbody></table>
+      <table>${shareHead("誰のための支出か")}<tbody>${groupBy(d, "target", TARGETS).map(([k, v]) => shareRow(k, v)).join("")}</tbody></table></div>
+      <details><summary>機能ごとの明細</summary><div class="scroll"><table>${shareHead("支出の機能", '<th scope="col">誰のため</th><th scope="col">将来の生産</th>')}<tbody>
+        ${d.map((x) => shareRow(x.label, x, `<td>${esc(x.target)}</td><td>${esc(x.future)}</td>`)).join("")}</tbody></table></div></details>
+      <p class="note">「将来の生産につながるか」と「誰のための支出か」は、このサイトで置いた仮の分類である。子ども、教育、研究開発を「つながる」、主に高齢者が受け取る給付を「つながらない」、それ以外を「分けられない」とした。</p>
+      <p class="note">税と保険料の種類ごとの使い道は区別していない。渡した額が、公的部門の支出全体と同じ構成比で使われたと仮定している。支出の一部は借入で賄われている。</p>
+    </article>`;
+  }
+
+  // 個人に切り分けられない支出の内訳の目安
+  function commonCard(res) {
+    const c = res.common;
+    if (!c.total) return "";
+    const d = res.commonBreakdown;
+    return `<article class="card total">
+      <h3>個人に切り分けられない支出の内訳(目安)</h3>
+      <p class="caption">国と自治体から受け取ったとした額(累計 ${man(c.total)}、直近1年 ${man(c.latest)})を、公的部門の支出のうち個人への給付を除いた分(${D.allocation.functions_year}年度)の構成比で分けた。</p>
+      <div class="scroll"><table>${shareHead("誰のための支出か")}<tbody>${groupBy(d, "target", TARGETS).map(([k, v]) => shareRow(k, v)).join("")}</tbody></table></div>
+      <details><summary>機能ごとの明細</summary><div class="scroll"><table>${shareHead("支出の機能", '<th scope="col">誰のため</th>')}<tbody>
+        ${d.slice().sort((a, b) => b.total - a.total).map((x) => shareRow(x.label, x, `<td>${esc(x.target)}</td>`)).join("")}</tbody></table></div></details>
+      <p class="note">この計算で使う「個人に切り分けられない支出」と、統計の機能別支出は、範囲が完全には一致しない。構成比を当てはめた目安である。</p>
+    </article>`;
+  }
+
   function notes(res, input) {
     const L = [];
     L.push(`年齢は${res.age}歳。${res.age + 1}年分(0歳の年から現在の年まで)を合計した。`);
     L.push(`過去の年収は、現在の額に賃金統計(${D.wage.year}年)の年齢別平均年収の比をかけて推計した。${res.startAge}歳より前は0とした。`);
     L.push("過去の各年も、現在の税率、保険料率、給付の水準で計算した。");
+    const perCapita = `人口1人当たりの仕事の所得(${yenText(D.allocation.work_income_per_capita)}、${D.allocation.work_income_year}年度)`;
+    if (res.options.commonAlloc === "income") {
+      L.push(`個人に切り分けられない支出は、仕事の所得に比例させて配った。倍率は、本人の仕事の所得 ÷ ${perCapita}。仕事の所得がない年は0になる。`);
+    } else if (res.options.commonAlloc === "mixed") {
+      L.push(`個人に切り分けられない支出のうち、全員のための支出(防衛、警察、一般行政、研究開発、利子の支払いなど。全体の${pct(D.allocation.common_all_share)})は仕事の所得に比例させて配り、残りは人口で均等に割った。倍率は、本人の仕事の所得 ÷ ${perCapita}。`);
+    } else {
+      L.push("個人に切り分けられない支出は、人口で均等に割った。");
+    }
+    if (res.rightsSkipped) {
+      L.push("年金の受給額を入力しているので、年金の受給権は計上していない。");
+    } else if (res.options.pensionRights) {
+      const pb = D.params.pension_benefit;
+      L.push(`年金の受給権を受け取りに入れた。保険料を納めた年ごとに、その年に増えた年金額(年額)の${pb.receiving_years}年分を計上した。${pb.receiving_years}年は65歳の平均余命の男女の単純平均。将来の額を割り引いていない。`);
+    }
     if (!input.filed) L.push("所得を申告していないので、所得税、住民税、個人事業税、社会保険料を0とした。");
     if (res.kind === "self") L.push("付加価値の全額を事業の所得として、税と保険料を計算した。国民健康保険は横浜市の料率を使った。");
     L.push(`医療の給付は、各年齢の1人当たりの平均額(${D.medical.year}年度)。本人が実際に使った額ではない。`);
@@ -166,8 +246,11 @@
         <p class="big ${tone(pub.total)}">${man(pub.total, true)}</p>
         <p class="caption">累計の収支。直近1年は ${man(pub.latest, true)}。同い年の平均的な会社員は累計 ${man(ppub.total, true)}。</p>
         <p class="note">勤め先の数字は、この合計に足せない。勤め先から受け取った給与の一部が税と保険料になるので、同じ金が両方に出てくる。</p>
+        ${scenarioTable(res, input)}
         ${overallYearly(res)}
       </article>
+      ${destinationCard(res)}
+      ${commonCard(res)}
       <h3 class="sub">計算の前提</h3>
       ${notes(res, input)}`;
   }
@@ -200,6 +283,7 @@
       university: $("university").value,
       work, pref: $("pref").value, filed: $("filed").value === "yes",
       financialIncome: yen("financialIncome"), propertyTax: yen("propertyTax"),
+      options: { commonAlloc: $("commonAlloc").value, pensionRights: $("pensionRights").value === "yes" },
     };
     if (work === "employee" || work === "public") input.income = yen("income");
     if (work === "employee") { input.industry = $("industry").value; input.size = $("size").value; }
@@ -241,7 +325,8 @@
     }
     $("dataYears").textContent =
       `国と自治体の支出は${D.public.years.sna_fiscal_year}年度、学校の経費と都道府県別の差は${D.public.years.local_detail_fiscal_year}年度、`
-      + `労働分配率は${D.labor.years[0]}〜${D.labor.years[D.labor.years.length - 1]}年度の合算、賃金は${D.wage.year}年、医療費は${D.medical.year}年度、税率と保険料率は${D.year}年の値。`;
+      + `労働分配率は${D.labor.years[0]}〜${D.labor.years[D.labor.years.length - 1]}年度の合算、賃金は${D.wage.year}年、医療費は${D.medical.year}年度、税率と保険料率は${D.year}年の値。`
+      + `公的部門の支出の機能別の構成比は${D.allocation.functions_year}年度、人口1人当たりの仕事の所得は${D.allocation.work_income_year}年度、年金額は${D.year}年度の値。`;
     update();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();

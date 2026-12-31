@@ -154,6 +154,12 @@
     const edu = EDUCATION[input.education];
     const startAge = input.startAge != null ? input.startAge : edu.start;
     const works = input.work !== "none";
+    // 選べる仮定(docs/method.md の13章)。指定がなければ最初の版と同じ計算をする。
+    const opt = Object.assign({ commonAlloc: "equal", pensionRights: false }, input.options);
+    const W = D.allocation.work_income_per_capita, PB = P.pension_benefit;
+    const allShare = D.allocation.common_all_share; // 個人に切り分けられない支出のうち、全員のための支出の割合
+    const commonEqual = { total: 0, latest: 0 }, commonScaled = { total: 0, latest: 0 };
+    const rightsOn = opt.pensionRights && !input.pension; // すでに年金を受けている人は、入力した受給額だけを計上する
     const lastWorkAge = works ? age : (input.stopAge != null ? input.stopAge - 1 : -1);
     const refAge = Math.max(startAge, Math.min(lastWorkAge, age));
     const books = {}, byAge = [], steps = [];
@@ -188,16 +194,30 @@
       byAge[a] = { age: a, year: input.birthYear + a, base: 0 };
       for (const k of LEDGERS) byAge[a][k] = sides();
 
+      // その年齢での年収(自営業は付加価値)
+      const base = scaled(kind === "self" ? input.valueAdded : (works ? input.income : input.lastIncome || 0), a);
+      byAge[a].base = base;
+
       // --- 受け取り: 個人に切り分けられない支出 ---
-      add("national", "received", "個人に切り分けられない支出", D.public.central_common_per_capita, a);
-      add("local", "received", "個人に切り分けられない支出", localCommon, a);
+      // 配り方: equal は人口で均等に割る(倍率1)。income は仕事の所得に比例させる(倍率 = 本人の所得 ÷ 1人当たりの所得)。
+      // mixed は、全員のための支出の分だけ所得に比例させ、残りを均等に割る。
+      const ratio = base / W;
+      const factor = opt.commonAlloc === "income" ? ratio : opt.commonAlloc === "mixed" ? allShare * ratio + (1 - allShare) : 1;
+      const incomeText = `本人の仕事の所得${yen(base)} ÷ 人口1人当たりの仕事の所得${yen(W)}`;
+      const ratioText = opt.commonAlloc === "income" ? ` × (${incomeText})`
+        : opt.commonAlloc === "mixed" ? ` × (全員のための支出の割合${pc(allShare)} × ${incomeText} + それ以外の割合${pc(1 - allShare)})` : "";
+      const perCapita = D.public.central_common_per_capita + localCommon;
+      commonEqual.total += perCapita; commonScaled.total += perCapita * ratio;
+      if (now) { commonEqual.latest += perCapita; commonScaled.latest += perCapita * ratio; }
+      add("national", "received", "個人に切り分けられない支出", D.public.central_common_per_capita * factor, a);
+      add("local", "received", "個人に切り分けられない支出", localCommon * factor, a);
       if (now) {
         step("national", "received", "個人に切り分けられない支出",
-          `国が直接支払った額(大学の分を除く)${yen(D.public.central_common_total)} ÷ 総人口${D.public.population.toLocaleString("ja-JP")}人`,
-          D.public.central_common_per_capita);
+          `国が直接支払った額(大学の分を除く)${yen(D.public.central_common_total)} ÷ 総人口${D.public.population.toLocaleString("ja-JP")}人${ratioText}`,
+          D.public.central_common_per_capita * factor);
         step("local", "received", "個人に切り分けられない支出",
-          pref ? `全国平均の1人当たりの額${yen(D.public.local_common_per_capita_national)} × ${pref.name}の指数${pref.index}`
-            : "全国平均の1人当たりの額", localCommon);
+          (pref ? `全国平均の1人当たりの額${yen(D.public.local_common_per_capita_national)} × ${pref.name}の指数${pref.index}`
+            : "全国平均の1人当たりの額") + ratioText, localCommon * factor);
       }
 
       // --- 受け取り: 学校 ---
@@ -235,10 +255,10 @@
       }
 
       // --- 仕事 ---
-      const base = scaled(kind === "self" ? input.valueAdded : (works ? input.income : input.lastIncome || 0), a);
-      byAge[a].base = base;
       let cash = pension + welfare; // 手元に入る額。消費税の計算に使う
       let insurance = 0, taxes = null, businessTax = 0, totalIncome = 0;
+      // 年金の受給権のうち、この年に増えた分(年額)。保険料を納めた年にだけ増える。
+      let rightEarnings = 0, rightBasic = 0, pensionBaseNow = 0;
 
       if (base > 0 && kind === "self") {
         add("work", "paid", "付加価値", base, a);
@@ -256,6 +276,7 @@
             if (now && si[k]) step("social", "paid", `国民健康保険(${name})`,
               `(所得${yen(base)} − ${yen(n.base_deduction)}) × ${pc(n.income_rate[k])} + 均等割${yen(n.per_capita_yen[k])}。上限${yen(n.cap_yen[k])}`, si[k]);
           }
+          if (si.pension) rightBasic = PB.basic_full_monthly_yen * 12 * 12 / PB.basic_full_months;
           businessTax = P.business_tax.rate * Math.max(0, base - P.business_tax.owner_deduction);
           if (now && businessTax) step("local", "paid", "個人事業税",
             `(所得${yen(base)} − 事業主控除${yen(P.business_tax.owner_deduction)}) × ${pc(P.business_tax.rate)}`, businessTax);
@@ -277,6 +298,9 @@
         }
         if (input.filed) {
           insurance = si.employee;
+          pensionBaseNow = si.pensionBase;
+          rightEarnings = si.pensionBase * PB.earnings_related_multiplier;
+          if (inRange(a, PB.basic_ages)) rightBasic = PB.basic_full_monthly_yen * 12 * 12 / PB.basic_full_months;
           if (now) step("social", "paid", "月給と賞与(計算の前提)",
             `月給 = 年収 ÷ (12 + ${D.assumptions.bonus_months}) = ${yen(si.monthly)}。賞与 = ${yen(si.bonus)}(年2回に等分)`, 0);
           for (const [name, amount, baseAmount, rate] of si.split) {
@@ -302,6 +326,16 @@
         insurance = input.premiums;
         add("social", "paid", "入力した保険料", insurance, a);
         if (now) step("social", "paid", "入力した保険料", "入力値", insurance);
+      }
+
+      if (rightsOn && a < PB.start_age) {
+        const years = PB.receiving_years;
+        add("social", "received", "年金の受給権(報酬比例の分)", rightEarnings * years, a);
+        add("social", "received", "年金の受給権(基礎年金の分)", rightBasic * years, a);
+        if (now && rightEarnings) step("social", "received", "年金の受給権(報酬比例の分)",
+          `厚生年金の対象になる額${yen(pensionBaseNow)} × ${PB.earnings_related_multiplier * 1000}/1000 = 年額${yen(rightEarnings)}。これを${years}年分`, rightEarnings * years);
+        if (now && rightBasic) step("social", "received", "年金の受給権(基礎年金の分)",
+          `満額の月額${yen(PB.basic_full_monthly_yen)} × 12 × (12 ÷ ${PB.basic_full_months}) = 年額${yen(rightBasic)}。これを${years}年分`, rightBasic * years);
       }
 
       if (input.filed && totalIncome > 0) {
@@ -378,10 +412,34 @@
       for (const k of LEDGERS) r.balance[k] = sumOf(r[k].paid) - sumOf(r[k].received);
       r.balance.public = r.balance.national + r.balance.local + r.balance.social;
     }
+    // 公的部門に渡した額の行き先: 公的部門全体の支出の構成比で分ける
+    const publicPaid = { total: 0, latest: 0 }, common = { total: 0, latest: 0 };
+    for (const k of ["national", "local", "social"]) {
+      publicPaid.total += totals[k].paid.total;
+      publicPaid.latest += totals[k].paid.latest;
+    }
+    for (const k of ["national", "local"]) {
+      const c = books[k].received["個人に切り分けられない支出"];
+      if (c) { common.total += c.total; common.latest += c.latest; }
+    }
+    const F = D.allocation.functions;
+    const destinations = F.map((f) => ({ key: f.key, label: f.label, target: f.target, future: f.future, share: f.share,
+      total: publicPaid.total * f.share, latest: publicPaid.latest * f.share }));
+    // 個人に切り分けられない支出の内訳の目安: 個人への給付を除いた支出の構成比で分ける
+    // 所得に比例させる機能は、比例させた額から、それ以外は均等に割った額から出す
+    const commonBreakdown = F.filter((f) => f.shared_share > 0).map((f) => {
+      const scaled = opt.commonAlloc === "income" || (opt.commonAlloc === "mixed" && f.target === "全員");
+      const src = scaled ? commonScaled : commonEqual;
+      return { key: f.key, label: f.label, target: f.target, byIncome: scaled,
+        total: src.total * f.shared_share, latest: src.latest * f.shared_share };
+    });
+    for (const x of commonBreakdown) x.share = common.total ? x.total / common.total : 0;
     return {
       age, startAge, kind: works ? input.work : "none", share, prefName: pref ? pref.name : "全国平均",
       localCommon, books, totals, publicBalance: pub, byAge, steps,
       everWorked: startAge <= lastWorkAge,
+      options: opt, rightsSkipped: opt.pensionRights && !rightsOn,
+      publicPaid, common, destinations, commonBreakdown,
     };
   }
 
@@ -392,7 +450,7 @@
     return {
       birthYear: input.birthYear, education: input.education, school: input.school, university: input.university,
       work: "employee", income: age >= start ? averageIncome(input.education, age) : 0,
-      industry: "104", size: "26", pref: null, filed: true,
+      industry: "104", size: "26", pref: null, filed: true, options: input.options,
     };
   }
 

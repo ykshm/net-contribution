@@ -1,0 +1,471 @@
+{
+ "note": "scripts/build_allocation.py が data/raw/ から作る。手で編集しない。",
+ "functions": {
+  "fiscal_year": 2024,
+  "definition": "一般政府の機能別支出(COFOG)の小分類をまとめたもの。total は支出の全額、shared は個人への給付(個別消費支出と、現物社会移転以外の社会給付)を除いた額。医療は国民医療費の75歳以上の割合で分けた。利子の支払いは部門別勘定(GFS)の値。target と future はこのサイトで置いた仮の分類。",
+  "medical_share_75_plus": 0.3982,
+  "medical_share_year": 2023,
+  "total_yen": 260826500000000,
+  "shared_total_yen": 109151800000000,
+  "items": [
+   {
+    "key": "pension",
+    "label": "老齢(現金の給付。年金など)",
+    "cofog": [
+     "10.2"
+    ],
+    "target": "特定の人",
+    "future": "つながらない",
+    "total_yen": 50443100000000,
+    "shared_yen": 0,
+    "share": 0.193397,
+    "shared_share": 0.0
+   },
+   {
+    "key": "old_age_service",
+    "label": "老齢(現物の給付など)",
+    "cofog": [
+     "10.2"
+    ],
+    "target": "特定の人",
+    "future": "つながらない",
+    "total_yen": 14493100000000,
+    "shared_yen": 1657100000000,
+    "share": 0.055566,
+    "shared_share": 0.015182
+   },
+   {
+    "key": "medical_75",
+    "label": "医療(75歳以上)",
+    "cofog": [
+     "7.1",
+     "7.2",
+     "7.3"
+    ],
+    "target": "特定の人",
+    "future": "つながらない",
+    "total_yen": 17299350481894,
+    "shared_yen": 107952948442,
+    "share": 0.066325,
+    "shared_share": 0.000989
+   },
+   {
+    "key": "medical_u75",
+    "label": "医療(75歳未満)",
+    "cofog": [
+     "7.1",
+     "7.2",
+     "7.3"
+    ],
+    "target": "特定の人",
+    "future": "分けられない",
+    "total_yen": 26144149518106,
+    "shared_yen": 163147051558,
+    "share": 0.100236,
+    "shared_share": 0.001495
+   },
+   {
+    "key": "public_health",
+    "label": "公衆衛生など",
+    "cofog": [
+     "7.4",
+     "7.6"
+    ],
+    "target": "全員",
+    "future": "分けられない",
+    "total_yen": 4396000000000,
+    "shared_yen": 2300400000000,
+    "share": 0.016854,
+    "shared_share": 0.021075
+   },
+   {
+    "key": "survivors",
+    "label": "遺族",
+    "cofog": [
+     "10.3"
+    ],
+    "target": "特定の人",
+    "future": "分けられない",
+    "total_yen": 8265800000000,
+    "shared_yen": 172100000000,
+    "share": 0.031691,
+    "shared_share": 0.001577
+   },
+   {
+    "key": "disability",
+    "label": "傷病、障害",
+    "cofog": [
+     "10.1"
+    ],
+    "target": "特定の人",
+    "future": "分けられない",
+    "total_yen": 5956200000000,
+    "shared_yen": 404500000000,
+    "share": 0.022836,
+    "shared_share": 0.003706
+   },
+   {
+    "key": "family",
+    "label": "家庭、児童",
+    "cofog": [
+     "10.4"
+    ],
+    "target": "特定の人",
+    "future": "つながる",
+    "total_yen": 12921300000000,
+    "shared_yen": 4742700000000,
+    "share": 0.04954,
+    "shared_share": 0.04345
+   },
+   {
+    "key": "unemployment",
+    "label": "失業",
+    "cofog": [
+     "10.5"
+    ],
+    "target": "特定の人",
+    "future": "分けられない",
+    "total_yen": 1681600000000,
+    "shared_yen": 188600000000,
+    "share": 0.006447,
+    "shared_share": 0.001728
+   },
+   {
+    "key": "welfare",
+    "label": "生活保護など",
+    "cofog": [
+     "10.6",
+     "10.7"
+    ],
+    "target": "特定の人",
+    "future": "分けられない",
+    "total_yen": 3318100000000,
+    "shared_yen": 45900000000,
+    "share": 0.012721,
+    "shared_share": 0.000421
+   },
+   {
+    "key": "other_social",
+    "label": "その他の社会保護",
+    "cofog": [
+     "10.9"
+    ],
+    "target": "特定の人",
+    "future": "分けられない",
+    "total_yen": 2661700000000,
+    "shared_yen": 788900000000,
+    "share": 0.010205,
+    "shared_share": 0.007228
+   },
+   {
+    "key": "school",
+    "label": "学校教育(就学前から高校まで)",
+    "cofog": [
+     "9.1",
+     "9.2",
+     "9.3"
+    ],
+    "target": "特定の人",
+    "future": "つながる",
+    "total_yen": 10726400000000,
+    "shared_yen": 1448600000000,
+    "share": 0.041125,
+    "shared_share": 0.013271
+   },
+   {
+    "key": "higher_education",
+    "label": "高等教育",
+    "cofog": [
+     "9.4"
+    ],
+    "target": "特定の人",
+    "future": "つながる",
+    "total_yen": 3013400000000,
+    "shared_yen": 1272000000000,
+    "share": 0.011553,
+    "shared_share": 0.011653
+   },
+   {
+    "key": "other_education",
+    "label": "その他の教育",
+    "cofog": [
+     "9.5",
+     "9.6",
+     "9.8"
+    ],
+    "target": "特定の人",
+    "future": "つながる",
+    "total_yen": 5110100000000,
+    "shared_yen": 3295300000000,
+    "share": 0.019592,
+    "shared_share": 0.03019
+   },
+   {
+    "key": "research",
+    "label": "研究開発",
+    "cofog": [
+     "1.4",
+     "1.5",
+     "2.4",
+     "3.5",
+     "4.8",
+     "5.5",
+     "6.5",
+     "7.5",
+     "8.5",
+     "9.7",
+     "10.8"
+    ],
+    "target": "全員",
+    "future": "つながる",
+    "total_yen": 4749800000000,
+    "shared_yen": 4749800000000,
+    "share": 0.018211,
+    "shared_share": 0.043516
+   },
+   {
+    "key": "defense",
+    "label": "防衛",
+    "cofog": [
+     "2.1",
+     "2.2",
+     "2.3",
+     "2.5"
+    ],
+    "target": "全員",
+    "future": "分けられない",
+    "total_yen": 9417400000000,
+    "shared_yen": 9417400000000,
+    "share": 0.036106,
+    "shared_share": 0.086278
+   },
+   {
+    "key": "order",
+    "label": "警察、消防、裁判所、刑務所",
+    "cofog": [
+     "3.1",
+     "3.2",
+     "3.3",
+     "3.4",
+     "3.6"
+    ],
+    "target": "全員",
+    "future": "分けられない",
+    "total_yen": 7902400000000,
+    "shared_yen": 7902400000000,
+    "share": 0.030298,
+    "shared_share": 0.072398
+   },
+   {
+    "key": "transport",
+    "label": "運輸(道路など)",
+    "cofog": [
+     "4.5"
+    ],
+    "target": "特定の地域や産業",
+    "future": "分けられない",
+    "total_yen": 13328800000000,
+    "shared_yen": 13328800000000,
+    "share": 0.051102,
+    "shared_share": 0.122113
+   },
+   {
+    "key": "agriculture",
+    "label": "農林水産業",
+    "cofog": [
+     "4.2"
+    ],
+    "target": "特定の地域や産業",
+    "future": "分けられない",
+    "total_yen": 6603100000000,
+    "shared_yen": 6603100000000,
+    "share": 0.025316,
+    "shared_share": 0.060495
+   },
+   {
+    "key": "energy",
+    "label": "燃料、エネルギー",
+    "cofog": [
+     "4.3"
+    ],
+    "target": "特定の地域や産業",
+    "future": "分けられない",
+    "total_yen": 4036200000000,
+    "shared_yen": 4036200000000,
+    "share": 0.015475,
+    "shared_share": 0.036978
+   },
+   {
+    "key": "other_economy",
+    "label": "その他の産業と経済",
+    "cofog": [
+     "4.1",
+     "4.4",
+     "4.6",
+     "4.7",
+     "4.9"
+    ],
+    "target": "特定の地域や産業",
+    "future": "分けられない",
+    "total_yen": 9996900000000,
+    "shared_yen": 9996900000000,
+    "share": 0.038328,
+    "shared_share": 0.091587
+   },
+   {
+    "key": "environment",
+    "label": "廃棄物、下水、環境",
+    "cofog": [
+     "5.1",
+     "5.2",
+     "5.3",
+     "5.4",
+     "5.6"
+    ],
+    "target": "特定の地域や産業",
+    "future": "分けられない",
+    "total_yen": 7709400000000,
+    "shared_yen": 7709400000000,
+    "share": 0.029558,
+    "shared_share": 0.07063
+   },
+   {
+    "key": "housing",
+    "label": "住宅、地域開発、上水道",
+    "cofog": [
+     "6.1",
+     "6.2",
+     "6.3",
+     "6.4",
+     "6.6"
+    ],
+    "target": "特定の地域や産業",
+    "future": "分けられない",
+    "total_yen": 5057500000000,
+    "shared_yen": 5057500000000,
+    "share": 0.01939,
+    "shared_share": 0.046335
+   },
+   {
+    "key": "culture",
+    "label": "娯楽、文化",
+    "cofog": [
+     "8.1",
+     "8.2",
+     "8.3",
+     "8.4",
+     "8.6"
+    ],
+    "target": "特定の人",
+    "future": "分けられない",
+    "total_yen": 2754600000000,
+    "shared_yen": 923000000000,
+    "share": 0.010561,
+    "shared_share": 0.008456
+   },
+   {
+    "key": "aid",
+    "label": "対外経済援助",
+    "cofog": [
+     "1.2"
+    ],
+    "target": "国外",
+    "future": "分けられない",
+    "total_yen": 1317500000000,
+    "shared_yen": 1317500000000,
+    "share": 0.005051,
+    "shared_share": 0.01207
+   },
+   {
+    "key": "administration",
+    "label": "一般行政など",
+    "cofog": [
+     "1.1",
+     "1.3",
+     "1.6",
+     "1.7",
+     "1.8"
+    ],
+    "target": "全員",
+    "future": "分けられない",
+    "total_yen": 12147400000000,
+    "shared_yen": 12147400000000,
+    "share": 0.046573,
+    "shared_share": 0.111289
+   },
+   {
+    "key": "interest",
+    "label": "国債などの利子の支払い",
+    "cofog": [],
+    "target": "全員",
+    "future": "分けられない",
+    "total_yen": 9375200000000,
+    "shared_yen": 9375200000000,
+    "share": 0.035944,
+    "shared_share": 0.085891
+   }
+  ]
+ },
+ "work_income": {
+  "fiscal_year": 2025,
+  "definition": "(賃金・俸給 + 混合所得(純)) ÷ 総人口。所得に比例して配る場合の分母。",
+  "wages_yen": 278015600000000,
+  "mixed_income_yen": 11081500000000,
+  "population": 122972528.0,
+  "per_capita_yen": 2350908
+ },
+ "source": [
+  {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "2024年度国民経済計算(年次推計)",
+   "table": "7.一般政府の機能別支出(COFOG)",
+   "unit": "(単位:10億円)",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/2024/tables/2024s7_jp.xlsx",
+   "fetched": "2026-12-31",
+   "note": "一般政府(中央政府、地方政府、社会保障基金を合わせたもの)の支出。利子の支払いは含まれない。"
+  },
+  {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "2025年度国民経済計算(年次推計)",
+   "table": "６（２）．一般政府の部門別勘定（ＧＦＳ）",
+   "sheet": "経常・資本取引",
+   "unit": "（単位：１０億円）",
+   "fetched": "2026-12-25",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/2025/tables/2025s6_2_jp.xlsx",
+   "notes": [
+    "（注）１．IMF「政府財政統計マニュアル2014」に準拠した分類としている。",
+    "２．「部門間調整」については、把握可能な項目についてのみ計上している。",
+    "３．FISIMの計数は除いている。",
+    "４．「2721 現金による社会扶助給付」には、一部現物含む。"
+   ]
+  },
+  {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "2025年度国民経済計算(年次推計)",
+   "table": "1.一国経済 (1)所得の発生勘定",
+   "sheet": "年度",
+   "unit": "(単位:10億円)",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/2025/tables/2025i11_jp.xlsx",
+   "fetched": "2026-12-31"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "0201010000000010000",
+   "indicator_name": "総人口（総数）",
+   "unit": [
+    "人"
+   ],
+   "stat_name": [
+    "World Population Prospects（世界推計人口）",
+    "国勢調査",
+    "国勢調査／人口推計"
+   ],
+   "definition": [
+    "\"本邦に常住する人口（当該住居に3か月以上にわたって住んでいるか、又は住むことになっている者）。人口推計は国勢調査による人口を基準人口とし、その後の人口動向を他の人口関連資料から得て、毎月１日現在の人口を算出したもの。\n各国のデータについては出典参照。\""
+   ],
+   "cycle": "暦年",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=0201010000000010000"
+  }
+ ]
+}
