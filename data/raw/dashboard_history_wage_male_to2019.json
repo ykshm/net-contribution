@@ -1,0 +1,246 @@
+{
+ "source": {
+  "provider": "統計ダッシュボード(総務省統計局)",
+  "indicator_code": "0302120101000010010",
+  "indicator_name": "きまって支給する現金給与額（男）（～2019）",
+  "unit": [
+   "千円"
+  ],
+  "stat_name": [
+   "社会・人口統計体系"
+  ],
+  "definition": [
+   "あらかじめ定められている支給条件、算定方法によって６月分として支給された現金給与額。手取り額でなく、所得税、社会保険料などを控除する前の額。"
+  ],
+  "cycle": "暦年",
+  "fetched": "2026-12-31",
+  "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=0302120101000010010&RegionCode=00000"
+ },
+ "values": [
+  {
+   "time": "1975CY00",
+   "region": "00000",
+   "value": 150.2
+  },
+  {
+   "time": "1976CY00",
+   "region": "00000",
+   "value": 166.3
+  },
+  {
+   "time": "1977CY00",
+   "region": "00000",
+   "value": 183.2
+  },
+  {
+   "time": "1978CY00",
+   "region": "00000",
+   "value": 195.2
+  },
+  {
+   "time": "1979CY00",
+   "region": "00000",
+   "value": 206.9
+  },
+  {
+   "time": "1980CY00",
+   "region": "00000",
+   "value": 221.7
+  },
+  {
+   "time": "1981CY00",
+   "region": "00000",
+   "value": 235.3
+  },
+  {
+   "time": "1982CY00",
+   "region": "00000",
+   "value": 246.1
+  },
+  {
+   "time": "1983CY00",
+   "region": "00000",
+   "value": 254.4
+  },
+  {
+   "time": "1984CY00",
+   "region": "00000",
+   "value": 265.1
+  },
+  {
+   "time": "1985CY00",
+   "region": "00000",
+   "value": 274.0
+  },
+  {
+   "time": "1986CY00",
+   "region": "00000",
+   "value": 280.8
+  },
+  {
+   "time": "1987CY00",
+   "region": "00000",
+   "value": 286.1
+  },
+  {
+   "time": "1988CY00",
+   "region": "00000",
+   "value": 296.1
+  },
+  {
+   "time": "1989CY00",
+   "region": "00000",
+   "value": 310.0
+  },
+  {
+   "time": "1990CY00",
+   "region": "00000",
+   "value": 326.2
+  },
+  {
+   "time": "1991CY00",
+   "region": "00000",
+   "value": 340.6
+  },
+  {
+   "time": "1992CY00",
+   "region": "00000",
+   "value": 345.6
+  },
+  {
+   "time": "1993CY00",
+   "region": "00000",
+   "value": 349.4
+  },
+  {
+   "time": "1994CY00",
+   "region": "00000",
+   "value": 357.1
+  },
+  {
+   "time": "1995CY00",
+   "region": "00000",
+   "value": 361.3
+  },
+  {
+   "time": "1996CY00",
+   "region": "00000",
+   "value": 366.1
+  },
+  {
+   "time": "1997CY00",
+   "region": "00000",
+   "value": 371.8
+  },
+  {
+   "time": "1998CY00",
+   "region": "00000",
+   "value": 367.9
+  },
+  {
+   "time": "1999CY00",
+   "region": "00000",
+   "value": 367.2
+  },
+  {
+   "time": "2000CY00",
+   "region": "00000",
+   "value": 370.3
+  },
+  {
+   "time": "2001CY00",
+   "region": "00000",
+   "value": 373.5
+  },
+  {
+   "time": "2002CY00",
+   "region": "00000",
+   "value": 367.7
+  },
+  {
+   "time": "2003CY00",
+   "region": "00000",
+   "value": 368.6
+  },
+  {
+   "time": "2004CY00",
+   "region": "00000",
+   "value": 367.7
+  },
+  {
+   "time": "2005CY00",
+   "region": "00000",
+   "value": 372.1
+  },
+  {
+   "time": "2006CY00",
+   "region": "00000",
+   "value": 372.7
+  },
+  {
+   "time": "2007CY00",
+   "region": "00000",
+   "value": 372.4
+  },
+  {
+   "time": "2008CY00",
+   "region": "00000",
+   "value": 369.3
+  },
+  {
+   "time": "2009CY00",
+   "region": "00000",
+   "value": 354.6
+  },
+  {
+   "time": "2010CY00",
+   "region": "00000",
+   "value": 360.0
+  },
+  {
+   "time": "2011CY00",
+   "region": "00000",
+   "value": 360.2
+  },
+  {
+   "time": "2012CY00",
+   "region": "00000",
+   "value": 362.3
+  },
+  {
+   "time": "2013CY00",
+   "region": "00000",
+   "value": 359.8
+  },
+  {
+   "time": "2014CY00",
+   "region": "00000",
+   "value": 365.7
+  },
+  {
+   "time": "2015CY00",
+   "region": "00000",
+   "value": 370.3
+  },
+  {
+   "time": "2016CY00",
+   "region": "00000",
+   "value": 370.9
+  },
+  {
+   "time": "2017CY00",
+   "region": "00000",
+   "value": 371.3
+  },
+  {
+   "time": "2018CY00",
+   "region": "00000",
+   "value": 374.7
+  },
+  {
+   "time": "2019CY00",
+   "region": "00000",
+   "value": 374.9
+  }
+ ]
+}

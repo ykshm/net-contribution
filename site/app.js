@@ -84,11 +84,12 @@
 
   // 全体の年ごとの表: 年収と、所属先ごとの収支
   function overallYearly(res) {
-    const body = res.byAge.map((r) => `<tr><th scope="row">${r.age}</th><td>${r.year}</td><td>${man1(r.base)}</td>`
+    const hist = !!res.history; // その年の制度で計算した場合は、名目の年収の列を足す
+    const body = res.byAge.map((r) => `<tr><th scope="row">${r.age}</th><td>${r.year}</td><td>${man1(r.base)}</td>${hist ? `<td>${man1(r.nominal != null ? r.nominal : r.base)}</td>` : ""}`
       + ["work", "national", "local", "social", "public"].map((k) => `<td class="${tone(r.balance[k])}">${man1(r.balance[k])}</td>`).join("") + "</tr>").join("");
     return `<details><summary>年ごとの収支の一覧(万円)</summary>
-      <p class="caption">年収は、現在の額から賃金統計の比で推計した各年齢の額(自営業は付加価値)。</p>
-      <div class="scroll tall"><table class="yearly"><thead><tr><th scope="col">年齢</th><th scope="col">西暦</th><th scope="col">年収</th><th scope="col">勤め先</th><th scope="col">国</th><th scope="col">自治体</th><th scope="col">社会保険</th><th scope="col">公的部門の合計</th></tr></thead><tbody>${body}</tbody></table></div></details>`;
+      <p class="caption">年収は、現在の額から賃金統計の比で推計した各年齢の額(自営業は付加価値)。${hist ? "名目の年収は、それにその年の賃金の指数の比をかけた額で、税と保険料の計算に使った。" : ""}</p>
+      <div class="scroll tall"><table class="yearly"><thead><tr><th scope="col">年齢</th><th scope="col">西暦</th><th scope="col">年収</th>${hist ? '<th scope="col">名目の年収</th>' : ""}<th scope="col">勤め先</th><th scope="col">国</th><th scope="col">自治体</th><th scope="col">社会保険</th><th scope="col">公的部門の合計</th></tr></thead><tbody>${body}</tbody></table></div></details>`;
   }
 
   function balanceCard(res, peer, key, note) {
@@ -270,7 +271,13 @@
     const L = [];
     L.push(`年齢は${res.age}歳。${res.age + 1}年分(0歳の年から現在の年まで)を合計した。`);
     L.push(`過去の年収は、現在の額に賃金統計(${D.wage.year}年)の年齢別平均年収の比をかけて推計した。${res.startAge}歳より前は0とした。`);
-    L.push("過去の各年も、現在の税率、保険料率、給付の水準で計算した。");
+    if (res.history) {
+      const h = res.history;
+      L.push(`渡した額(税と社会保険料)と、給与、会社負担の社会保険料、寄与は、その年の制度で計算した。各年の名目の年収(今の水準の年収 × その年の賃金の指数 ÷ 最新年の指数)にその年の税率と保険料率を当て、出た額を消費者物価指数で現在の物価に直した。賃金の指数は${h.wageLatest}年まで、消費者物価指数は${h.cpiLatest}年までの値があり、それより後の年は最新年の値を使った。`);
+      L.push(`受け取りの側は、現在の給付の水準のままである。過去の制度の表は${h.first}年からで${res.byAge.some((r) => r.regimeYear && r.regimeYear !== r.year && (r.base > 0 || Object.keys(r.national.paid).length)) ? `、${h.first - 1}年以前の年は${h.first}年の制度と指数で計算した` : "ある"}。国民健康保険、個人事業税、労災保険は現在の規則を使った。出典で確認できていない値は、最も近い確認済みの年の値で埋めている(計算方法の13.9)。`);
+    } else {
+      L.push("過去の各年も、現在の税率、保険料率、給付の水準で計算した。");
+    }
     const perCapita = `人口1人当たりの仕事の所得(${yenText(D.allocation.work_income_per_capita)}、${D.allocation.work_income_year}年度)`;
     if (res.options.commonAlloc === "income") {
       L.push(`個人に切り分けられない支出は、仕事の所得に比例させて配った。倍率は、本人の仕事の所得 ÷ ${perCapita}。仕事の所得がない年は0になる。`);
@@ -356,7 +363,8 @@
       financialIncome: yen("financialIncome"), propertyTax: yen("propertyTax"),
       children: $("children").value.split(/[^0-9]+/).filter(Boolean).map(Number),
       options: { commonAlloc: $("commonAlloc").value, pensionRights: $("pensionRights").value === "yes",
-        childrenShare: parseFloat($("childrenShare").value) || 0, roadScope: $("roadScope").value },
+        childrenShare: parseFloat($("childrenShare").value) || 0, roadScope: $("roadScope").value,
+        history: $("history").value === "yes" },
     };
     if (work === "employee" || work === "public") input.income = yen("income");
     if (work === "employee") { input.industry = $("industry").value; input.size = $("size").value; }

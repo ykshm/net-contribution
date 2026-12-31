@@ -4,6 +4,8 @@
 
 直近1年の値を、docs/method.md の式に従って Python で計算し直し、一致を確かめる。
 累計については、合計の整合(受け取りと渡した額の内訳の和、公的部門の合計)を確かめる。
+「渡した額をその年の制度で計算する」場合(docs/method.md の 13.9)は、1995年、2005年、2015年の税と保険料を、
+調べた表(data/raw/history_research.json)から別に計算して突き合わせる。
 """
 import json
 import math
@@ -306,11 +308,187 @@ def check_options():
           + sum(v["total"] for k, v in res["books"]["social"]["received"].items() if "受給権" in k), 0)
 
 
+def check_history():
+    """渡した額をその年の制度で計算する場合。build_history.py と site/history.js を通さずに、調べた表から計算し直す。"""
+    print("例5: 渡した額をその年の制度で計算する(1965年生まれ、大学卒、会社員、年収900万円、全産業・全規模、東京都)")
+    raw = ROOT / "data/raw"
+    HR = json.loads((raw / "history_research.json").read_text())
+
+    def idx(name):
+        return {int(v["time"][:4]): v["value"] for v in json.loads((raw / f"dashboard_history_{name}.json").read_text())["values"]}
+    cpi = idx("cpi_total")
+    male = {**idx("wage_male_to2019"), **idx("wage_male")}
+    female = {**idx("wage_female_to2019"), **idx("wage_female")}
+    wage = {y: (male[y] + female[y]) / 2 for y in male}
+    w_last, c_last = max(wage), max(cpi)
+
+    def row_at(rows, ym):
+        """ "YYYY-MM" の月に当たる行。from と to は "YYYY-MM" か "YYYY-MM-DD"。"""
+        for r in rows:
+            if r["from"][:7] <= ym and (r["to"] is None or ym <= r["to"][:7]):
+                return r
+
+    def mean(f, y):
+        return sum(f(f"{y}-{m:02d}") for m in range(1, 13)) / 12
+
+    def year_row(rows, y):
+        for r in rows:
+            if int(r["from"]) <= y and (r["to"] is None or y <= int(r["to"])):
+                return r
+
+    def steps_tax(x, steps):
+        """超過累進: [{up_to, rate}] の区分ごとに税額を足す。"""
+        tax, low = 0, 0
+        for st in steps:
+            top = st["up_to"] if st["up_to"] is not None else float("inf")
+            if x > low:
+                tax += (min(x, top) - low) * st["rate"]
+            low = top
+        return tax
+
+    pen = HR["employees_pension_rate"]
+    hl = HR["health_insurance_rate"]
+    # 埋めた値と、年ごとに手で読んだ値。[雇用保険(労働者, 事業主), 児童手当拠出金, 介護保険の率(月ごと), 給与所得控除の上限, 健康保険の標準報酬月額の上限]
+    care_rows = HR["care_insurance_rate"]["table"]
+    HAND = {
+        1995: dict(emp=(0.006, 0.0095), child=0.0009, care=lambda ym: 0, ded_cap=None, health_cap=980000),      # 雇用保険は2001年4月の行、拠出金は2007年3月の率で埋める
+        2005: dict(emp=(0.007, 0.0105), child=0.0009, care=lambda ym: 0.0113, ded_cap=None, health_cap=980000),  # 介護保険は2008年3月の行で埋める
+        2015: dict(emp=(0.005, 0.0085), child=0.0015, care=lambda ym: row_at(care_rows, ym)["rate"], ded_cap=2450000, health_cap=1210000),
+    }
+
+    def expected(y, salary, age):
+        h = HAND[y]
+        total_pay = lambda ym: ym >= "2003-04"  # 総報酬制
+        monthly = salary / (12 + BONUS_MONTHS)
+        bonus = salary - monthly * 12
+        pen_rate = mean(lambda ym: row_at(pen["table"], ym)["rate"], y)
+        pen_bonus_rate = mean(lambda ym: row_at(pen["table"], ym)["rate"] if total_pay(ym)
+                              else 0.01 if "1995-04" <= ym <= "2003-03" else 0, y)
+        pen_cap = mean(lambda ym: row_at(pen["monthly_remuneration_cap"]["table"], ym)["cap"], y)
+        pm = min(monthly, pen_cap) * 12
+        pb = 2 * min(bonus / 2, 1500000) if y >= 2003 else bonus
+        pension = pen_rate * pm + pen_bonus_rate * pb
+        hm = min(monthly, h["health_cap"]) * 12
+        hb = min(bonus, 5730000) if y >= 2003 else 0  # 2003年3月までは賞与に健康保険料と介護保険料をかけない
+        health = mean(lambda ym: row_at(hl["table"], ym)["rate"], y) * (hm + hb)
+        care = mean(h["care"], y) * (hm + hb) if 40 <= age <= 64 else 0
+        child = h["child"] * (pm + (pb if y >= 2003 else 0))
+        split = pension + health + care
+        employee = split / 2 + h["emp"][0] * salary
+        employer = split / 2 + h["emp"][1] * salary + child + 0.0044 * salary
+        # 給与所得控除(1995〜2019年分の算式)
+        if salary <= 1800000: ded = max(650000, salary * 0.4)
+        elif salary <= 3600000: ded = salary * 0.3 + 180000
+        elif salary <= 6600000: ded = salary * 0.2 + 540000
+        elif salary <= 10000000: ded = salary * 0.1 + 1200000
+        else: ded = salary * 0.05 + 1700000
+        if h["ded_cap"]: ded = min(ded, h["ded_cap"])
+        income = salary - ded
+        # 所得税: その年の税率表、基礎控除38万円、定率減税、復興特別所得税
+        taxable = math.floor(max(0, income - employee - 380000) / 1000) * 1000
+        base_tax = steps_tax(taxable, year_row(HR["income_tax_brackets"]["table"], y)["brackets"])
+        cut = next((r for r in HR["income_tax_fixed_rate_reduction"]["table"]
+                    if r["status"] == "confirmed" and r["rate"] and int(r["from"]) <= y <= int(r["to"])), None)
+        if cut: base_tax -= min(base_tax * cut["rate"], cut["cap"])
+        income_tax = base_tax * (1.021 if y >= 2013 else 1)
+        # 住民税: y年度分の税率表、基礎控除33万円、減税、均等割
+        rt = HR["resident_tax"]
+        res_base = max(0, income - employee - 330000)
+        levy = steps_tax(res_base, year_row(rt["income_levy_rate"]["table"], y)["combined"])
+        rcut = year_row(rt["tax_credit_reductions"]["table"], y)
+        if rcut and rcut.get("rate"): levy -= min(levy * rcut["rate"], rcut["cap"])
+        per_capita = {1995: 700 + 2000, 2005: 1000 + 3000, 2015: 1500 + 3500}[y]
+        resident = levy + (per_capita if res_base > 0 else 0)
+        # 消費税
+        ct = row_at(HR["consumption_tax"]["table"], f"{y}-06")  # この3つの年は、年の途中に率の変更がない
+        spending = (salary - employee - income_tax - resident) * PUB["consumption_propensity"]["value"]
+        net = spending * (0.65 + 0.20) / (1 + ct["rate"])
+        return dict(pension=pension, employee=employee, employer=employer, income_tax=income_tax, resident=resident,
+                    consumption=net * (ct["national"] + ct["local"]), ct_national=net * ct["national"])
+
+    w = WAGE["annual_income_yen"]["大学"]
+    def grp(a):
+        for name in w:
+            lo = 0 if name.startswith("～") else int(name[:2])
+            hi = 19 if name.startswith("～") else (999 if name.endswith("歳～") else int(name[3:5]))
+            if lo <= a <= hi: return name
+
+    def person(birth, income):
+        return dict(birthYear=birth, education="大学", school=dict(elementary="public", junior_high="public", high="public"),
+                    university="private", work="employee", income=income, industry="104", size="26", pref="13000", filed=True)
+
+    def compare(res, birth, income, y, tag=""):
+        age, now = y - birth, 2026 - birth
+        nominal = income * w[grp(age)] / w[grp(now)] * wage[y] / wage[w_last]
+        real = cpi[c_last] / cpi[y]
+        e = expected(y, nominal, age)
+        row = res["byAge"][age]
+        paid = lambda ledger, word: sum(v for k, v in row[ledger]["paid"].items() if word in k)
+        close(f"{y}年{tag}: 給与(名目の額を現在の物価に直した額)", row["work"]["received"]["給与(額面)"], nominal * real)
+        close(f"{y}年{tag}: 所得税", paid("national", "所得税"), e["income_tax"] * real)
+        close(f"{y}年{tag}: 厚生年金(本人分と会社分)", paid("social", "厚生年金"), e["pension"] * real)
+        close(f"{y}年{tag}: 消費税(国と地方)", paid("national", "消費税") + paid("local", "消費税"), e["consumption"] * real)
+        close(f"{y}年{tag}: 消費税(国の分)", paid("national", "消費税"), e["ct_national"] * real)
+        close(f"{y}年{tag}: 住民税", paid("local", "住民税"), e["resident"] * real)
+        close(f"{y}年{tag}: 社会保険料(本人分)", paid("social", "(本人分)"), e["employee"] * real)
+        close(f"{y}年{tag}: 社会保険料(会社分)", paid("social", "(会社分)"), e["employer"] * real)
+
+    base = person(1965, 9000000)
+    plain = run(base)
+    off = run(dict(base, options=dict(history=False)))
+    res = run(dict(base, options=dict(history=True)))
+    age = 2026 - 1965
+    # (a) 選ばない場合は、これまでと同じ結果
+    close("選ばない場合: 公的部門の収支(累計)は指定なしと同じ", off["publicBalance"]["total"], plain["publicBalance"]["total"], tol=0)
+    close("選ばない場合: 勤め先の収支(累計)は指定なしと同じ", off["totals"]["work"]["balance"]["total"], plain["totals"]["work"]["balance"]["total"], tol=0)
+    close("選ばない場合: 年ごとの明細が指定なしと同じ(違う年の数)", sum(1 for x, z in zip(off["byAge"], plain["byAge"]) if x != z), 0, tol=0)
+    # (b) 1995年、2005年、2015年
+    for y in (1995, 2005, 2015):
+        compare(res, 1965, 9000000, y)
+    rich = run(dict(person(1960, 40000000), options=dict(history=True)))
+    compare(rich, 1960, 40000000, 2005, "(年収4,000万円。上限に当たる場合)")
+    # (c) 2026年の値は変わらない。受け取りの側も変わらない
+    close("2026年: 年ごとの明細が同じ(違う所属先の数)",
+          sum(1 for k in ("work", "national", "local", "social") if res["byAge"][age][k] != plain["byAge"][age][k]), 0, tol=0)
+    close("2026年: 公的部門の収支(直近1年)", res["publicBalance"]["latest"], plain["publicBalance"]["latest"], tol=0)
+    close("2026年: 公的部門に渡した額(直近1年)", res["publicPaid"]["latest"], plain["publicPaid"]["latest"], tol=0)
+    for k, name in (("national", "国"), ("local", "自治体"), ("social", "社会保険")):
+        close(f"受け取りは変わらない({name}、累計)", res["totals"][k]["received"]["total"], plain["totals"][k]["received"]["total"], tol=0)
+    rights = run(dict(base, options=dict(history=True, pensionRights=True)))
+    rights_plain = run(dict(base, options=dict(pensionRights=True)))
+    close("年金の受給権は変わらない(累計)", rights["totals"]["social"]["received"]["total"], rights_plain["totals"]["social"]["received"]["total"], tol=0)
+    for k, name in (("work", "勤め先"), ("national", "国"), ("local", "自治体"), ("social", "社会保険")):
+        close(f"年ごとの収支の合計({name})", sum(r["balance"][k] for r in res["byAge"]), res["totals"][k]["balance"]["total"])
+    # 1983年以前の年は、1984年の制度と指数で計算する(1965年生まれは22歳の1987年から働くので、1960年生まれの高校卒で確かめる)
+    old = run(dict(person(1960, 6000000), education="高校", options=dict(history=True)))
+    wh = WAGE["annual_income_yen"]["高校"]
+    hi = lambda a: next(wh[n] for n in wh if (0 if n.startswith("～") else int(n[:2])) <= a <= (19 if n.startswith("～") else 999 if n.endswith("歳～") else int(n[3:5])))
+    close("1980年(1984年として計算): 給与", old["byAge"][20]["work"]["received"]["給与(額面)"],
+          6000000 * hi(20) / hi(66) * wage[1984] / wage[w_last] * cpi[c_last] / cpi[1984])
+    # 自営業: 国民年金はその年の月額(2005年は1〜3月13,300円、4〜12月13,580円)
+    se = run(dict(birthYear=1975, education="高校", school=base["school"], university="private", work="self", valueAdded=5000000,
+                  pref="32000", filed=True, options=dict(history=True)))
+    close("自営業 2005年: 国民年金", se["byAge"][30]["social"]["paid"]["国民年金"], (3 * 13300 + 9 * 13580) * cpi[c_last] / cpi[2005])
+    va = 5000000 * hi(30) / hi(51) * wage[2005] / wage[w_last]
+    close("自営業 2005年: 個人事業税(現在の規則を名目の所得に当てる)", se["byAge"][30]["local"]["paid"]["個人事業税"],
+          max(0, va - 2900000) * 0.05 * cpi[c_last] / cpi[2005])
+    # 過去の制度の表を読み込まない環境では、選んでも現在の制度で計算する
+    script = ("for (const f of ['data', 'muni', 'school', 'calc']) require('./site/' + f + '.js');"
+              "let t = ''; process.stdin.on('data', (c) => (t += c)); process.stdin.on('end', () => "
+              "process.stdout.write(JSON.stringify(globalThis.NC.compute(JSON.parse(t)).publicBalance)));")
+    out = subprocess.run(["node", "-e", script], input=json.dumps(dict(base, options=dict(history=True))),
+                         capture_output=True, text=True, check=True, cwd=ROOT).stdout
+    close("表がない環境: 公的部門の収支(累計)は現在の制度と同じ", json.loads(out)["total"], plain["publicBalance"]["total"], tol=0)
+    print("  公的部門の収支(累計、万円): 現在の制度 {:,.0f} / その年の制度 {:,.0f}".format(
+        plain["publicBalance"]["total"] / 1e4, res["publicBalance"]["total"] / 1e4))
+
+
 if __name__ == "__main__":
     r = check_employee()
     check_self()
     check_unfiled_and_none()
     check_options()
+    check_history()
     t = r["totals"]
     print("例1の収支(万円): " + "、".join(
         f"{name} 累計{t[k]['balance']['total']/1e4:,.0f} 直近{t[k]['balance']['latest']/1e4:,.0f}"

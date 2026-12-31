@@ -1,0 +1,301 @@
+{
+ "source": {
+  "provider": "統計ダッシュボード(総務省統計局)",
+  "indicator_code": "0703010601010090000",
+  "indicator_name": "消費者物価指数（総合）2025年基準",
+  "unit": [
+   ""
+  ],
+  "stat_name": [
+   "消費者物価指数"
+  ],
+  "definition": [
+   "全体の物価の動きを総合した指数"
+  ],
+  "cycle": "暦年",
+  "fetched": "2026-12-31",
+  "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=0703010601010090000&RegionCode=00000"
+ },
+ "values": [
+  {
+   "time": "1970CY00",
+   "region": "00000",
+   "value": 27.6
+  },
+  {
+   "time": "1971CY00",
+   "region": "00000",
+   "value": 29.4
+  },
+  {
+   "time": "1972CY00",
+   "region": "00000",
+   "value": 30.9
+  },
+  {
+   "time": "1973CY00",
+   "region": "00000",
+   "value": 34.5
+  },
+  {
+   "time": "1974CY00",
+   "region": "00000",
+   "value": 42.5
+  },
+  {
+   "time": "1975CY00",
+   "region": "00000",
+   "value": 47.4
+  },
+  {
+   "time": "1976CY00",
+   "region": "00000",
+   "value": 51.9
+  },
+  {
+   "time": "1977CY00",
+   "region": "00000",
+   "value": 56.1
+  },
+  {
+   "time": "1978CY00",
+   "region": "00000",
+   "value": 58.5
+  },
+  {
+   "time": "1979CY00",
+   "region": "00000",
+   "value": 60.7
+  },
+  {
+   "time": "1980CY00",
+   "region": "00000",
+   "value": 65.4
+  },
+  {
+   "time": "1981CY00",
+   "region": "00000",
+   "value": 68.5
+  },
+  {
+   "time": "1982CY00",
+   "region": "00000",
+   "value": 70.5
+  },
+  {
+   "time": "1983CY00",
+   "region": "00000",
+   "value": 71.7
+  },
+  {
+   "time": "1984CY00",
+   "region": "00000",
+   "value": 73.4
+  },
+  {
+   "time": "1985CY00",
+   "region": "00000",
+   "value": 74.9
+  },
+  {
+   "time": "1986CY00",
+   "region": "00000",
+   "value": 75.3
+  },
+  {
+   "time": "1987CY00",
+   "region": "00000",
+   "value": 75.4
+  },
+  {
+   "time": "1988CY00",
+   "region": "00000",
+   "value": 75.9
+  },
+  {
+   "time": "1989CY00",
+   "region": "00000",
+   "value": 77.7
+  },
+  {
+   "time": "1990CY00",
+   "region": "00000",
+   "value": 80.1
+  },
+  {
+   "time": "1991CY00",
+   "region": "00000",
+   "value": 82.7
+  },
+  {
+   "time": "1992CY00",
+   "region": "00000",
+   "value": 84.1
+  },
+  {
+   "time": "1993CY00",
+   "region": "00000",
+   "value": 85.2
+  },
+  {
+   "time": "1994CY00",
+   "region": "00000",
+   "value": 85.7
+  },
+  {
+   "time": "1995CY00",
+   "region": "00000",
+   "value": 85.7
+  },
+  {
+   "time": "1996CY00",
+   "region": "00000",
+   "value": 85.7
+  },
+  {
+   "time": "1997CY00",
+   "region": "00000",
+   "value": 87.3
+  },
+  {
+   "time": "1998CY00",
+   "region": "00000",
+   "value": 87.8
+  },
+  {
+   "time": "1999CY00",
+   "region": "00000",
+   "value": 87.5
+  },
+  {
+   "time": "2000CY00",
+   "region": "00000",
+   "value": 86.9
+  },
+  {
+   "time": "2001CY00",
+   "region": "00000",
+   "value": 86.3
+  },
+  {
+   "time": "2002CY00",
+   "region": "00000",
+   "value": 85.6
+  },
+  {
+   "time": "2003CY00",
+   "region": "00000",
+   "value": 85.3
+  },
+  {
+   "time": "2004CY00",
+   "region": "00000",
+   "value": 85.3
+  },
+  {
+   "time": "2005CY00",
+   "region": "00000",
+   "value": 85.0
+  },
+  {
+   "time": "2006CY00",
+   "region": "00000",
+   "value": 85.3
+  },
+  {
+   "time": "2007CY00",
+   "region": "00000",
+   "value": 85.3
+  },
+  {
+   "time": "2008CY00",
+   "region": "00000",
+   "value": 86.5
+  },
+  {
+   "time": "2009CY00",
+   "region": "00000",
+   "value": 85.3
+  },
+  {
+   "time": "2010CY00",
+   "region": "00000",
+   "value": 84.7
+  },
+  {
+   "time": "2011CY00",
+   "region": "00000",
+   "value": 84.5
+  },
+  {
+   "time": "2012CY00",
+   "region": "00000",
+   "value": 84.4
+  },
+  {
+   "time": "2013CY00",
+   "region": "00000",
+   "value": 84.7
+  },
+  {
+   "time": "2014CY00",
+   "region": "00000",
+   "value": 87.1
+  },
+  {
+   "time": "2015CY00",
+   "region": "00000",
+   "value": 87.7
+  },
+  {
+   "time": "2016CY00",
+   "region": "00000",
+   "value": 87.6
+  },
+  {
+   "time": "2017CY00",
+   "region": "00000",
+   "value": 88.1
+  },
+  {
+   "time": "2018CY00",
+   "region": "00000",
+   "value": 88.9
+  },
+  {
+   "time": "2019CY00",
+   "region": "00000",
+   "value": 89.3
+  },
+  {
+   "time": "2020CY00",
+   "region": "00000",
+   "value": 89.3
+  },
+  {
+   "time": "2021CY00",
+   "region": "00000",
+   "value": 89.1
+  },
+  {
+   "time": "2022CY00",
+   "region": "00000",
+   "value": 91.4
+  },
+  {
+   "time": "2023CY00",
+   "region": "00000",
+   "value": 94.3
+  },
+  {
+   "time": "2024CY00",
+   "region": "00000",
+   "value": 96.9
+  },
+  {
+   "time": "2025CY00",
+   "region": "00000",
+   "value": 100.0
+  }
+ ]
+}

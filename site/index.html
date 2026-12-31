@@ -44,6 +44,8 @@ input,select{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);b
 form details summary{cursor:pointer;color:var(--accent);font-weight:500}
 form details fieldset{margin-top:12px}
 .lookup{display:grid;gap:6px;align-content:end}
+fieldset.pairs{grid-template-columns:1fr}
+@media (min-width:640px){fieldset.pairs{grid-template-columns:2fr 1fr}}
 button{font:inherit;font-weight:500;color:var(--surface);background:var(--accent);border:0;border-radius:4px;padding:9px 16px;cursor:pointer;justify-self:start}
 button:disabled{opacity:.6;cursor:default}
 .flag{font-size:.85rem;color:var(--muted);border-left:3px solid var(--accent);padding-left:10px}
@@ -59,7 +61,7 @@ button:disabled{opacity:.6;cursor:default}
     <label>17歳まで住んだ市区町村<select id="muniGrown"></select></label>
     <label>所得を申告しているか<select id="filed"><option value="yes">申告している(会社の年末調整を含む)</option><option value="no">申告していない</option></select></label>
   </fieldset>
-  <fieldset>
+  <fieldset class="pairs">
     <legend>住所から道路の長さを割り出す</legend>
     <label>現在の住所(町名や字まで。国土地理院の住所検索に送られる)<input id="address" type="text" placeholder="例: 徳島県三好市東祖谷菅生"></label>
     <div class="lookup"><button type="button" id="lookup">割り出す</button><p id="placeStatus" class="caption" role="status"></p></div>
@@ -98,6 +100,7 @@ button:disabled{opacity:.6;cursor:default}
     <label>子どもの分を本人の受け取りに入れる割合<select id="childrenShare"><option value="0">入れない(別に表示する)</option><option value="0.5">半分(親2人で分ける)</option><option value="1">全部</option></select></label>
     <label>住所から割り出す道路の範囲<select id="roadScope"><option value="municipal">市区町村道だけ</option><option value="all">国道と都道府県道も含める</option></select></label>
     <label>年金の受給権(将来受け取る年金)<select id="pensionRights"><option value="no">受け取りに入れない</option><option value="yes">受け取りに入れる</option></select></label>
+    <label>過去の年の税と保険料<select id="history"><option value="no">現在の制度を当てはめる</option><option value="yes">その年の制度で計算する(渡した額だけ)</option></select></label>
   </fieldset>
   <details>
     <summary>年金、生活保護、金融所得、固定資産税を入力する</summary>
@@ -192,6 +195,7 @@ tfoot th{text-align:left}
 <script src="muni.js"></script>
 <script src="school.js"></script>
 <script src="place.js"></script>
+<script src="history.js"></script>
 <script src="calc.js"></script>
 <script src="app.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

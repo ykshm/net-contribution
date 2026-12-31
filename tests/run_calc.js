@@ -2,6 +2,7 @@
 require("../site/data.js");
 require("../site/muni.js");
 require("../site/school.js");
+require("../site/history.js");
 require("../site/calc.js");
 let text = "";
 process.stdin.on("data", (c) => (text += c));

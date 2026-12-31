@@ -1,0 +1,7438 @@
+{
+ "note": "scripts/build_history.py が data/raw/history_research.json と統計ダッシュボードの系列から作る。手で編集しない。",
+ "period": [
+  1984,
+  2026
+ ],
+ "index": {
+  "wage": {
+   "name": "賃金構造基本統計調査 きまって支給する現金給与額(一般労働者、6月分、千円)。男と女の額の単純平均",
+   "series": {
+    "wage_male_to2019": {
+     "code": "0302120101000010010",
+     "name": "きまって支給する現金給与額（男）（～2019）",
+     "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=0302120101000010010&RegionCode=00000",
+     "fetched": "2026-12-31"
+    },
+    "wage_male": {
+     "code": "0302120101000010011",
+     "name": "きまって支給する現金給与額（男）",
+     "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=0302120101000010011&RegionCode=00000",
+     "fetched": "2026-12-31"
+    },
+    "wage_female_to2019": {
+     "code": "0302120201000010010",
+     "name": "きまって支給する現金給与額（女）（～2019）",
+     "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=0302120201000010010&RegionCode=00000",
+     "fetched": "2026-12-31"
+    },
+    "wage_female": {
+     "code": "0302120201000010011",
+     "name": "きまって支給する現金給与額（女）",
+     "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=0302120201000010011&RegionCode=00000",
+     "fetched": "2026-12-31"
+    }
+   },
+   "first": 1975,
+   "latest": 2024,
+   "values": {
+    "1975": 119.35,
+    "1976": 128.5,
+    "1977": 142.05,
+    "1978": 147.95,
+    "1979": 158.9,
+    "1980": 172.1,
+    "1981": 182.9,
+    "1982": 191.15,
+    "1983": 197.8,
+    "1984": 205.85,
+    "1985": 213.8,
+    "1986": 219.85,
+    "1987": 225.45,
+    "1988": 232.8,
+    "1989": 243.35,
+    "1990": 256.15,
+    "1991": 268.15,
+    "1992": 274.6,
+    "1993": 278.45,
+    "1994": 285.4,
+    "1995": 289.4,
+    "1996": 293.7,
+    "1997": 298.55,
+    "1998": 297.35,
+    "1999": 298.95,
+    "2000": 302.7,
+    "2001": 305.3,
+    "2002": 303.25,
+    "2003": 304.0,
+    "2004": 304.7,
+    "2005": 305.55,
+    "2006": 305.65,
+    "2007": 307.05,
+    "2008": 306.2,
+    "2009": 298.9,
+    "2010": 301.8,
+    "2011": 304.5,
+    "2012": 306.0,
+    "2013": 304.6,
+    "2014": 310.65,
+    "2015": 314.95,
+    "2016": 316.8,
+    "2017": 317.45,
+    "2018": 320.15,
+    "2019": 321.95,
+    "2020": 316.25,
+    "2021": 320.35,
+    "2022": 326.4,
+    "2023": 333.05,
+    "2024": 346.25
+   }
+  },
+  "cpi": {
+   "name": "消費者物価指数（総合）2025年基準",
+   "code": "0703010601010090000",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=0703010601010090000&RegionCode=00000",
+   "fetched": "2026-12-31",
+   "first": 1970,
+   "latest": 2025,
+   "values": {
+    "1970": 27.6,
+    "1971": 29.4,
+    "1972": 30.9,
+    "1973": 34.5,
+    "1974": 42.5,
+    "1975": 47.4,
+    "1976": 51.9,
+    "1977": 56.1,
+    "1978": 58.5,
+    "1979": 60.7,
+    "1980": 65.4,
+    "1981": 68.5,
+    "1982": 70.5,
+    "1983": 71.7,
+    "1984": 73.4,
+    "1985": 74.9,
+    "1986": 75.3,
+    "1987": 75.4,
+    "1988": 75.9,
+    "1989": 77.7,
+    "1990": 80.1,
+    "1991": 82.7,
+    "1992": 84.1,
+    "1993": 85.2,
+    "1994": 85.7,
+    "1995": 85.7,
+    "1996": 85.7,
+    "1997": 87.3,
+    "1998": 87.8,
+    "1999": 87.5,
+    "2000": 86.9,
+    "2001": 86.3,
+    "2002": 85.6,
+    "2003": 85.3,
+    "2004": 85.3,
+    "2005": 85.0,
+    "2006": 85.3,
+    "2007": 85.3,
+    "2008": 86.5,
+    "2009": 85.3,
+    "2010": 84.7,
+    "2011": 84.5,
+    "2012": 84.4,
+    "2013": 84.7,
+    "2014": 87.1,
+    "2015": 87.7,
+    "2016": 87.6,
+    "2017": 88.1,
+    "2018": 88.9,
+    "2019": 89.3,
+    "2020": 89.3,
+    "2021": 89.1,
+    "2022": 91.4,
+    "2023": 94.3,
+    "2024": 96.9,
+    "2025": 100.0
+   }
+  },
+  "formula": "名目の年収 = 今の水準の年収 × nominal_factor。現在の物価に直した額 = 名目の額 × real_factor"
+ },
+ "years": {
+  "1984": {
+   "wage_index": 205.85,
+   "cpi": 73.4,
+   "nominal_factor": 0.59451264,
+   "real_factor": 1.36239782,
+   "income_tax": {
+    "brackets": [
+     [
+      500000,
+      0.105,
+      0
+     ],
+     [
+      1200000,
+      0.12,
+      7500
+     ],
+     [
+      2000000,
+      0.14,
+      31500
+     ],
+     [
+      3000000,
+      0.17,
+      91500
+     ],
+     [
+      4000000,
+      0.21,
+      211500
+     ],
+     [
+      6000000,
+      0.25,
+      371500
+     ],
+     [
+      8000000,
+      0.3,
+      671500
+     ],
+     [
+      10000000,
+      0.35,
+      1071500
+     ],
+     [
+      12000000,
+      0.4,
+      1571500
+     ],
+     [
+      15000000,
+      0.45,
+      2171500
+     ],
+     [
+      20000000,
+      0.5,
+      2921500
+     ],
+     [
+      30000000,
+      0.55,
+      3921500
+     ],
+     [
+      50000000,
+      0.6,
+      5421500
+     ],
+     [
+      80000000,
+      0.65,
+      7921500
+     ],
+     [
+      null,
+      0.7,
+      11921500
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 570000,
+     "table": [
+      [
+       1650000,
+       0.4,
+       0
+      ],
+      [
+       3300000,
+       0.3,
+       165000
+      ],
+      [
+       6000000,
+       0.2,
+       495000
+      ],
+      [
+       10000000,
+       0.1,
+       1095000
+      ],
+      [
+       null,
+       0.05,
+       1595000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      330000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      300000,
+      0.04,
+      0.0
+     ],
+     [
+      450000,
+      0.05,
+      3000.0
+     ],
+     [
+      700000,
+      0.06,
+      7500.0
+     ],
+     [
+      1000000,
+      0.07,
+      14500.0
+     ],
+     [
+      1300000,
+      0.08,
+      24500.0
+     ],
+     [
+      1500000,
+      0.09,
+      37500.0
+     ],
+     [
+      2300000,
+      0.11,
+      67500.0
+     ],
+     [
+      3700000,
+      0.12,
+      90500.0
+     ],
+     [
+      5700000,
+      0.13,
+      127500.0
+     ],
+     [
+      9500000,
+      0.14,
+      184500.0
+     ],
+     [
+      19000000,
+      0.15,
+      279500.0
+     ],
+     [
+      29000000,
+      0.16,
+      469500.0
+     ],
+     [
+      49000000,
+      0.17,
+      759500.0
+     ],
+     [
+      null,
+      0.18,
+      1249500.0
+     ]
+    ],
+    "per_capita_yen": 2000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 260000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.0,
+     "national": 0.0,
+     "local": 0.0
+    },
+    "reduced": {
+     "total": 0.0,
+     "national": 0.0,
+     "local": 0.0
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.106,
+     "bonus_rate": 0.0,
+     "monthly_cap": 410000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.0841666667,
+     "bonus_rate": 0.0,
+     "monthly_cap": 710000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 6122.5,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1985": {
+   "wage_index": 213.8,
+   "cpi": 74.9,
+   "nominal_factor": 0.61747292,
+   "real_factor": 1.33511348,
+   "income_tax": {
+    "brackets": [
+     [
+      500000,
+      0.105,
+      0
+     ],
+     [
+      1200000,
+      0.12,
+      7500
+     ],
+     [
+      2000000,
+      0.14,
+      31500
+     ],
+     [
+      3000000,
+      0.17,
+      91500
+     ],
+     [
+      4000000,
+      0.21,
+      211500
+     ],
+     [
+      6000000,
+      0.25,
+      371500
+     ],
+     [
+      8000000,
+      0.3,
+      671500
+     ],
+     [
+      10000000,
+      0.35,
+      1071500
+     ],
+     [
+      12000000,
+      0.4,
+      1571500
+     ],
+     [
+      15000000,
+      0.45,
+      2171500
+     ],
+     [
+      20000000,
+      0.5,
+      2921500
+     ],
+     [
+      30000000,
+      0.55,
+      3921500
+     ],
+     [
+      50000000,
+      0.6,
+      5421500
+     ],
+     [
+      80000000,
+      0.65,
+      7921500
+     ],
+     [
+      null,
+      0.7,
+      11921500
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 570000,
+     "table": [
+      [
+       1650000,
+       0.4,
+       0
+      ],
+      [
+       3300000,
+       0.3,
+       165000
+      ],
+      [
+       6000000,
+       0.2,
+       495000
+      ],
+      [
+       10000000,
+       0.1,
+       1095000
+      ],
+      [
+       null,
+       0.05,
+       1595000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      330000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      200000,
+      0.045,
+      0.0
+     ],
+     [
+      450000,
+      0.05,
+      1000.0
+     ],
+     [
+      700000,
+      0.06,
+      5500.0
+     ],
+     [
+      950000,
+      0.07,
+      12500.0
+     ],
+     [
+      1200000,
+      0.08,
+      22000.0
+     ],
+     [
+      1500000,
+      0.09,
+      34000.0
+     ],
+     [
+      2200000,
+      0.11,
+      64000.0
+     ],
+     [
+      3700000,
+      0.12,
+      86000.0
+     ],
+     [
+      5700000,
+      0.13,
+      123000.0
+     ],
+     [
+      9500000,
+      0.14,
+      180000.0
+     ],
+     [
+      19000000,
+      0.15,
+      275000.0
+     ],
+     [
+      29000000,
+      0.16,
+      465000.0
+     ],
+     [
+      49000000,
+      0.17,
+      755000.0
+     ],
+     [
+      null,
+      0.18,
+      1245000.0
+     ]
+    ],
+    "per_capita_yen": 2700,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 260000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.0,
+     "national": 0.0,
+     "local": 0.0
+    },
+    "reduced": {
+     "total": 0.0,
+     "national": 0.0,
+     "local": 0.0
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.1105,
+     "bonus_rate": 0.0,
+     "monthly_cap": 425000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.084,
+     "bonus_rate": 0.0,
+     "monthly_cap": 710000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 6610.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1986": {
+   "wage_index": 219.85,
+   "cpi": 75.3,
+   "nominal_factor": 0.63494585,
+   "real_factor": 1.32802125,
+   "income_tax": {
+    "brackets": [
+     [
+      500000,
+      0.105,
+      0
+     ],
+     [
+      1200000,
+      0.12,
+      7500
+     ],
+     [
+      2000000,
+      0.14,
+      31500
+     ],
+     [
+      3000000,
+      0.17,
+      91500
+     ],
+     [
+      4000000,
+      0.21,
+      211500
+     ],
+     [
+      6000000,
+      0.25,
+      371500
+     ],
+     [
+      8000000,
+      0.3,
+      671500
+     ],
+     [
+      10000000,
+      0.35,
+      1071500
+     ],
+     [
+      12000000,
+      0.4,
+      1571500
+     ],
+     [
+      15000000,
+      0.45,
+      2171500
+     ],
+     [
+      20000000,
+      0.5,
+      2921500
+     ],
+     [
+      30000000,
+      0.55,
+      3921500
+     ],
+     [
+      50000000,
+      0.6,
+      5421500
+     ],
+     [
+      80000000,
+      0.65,
+      7921500
+     ],
+     [
+      null,
+      0.7,
+      11921500
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 570000,
+     "table": [
+      [
+       1650000,
+       0.4,
+       0
+      ],
+      [
+       3300000,
+       0.3,
+       165000
+      ],
+      [
+       6000000,
+       0.2,
+       495000
+      ],
+      [
+       10000000,
+       0.1,
+       1095000
+      ],
+      [
+       null,
+       0.05,
+       1595000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      330000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      200000,
+      0.045,
+      0.0
+     ],
+     [
+      450000,
+      0.05,
+      1000.0
+     ],
+     [
+      700000,
+      0.06,
+      5500.0
+     ],
+     [
+      950000,
+      0.07,
+      12500.0
+     ],
+     [
+      1200000,
+      0.08,
+      22000.0
+     ],
+     [
+      1500000,
+      0.09,
+      34000.0
+     ],
+     [
+      2200000,
+      0.11,
+      64000.0
+     ],
+     [
+      3700000,
+      0.12,
+      86000.0
+     ],
+     [
+      5700000,
+      0.13,
+      123000.0
+     ],
+     [
+      9500000,
+      0.14,
+      180000.0
+     ],
+     [
+      19000000,
+      0.15,
+      275000.0
+     ],
+     [
+      29000000,
+      0.16,
+      465000.0
+     ],
+     [
+      49000000,
+      0.17,
+      755000.0
+     ],
+     [
+      null,
+      0.18,
+      1245000.0
+     ]
+    ],
+    "per_capita_yen": 2700,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 260000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.0,
+     "national": 0.0,
+     "local": 0.0
+    },
+    "reduced": {
+     "total": 0.0,
+     "national": 0.0,
+     "local": 0.0
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.124,
+     "bonus_rate": 0.0,
+     "monthly_cap": 470000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.0831666667,
+     "bonus_rate": 0.0,
+     "monthly_cap": 710000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 7010.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1987": {
+   "wage_index": 225.45,
+   "cpi": 75.4,
+   "nominal_factor": 0.65111913,
+   "real_factor": 1.32625995,
+   "income_tax": {
+    "brackets": [
+     [
+      1500000,
+      0.105,
+      0
+     ],
+     [
+      2000000,
+      0.12,
+      22500
+     ],
+     [
+      3000000,
+      0.16,
+      102500
+     ],
+     [
+      5000000,
+      0.2,
+      222500
+     ],
+     [
+      6000000,
+      0.25,
+      472500
+     ],
+     [
+      8000000,
+      0.3,
+      772500
+     ],
+     [
+      10000000,
+      0.35,
+      1172500
+     ],
+     [
+      12000000,
+      0.4,
+      1672500
+     ],
+     [
+      15000000,
+      0.45,
+      2272500
+     ],
+     [
+      30000000,
+      0.5,
+      3022500
+     ],
+     [
+      50000000,
+      0.55,
+      4522500
+     ],
+     [
+      null,
+      0.6,
+      7022500
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 570000,
+     "table": [
+      [
+       1650000,
+       0.4,
+       0
+      ],
+      [
+       3300000,
+       0.3,
+       165000
+      ],
+      [
+       6000000,
+       0.2,
+       495000
+      ],
+      [
+       10000000,
+       0.1,
+       1095000
+      ],
+      [
+       null,
+       0.05,
+       1595000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      330000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      200000,
+      0.045,
+      0.0
+     ],
+     [
+      450000,
+      0.05,
+      1000.0
+     ],
+     [
+      700000,
+      0.06,
+      5500.0
+     ],
+     [
+      950000,
+      0.07,
+      12500.0
+     ],
+     [
+      1200000,
+      0.08,
+      22000.0
+     ],
+     [
+      1500000,
+      0.09,
+      34000.0
+     ],
+     [
+      2200000,
+      0.11,
+      64000.0
+     ],
+     [
+      3700000,
+      0.12,
+      86000.0
+     ],
+     [
+      5700000,
+      0.13,
+      123000.0
+     ],
+     [
+      9500000,
+      0.14,
+      180000.0
+     ],
+     [
+      19000000,
+      0.15,
+      275000.0
+     ],
+     [
+      29000000,
+      0.16,
+      465000.0
+     ],
+     [
+      49000000,
+      0.17,
+      755000.0
+     ],
+     [
+      null,
+      0.18,
+      1245000.0
+     ]
+    ],
+    "per_capita_yen": 2700,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 260000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.0,
+     "national": 0.0,
+     "local": 0.0
+    },
+    "reduced": {
+     "total": 0.0,
+     "national": 0.0,
+     "local": 0.0
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.124,
+     "bonus_rate": 0.0,
+     "monthly_cap": 470000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.083,
+     "bonus_rate": 0.0,
+     "monthly_cap": 710000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 7325.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1988": {
+   "wage_index": 232.8,
+   "cpi": 75.9,
+   "nominal_factor": 0.67234657,
+   "real_factor": 1.31752306,
+   "income_tax": {
+    "brackets": [
+     [
+      3000000,
+      0.1,
+      0
+     ],
+     [
+      6000000,
+      0.2,
+      300000
+     ],
+     [
+      10000000,
+      0.3,
+      900000
+     ],
+     [
+      20000000,
+      0.4,
+      1900000
+     ],
+     [
+      50000000,
+      0.5,
+      3900000
+     ],
+     [
+      null,
+      0.6,
+      8900000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 570000,
+     "table": [
+      [
+       1650000,
+       0.4,
+       0
+      ],
+      [
+       3300000,
+       0.3,
+       165000
+      ],
+      [
+       6000000,
+       0.2,
+       495000
+      ],
+      [
+       10000000,
+       0.1,
+       1095000
+      ],
+      [
+       null,
+       0.05,
+       1595000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      330000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      600000,
+      0.05,
+      0.0
+     ],
+     [
+      1300000,
+      0.07,
+      12000.0
+     ],
+     [
+      2600000,
+      0.1,
+      51000.0
+     ],
+     [
+      4600000,
+      0.12,
+      103000.0
+     ],
+     [
+      9500000,
+      0.14,
+      195000.0
+     ],
+     [
+      19000000,
+      0.15,
+      290000.0
+     ],
+     [
+      null,
+      0.16,
+      480000.0
+     ]
+    ],
+    "per_capita_yen": 2700,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 280000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.0,
+     "national": 0.0,
+     "local": 0.0
+    },
+    "reduced": {
+     "total": 0.0,
+     "national": 0.0,
+     "local": 0.0
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.124,
+     "bonus_rate": 0.0,
+     "monthly_cap": 470000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.083,
+     "bonus_rate": 0.0,
+     "monthly_cap": 710000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 7625.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1989": {
+   "wage_index": 243.35,
+   "cpi": 77.7,
+   "nominal_factor": 0.70281588,
+   "real_factor": 1.28700129,
+   "income_tax": {
+    "brackets": [
+     [
+      3000000,
+      0.1,
+      0
+     ],
+     [
+      6000000,
+      0.2,
+      300000
+     ],
+     [
+      10000000,
+      0.3,
+      900000
+     ],
+     [
+      20000000,
+      0.4,
+      1900000
+     ],
+     [
+      null,
+      0.5,
+      3900000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1650000,
+       0.4,
+       0
+      ],
+      [
+       3300000,
+       0.3,
+       165000
+      ],
+      [
+       6000000,
+       0.2,
+       495000
+      ],
+      [
+       10000000,
+       0.1,
+       1095000
+      ],
+      [
+       null,
+       0.05,
+       1595000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      350000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      1200000,
+      0.05,
+      0.0
+     ],
+     [
+      5000000,
+      0.1,
+      60000.0
+     ],
+     [
+      null,
+      0.15,
+      310000.0
+     ]
+    ],
+    "per_capita_yen": 2700,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 280000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.0225,
+     "national": 0.0225,
+     "local": 0.0
+    },
+    "reduced": {
+     "total": 0.0225,
+     "national": 0.0225,
+     "local": 0.0
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.124,
+     "bonus_rate": 0.0,
+     "monthly_cap": 475000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.083,
+     "bonus_rate": 0.0,
+     "monthly_cap": 710000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 7925.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1990": {
+   "wage_index": 256.15,
+   "cpi": 80.1,
+   "nominal_factor": 0.73978339,
+   "real_factor": 1.24843945,
+   "income_tax": {
+    "brackets": [
+     [
+      3000000,
+      0.1,
+      0
+     ],
+     [
+      6000000,
+      0.2,
+      300000
+     ],
+     [
+      10000000,
+      0.3,
+      900000
+     ],
+     [
+      20000000,
+      0.4,
+      1900000
+     ],
+     [
+      null,
+      0.5,
+      3900000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1650000,
+       0.4,
+       0
+      ],
+      [
+       3300000,
+       0.3,
+       165000
+      ],
+      [
+       6000000,
+       0.2,
+       495000
+      ],
+      [
+       10000000,
+       0.1,
+       1095000
+      ],
+      [
+       null,
+       0.05,
+       1595000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      350000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      1200000,
+      0.05,
+      0.0
+     ],
+     [
+      5000000,
+      0.1,
+      60000.0
+     ],
+     [
+      null,
+      0.15,
+      310000.0
+     ]
+    ],
+    "per_capita_yen": 2700,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 300000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    },
+    "reduced": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.143,
+     "bonus_rate": 0.0,
+     "monthly_cap": 530000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.0838333333,
+     "bonus_rate": 0.0,
+     "monthly_cap": 710000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 8300.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1991": {
+   "wage_index": 268.15,
+   "cpi": 82.7,
+   "nominal_factor": 0.77444043,
+   "real_factor": 1.20918984,
+   "income_tax": {
+    "brackets": [
+     [
+      3000000,
+      0.1,
+      0
+     ],
+     [
+      6000000,
+      0.2,
+      300000
+     ],
+     [
+      10000000,
+      0.3,
+      900000
+     ],
+     [
+      20000000,
+      0.4,
+      1900000
+     ],
+     [
+      null,
+      0.5,
+      3900000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1650000,
+       0.4,
+       0
+      ],
+      [
+       3300000,
+       0.3,
+       165000
+      ],
+      [
+       6000000,
+       0.2,
+       495000
+      ],
+      [
+       10000000,
+       0.1,
+       1095000
+      ],
+      [
+       null,
+       0.05,
+       1595000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      350000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      1600000,
+      0.05,
+      0.0
+     ],
+     [
+      5500000,
+      0.1,
+      80000.0
+     ],
+     [
+      null,
+      0.15,
+      355000.0
+     ]
+    ],
+    "per_capita_yen": 2700,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 310000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    },
+    "reduced": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.145,
+     "bonus_rate": 0.0,
+     "monthly_cap": 530000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.084,
+     "bonus_rate": 0.0,
+     "monthly_cap": 710000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 8850.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1992": {
+   "wage_index": 274.6,
+   "cpi": 84.1,
+   "nominal_factor": 0.79306859,
+   "real_factor": 1.18906064,
+   "income_tax": {
+    "brackets": [
+     [
+      3000000,
+      0.1,
+      0
+     ],
+     [
+      6000000,
+      0.2,
+      300000
+     ],
+     [
+      10000000,
+      0.3,
+      900000
+     ],
+     [
+      20000000,
+      0.4,
+      1900000
+     ],
+     [
+      null,
+      0.5,
+      3900000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1650000,
+       0.4,
+       0
+      ],
+      [
+       3300000,
+       0.3,
+       165000
+      ],
+      [
+       6000000,
+       0.2,
+       495000
+      ],
+      [
+       10000000,
+       0.1,
+       1095000
+      ],
+      [
+       null,
+       0.05,
+       1595000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      350000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      1600000,
+      0.05,
+      0.0
+     ],
+     [
+      5500000,
+      0.1,
+      80000.0
+     ],
+     [
+      null,
+      0.15,
+      355000.0
+     ]
+    ],
+    "per_capita_yen": 2700,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 310000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    },
+    "reduced": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.145,
+     "bonus_rate": 0.0,
+     "monthly_cap": 530000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.0825,
+     "bonus_rate": 0.0,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 9525.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1993": {
+   "wage_index": 278.45,
+   "cpi": 85.2,
+   "nominal_factor": 0.80418773,
+   "real_factor": 1.17370892,
+   "income_tax": {
+    "brackets": [
+     [
+      3000000,
+      0.1,
+      0
+     ],
+     [
+      6000000,
+      0.2,
+      300000
+     ],
+     [
+      10000000,
+      0.3,
+      900000
+     ],
+     [
+      20000000,
+      0.4,
+      1900000
+     ],
+     [
+      null,
+      0.5,
+      3900000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1650000,
+       0.4,
+       0
+      ],
+      [
+       3300000,
+       0.3,
+       165000
+      ],
+      [
+       6000000,
+       0.2,
+       495000
+      ],
+      [
+       10000000,
+       0.1,
+       1095000
+      ],
+      [
+       null,
+       0.05,
+       1595000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      350000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      1600000,
+      0.05,
+      0.0
+     ],
+     [
+      5500000,
+      0.1,
+      80000.0
+     ],
+     [
+      null,
+      0.15,
+      355000.0
+     ]
+    ],
+    "per_capita_yen": 2700,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 310000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    },
+    "reduced": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.145,
+     "bonus_rate": 0.0,
+     "monthly_cap": 530000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.082,
+     "bonus_rate": 0.0,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 10300.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1994": {
+   "wage_index": 285.4,
+   "cpi": 85.7,
+   "nominal_factor": 0.82425993,
+   "real_factor": 1.16686114,
+   "income_tax": {
+    "brackets": [
+     [
+      3000000,
+      0.1,
+      0
+     ],
+     [
+      6000000,
+      0.2,
+      300000
+     ],
+     [
+      10000000,
+      0.3,
+      900000
+     ],
+     [
+      20000000,
+      0.4,
+      1900000
+     ],
+     [
+      null,
+      0.5,
+      3900000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1650000,
+       0.4,
+       0
+      ],
+      [
+       3300000,
+       0.3,
+       165000
+      ],
+      [
+       6000000,
+       0.2,
+       495000
+      ],
+      [
+       10000000,
+       0.1,
+       1095000
+      ],
+      [
+       null,
+       0.05,
+       1595000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      350000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      1600000,
+      0.05,
+      0.0
+     ],
+     [
+      5500000,
+      0.1,
+      80000.0
+     ],
+     [
+      null,
+      0.15,
+      355000.0
+     ]
+    ],
+    "per_capita_yen": 2700,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 310000,
+    "credit": {
+     "rate": 0.2,
+     "cap": 200000,
+     "kind": "特別減税"
+    }
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    },
+    "reduced": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.1483333333,
+     "bonus_rate": 0.0,
+     "monthly_cap": 540000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.082,
+     "bonus_rate": 0.0,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 10950.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1995": {
+   "wage_index": 289.4,
+   "cpi": 85.7,
+   "nominal_factor": 0.83581227,
+   "real_factor": 1.16686114,
+   "income_tax": {
+    "brackets": [
+     [
+      3300000,
+      0.1,
+      0
+     ],
+     [
+      9000000,
+      0.2,
+      330000
+     ],
+     [
+      18000000,
+      0.3,
+      1230000
+     ],
+     [
+      30000000,
+      0.4,
+      3030000
+     ],
+     [
+      null,
+      0.5,
+      6030000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      2000000,
+      0.05,
+      0.0
+     ],
+     [
+      7000000,
+      0.1,
+      100000.0
+     ],
+     [
+      null,
+      0.15,
+      450000.0
+     ]
+    ],
+    "per_capita_yen": 2700,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": {
+     "rate": 0.15,
+     "cap": 20000,
+     "kind": "特別減税"
+    }
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    },
+    "reduced": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.165,
+     "bonus_rate": 0.0075,
+     "monthly_cap": 590000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.082,
+     "bonus_rate": 0.0,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 11550.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1996": {
+   "wage_index": 293.7,
+   "cpi": 85.7,
+   "nominal_factor": 0.84823105,
+   "real_factor": 1.16686114,
+   "income_tax": {
+    "brackets": [
+     [
+      3300000,
+      0.1,
+      0
+     ],
+     [
+      9000000,
+      0.2,
+      330000
+     ],
+     [
+      18000000,
+      0.3,
+      1230000
+     ],
+     [
+      30000000,
+      0.4,
+      3030000
+     ],
+     [
+      null,
+      0.5,
+      6030000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      2000000,
+      0.05,
+      0.0
+     ],
+     [
+      7000000,
+      0.1,
+      100000.0
+     ],
+     [
+      null,
+      0.15,
+      450000.0
+     ]
+    ],
+    "per_capita_yen": 3500,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": {
+     "rate": 0.15,
+     "cap": 20000,
+     "kind": "特別減税"
+    }
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    },
+    "reduced": {
+     "total": 0.03,
+     "national": 0.03,
+     "local": 0.0
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.167125,
+     "bonus_rate": 0.01,
+     "monthly_cap": 590000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.082,
+     "bonus_rate": 0.0,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 12150.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1997": {
+   "wage_index": 298.55,
+   "cpi": 87.3,
+   "nominal_factor": 0.86223827,
+   "real_factor": 1.14547537,
+   "income_tax": {
+    "brackets": [
+     [
+      3300000,
+      0.1,
+      0
+     ],
+     [
+      9000000,
+      0.2,
+      330000
+     ],
+     [
+      18000000,
+      0.3,
+      1230000
+     ],
+     [
+      30000000,
+      0.4,
+      3030000
+     ],
+     [
+      null,
+      0.5,
+      6030000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      2000000,
+      0.05,
+      0.0
+     ],
+     [
+      7000000,
+      0.1,
+      100000.0
+     ],
+     [
+      null,
+      0.15,
+      450000.0
+     ]
+    ],
+    "per_capita_yen": 3500,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.045,
+     "national": 0.0375,
+     "local": 0.0075
+    },
+    "reduced": {
+     "total": 0.045,
+     "national": 0.0375,
+     "local": 0.0075
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.1735,
+     "bonus_rate": 0.01,
+     "monthly_cap": 590000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.083,
+     "bonus_rate": 0.0,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 12675.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1998": {
+   "wage_index": 297.35,
+   "cpi": 87.8,
+   "nominal_factor": 0.85877256,
+   "real_factor": 1.13895216,
+   "income_tax": {
+    "brackets": [
+     [
+      3300000,
+      0.1,
+      0
+     ],
+     [
+      9000000,
+      0.2,
+      330000
+     ],
+     [
+      18000000,
+      0.3,
+      1230000
+     ],
+     [
+      30000000,
+      0.4,
+      3030000
+     ],
+     [
+      null,
+      0.5,
+      6030000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      2000000,
+      0.05,
+      0.0
+     ],
+     [
+      7000000,
+      0.1,
+      100000.0
+     ],
+     [
+      null,
+      0.15,
+      450000.0
+     ]
+    ],
+    "per_capita_yen": 3500,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": {
+     "amount": 17000,
+     "kind": "特別減税(定額)"
+    }
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.1735,
+     "bonus_rate": 0.01,
+     "monthly_cap": 590000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.085,
+     "bonus_rate": 0.0,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 13175.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "1999": {
+   "wage_index": 298.95,
+   "cpi": 87.5,
+   "nominal_factor": 0.8633935,
+   "real_factor": 1.14285714,
+   "income_tax": {
+    "brackets": [
+     [
+      3300000,
+      0.1,
+      0
+     ],
+     [
+      9000000,
+      0.2,
+      330000
+     ],
+     [
+      18000000,
+      0.3,
+      1230000
+     ],
+     [
+      null,
+      0.37,
+      2490000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": {
+     "rate": 0.2,
+     "cap": 250000,
+     "kind": "定率減税"
+    }
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      2000000,
+      0.05,
+      0.0
+     ],
+     [
+      7000000,
+      0.1,
+      100000.0
+     ],
+     [
+      null,
+      0.13,
+      310000.0
+     ]
+    ],
+    "per_capita_yen": 3500,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": {
+     "rate": 0.15,
+     "cap": 40000,
+     "kind": "定率減税"
+    }
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.1735,
+     "bonus_rate": 0.01,
+     "monthly_cap": 590000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.085,
+     "bonus_rate": 0.0,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 13300.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2000": {
+   "wage_index": 302.7,
+   "cpi": 86.9,
+   "nominal_factor": 0.87422383,
+   "real_factor": 1.15074799,
+   "income_tax": {
+    "brackets": [
+     [
+      3300000,
+      0.1,
+      0
+     ],
+     [
+      9000000,
+      0.2,
+      330000
+     ],
+     [
+      18000000,
+      0.3,
+      1230000
+     ],
+     [
+      null,
+      0.37,
+      2490000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": {
+     "rate": 0.2,
+     "cap": 250000,
+     "kind": "定率減税"
+    }
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      2000000,
+      0.05,
+      0.0
+     ],
+     [
+      7000000,
+      0.1,
+      100000.0
+     ],
+     [
+      null,
+      0.13,
+      310000.0
+     ]
+    ],
+    "per_capita_yen": 3500,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": {
+     "rate": 0.15,
+     "cap": 40000,
+     "kind": "定率減税"
+    }
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.1735,
+     "bonus_rate": 0.01,
+     "monthly_cap": 597500.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.085,
+     "bonus_rate": 0.0,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.008475,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 13300.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2001": {
+   "wage_index": 305.3,
+   "cpi": 86.3,
+   "nominal_factor": 0.88173285,
+   "real_factor": 1.15874855,
+   "income_tax": {
+    "brackets": [
+     [
+      3300000,
+      0.1,
+      0
+     ],
+     [
+      9000000,
+      0.2,
+      330000
+     ],
+     [
+      18000000,
+      0.3,
+      1230000
+     ],
+     [
+      null,
+      0.37,
+      2490000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": {
+     "rate": 0.2,
+     "cap": 250000,
+     "kind": "定率減税"
+    }
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      2000000,
+      0.05,
+      0.0
+     ],
+     [
+      7000000,
+      0.1,
+      100000.0
+     ],
+     [
+      null,
+      0.13,
+      310000.0
+     ]
+    ],
+    "per_capita_yen": 3500,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": {
+     "rate": 0.15,
+     "cap": 40000,
+     "kind": "定率減税"
+    }
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.1735,
+     "bonus_rate": 0.01,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.085,
+     "bonus_rate": 0.0,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0113,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 13300.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2002": {
+   "wage_index": 303.25,
+   "cpi": 85.6,
+   "nominal_factor": 0.87581227,
+   "real_factor": 1.1682243,
+   "income_tax": {
+    "brackets": [
+     [
+      3300000,
+      0.1,
+      0
+     ],
+     [
+      9000000,
+      0.2,
+      330000
+     ],
+     [
+      18000000,
+      0.3,
+      1230000
+     ],
+     [
+      null,
+      0.37,
+      2490000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": {
+     "rate": 0.2,
+     "cap": 250000,
+     "kind": "定率減税"
+    }
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      2000000,
+      0.05,
+      0.0
+     ],
+     [
+      7000000,
+      0.1,
+      100000.0
+     ],
+     [
+      null,
+      0.13,
+      310000.0
+     ]
+    ],
+    "per_capita_yen": 3500,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": {
+     "rate": 0.15,
+     "cap": 40000,
+     "kind": "定率減税"
+    }
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.1735,
+     "bonus_rate": 0.01,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": null
+    },
+    "health": {
+     "rate": 0.085,
+     "bonus_rate": 0.0,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": null
+    },
+    "care": {
+     "rate": 0.0113,
+     "bonus_rate": 0.0,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.00625,
+     "employer_rate": 0.00975
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 13300.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2003": {
+   "wage_index": 304.0,
+   "cpi": 85.3,
+   "nominal_factor": 0.87797834,
+   "real_factor": 1.17233294,
+   "income_tax": {
+    "brackets": [
+     [
+      3300000,
+      0.1,
+      0
+     ],
+     [
+      9000000,
+      0.2,
+      330000
+     ],
+     [
+      18000000,
+      0.3,
+      1230000
+     ],
+     [
+      null,
+      0.37,
+      2490000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": {
+     "rate": 0.2,
+     "cap": 250000,
+     "kind": "定率減税"
+    }
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      2000000,
+      0.05,
+      0.0
+     ],
+     [
+      7000000,
+      0.1,
+      100000.0
+     ],
+     [
+      null,
+      0.13,
+      310000.0
+     ]
+    ],
+    "per_capita_yen": 3500,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": {
+     "rate": 0.15,
+     "cap": 40000,
+     "kind": "定率減税"
+    }
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.145225,
+     "bonus_rate": 0.10435,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.08275,
+     "bonus_rate": 0.0615,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0113,
+     "bonus_rate": 0.008475,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.007,
+     "employer_rate": 0.0105
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.000675
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 13300.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2004": {
+   "wage_index": 304.7,
+   "cpi": 85.3,
+   "nominal_factor": 0.88,
+   "real_factor": 1.17233294,
+   "income_tax": {
+    "brackets": [
+     [
+      3300000,
+      0.1,
+      0
+     ],
+     [
+      9000000,
+      0.2,
+      330000
+     ],
+     [
+      18000000,
+      0.3,
+      1230000
+     ],
+     [
+      null,
+      0.37,
+      2490000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": {
+     "rate": 0.2,
+     "cap": 250000,
+     "kind": "定率減税"
+    }
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      2000000,
+      0.05,
+      0.0
+     ],
+     [
+      7000000,
+      0.1,
+      100000.0
+     ],
+     [
+      null,
+      0.13,
+      310000.0
+     ]
+    ],
+    "per_capita_yen": 4000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": {
+     "rate": 0.15,
+     "cap": 40000,
+     "kind": "定率減税"
+    }
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.136685,
+     "bonus_rate": 0.136685,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.082,
+     "bonus_rate": 0.082,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0113,
+     "bonus_rate": 0.0113,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.007,
+     "employer_rate": 0.0105
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0009
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 13300.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2005": {
+   "wage_index": 305.55,
+   "cpi": 85.0,
+   "nominal_factor": 0.88245487,
+   "real_factor": 1.17647059,
+   "income_tax": {
+    "brackets": [
+     [
+      3300000,
+      0.1,
+      0
+     ],
+     [
+      9000000,
+      0.2,
+      330000
+     ],
+     [
+      18000000,
+      0.3,
+      1230000
+     ],
+     [
+      null,
+      0.37,
+      2490000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": {
+     "rate": 0.2,
+     "cap": 250000,
+     "kind": "定率減税"
+    }
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      2000000,
+      0.05,
+      0.0
+     ],
+     [
+      7000000,
+      0.1,
+      100000.0
+     ],
+     [
+      null,
+      0.13,
+      310000.0
+     ]
+    ],
+    "per_capita_yen": 4000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": {
+     "rate": 0.15,
+     "cap": 40000,
+     "kind": "定率減税"
+    }
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.14052,
+     "bonus_rate": 0.14052,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.082,
+     "bonus_rate": 0.082,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0113,
+     "bonus_rate": 0.0113,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.007,
+     "employer_rate": 0.0105
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0009
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 13510.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2006": {
+   "wage_index": 305.65,
+   "cpi": 85.3,
+   "nominal_factor": 0.88274368,
+   "real_factor": 1.17233294,
+   "income_tax": {
+    "brackets": [
+     [
+      3300000,
+      0.1,
+      0
+     ],
+     [
+      9000000,
+      0.2,
+      330000
+     ],
+     [
+      18000000,
+      0.3,
+      1230000
+     ],
+     [
+      null,
+      0.37,
+      2490000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": {
+     "rate": 0.1,
+     "cap": 125000,
+     "kind": "定率減税"
+    }
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      2000000,
+      0.05,
+      0.0
+     ],
+     [
+      7000000,
+      0.1,
+      100000.0
+     ],
+     [
+      null,
+      0.13,
+      310000.0
+     ]
+    ],
+    "per_capita_yen": 4000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": {
+     "rate": 0.075,
+     "cap": 20000,
+     "kind": "定率減税"
+    }
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.14406,
+     "bonus_rate": 0.14406,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.082,
+     "bonus_rate": 0.082,
+     "monthly_cap": 980000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0113,
+     "bonus_rate": 0.0113,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.007,
+     "employer_rate": 0.0105
+    },
+    "child_contribution": {
+     "employer_rate": 0.0009,
+     "bonus_rate": 0.0009
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 13790.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2007": {
+   "wage_index": 307.05,
+   "cpi": 85.3,
+   "nominal_factor": 0.886787,
+   "real_factor": 1.17233294,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      null,
+      0.4,
+      2796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 4000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.1476,
+     "bonus_rate": 0.1476,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.082,
+     "bonus_rate": 0.082,
+     "monthly_cap": 1152500.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0113,
+     "bonus_rate": 0.0113,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.00475,
+     "employer_rate": 0.007875
+    },
+    "child_contribution": {
+     "employer_rate": 0.0012,
+     "bonus_rate": 0.0012
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 14040.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2008": {
+   "wage_index": 306.2,
+   "cpi": 86.5,
+   "nominal_factor": 0.88433213,
+   "real_factor": 1.15606936,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      null,
+      0.4,
+      2796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 4000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.15114,
+     "bonus_rate": 0.15114,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.082,
+     "bonus_rate": 0.082,
+     "monthly_cap": 1210000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0113,
+     "bonus_rate": 0.0113,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.004,
+     "employer_rate": 0.007
+    },
+    "child_contribution": {
+     "employer_rate": 0.0013,
+     "bonus_rate": 0.0013
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 14332.5,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2009": {
+   "wage_index": 298.9,
+   "cpi": 85.3,
+   "nominal_factor": 0.8632491,
+   "real_factor": 1.17233294,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      null,
+      0.4,
+      2796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 4000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.15468,
+     "bonus_rate": 0.15468,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.082,
+     "bonus_rate": 0.082,
+     "monthly_cap": 1210000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0118,
+     "bonus_rate": 0.0118,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.004,
+     "employer_rate": 0.007
+    },
+    "child_contribution": {
+     "employer_rate": 0.0013,
+     "bonus_rate": 0.0013
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 14597.5,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2010": {
+   "wage_index": 301.8,
+   "cpi": 84.7,
+   "nominal_factor": 0.87162455,
+   "real_factor": 1.18063754,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      null,
+      0.4,
+      2796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 4000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.15822,
+     "bonus_rate": 0.15822,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.0915,
+     "bonus_rate": 0.0915,
+     "monthly_cap": 1210000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0144833333,
+     "bonus_rate": 0.0144833333,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.0055,
+     "employer_rate": 0.008875
+    },
+    "child_contribution": {
+     "employer_rate": 0.0013,
+     "bonus_rate": 0.0013
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 14990.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2011": {
+   "wage_index": 304.5,
+   "cpi": 84.5,
+   "nominal_factor": 0.87942238,
+   "real_factor": 1.18343195,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      null,
+      0.4,
+      2796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 4000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.16176,
+     "bonus_rate": 0.16176,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.0947333333,
+     "bonus_rate": 0.0947333333,
+     "monthly_cap": 1210000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0150833333,
+     "bonus_rate": 0.0150833333,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0013,
+     "bonus_rate": 0.0013
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 15040.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2012": {
+   "wage_index": 306.0,
+   "cpi": 84.4,
+   "nominal_factor": 0.88375451,
+   "real_factor": 1.18483412,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      null,
+      0.4,
+      2796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": null
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 4000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.1653,
+     "bonus_rate": 0.1653,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.0991666667,
+     "bonus_rate": 0.0991666667,
+     "monthly_cap": 1210000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0154333333,
+     "bonus_rate": 0.0154333333,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.00525,
+     "employer_rate": 0.00875
+    },
+    "child_contribution": {
+     "employer_rate": 0.00145,
+     "bonus_rate": 0.00145
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 14990.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2013": {
+   "wage_index": 304.6,
+   "cpi": 84.7,
+   "nominal_factor": 0.87971119,
+   "real_factor": 1.18063754,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      null,
+      0.4,
+      2796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0.021,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": 2450000
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 4000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    },
+    "reduced": {
+     "total": 0.05,
+     "national": 0.04,
+     "local": 0.01
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.16884,
+     "bonus_rate": 0.16884,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.1,
+     "bonus_rate": 0.1,
+     "monthly_cap": 1210000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0155,
+     "bonus_rate": 0.0155,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.005,
+     "employer_rate": 0.0085
+    },
+    "child_contribution": {
+     "employer_rate": 0.0015,
+     "bonus_rate": 0.0015
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 15025.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2014": {
+   "wage_index": 310.65,
+   "cpi": 87.1,
+   "nominal_factor": 0.89718412,
+   "real_factor": 1.14810563,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      null,
+      0.4,
+      2796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0.021,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": 2450000
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 5000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.0725,
+     "national": 0.05725,
+     "local": 0.01525
+    },
+    "reduced": {
+     "total": 0.0725,
+     "national": 0.05725,
+     "local": 0.01525
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.17238,
+     "bonus_rate": 0.17238,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.1,
+     "bonus_rate": 0.1,
+     "monthly_cap": 1210000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0169166667,
+     "bonus_rate": 0.0169166667,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.005,
+     "employer_rate": 0.0085
+    },
+    "child_contribution": {
+     "employer_rate": 0.0015,
+     "bonus_rate": 0.0015
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 15197.5,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2015": {
+   "wage_index": 314.95,
+   "cpi": 87.7,
+   "nominal_factor": 0.90960289,
+   "real_factor": 1.14025086,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      40000000,
+      0.4,
+      2796000
+     ],
+     [
+      null,
+      0.45,
+      4796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0.021,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": 2450000
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 5000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.08,
+     "national": 0.063,
+     "local": 0.017
+    },
+    "reduced": {
+     "total": 0.08,
+     "national": 0.063,
+     "local": 0.017
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.17592,
+     "bonus_rate": 0.17592,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.1,
+     "bonus_rate": 0.1,
+     "monthly_cap": 1210000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.01615,
+     "bonus_rate": 0.01615,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.005,
+     "employer_rate": 0.0085
+    },
+    "child_contribution": {
+     "employer_rate": 0.0015,
+     "bonus_rate": 0.0015
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 15505.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2016": {
+   "wage_index": 316.8,
+   "cpi": 87.6,
+   "nominal_factor": 0.91494585,
+   "real_factor": 1.14155251,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      40000000,
+      0.4,
+      2796000
+     ],
+     [
+      null,
+      0.45,
+      4796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0.021,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": 2300000
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 5000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.08,
+     "national": 0.063,
+     "local": 0.017
+    },
+    "reduced": {
+     "total": 0.08,
+     "national": 0.063,
+     "local": 0.017
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.17946,
+     "bonus_rate": 0.17946,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.1,
+     "bonus_rate": 0.1,
+     "monthly_cap": 1345000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0158,
+     "bonus_rate": 0.0158,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.00425,
+     "employer_rate": 0.007375
+    },
+    "child_contribution": {
+     "employer_rate": 0.001875,
+     "bonus_rate": 0.001875
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 16092.5,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2017": {
+   "wage_index": 317.45,
+   "cpi": 88.1,
+   "nominal_factor": 0.9168231,
+   "real_factor": 1.13507378,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      40000000,
+      0.4,
+      2796000
+     ],
+     [
+      null,
+      0.45,
+      4796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0.021,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": 2200000
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 5000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.08,
+     "national": 0.063,
+     "local": 0.017
+    },
+    "reduced": {
+     "total": 0.08,
+     "national": 0.063,
+     "local": 0.017
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.1822133333,
+     "bonus_rate": 0.1822133333,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.1,
+     "bonus_rate": 0.1,
+     "monthly_cap": 1390000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0163833333,
+     "bonus_rate": 0.0163833333,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.00325,
+     "employer_rate": 0.00625
+    },
+    "child_contribution": {
+     "employer_rate": 0.002225,
+     "bonus_rate": 0.002225
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 16432.5,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2018": {
+   "wage_index": 320.15,
+   "cpi": 88.9,
+   "nominal_factor": 0.92462094,
+   "real_factor": 1.12485939,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      40000000,
+      0.4,
+      2796000
+     ],
+     [
+      null,
+      0.45,
+      4796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0.021,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": 2200000
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 5000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.08,
+     "national": 0.063,
+     "local": 0.017
+    },
+    "reduced": {
+     "total": 0.08,
+     "national": 0.063,
+     "local": 0.017
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.183,
+     "bonus_rate": 0.183,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.1,
+     "bonus_rate": 0.1,
+     "monthly_cap": 1390000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0158333333,
+     "bonus_rate": 0.0158333333,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.003,
+     "employer_rate": 0.006
+    },
+    "child_contribution": {
+     "employer_rate": 0.00275,
+     "bonus_rate": 0.00275
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 16377.5,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2019": {
+   "wage_index": 321.95,
+   "cpi": 89.3,
+   "nominal_factor": 0.92981949,
+   "real_factor": 1.11982083,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      40000000,
+      0.4,
+      2796000
+     ],
+     [
+      null,
+      0.45,
+      4796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0.021,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1800000,
+       0.4,
+       0
+      ],
+      [
+       3600000,
+       0.3,
+       180000
+      ],
+      [
+       6600000,
+       0.2,
+       540000
+      ],
+      [
+       10000000,
+       0.1,
+       1200000
+      ],
+      [
+       null,
+       0.05,
+       1700000
+      ]
+     ],
+     "cap": 2200000
+    },
+    "basic_deduction": [
+     [
+      null,
+      380000
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 5000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.085,
+     "national": 0.06675,
+     "local": 0.01825
+    },
+    "reduced": {
+     "total": 0.08,
+     "national": 0.06285,
+     "local": 0.01715
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.183,
+     "bonus_rate": 0.183,
+     "monthly_cap": 620000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.1,
+     "bonus_rate": 0.1,
+     "monthly_cap": 1390000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0170333333,
+     "bonus_rate": 0.0170333333,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.003,
+     "employer_rate": 0.006
+    },
+    "child_contribution": {
+     "employer_rate": 0.003275,
+     "bonus_rate": 0.003275
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 16392.5,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2020": {
+   "wage_index": 316.25,
+   "cpi": 89.3,
+   "nominal_factor": 0.9133574,
+   "real_factor": 1.11982083,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      40000000,
+      0.4,
+      2796000
+     ],
+     [
+      null,
+      0.45,
+      4796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0.021,
+    "employment_income_deduction": {
+     "min": 550000,
+     "table": [
+      [
+       1625000,
+       0,
+       550000
+      ],
+      [
+       1800000,
+       0.4,
+       -100000
+      ],
+      [
+       3600000,
+       0.3,
+       80000
+      ],
+      [
+       6600000,
+       0.2,
+       440000
+      ],
+      [
+       8500000,
+       0.1,
+       1100000
+      ],
+      [
+       null,
+       0,
+       1950000
+      ]
+     ],
+     "cap": 1950000
+    },
+    "basic_deduction": [
+     [
+      24000000,
+      480000
+     ],
+     [
+      24500000,
+      320000
+     ],
+     [
+      25000000,
+      160000
+     ],
+     [
+      null,
+      0
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 5000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 330000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.1,
+     "national": 0.078,
+     "local": 0.022
+    },
+    "reduced": {
+     "total": 0.08,
+     "national": 0.0624,
+     "local": 0.0176
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.183,
+     "bonus_rate": 0.183,
+     "monthly_cap": 630000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.1,
+     "bonus_rate": 0.1,
+     "monthly_cap": 1390000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0178,
+     "bonus_rate": 0.0178,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.003,
+     "employer_rate": 0.006
+    },
+    "child_contribution": {
+     "employer_rate": 0.00355,
+     "bonus_rate": 0.00355
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 16507.5,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2021": {
+   "wage_index": 320.35,
+   "cpi": 89.1,
+   "nominal_factor": 0.92519856,
+   "real_factor": 1.12233446,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      40000000,
+      0.4,
+      2796000
+     ],
+     [
+      null,
+      0.45,
+      4796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0.021,
+    "employment_income_deduction": {
+     "min": 550000,
+     "table": [
+      [
+       1625000,
+       0,
+       550000
+      ],
+      [
+       1800000,
+       0.4,
+       -100000
+      ],
+      [
+       3600000,
+       0.3,
+       80000
+      ],
+      [
+       6600000,
+       0.2,
+       440000
+      ],
+      [
+       8500000,
+       0.1,
+       1100000
+      ],
+      [
+       null,
+       0,
+       1950000
+      ]
+     ],
+     "cap": 1950000
+    },
+    "basic_deduction": [
+     [
+      24000000,
+      480000
+     ],
+     [
+      24500000,
+      320000
+     ],
+     [
+      25000000,
+      160000
+     ],
+     [
+      null,
+      0
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 5000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 430000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.1,
+     "national": 0.078,
+     "local": 0.022
+    },
+    "reduced": {
+     "total": 0.08,
+     "national": 0.0624,
+     "local": 0.0176
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.183,
+     "bonus_rate": 0.183,
+     "monthly_cap": 650000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.1,
+     "bonus_rate": 0.1,
+     "monthly_cap": 1390000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0179833333,
+     "bonus_rate": 0.0179833333,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.003,
+     "employer_rate": 0.006
+    },
+    "child_contribution": {
+     "employer_rate": 0.0036,
+     "bonus_rate": 0.0036
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 16592.5,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2022": {
+   "wage_index": 326.4,
+   "cpi": 91.4,
+   "nominal_factor": 0.94267148,
+   "real_factor": 1.0940919,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      40000000,
+      0.4,
+      2796000
+     ],
+     [
+      null,
+      0.45,
+      4796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0.021,
+    "employment_income_deduction": {
+     "min": 550000,
+     "table": [
+      [
+       1625000,
+       0,
+       550000
+      ],
+      [
+       1800000,
+       0.4,
+       -100000
+      ],
+      [
+       3600000,
+       0.3,
+       80000
+      ],
+      [
+       6600000,
+       0.2,
+       440000
+      ],
+      [
+       8500000,
+       0.1,
+       1100000
+      ],
+      [
+       null,
+       0,
+       1950000
+      ]
+     ],
+     "cap": 1950000
+    },
+    "basic_deduction": [
+     [
+      24000000,
+      480000
+     ],
+     [
+      24500000,
+      320000
+     ],
+     [
+      25000000,
+      160000
+     ],
+     [
+      null,
+      0
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 5000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 430000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.1,
+     "national": 0.078,
+     "local": 0.022
+    },
+    "reduced": {
+     "total": 0.08,
+     "national": 0.0624,
+     "local": 0.0176
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.183,
+     "bonus_rate": 0.183,
+     "monthly_cap": 650000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.1,
+     "bonus_rate": 0.1,
+     "monthly_cap": 1390000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0166666667,
+     "bonus_rate": 0.0166666667,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.0035,
+     "employer_rate": 0.006875
+    },
+    "child_contribution": {
+     "employer_rate": 0.0036,
+     "bonus_rate": 0.0036
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 16595.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2023": {
+   "wage_index": 333.05,
+   "cpi": 94.3,
+   "nominal_factor": 0.96187726,
+   "real_factor": 1.06044539,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      40000000,
+      0.4,
+      2796000
+     ],
+     [
+      null,
+      0.45,
+      4796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0.021,
+    "employment_income_deduction": {
+     "min": 550000,
+     "table": [
+      [
+       1625000,
+       0,
+       550000
+      ],
+      [
+       1800000,
+       0.4,
+       -100000
+      ],
+      [
+       3600000,
+       0.3,
+       80000
+      ],
+      [
+       6600000,
+       0.2,
+       440000
+      ],
+      [
+       8500000,
+       0.1,
+       1100000
+      ],
+      [
+       null,
+       0,
+       1950000
+      ]
+     ],
+     "cap": 1950000
+    },
+    "basic_deduction": [
+     [
+      24000000,
+      480000
+     ],
+     [
+      24500000,
+      320000
+     ],
+     [
+      25000000,
+      160000
+     ],
+     [
+      null,
+      0
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 5000,
+    "forest_environment_tax_yen": 0,
+    "basic_deduction": 430000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.1,
+     "national": 0.078,
+     "local": 0.022
+    },
+    "reduced": {
+     "total": 0.08,
+     "national": 0.0624,
+     "local": 0.0176
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.183,
+     "bonus_rate": 0.183,
+     "monthly_cap": 650000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.1,
+     "bonus_rate": 0.1,
+     "monthly_cap": 1390000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0179,
+     "bonus_rate": 0.0179,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.00575,
+     "employer_rate": 0.00925
+    },
+    "child_contribution": {
+     "employer_rate": 0.0036,
+     "bonus_rate": 0.0036
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 16537.5,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2024": {
+   "wage_index": 346.25,
+   "cpi": 96.9,
+   "nominal_factor": 1.0,
+   "real_factor": 1.03199174,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      40000000,
+      0.4,
+      2796000
+     ],
+     [
+      null,
+      0.45,
+      4796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0.021,
+    "employment_income_deduction": {
+     "min": 550000,
+     "table": [
+      [
+       1625000,
+       0,
+       550000
+      ],
+      [
+       1800000,
+       0.4,
+       -100000
+      ],
+      [
+       3600000,
+       0.3,
+       80000
+      ],
+      [
+       6600000,
+       0.2,
+       440000
+      ],
+      [
+       8500000,
+       0.1,
+       1100000
+      ],
+      [
+       null,
+       0,
+       1950000
+      ]
+     ],
+     "cap": 1950000
+    },
+    "basic_deduction": [
+     [
+      24000000,
+      480000
+     ],
+     [
+      24500000,
+      320000
+     ],
+     [
+      25000000,
+      160000
+     ],
+     [
+      null,
+      0
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 4000,
+    "forest_environment_tax_yen": 1000,
+    "basic_deduction": 430000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.1,
+     "national": 0.078,
+     "local": 0.022
+    },
+    "reduced": {
+     "total": 0.08,
+     "national": 0.0624,
+     "local": 0.0176
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.183,
+     "bonus_rate": 0.183,
+     "monthly_cap": 650000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.1,
+     "bonus_rate": 0.1,
+     "monthly_cap": 1390000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0163666667,
+     "bonus_rate": 0.0163666667,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.006,
+     "employer_rate": 0.0095
+    },
+    "child_contribution": {
+     "employer_rate": 0.0036,
+     "bonus_rate": 0.0036
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 16865.0,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2025": {
+   "wage_index": 346.25,
+   "cpi": 100.0,
+   "nominal_factor": 1.0,
+   "real_factor": 1.0,
+   "income_tax": {
+    "brackets": [
+     [
+      1950000,
+      0.05,
+      0
+     ],
+     [
+      3300000,
+      0.1,
+      97500
+     ],
+     [
+      6950000,
+      0.2,
+      427500
+     ],
+     [
+      9000000,
+      0.23,
+      636000
+     ],
+     [
+      18000000,
+      0.33,
+      1536000
+     ],
+     [
+      40000000,
+      0.4,
+      2796000
+     ],
+     [
+      null,
+      0.45,
+      4796000
+     ]
+    ],
+    "reconstruction_surtax_rate": 0.021,
+    "employment_income_deduction": {
+     "min": 650000,
+     "table": [
+      [
+       1900000,
+       0,
+       650000
+      ],
+      [
+       3600000,
+       0.3,
+       80000
+      ],
+      [
+       6600000,
+       0.2,
+       440000
+      ],
+      [
+       8500000,
+       0.1,
+       1100000
+      ],
+      [
+       null,
+       0,
+       1950000
+      ]
+     ],
+     "cap": 1950000
+    },
+    "basic_deduction": [
+     [
+      1320000,
+      950000
+     ],
+     [
+      3360000,
+      880000
+     ],
+     [
+      4890000,
+      680000
+     ],
+     [
+      6550000,
+      630000
+     ],
+     [
+      23500000,
+      580000
+     ],
+     [
+      24000000,
+      480000
+     ],
+     [
+      24500000,
+      320000
+     ],
+     [
+      25000000,
+      160000
+     ],
+     [
+      null,
+      0
+     ]
+    ],
+    "credit": null
+   },
+   "resident_tax": {
+    "brackets": [
+     [
+      null,
+      0.1,
+      0.0
+     ]
+    ],
+    "per_capita_yen": 4000,
+    "forest_environment_tax_yen": 1000,
+    "basic_deduction": 430000,
+    "credit": null
+   },
+   "consumption_tax": {
+    "standard": {
+     "total": 0.1,
+     "national": 0.078,
+     "local": 0.022
+    },
+    "reduced": {
+     "total": 0.08,
+     "national": 0.0624,
+     "local": 0.0176
+    }
+   },
+   "employee_social_insurance": {
+    "pension": {
+     "rate": 0.183,
+     "bonus_rate": 0.183,
+     "monthly_cap": 650000.0,
+     "bonus_cap_per_payment": 1500000
+    },
+    "health": {
+     "rate": 0.1,
+     "bonus_rate": 0.1,
+     "monthly_cap": 1390000.0,
+     "annual_bonus_cap": 5730000
+    },
+    "care": {
+     "rate": 0.0159166667,
+     "bonus_rate": 0.0159166667,
+     "ages": [
+      40,
+      64
+     ]
+    },
+    "child_support": {
+     "rate": 0
+    },
+    "employment": {
+     "employee_rate": 0.005625,
+     "employer_rate": 0.009125
+    },
+    "child_contribution": {
+     "employer_rate": 0.0036,
+     "bonus_rate": 0.0036
+    }
+   },
+   "national_pension": {
+    "monthly_yen": 17377.5,
+    "ages": [
+     20,
+     59
+    ]
+   }
+  },
+  "2026": {
+   "wage_index": 346.25,
+   "cpi": 100.0,
+   "nominal_factor": 1,
+   "real_factor": 1,
+   "same_as": "data/params/2026.json"
+  }
+ },
+ "fills": [
+  {
+   "item": "介護保険の料率",
+   "period": "2000-04〜2000-12",
+   "reason": "未確認の行(記憶による値など)",
+   "used": "2008-03〜2009-02 の行の値(1.13%)"
+  },
+  {
+   "item": "介護保険の料率",
+   "period": "2001-01〜2002-02",
+   "reason": "未確認の行(記憶による値など)",
+   "used": "2008-03〜2009-02 の行の値(1.13%)"
+  },
+  {
+   "item": "介護保険の料率",
+   "period": "2002-03〜2003-03",
+   "reason": "未確認の行(記憶による値など)",
+   "used": "2008-03〜2009-02 の行の値(1.13%)"
+  },
+  {
+   "item": "介護保険の料率",
+   "period": "2003-04〜2004-02",
+   "reason": "未確認の行(記憶による値など)",
+   "used": "2008-03〜2009-02 の行の値(1.13%)"
+  },
+  {
+   "item": "介護保険の料率",
+   "period": "2004-03〜2005-02",
+   "reason": "未確認の行(記憶による値など)",
+   "used": "2008-03〜2009-02 の行の値(1.13%)"
+  },
+  {
+   "item": "介護保険の料率",
+   "period": "2005-03〜2006-02",
+   "reason": "未確認の行(記憶による値など)",
+   "used": "2008-03〜2009-02 の行の値(1.13%)"
+  },
+  {
+   "item": "介護保険の料率",
+   "period": "2006-03〜2008-02",
+   "reason": "未確認の行(記憶による値など)",
+   "used": "2008-03〜2009-02 の行の値(1.13%)"
+  },
+  {
+   "item": "雇用保険の料率",
+   "period": "1984-01〜1984-03",
+   "reason": "表に行がない",
+   "used": "2001-04〜2002-09 の行の値(労働者0.6%、事業主0.95%)"
+  },
+  {
+   "item": "雇用保険の料率",
+   "period": "1984-04〜1993-03",
+   "reason": "未確認の行(記憶による値など)",
+   "used": "2001-04〜2002-09 の行の値(労働者0.6%、事業主0.95%)"
+  },
+  {
+   "item": "雇用保険の料率",
+   "period": "1993-04〜2001-03",
+   "reason": "未確認の行(記憶による値など)",
+   "used": "2001-04〜2002-09 の行の値(労働者0.6%、事業主0.95%)"
+  },
+  {
+   "item": "雇用保険の料率",
+   "period": "2005-04〜2007-03",
+   "reason": "未確認の行(記憶による値など)",
+   "used": "2002-10〜2005-03 の行の値(労働者0.7%、事業主1.05%)"
+  },
+  {
+   "item": "雇用保険の料率",
+   "period": "2007-04〜2009-03",
+   "reason": "未確認の行(記憶による値など)",
+   "used": "2009-04〜2010-03 の行の値(労働者0.4%、事業主0.7%)"
+  },
+  {
+   "item": "雇用保険の料率",
+   "period": "2024-04〜2025-03",
+   "reason": "未確認の行(記憶による値など)",
+   "used": "2023-04〜2024-03 の行の値(労働者0.6%、事業主0.95%)"
+  },
+  {
+   "item": "児童手当拠出金(子ども・子育て拠出金)の率",
+   "period": "1984-01〜1984-03",
+   "reason": "表に行がない",
+   "used": "2007-03〜2007-03 の行の値(0.09%)"
+  },
+  {
+   "item": "児童手当拠出金(子ども・子育て拠出金)の率",
+   "period": "1984-04〜2007-02",
+   "reason": "未確認の行(記憶による値など)",
+   "used": "2007-03〜2007-03 の行の値(0.09%)"
+  },
+  {
+   "item": "健康保険の賞与の上限",
+   "period": "2003-04〜2016-03",
+   "reason": "未確認の行(記憶による値)",
+   "used": "2016-04〜 の行の値(年度の累計5,730,000円)"
+  }
+ ],
+ "unconfirmed": [
+  "所得税の特別減税(1994〜1996年、1998年): 率と上限を公的な出典で確認できていない。計算に入れていない",
+  "所得税の速算表の控除額(2006年以前): 区分と税率から計算した値。公的な速算表とは照合していない",
+  "所得税の1984年分: 初年度の特例の税率表があったかどうかを確認していない",
+  "所得税の基礎控除(1984〜1994年): 税制調査会の資料の読み取りで、画面での照合をしていない",
+  "住民税の道府県民税の最高税率(1997、1998年度): 3%と4%のどちらかが未確定。合計の最高税率15%は財務省の資料と一致する",
+  "住民税の基礎控除(2021年度から): 合計所得金額2,400万円超の逓減の額を確認していない。逓減を入れていない",
+  "厚生年金の特別保険料(賞与の1%): 1995年4月の開始は確認済み。終了の月(2003年3月)を直接書いた出典は確認していない",
+  "健康保険の料率(2003年3月まで): 資料の月が納付月の表記とみられ、改定の月が1か月ずれている可能性がある",
+  "健康保険の標準報酬月額の上限(47万円、71万円、98万円): 改定の月を確認していない。表の年の1月から当てた",
+  "健康保険の特別保険料(2003年3月までの賞与): 率を確認できていない。計算に入れていない",
+  "健康保険の賞与の上限(2003年4月〜2016年3月): 未確認。2016年4月からの値で埋めた",
+  "介護保険の料率(2000年4月〜2008年2月): 未確認。2008年3月からの値で埋めた",
+  "雇用保険の料率(2001年3月まで、2005〜2008年度、2024年度): 未確認。最も近い確認済みの行の値で埋めた",
+  "児童手当拠出金の率(2007年3月まで): 2007年3月分の0.09%だけを確認した。それより前の期間にも同じ率を当てた",
+  "児童手当拠出金の率(2012〜2014年度、2016年度): 前後の資料から決めた値で、その年度の値を直接は確認していない",
+  "雇用保険の料率(2019年度): 合計だけを確認し、内訳は前後の年度と同じとした"
+ ],
+ "approximations": [
+  "年の途中で変わる率と上限は、月数で按分した1年の値を使う",
+  "住民税は、y年度分の税率表、均等割、基礎控除、減税を、y年の所得に当てる(本来は前年の所得にかかる)",
+  "住民税の均等割(2003年度まで)は、人口5万人以上50万人未満の市の額を使う",
+  "住民税の特別減税(1998年度の定額)は、本人の分だけを引く",
+  "消費税は、年の途中で率が変わった年に、月数で按分した率を1年分の消費にかける。支出の割合と消費の割合は現在の値",
+  "賞与は年収の 2.6 ÷ 14.6 で、年2回に等分して払われるとする(現在の値を全期間に使う)",
+  "2003年は、賞与にかかる料率を月数で按分する(1〜3月は特別保険料、4〜12月は月給と同じ料率)。賞与の上限は1年分に当てる",
+  "介護保険料と児童手当拠出金は、2003年3月までは賞与にかけない",
+  "厚生年金と健康保険に入る年齢の上限(70歳未満、75歳未満)は現在の規則を使う",
+  "厚生年金の料率は一般の被保険者(第1種、男子)の率。1993年までの女子の率と、厚生年金基金の加入者の率は使っていない",
+  "健康保険の料率は政府管掌健康保険(2008年10月から協会けんぽ)の率。2009年9月からは都道府県別の率の全国平均",
+  "国民健康保険、個人事業税、労災保険は、名目の所得に現在の料率、上限、控除を当てる",
+  "2026年は、年の途中の改定を按分せず、data/params/2026.json の値を1年分に使う",
+  "賃金の指数は2024年まで、消費者物価指数は2025年まで。それより後の年は最新年の値で固定する",
+  "1983年以前の年は、1984年の制度、賃金の指数、消費者物価指数で計算する",
+  "賃金の指数は男と女の額の単純平均。2020年に統計の推計方法が変わっているが、そのままつないだ"
+ ],
+ "sources": {
+  "消費税": {
+   "status": "confirmed",
+   "basis": "変更日",
+   "source": [
+    {
+     "title": "財務省「消費税率の引上げと使途の明確化(税制抜本改革)」",
+     "url": "https://www.mof.go.jp/tax_policy/summary/consumption/d05_1.pdf",
+     "confirms": "2014-04-01 と 2019-10-01 の国・地方の内訳、軽減税率 6.24%+1.76%"
+    },
+    {
+     "title": "国税庁 タックスアンサー No.6303 消費税および地方消費税の税率",
+     "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6303.htm",
+     "confirms": "現行 7.8%+2.2%、軽減 6.24%+1.76%、旧税率 6.3%+1.7%"
+    },
+    {
+     "title": "国税庁 統計情報(平成11年度 消費税)概要",
+     "url": "https://www.nta.go.jp/publication/statistics/kokuzeicho/shohi1999/menu/02.htm",
+     "confirms": "平成元年4月1日から適用、平成9年3月31日までの取引は3%、その後は4%"
+    },
+    {
+     "title": "総務省 地方消費税",
+     "url": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/149767_14.html",
+     "confirms": "平成9年4月創設(消費税率換算1%=25/100)、平成26年4月 17/63、令和元年10月 22/78"
+    },
+    {
+     "title": "財務省 税のQ&A(消費税の導入)",
+     "url": "https://www.mof.go.jp/tax_information/qanda015.html",
+     "confirms": "平成元年4月に3%で導入、平成9年に5%"
+    }
+   ]
+  },
+  "所得税の税率表": {
+   "status": "confirmed",
+   "basis": "暦年(各年分)",
+   "source": [
+    {
+     "title": "財務省「所得税の税率構造の推移」",
+     "url": "https://www.mof.go.jp/tax_policy/summary/income/b02_2.pdf"
+    },
+    {
+     "title": "国税庁 タックスアンサー No.2260 所得税の税率",
+     "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm",
+     "confirms": "平成27年分以降の速算表(税率と控除額)、復興特別所得税"
+    },
+    {
+     "title": "国税庁「平成19年分 所得税の改正のあらまし」",
+     "url": "https://www.nta.go.jp/publication/pamph/shotoku/h19kaisei.pdf",
+     "confirms": "平成19年分の速算表(税率と控除額)、定率減税の廃止"
+    }
+   ]
+  },
+  "所得税の定率減税": {
+   "status": "partly_confirmed",
+   "basis": "暦年(各年分)",
+   "source": [
+    {
+     "title": "財務省「平成17年度税制改正の要綱」関係資料(定率減税を2分の1に縮減)",
+     "url": "https://www.mof.go.jp/about_mof/bills/162diet/st170204g.htm",
+     "confirms": "控除率20%→10%、限度額25万円→12万5千円、平成18年分以後に適用"
+    },
+    {
+     "title": "国税庁「平成19年分 所得税の改正のあらまし」",
+     "url": "https://www.nta.go.jp/publication/pamph/shotoku/h19kaisei.pdf",
+     "confirms": "平成18年分をもって廃止"
+    },
+    {
+     "title": "税制調査会「平成11年度の税制改正に関する答申」",
+     "url": "https://www.cao.go.jp/zei-cho/history/1996-2009/etc/1998/zeichoc1.html",
+     "confirms": "定率減税の導入、所得課税の改正は平成11年1月以降"
+    }
+   ]
+  },
+  "復興特別所得税": {
+   "status": "confirmed",
+   "basis": "暦年(各年分)",
+   "source": [
+    {
+     "title": "国税庁 タックスアンサー No.2260",
+     "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm"
+    },
+    {
+     "title": "財務省「所得税の税率構造の推移」",
+     "url": "https://www.mof.go.jp/tax_policy/summary/income/b02_2.pdf"
+    }
+   ]
+  },
+  "所得税の基礎控除": {
+   "status": "partly_confirmed",
+   "basis": "暦年(各年分)",
+   "source": [
+    {
+     "title": "国税庁 タックスアンサー No.1199 基礎控除(令和8年4月1日現在法令等)",
+     "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm",
+     "confirms": "令和元年分以前38万円、令和2〜6年分、令和7年分、令和8・9年分"
+    },
+    {
+     "title": "税制調査会 基礎問題小委員会 資料(所得税関係)平成14年4月16日「人的控除額の推移」",
+     "url": "https://www.cao.go.jp/zei-cho/history/1996-2009/gijiroku/kiso/2002/pdf/kiso11a.pdf",
+     "confirms": "昭和59〜63年 33万円、平成元〜6年 35万円、平成7年〜 38万円"
+    }
+   ]
+  },
+  "給与所得控除": {
+   "status": "confirmed",
+   "basis": "暦年(各年分)",
+   "source": [
+    {
+     "title": "税制調査会 基礎問題小委員会 資料(所得税関係)平成14年4月16日「給与所得控除の沿革」",
+     "url": "https://www.cao.go.jp/zei-cho/history/1996-2009/gijiroku/kiso/2002/pdf/kiso11a.pdf",
+     "confirms": "昭和59〜63年 最低57万円・165/330/600/1000万円、平成元〜6年 最低65万円、平成7年〜 180/360/660/1000万円(画面で確認)"
+    },
+    {
+     "title": "財務省「給与所得控除の適正化」",
+     "url": "https://www.mof.go.jp/tax_policy/summary/income/b08_3.pdf",
+     "confirms": "上限 245万円(平成25〜27年分)、230万円(28年分)、220万円(29年分〜)、平成24年分以前は上限なし(画面で確認)"
+    },
+    {
+     "title": "財務省「給与所得控除制度・給与所得控除の最低保障額の特例の概要」",
+     "url": "https://www.mof.go.jp/tax_policy/summary/income/049.pdf",
+     "confirms": "令和7年分65万円、令和8年分以後69万円、令和8・9年分は5万円加算、上限195万円(850万円超)(画面で確認)"
+    },
+    {
+     "title": "国税庁 タックスアンサー No.1410 給与所得控除",
+     "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm",
+     "confirms": "令和2〜6年分、令和7年分、令和8・9年分の表"
+    }
+   ]
+  },
+  "住民税": {
+   "status": "partly_confirmed",
+   "basis": "年度(その年度分の住民税。課税の対象は前年の所得)",
+   "source": [
+    {
+     "title": "総務省「地方税に関する参考計数資料(平成30年度)17 地方税の税率等の推移」",
+     "url": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/pdf/ichiran06_h30/ichiran06_h30_17.pdf"
+    },
+    {
+     "title": "税制調査会「わが国税制の現状と課題」(2000年)資料26 均等割の税率改正と収入額等の推移",
+     "url": "https://www.cao.go.jp/zei-cho/history/1996-2009/etc/2000/p151.html"
+    },
+    {
+     "title": "総務省 個人住民税",
+     "url": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/150790_06.html"
+    },
+    {
+     "title": "財務省「所得税の税率構造の推移」",
+     "url": "https://www.mof.go.jp/tax_policy/summary/income/b02_2.pdf"
+    }
+   ]
+  },
+  "厚生年金": {
+   "status": "confirmed",
+   "basis": "変更日(その月分の保険料から。納付は翌月)",
+   "source": [
+    {
+     "title": "日本年金機構「厚生年金保険料率の変遷」(料率表PDF)",
+     "url": "https://www.nenkin.go.jp/service/kounen/hokenryo/ryogaku/20140710.files/kouseinennkinnhokennryourituhyou.pdf"
+    },
+    {
+     "title": "厚生労働省 社会保障審議会資料(各制度の保険料率の推移)",
+     "url": "https://www.mhlw.go.jp/shingi/0112/s1225-1f3.html"
+    },
+    {
+     "title": "厚生労働省 年金部会資料(標準報酬月額の上限の改定の経緯、標準賞与額の上限)",
+     "url": "https://www.mhlw.go.jp/content/12601000/001183530.pdf"
+    },
+    {
+     "title": "日本年金機構「厚生年金保険における標準報酬月額の上限の改定」",
+     "url": "https://www.nenkin.go.jp/oshirase/taisetu/2020/202009/20200901.html"
+    },
+    {
+     "title": "日本年金機構「厚生年金保険の保険料」",
+     "url": "https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20150515-01.html"
+    },
+    {
+     "title": "厚生白書(平成7年版)",
+     "url": "https://www.mhlw.go.jp/toukei_hakusho/hakusho/kousei/1995/dl/08.pdf"
+    }
+   ]
+  },
+  "健康保険": {
+   "status": "partly_confirmed",
+   "basis": "変更日(その月分の保険料から。納付は翌月)",
+   "source": [
+    {
+     "title": "協会けんぽ 大阪支部「協会けんぽの保険料額表・保険料率の推移」(全国の平均保険料率の列)",
+     "url": "https://www.kyoukaikenpo.or.jp/shibu/osaka/public_relations/013"
+    },
+    {
+     "title": "厚生労働省 医療保険部会資料(政管健保・協会けんぽの保険料率の推移)",
+     "url": "https://www.mhlw.go.jp/stf/shingi/2r9852000002gheu-att/2r9852000002ghjg.pdf"
+    },
+    {
+     "title": "厚生労働省 医療保険部会資料(同上の別の回)",
+     "url": "https://www.mhlw.go.jp/content/12401000/0000047077.pdf"
+    },
+    {
+     "title": "厚生労働省 年金部会資料(健康保険の標準報酬月額の上限、標準賞与額の上限)",
+     "url": "https://www.mhlw.go.jp/content/12601000/001183530.pdf"
+    },
+    {
+     "title": "協会けんぽ「令和8年度の協会けんぽの保険料率」",
+     "url": "https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08/index.html"
+    }
+   ]
+  },
+  "介護保険": {
+   "status": "partly_confirmed",
+   "basis": "変更日(その月分の保険料から)。おおむね年度ごと",
+   "source": [
+    {
+     "title": "協会けんぽ「協会けんぽの介護保険料率について」(2009年3月分以降)",
+     "url": "https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/002"
+    },
+    {
+     "title": "協会けんぽ 大阪支部「協会けんぽの保険料額表・保険料率の推移」(2008年3月分以降)",
+     "url": "https://www.kyoukaikenpo.or.jp/shibu/osaka/cat080/5517-93624"
+    }
+   ]
+  },
+  "雇用保険": {
+   "status": "partly_confirmed",
+   "basis": "年度(4月1日〜翌年3月31日)。年度の途中の改定は変更日",
+   "source": [
+    {
+     "title": "厚生労働省「令和8年度の雇用保険料率」",
+     "url": "https://www.mhlw.go.jp/content/001672589.pdf"
+    },
+    {
+     "title": "厚生労働省「令和5年度の雇用保険料率」",
+     "url": "https://www.mhlw.go.jp/content/001050206.pdf"
+    },
+    {
+     "title": "厚生労働省「令和4年度の雇用保険料率」",
+     "url": "https://www.mhlw.go.jp/content/000921550.pdf"
+    },
+    {
+     "title": "厚生労働省「令和3年度の雇用保険料率」",
+     "url": "https://www.mhlw.go.jp/content/000739455.pdf"
+    },
+    {
+     "title": "厚生労働省「平成28年度の雇用保険料率」",
+     "url": "https://www.mhlw.go.jp/file/06-Seisakujouhou-11600000-Shokugyouanteikyoku/0000122930.pdf"
+    },
+    {
+     "title": "厚生労働省「平成27年度の雇用保険料率」",
+     "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000073921.html"
+    },
+    {
+     "title": "厚生労働省「平成25年度の雇用保険料率」",
+     "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000017014.html"
+    },
+    {
+     "title": "厚生労働省「平成24年度の雇用保険料率」",
+     "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000017020.html"
+    },
+    {
+     "title": "厚生労働省「平成23年度の雇用保険料率」",
+     "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000016967.html"
+    },
+    {
+     "title": "厚生労働省(平成21・22年度の雇用保険料率)",
+     "url": "https://www.mhlw.go.jp/bunya/koyou/koyouhoken11/dl/05.pdf"
+    },
+    {
+     "title": "厚生労働省「雇用保険料率の改定について(平成14年10月1日から)」",
+     "url": "https://www.mhlw.go.jp/topics/2002/09/tp0909-1.html"
+    },
+    {
+     "title": "厚生労働省 雇用保険部会資料「雇用保険料率及び国庫負担の推移」",
+     "url": "https://www.mhlw.go.jp/content/11601000/000462531.pdf"
+    }
+   ]
+  },
+  "児童手当拠出金(子ども・子育て拠出金)": {
+   "status": "partly_confirmed",
+   "basis": "年度(4月分から)",
+   "source": [
+    {
+     "title": "厚生労働省(平成19年4月分から拠出金率 0.9/1000→1.3/1000)",
+     "url": "https://www.mhlw.go.jp/topics/2007/04/tp0402-1.html"
+    },
+    {
+     "title": "厚生労働省 通知「児童手当拠出金の率の変更について」(平成24年4月4日)",
+     "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tb8225&dataType=1&pageNo=1"
+    },
+    {
+     "title": "厚生労働省 平成27年度予算(年金特別会計 子ども・子育て支援勘定)",
+     "url": "https://www.mhlw.go.jp/wp/yosan/kaiji/nenkin22-05.html"
+    },
+    {
+     "title": "日本年金機構(平成29年4月 0.2%→0.23%)",
+     "url": "https://www.nenkin.go.jp/oshirase/taisetu/2017/201704/2017040102.html"
+    },
+    {
+     "title": "日本年金機構(平成30年4月 0.23%→0.29%)",
+     "url": "https://www.nenkin.go.jp/oshirase/taisetu/2018/201804/2018040301.html"
+    },
+    {
+     "title": "日本年金機構(平成31年4月 0.29%→0.34%)",
+     "url": "https://www.nenkin.go.jp/oshirase/taisetu/2019/201904/2019040401.html"
+    },
+    {
+     "title": "日本年金機構(令和2年4月 0.34%→0.36%)",
+     "url": "https://www.nenkin.go.jp/oshirase/taisetu/2020/202005/20200514.html"
+    },
+    {
+     "title": "日本年金機構 保険料額表(令和8年度の拠出金率 0.36%)",
+     "url": "https://www.nenkin.go.jp/service/kounen/hokenryo/ryogaku/ryogakuhyo/20200825.html"
+    },
+    {
+     "title": "こども家庭庁「子ども・子育て拠出金事業について」(法定上限0.40%、適用率0.36%)",
+     "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/1bd66626-02b3-4966-8f38-20659fea0f1f/457e5ee9/20250318_councils_jigyounushi-kyougi_1bd66626_04.pdf"
+    }
+   ]
+  },
+  "国民年金": {
+   "status": "confirmed",
+   "basis": "年度(4月〜翌年3月)",
+   "source": [
+    {
+     "title": "日本年金機構「国民年金保険料の変遷」",
+     "url": "https://www.nenkin.go.jp/service/kokunen/hokenryo/hensen.html"
+    }
+   ]
+  }
+ },
+ "research": {
+  "file": "data/raw/history_research.json",
+  "researched_on": "2026-12-31"
+ }
+}

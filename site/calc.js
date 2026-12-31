@@ -40,42 +40,80 @@
     return range && age >= range[0] && age <= range[1];
   }
 
+  // 税と保険料の関数は、制度の値 R を引数で受け取る。省略すると2026年の制度(P)を使う。
+  // 「その年の制度で計算する」を選んだ場合は、regime(年) が返すその年の値を渡す(docs/method.md の 13.9)。
+
+  // 過去の年の制度。NC_HISTORY(site/history.js)にある年の値を、P と同じ形にして返す。
+  // 表にない項目(国民健康保険、個人事業税、労災保険、支出の割合など)は P の値をそのまま使う。
+  const regimes = {};
+  function regime(year) {
+    const H = root.NC_HISTORY;
+    if (!H || year > H.last) return null; // 直近の年は P を使う
+    const y = Math.max(H.first, year);    // 表より前の年は、表の最初の年として計算する
+    if (!regimes[y]) {
+      const h = H.years[y];
+      const R = Object.assign({}, P, h.p);
+      R.employee_social_insurance = Object.assign({}, P.employee_social_insurance, h.p.employee_social_insurance);
+      R.consumption_tax = Object.assign({}, P.consumption_tax, h.p.consumption_tax);
+      regimes[y] = { year: y, R, nominal: h.nf, real: h.rf };
+    }
+    return regimes[y];
+  }
+
   // 速算表: [上限, 率, 控除額] の表から税額を出す
-  function bracketTax(taxable) {
-    const row = P.income_tax.brackets.find((b) => b[0] === null || taxable <= b[0]);
+  function tableTax(taxable, table) {
+    const row = table.find((b) => b[0] === null || taxable <= b[0]);
     return Math.max(0, taxable * row[1] - row[2]);
   }
 
-  function employmentIncome(salary) {
-    const t = P.income_tax.employment_income_deduction;
+  function bracketTax(taxable, R = P) {
+    return tableTax(taxable, R.income_tax.brackets);
+  }
+
+  function employmentIncome(salary, R = P) {
+    const t = R.income_tax.employment_income_deduction;
     const row = t.table.find((r) => r[0] === null || salary <= r[0]);
-    const deduction = Math.max(t.min, salary * row[1] + row[2]);
+    let deduction = Math.max(t.min, salary * row[1] + row[2]);
+    if (t.cap != null) deduction = Math.min(deduction, t.cap); // 控除額の上限(2013年分から)
     return Math.max(0, salary - deduction);
   }
 
-  function basicDeduction(totalIncome) {
-    return P.income_tax.basic_deduction.find((b) => b[0] === null || totalIncome <= b[0])[1];
+  function basicDeduction(totalIncome, R = P) {
+    return R.income_tax.basic_deduction.find((b) => b[0] === null || totalIncome <= b[0])[1];
+  }
+
+  // 税額から引く減税(定率減税、特別減税)。credit は { rate, cap } または { amount }。
+  function taxCredit(tax, credit) {
+    if (!credit) return 0;
+    return credit.amount != null ? Math.min(tax, credit.amount) : Math.min(tax * credit.rate, credit.cap);
   }
 
   const yen = (n) => Math.round(n).toLocaleString("ja-JP") + "円";
   const pc = (x) => (x * 100).toFixed(3).replace(/\.?0+$/, "") + "%";
 
   // 会社員と公務員の社会保険料。保険の種類ごとの額と、本人分と会社分の合計を返す。
-  function employeeInsurance(salary, age) {
-    const s = P.employee_social_insurance;
+  function employeeInsurance(salary, age, R = P) {
+    const s = R.employee_social_insurance;
     const months = D.assumptions.bonus_months;
     const monthly = salary / (12 + months);
     const bonus = salary - monthly * 12; // 年2回に等分
-    const pensionBase = age < 70
-      ? Math.min(monthly, s.pension.monthly_cap) * 12 + 2 * Math.min(bonus / 2, s.pension.bonus_cap_per_payment) : 0;
-    const healthBase = age < 75
-      ? Math.min(monthly, s.health.monthly_cap) * 12 + Math.min(bonus, s.health.annual_bonus_cap) : 0;
-    const careRate = inRange(age, s.care.ages) ? s.care.rate : 0;
+    const cap = (x) => (x == null ? Infinity : x); // 上限がない年は null
+    // 対象額を、月給の分と賞与の分に分けて持つ。過去の年には、賞与にかかる料率が月給と違う年がある。
+    const pensionMonthly = age < 70 ? Math.min(monthly, s.pension.monthly_cap) * 12 : 0;
+    const pensionBonus = age < 70 ? 2 * Math.min(bonus / 2, cap(s.pension.bonus_cap_per_payment)) : 0;
+    const pensionBase = pensionMonthly + pensionBonus;
+    const healthMonthly = age < 75 ? Math.min(monthly, s.health.monthly_cap) * 12 : 0;
+    const healthBonus = age < 75 ? Math.min(bonus, cap(s.health.annual_bonus_cap)) : 0;
+    const healthBase = healthMonthly + healthBonus;
+    // 料率 × 対象額。bonusRate(賞与にかかる料率)がある年は、月給の分と賞与の分を別の料率で計算する。
+    const levy = (rate, bonusRate, m, b, base) => (bonusRate == null ? rate * base : rate * m + bonusRate * b);
+    const careOn = inRange(age, s.care.ages);
+    const careRate = careOn ? s.care.rate : 0;
     // 労使で半分ずつ負担するもの: [名前, 額, 対象額, 料率]
     const split = [
-      ["厚生年金", s.pension.rate * pensionBase, pensionBase, s.pension.rate],
-      ["健康保険", s.health.rate * healthBase, healthBase, s.health.rate],
-      ["介護保険", careRate * healthBase, healthBase, careRate],
+      ["厚生年金", levy(s.pension.rate, s.pension.bonus_rate, pensionMonthly, pensionBonus, pensionBase), pensionBase, s.pension.rate],
+      ["健康保険", levy(s.health.rate, s.health.bonus_rate, healthMonthly, healthBonus, healthBase), healthBase, s.health.rate],
+      ["介護保険", levy(careRate, careOn ? s.care.bonus_rate : null, healthMonthly, healthBonus, healthBase), healthBase, careRate],
       ["子ども・子育て支援金", s.child_support.rate * healthBase, healthBase, s.child_support.rate],
     ];
     const half = split.reduce((t, x) => t + x[1], 0) / 2;
@@ -83,7 +121,7 @@
       monthly, bonus, pensionBase, healthBase, split,
       employmentEmployee: s.employment.employee_rate * salary,
       employmentEmployer: s.employment.employer_rate * salary,
-      childContribution: s.child_contribution.employer_rate * pensionBase,
+      childContribution: levy(s.child_contribution.employer_rate, s.child_contribution.bonus_rate, pensionMonthly, pensionBonus, pensionBase),
       workersComp: s.workers_compensation.employer_rate * salary,
     };
     r.employee = half + r.employmentEmployee;
@@ -92,8 +130,8 @@
   }
 
   // 自営業の社会保険料(国民年金と国民健康保険)
-  function selfInsurance(income, age) {
-    const n = P.national_health_insurance;
+  function selfInsurance(income, age, R = P) {
+    const n = R.national_health_insurance;
     const base = Math.max(0, income - n.base_deduction);
     const part = (k) => Math.min(n.cap_yen[k], base * n.income_rate[k] + n.per_capita_yen[k]);
     const r = { base, medical: 0, support: 0, child: 0, care: 0 };
@@ -102,30 +140,32 @@
       if (inRange(age, n.care_ages)) r.care = part("care");
     }
     r.health = r.medical + r.support + r.child + r.care;
-    r.pension = inRange(age, P.national_pension.ages) ? P.national_pension.monthly_yen * 12 : 0;
+    r.pension = inRange(age, R.national_pension.ages) ? R.national_pension.monthly_yen * 12 : 0;
     return r;
   }
 
   // 所得にかかる税。totalIncome は給与所得または事業の所得、insurance は本人が払った社会保険料。
-  function incomeTaxes(totalIncome, insurance) {
-    const it = P.income_tax, rt = P.resident_tax;
-    const basic = basicDeduction(totalIncome);
+  function incomeTaxes(totalIncome, insurance, R = P) {
+    const it = R.income_tax, rt = R.resident_tax;
+    const basic = basicDeduction(totalIncome, R);
     const taxable = Math.floor(Math.max(0, totalIncome - insurance - basic) / 1000) * 1000;
     const row = it.brackets.find((b) => b[0] === null || taxable <= b[0]);
-    const baseTax = bracketTax(taxable);
+    const baseTax = bracketTax(taxable, R);
     const residentBase = Math.max(0, totalIncome - insurance - rt.basic_deduction);
     const levied = residentBase > 0;
+    // 住民税の所得割。2006年度までは段階税率の表(brackets)、2007年度からは一律の率。
+    const residentLevy = rt.brackets ? tableTax(residentBase, rt.brackets) : residentBase * rt.income_rate;
     return {
       basic, taxable, rate: row[1], subtract: row[2], baseTax,
-      incomeTax: baseTax * (1 + it.reconstruction_surtax_rate),
-      residentBase, residentTax: residentBase * rt.income_rate + (levied ? rt.per_capita_yen : 0),
+      incomeTax: (baseTax - taxCredit(baseTax, it.credit)) * (1 + it.reconstruction_surtax_rate),
+      residentBase, residentTax: residentLevy - taxCredit(residentLevy, rt.credit) + (levied ? rt.per_capita_yen : 0),
       forestTax: levied ? rt.forest_environment_tax_yen : 0,
     };
   }
 
   // 消費税。手取りに消費の割合をかけ、標準税率と軽減税率の支出に分ける。
-  function consumptionTax(disposable) {
-    const c = P.consumption_tax, sh = c.assumed_spending_shares;
+  function consumptionTax(disposable, R = P) {
+    const c = R.consumption_tax, sh = c.assumed_spending_shares;
     const spending = Math.max(0, disposable) * D.public.consumption_propensity;
     const std = spending * sh.standard / (1 + c.standard.total);
     const red = spending * sh.reduced / (1 + c.reduced.total);
@@ -155,7 +195,8 @@
     const startAge = input.startAge != null ? input.startAge : edu.start;
     const works = input.work !== "none";
     // 選べる仮定(docs/method.md の13章)。指定がなければ最初の版と同じ計算をする。
-    const opt = Object.assign({ commonAlloc: "equal", pensionRights: false, childrenShare: 0, roadScope: "municipal" }, input.options);
+    const opt = Object.assign({ commonAlloc: "equal", pensionRights: false, childrenShare: 0, roadScope: "municipal", history: false }, input.options);
+    opt.history = !!(opt.history && root.NC_HISTORY); // 過去の制度の表がない環境では、現在の制度を当てはめる
     const W = D.allocation.work_income_per_capita, PB = P.pension_benefit;
     const allShare = D.allocation.common_all_share; // 個人に切り分けられない支出のうち、全員のための支出の割合
     const commonEqual = { total: 0, latest: 0 }, commonScaled = { total: 0, latest: 0 };
@@ -220,6 +261,12 @@
       // その年齢での年収(自営業は付加価値)
       const base = scaled(kind === "self" ? input.valueAdded : (works ? input.income : input.lastIncome || 0), a);
       byAge[a].base = base;
+      // 渡した額をその年の制度で計算する場合(13.9): その年の制度 R、名目にする係数 nf、現在の物価に直す係数 rf。
+      // 選んでいない場合と直近の年は、R = P、nf = rf = 1 で、これまでと同じ計算になる。
+      const hist = opt.history && !now ? regime(byAge[a].year) : null;
+      const R = hist ? hist.R : P, nf = hist ? hist.nominal : 1, rf = hist ? hist.real : 1;
+      const nominal = base * nf; // その年の名目の年収(自営業は付加価値)
+      if (hist) { byAge[a].nominal = nominal; byAge[a].real = nominal * rf; byAge[a].regimeYear = hist.year; }
 
       // --- 受け取り: 個人に切り分けられない支出 ---
       // 配り方: equal は人口で均等に割る(倍率1)。income は仕事の所得に比例させる(倍率 = 本人の所得 ÷ 1人当たりの所得)。
@@ -318,41 +365,41 @@
       }
 
       // --- 仕事 ---
-      let cash = pension + welfare; // 手元に入る額。消費税の計算に使う
+      let cash = (pension + welfare) / rf; // 手元に入る額(その年の名目の額)。消費税の計算に使う
       let insurance = 0, taxes = null, businessTax = 0, totalIncome = 0;
       // 年金の受給権のうち、この年に増えた分(年額)。保険料を納めた年にだけ増える。
       let rightEarnings = 0, rightBasic = 0, pensionBaseNow = 0;
 
       if (base > 0 && kind === "self") {
-        add("work", "paid", "付加価値", base, a);
+        add("work", "paid", "付加価値", nominal * rf, a);
         if (now) step("work", "paid", "付加価値", "売上 − 仕入 − 外部に支払った経費 − 減価償却費(入力値から計算)", base);
-        cash += base;
-        totalIncome = base;
+        cash += nominal;
+        totalIncome = nominal;
         if (input.filed) {
-          const si = selfInsurance(base, a);
+          const si = selfInsurance(nominal, a, R);
           insurance = si.pension + si.health;
           const n = P.national_health_insurance;
-          add("social", "paid", "国民年金", si.pension, a);
+          add("social", "paid", "国民年金", si.pension * rf, a);
           if (now && si.pension) step("social", "paid", "国民年金", `月額${yen(P.national_pension.monthly_yen)} × 12`, si.pension);
           for (const [k, name] of [["medical", "医療分"], ["support", "支援金分"], ["child", "子ども分"], ["care", "介護分"]]) {
-            add("social", "paid", `国民健康保険(${name})`, si[k], a);
+            add("social", "paid", `国民健康保険(${name})`, si[k] * rf, a);
             if (now && si[k]) step("social", "paid", `国民健康保険(${name})`,
               `(所得${yen(base)} − ${yen(n.base_deduction)}) × ${pc(n.income_rate[k])} + 均等割${yen(n.per_capita_yen[k])}。上限${yen(n.cap_yen[k])}`, si[k]);
           }
           if (si.pension) rightBasic = PB.basic_full_monthly_yen * 12 * 12 / PB.basic_full_months;
-          businessTax = P.business_tax.rate * Math.max(0, base - P.business_tax.owner_deduction);
+          businessTax = R.business_tax.rate * Math.max(0, nominal - R.business_tax.owner_deduction);
           if (now && businessTax) step("local", "paid", "個人事業税",
             `(所得${yen(base)} − 事業主控除${yen(P.business_tax.owner_deduction)}) × ${pc(P.business_tax.rate)}`, businessTax);
         }
       } else if (base > 0) {
-        const si = employeeInsurance(base, a);
-        const personnel = base + si.employer;
+        const si = employeeInsurance(nominal, a, R);
+        const personnel = nominal + si.employer;
         const contribution = kind === "public" ? personnel : personnel / share;
-        add("work", "received", "給与(額面)", base, a);
-        add("work", "received", "会社負担の社会保険料", si.employer, a);
-        add("work", "paid", "寄与(付加価値)", contribution, a);
-        cash += base;
-        totalIncome = employmentIncome(base);
+        add("work", "received", "給与(額面)", nominal * rf, a);
+        add("work", "received", "会社負担の社会保険料", si.employer * rf, a);
+        add("work", "paid", "寄与(付加価値)", contribution * rf, a);
+        cash += nominal;
+        totalIncome = employmentIncome(nominal, R);
         if (now) {
           step("work", "received", "給与(額面)", "入力値", base);
           step("work", "received", "会社負担の社会保険料", "社会保険の欄の「会社分」の合計", si.employer);
@@ -361,21 +408,22 @@
         }
         if (input.filed) {
           insurance = si.employee;
-          pensionBaseNow = si.pensionBase;
-          rightEarnings = si.pensionBase * PB.earnings_related_multiplier;
+          // 年金の受給権は受け取りの側なので、現在の制度と今の水準の年収から出す
+          pensionBaseNow = hist ? employeeInsurance(base, a).pensionBase : si.pensionBase;
+          rightEarnings = pensionBaseNow * PB.earnings_related_multiplier;
           if (inRange(a, PB.basic_ages)) rightBasic = PB.basic_full_monthly_yen * 12 * 12 / PB.basic_full_months;
           if (now) step("social", "paid", "月給と賞与(計算の前提)",
             `月給 = 年収 ÷ (12 + ${D.assumptions.bonus_months}) = ${yen(si.monthly)}。賞与 = ${yen(si.bonus)}(年2回に等分)`, 0);
           for (const [name, amount, baseAmount, rate] of si.split) {
-            add("social", "paid", `${name}(本人分)`, amount / 2, a);
-            add("social", "paid", `${name}(会社分)`, amount / 2, a);
+            add("social", "paid", `${name}(本人分)`, amount / 2 * rf, a);
+            add("social", "paid", `${name}(会社分)`, amount / 2 * rf, a);
             if (now && amount) step("social", "paid", `${name}(本人分と会社分)`,
               `保険料の対象になる額${yen(baseAmount)} × ${pc(rate)} = ${yen(amount)}。半分ずつ負担`, amount);
           }
-          add("social", "paid", "雇用保険(本人分)", si.employmentEmployee, a);
-          add("social", "paid", "雇用保険(会社分)", si.employmentEmployer, a);
-          add("social", "paid", "子ども・子育て拠出金(会社分)", si.childContribution, a);
-          add("social", "paid", "労災保険(会社分)", si.workersComp, a);
+          add("social", "paid", "雇用保険(本人分)", si.employmentEmployee * rf, a);
+          add("social", "paid", "雇用保険(会社分)", si.employmentEmployer * rf, a);
+          add("social", "paid", "子ども・子育て拠出金(会社分)", si.childContribution * rf, a);
+          add("social", "paid", "労災保険(会社分)", si.workersComp * rf, a);
           if (now) {
             step("social", "paid", "雇用保険(本人分)", `年収${yen(base)} × ${pc(S.employment.employee_rate)}`, si.employmentEmployee);
             step("social", "paid", "雇用保険(会社分)", `年収${yen(base)} × ${pc(S.employment.employer_rate)}`, si.employmentEmployer);
@@ -386,8 +434,8 @@
           }
         }
       } else if (a >= 20 && !works && input.premiums && a > lastWorkAge) {
-        insurance = input.premiums;
-        add("social", "paid", "入力した保険料", insurance, a);
+        insurance = input.premiums / rf; // 入力値は現在の物価の額として扱う
+        add("social", "paid", "入力した保険料", input.premiums, a);
         if (now) step("social", "paid", "入力した保険料", "入力値", insurance);
       }
 
@@ -402,7 +450,7 @@
       }
 
       if (input.filed && totalIncome > 0) {
-        taxes = incomeTaxes(totalIncome, insurance);
+        taxes = incomeTaxes(totalIncome, insurance, R);
         if (now) {
           step("national", "paid", "課税所得(計算の前提)",
             `所得${yen(totalIncome)} − 社会保険料${yen(insurance)} − 基礎控除${yen(taxes.basic)}。千円未満を切り捨て`, taxes.taxable);
@@ -425,11 +473,11 @@
         step("local", "paid", "金融所得にかかる税(地方の分)", `金融所得${yen(input.financialIncome)} × ${pc(P.financial_income_tax.local)}`, financeLocal);
       }
 
-      add("national", "paid", "所得税", tx.incomeTax, a);
-      add("national", "paid", "森林環境税", tx.forestTax, a);
+      add("national", "paid", "所得税", tx.incomeTax * rf, a);
+      add("national", "paid", "森林環境税", tx.forestTax * rf, a);
       add("national", "paid", "金融所得にかかる税(国の分)", financeNational, a);
-      add("local", "paid", "住民税", tx.residentTax, a);
-      add("local", "paid", "個人事業税", businessTax, a);
+      add("local", "paid", "住民税", tx.residentTax * rf, a);
+      add("local", "paid", "個人事業税", businessTax * rf, a);
       add("local", "paid", "金融所得にかかる税(地方の分)", financeLocal, a);
       if (now && input.propertyTax) {
         add("local", "paid", "固定資産税", input.propertyTax, a);
@@ -437,9 +485,9 @@
       }
 
       const deducted = insurance + tx.incomeTax + tx.residentTax + tx.forestTax + businessTax + financeNational + financeLocal;
-      const ct = consumptionTax(cash - deducted);
-      add("national", "paid", "消費税(国の分)", ct.national, a);
-      add("local", "paid", "消費税(地方の分)", ct.local, a);
+      const ct = consumptionTax(cash - deducted, R);
+      add("national", "paid", "消費税(国の分)", ct.national * rf, a);
+      add("local", "paid", "消費税(地方の分)", ct.local * rf, a);
       if (now && ct.spending) {
         const sh = C.assumed_spending_shares;
         step("national", "paid", "消費(計算の前提)",
@@ -543,6 +591,7 @@
       everWorked: startAge <= lastWorkAge,
       children: kids.length ? { years: kids, items: childItems, privateCost: childCost, share: opt.childrenShare } : null,
       options: opt, rightsSkipped: opt.pensionRights && !rightsOn,
+      history: opt.history ? { first: root.NC_HISTORY.first, wageLatest: root.NC_HISTORY.wage_latest, cpiLatest: root.NC_HISTORY.cpi_latest } : null,
       publicPaid, common, destinations, commonBreakdown,
     };
   }

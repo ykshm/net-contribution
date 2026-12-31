@@ -1,0 +1,2886 @@
+{
+ "_meta": {
+  "period": "1984〜2026年",
+  "researched_on": "2026-12-31",
+  "units": "率は小数、金額は円",
+  "method": "財務省・国税庁・総務省・厚生労働省・日本年金機構・協会けんぽ・こども家庭庁・内閣府(税制調査会)のページを WebSearch で探し、WebFetch で開いて値を読んだ。消費税、所得税の税率表、給与所得控除、個人住民税の税率表と基礎控除は、途中までクラウド側のブラウザでPDFを画面に出して数字を読んだ(note に「画面で確認」と書いた箇所)。その後は指示によりブラウザを使わず、WebFetch だけで進めた。WebFetch は小さいモデルがページを読んで答える仕組みなので、表が崩れたPDFでは読み取りに誤りがありうる。そういう箇所は note に書き、status を partly_confirmed か unconfirmed にした。",
+  "status_meaning": {
+   "confirmed": "公的な出典で値を確認した",
+   "partly_confirmed": "一部の行・一部の値だけ確認した。未確認の箇所は note か行ごとの status に書いた",
+   "unconfirmed": "公的な出典で確認できなかった(値があれば記憶によるもの)"
+  },
+  "history_py": "/home/claude/persona/history.py(2009〜2026年だけを計算する試算)"
+ },
+ "consumption_tax": {
+  "basis": "変更日",
+  "table": [
+   {
+    "from": "1984-01-01",
+    "to": "1989-03-31",
+    "rate": 0,
+    "national": 0,
+    "local": 0,
+    "note": "消費税の導入前"
+   },
+   {
+    "from": "1989-04-01",
+    "to": "1997-03-31",
+    "rate": 0.03,
+    "national": 0.03,
+    "local": 0,
+    "note": "国税のみ。地方消費税はまだない(地方へは消費譲与税で配分)"
+   },
+   {
+    "from": "1997-04-01",
+    "to": "2014-03-31",
+    "rate": 0.05,
+    "national": 0.04,
+    "local": 0.01,
+    "local_as_fraction_of_national": "25/100"
+   },
+   {
+    "from": "2014-04-01",
+    "to": "2019-09-30",
+    "rate": 0.08,
+    "national": 0.063,
+    "local": 0.017,
+    "local_as_fraction_of_national": "17/63"
+   },
+   {
+    "from": "2019-10-01",
+    "to": null,
+    "rate": 0.1,
+    "national": 0.078,
+    "local": 0.022,
+    "local_as_fraction_of_national": "22/78",
+    "reduced": {
+     "rate": 0.08,
+     "national": 0.0624,
+     "local": 0.0176,
+     "scope": "酒類・外食を除く飲食料品、定期購読契約による週2回以上発行の新聞"
+    }
+   }
+  ],
+  "source": [
+   {
+    "title": "財務省「消費税率の引上げと使途の明確化(税制抜本改革)」",
+    "url": "https://www.mof.go.jp/tax_policy/summary/consumption/d05_1.pdf",
+    "confirms": "2014-04-01 と 2019-10-01 の国・地方の内訳、軽減税率 6.24%+1.76%"
+   },
+   {
+    "title": "国税庁 タックスアンサー No.6303 消費税および地方消費税の税率",
+    "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6303.htm",
+    "confirms": "現行 7.8%+2.2%、軽減 6.24%+1.76%、旧税率 6.3%+1.7%"
+   },
+   {
+    "title": "国税庁 統計情報(平成11年度 消費税)概要",
+    "url": "https://www.nta.go.jp/publication/statistics/kokuzeicho/shohi1999/menu/02.htm",
+    "confirms": "平成元年4月1日から適用、平成9年3月31日までの取引は3%、その後は4%"
+   },
+   {
+    "title": "総務省 地方消費税",
+    "url": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/149767_14.html",
+    "confirms": "平成9年4月創設(消費税率換算1%=25/100)、平成26年4月 17/63、令和元年10月 22/78"
+   },
+   {
+    "title": "財務省 税のQ&A(消費税の導入)",
+    "url": "https://www.mof.go.jp/tax_information/qanda015.html",
+    "confirms": "平成元年4月に3%で導入、平成9年に5%"
+   }
+  ],
+  "status": "confirmed",
+  "differences_from_history_py": "率そのものに違いはない(2009〜2013年 5%=4%+1%、2014〜2019年 8%=6.3%+1.7%、2020年以降 7.8%+2.2% と軽減 6.24%+1.76%)。ただし history.py は暦年単位で、2014年1〜3月(実際は5%)と2019年10〜12月(実際は10%と軽減8%)を8%として扱っている。2008年以前の表は history.py にない。",
+  "note": "1997年4月1日の日付は、国税庁の統計ページの「平成9年3月31日までの取引は3%」と総務省の「平成9年4月創設」から確定した。国税庁 No.6303 には、令和9年4月1日から令和11年3月31日まで飲食料品の税率を引き下げる旨の記載があるが、対象期間の外であり、引下げ後の率は確認していない。"
+ },
+ "income_tax_brackets": {
+  "basis": "暦年(各年分)",
+  "table": [
+   {
+    "from": "1984",
+    "to": "1986",
+    "label": "昭和59年改正(15段階)",
+    "brackets": [
+     {
+      "over": 0,
+      "up_to": 500000,
+      "rate": 0.105,
+      "deduction": 0
+     },
+     {
+      "over": 500000,
+      "up_to": 1200000,
+      "rate": 0.12,
+      "deduction": 7500
+     },
+     {
+      "over": 1200000,
+      "up_to": 2000000,
+      "rate": 0.14,
+      "deduction": 31500
+     },
+     {
+      "over": 2000000,
+      "up_to": 3000000,
+      "rate": 0.17,
+      "deduction": 91500
+     },
+     {
+      "over": 3000000,
+      "up_to": 4000000,
+      "rate": 0.21,
+      "deduction": 211500
+     },
+     {
+      "over": 4000000,
+      "up_to": 6000000,
+      "rate": 0.25,
+      "deduction": 371500
+     },
+     {
+      "over": 6000000,
+      "up_to": 8000000,
+      "rate": 0.3,
+      "deduction": 671500
+     },
+     {
+      "over": 8000000,
+      "up_to": 10000000,
+      "rate": 0.35,
+      "deduction": 1071500
+     },
+     {
+      "over": 10000000,
+      "up_to": 12000000,
+      "rate": 0.4,
+      "deduction": 1571500
+     },
+     {
+      "over": 12000000,
+      "up_to": 15000000,
+      "rate": 0.45,
+      "deduction": 2171500
+     },
+     {
+      "over": 15000000,
+      "up_to": 20000000,
+      "rate": 0.5,
+      "deduction": 2921500
+     },
+     {
+      "over": 20000000,
+      "up_to": 30000000,
+      "rate": 0.55,
+      "deduction": 3921500
+     },
+     {
+      "over": 30000000,
+      "up_to": 50000000,
+      "rate": 0.6,
+      "deduction": 5421500
+     },
+     {
+      "over": 50000000,
+      "up_to": 80000000,
+      "rate": 0.65,
+      "deduction": 7921500
+     },
+     {
+      "over": 80000000,
+      "up_to": null,
+      "rate": 0.7,
+      "deduction": 11921500
+     }
+    ]
+   },
+   {
+    "from": "1987",
+    "to": "1987",
+    "label": "昭和62年改正(12段階)",
+    "brackets": [
+     {
+      "over": 0,
+      "up_to": 1500000,
+      "rate": 0.105,
+      "deduction": 0
+     },
+     {
+      "over": 1500000,
+      "up_to": 2000000,
+      "rate": 0.12,
+      "deduction": 22500
+     },
+     {
+      "over": 2000000,
+      "up_to": 3000000,
+      "rate": 0.16,
+      "deduction": 102500
+     },
+     {
+      "over": 3000000,
+      "up_to": 5000000,
+      "rate": 0.2,
+      "deduction": 222500
+     },
+     {
+      "over": 5000000,
+      "up_to": 6000000,
+      "rate": 0.25,
+      "deduction": 472500
+     },
+     {
+      "over": 6000000,
+      "up_to": 8000000,
+      "rate": 0.3,
+      "deduction": 772500
+     },
+     {
+      "over": 8000000,
+      "up_to": 10000000,
+      "rate": 0.35,
+      "deduction": 1172500
+     },
+     {
+      "over": 10000000,
+      "up_to": 12000000,
+      "rate": 0.4,
+      "deduction": 1672500
+     },
+     {
+      "over": 12000000,
+      "up_to": 15000000,
+      "rate": 0.45,
+      "deduction": 2272500
+     },
+     {
+      "over": 15000000,
+      "up_to": 30000000,
+      "rate": 0.5,
+      "deduction": 3022500
+     },
+     {
+      "over": 30000000,
+      "up_to": 50000000,
+      "rate": 0.55,
+      "deduction": 4522500
+     },
+     {
+      "over": 50000000,
+      "up_to": null,
+      "rate": 0.6,
+      "deduction": 7022500
+     }
+    ]
+   },
+   {
+    "from": "1988",
+    "to": "1988",
+    "label": "昭和63年改正(6段階)",
+    "brackets": [
+     {
+      "over": 0,
+      "up_to": 3000000,
+      "rate": 0.1,
+      "deduction": 0
+     },
+     {
+      "over": 3000000,
+      "up_to": 6000000,
+      "rate": 0.2,
+      "deduction": 300000
+     },
+     {
+      "over": 6000000,
+      "up_to": 10000000,
+      "rate": 0.3,
+      "deduction": 900000
+     },
+     {
+      "over": 10000000,
+      "up_to": 20000000,
+      "rate": 0.4,
+      "deduction": 1900000
+     },
+     {
+      "over": 20000000,
+      "up_to": 50000000,
+      "rate": 0.5,
+      "deduction": 3900000
+     },
+     {
+      "over": 50000000,
+      "up_to": null,
+      "rate": 0.6,
+      "deduction": 8900000
+     }
+    ]
+   },
+   {
+    "from": "1989",
+    "to": "1994",
+    "label": "平成元年(5段階)",
+    "brackets": [
+     {
+      "over": 0,
+      "up_to": 3000000,
+      "rate": 0.1,
+      "deduction": 0
+     },
+     {
+      "over": 3000000,
+      "up_to": 6000000,
+      "rate": 0.2,
+      "deduction": 300000
+     },
+     {
+      "over": 6000000,
+      "up_to": 10000000,
+      "rate": 0.3,
+      "deduction": 900000
+     },
+     {
+      "over": 10000000,
+      "up_to": 20000000,
+      "rate": 0.4,
+      "deduction": 1900000
+     },
+     {
+      "over": 20000000,
+      "up_to": null,
+      "rate": 0.5,
+      "deduction": 3900000
+     }
+    ]
+   },
+   {
+    "from": "1995",
+    "to": "1998",
+    "label": "平成7年(5段階)",
+    "brackets": [
+     {
+      "over": 0,
+      "up_to": 3300000,
+      "rate": 0.1,
+      "deduction": 0
+     },
+     {
+      "over": 3300000,
+      "up_to": 9000000,
+      "rate": 0.2,
+      "deduction": 330000
+     },
+     {
+      "over": 9000000,
+      "up_to": 18000000,
+      "rate": 0.3,
+      "deduction": 1230000
+     },
+     {
+      "over": 18000000,
+      "up_to": 30000000,
+      "rate": 0.4,
+      "deduction": 3030000
+     },
+     {
+      "over": 30000000,
+      "up_to": null,
+      "rate": 0.5,
+      "deduction": 6030000
+     }
+    ]
+   },
+   {
+    "from": "1999",
+    "to": "2006",
+    "label": "平成11年(4段階)",
+    "brackets": [
+     {
+      "over": 0,
+      "up_to": 3300000,
+      "rate": 0.1,
+      "deduction": 0
+     },
+     {
+      "over": 3300000,
+      "up_to": 9000000,
+      "rate": 0.2,
+      "deduction": 330000
+     },
+     {
+      "over": 9000000,
+      "up_to": 18000000,
+      "rate": 0.3,
+      "deduction": 1230000
+     },
+     {
+      "over": 18000000,
+      "up_to": null,
+      "rate": 0.37,
+      "deduction": 2490000
+     }
+    ]
+   },
+   {
+    "from": "2007",
+    "to": "2014",
+    "label": "平成19年(6段階)",
+    "brackets": [
+     {
+      "over": 0,
+      "up_to": 1950000,
+      "rate": 0.05,
+      "deduction": 0
+     },
+     {
+      "over": 1950000,
+      "up_to": 3300000,
+      "rate": 0.1,
+      "deduction": 97500
+     },
+     {
+      "over": 3300000,
+      "up_to": 6950000,
+      "rate": 0.2,
+      "deduction": 427500
+     },
+     {
+      "over": 6950000,
+      "up_to": 9000000,
+      "rate": 0.23,
+      "deduction": 636000
+     },
+     {
+      "over": 9000000,
+      "up_to": 18000000,
+      "rate": 0.33,
+      "deduction": 1536000
+     },
+     {
+      "over": 18000000,
+      "up_to": null,
+      "rate": 0.4,
+      "deduction": 2796000
+     }
+    ]
+   },
+   {
+    "from": "2015",
+    "to": null,
+    "label": "平成27年〜(7段階)",
+    "brackets": [
+     {
+      "over": 0,
+      "up_to": 1950000,
+      "rate": 0.05,
+      "deduction": 0
+     },
+     {
+      "over": 1950000,
+      "up_to": 3300000,
+      "rate": 0.1,
+      "deduction": 97500
+     },
+     {
+      "over": 3300000,
+      "up_to": 6950000,
+      "rate": 0.2,
+      "deduction": 427500
+     },
+     {
+      "over": 6950000,
+      "up_to": 9000000,
+      "rate": 0.23,
+      "deduction": 636000
+     },
+     {
+      "over": 9000000,
+      "up_to": 18000000,
+      "rate": 0.33,
+      "deduction": 1536000
+     },
+     {
+      "over": 18000000,
+      "up_to": 40000000,
+      "rate": 0.4,
+      "deduction": 2796000
+     },
+     {
+      "over": 40000000,
+      "up_to": null,
+      "rate": 0.45,
+      "deduction": 4796000
+     }
+    ]
+   }
+  ],
+  "source": [
+   {
+    "title": "財務省「所得税の税率構造の推移」",
+    "url": "https://www.mof.go.jp/tax_policy/summary/income/b02_2.pdf"
+   },
+   {
+    "title": "国税庁 タックスアンサー No.2260 所得税の税率",
+    "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm",
+    "confirms": "平成27年分以降の速算表(税率と控除額)、復興特別所得税"
+   },
+   {
+    "title": "国税庁「平成19年分 所得税の改正のあらまし」",
+    "url": "https://www.nta.go.jp/publication/pamph/shotoku/h19kaisei.pdf",
+    "confirms": "平成19年分の速算表(税率と控除額)、定率減税の廃止"
+   }
+  ],
+  "status": "confirmed",
+  "differences_from_history_py": "history.py の bracket() は2007〜2014年の6段階と2015年以降の7段階だけを持ち、値は一致した。2006年以前の表は history.py にない。",
+  "note": "区分と税率は財務省の表を画面で読んで確認した。deduction(速算表の控除額)は、2007年以降は国税庁の表と一致することを確認し、2006年以前は区分と税率から計算した値(公的な速算表では未照合)。up_to は「その額以下」、over は「その額超」。財務省の表の列見出しは「59年」「62年」などで、各列の適用期間(from/to)は次の列の年の前年までとして置いた。昭和59年分に初年度の特例の税率表があったかどうかは確認していない。"
+ },
+ "income_tax_fixed_rate_reduction": {
+  "basis": "暦年(各年分)",
+  "table": [
+   {
+    "from": "1994",
+    "to": "1994",
+    "kind": "特別減税",
+    "rate": 0.2,
+    "cap": 2000000,
+    "status": "unconfirmed"
+   },
+   {
+    "from": "1995",
+    "to": "1996",
+    "kind": "特別減税",
+    "rate": 0.15,
+    "cap": 50000,
+    "status": "unconfirmed"
+   },
+   {
+    "from": "1998",
+    "to": "1998",
+    "kind": "特別減税(定額)",
+    "amount_self": 38000,
+    "amount_per_dependent": 19000,
+    "status": "unconfirmed"
+   },
+   {
+    "from": "1999",
+    "to": "2005",
+    "kind": "定率減税",
+    "rate": 0.2,
+    "cap": 250000,
+    "status": "confirmed"
+   },
+   {
+    "from": "2006",
+    "to": "2006",
+    "kind": "定率減税",
+    "rate": 0.1,
+    "cap": 125000,
+    "status": "confirmed"
+   },
+   {
+    "from": "2007",
+    "to": null,
+    "kind": "廃止",
+    "rate": 0,
+    "cap": 0,
+    "status": "confirmed"
+   }
+  ],
+  "source": [
+   {
+    "title": "財務省「平成17年度税制改正の要綱」関係資料(定率減税を2分の1に縮減)",
+    "url": "https://www.mof.go.jp/about_mof/bills/162diet/st170204g.htm",
+    "confirms": "控除率20%→10%、限度額25万円→12万5千円、平成18年分以後に適用"
+   },
+   {
+    "title": "国税庁「平成19年分 所得税の改正のあらまし」",
+    "url": "https://www.nta.go.jp/publication/pamph/shotoku/h19kaisei.pdf",
+    "confirms": "平成18年分をもって廃止"
+   },
+   {
+    "title": "税制調査会「平成11年度の税制改正に関する答申」",
+    "url": "https://www.cao.go.jp/zei-cho/history/1996-2009/etc/1998/zeichoc1.html",
+    "confirms": "定率減税の導入、所得課税の改正は平成11年1月以降"
+   }
+  ],
+  "status": "partly_confirmed",
+  "differences_from_history_py": "history.py は2009年以降だけを計算するので、定率減税は入っていない(違いはない)。",
+  "note": "1999〜2005年の20%・25万円は、財務省の平成17年度改正資料の「改正前」の値と、答申の適用開始時期から確定した。1994〜1998年の特別減税の行は記憶による値で、公的な出典では確認できていない(status は行ごとに unconfirmed)。"
+ },
+ "reconstruction_special_income_tax": {
+  "basis": "暦年(各年分)",
+  "table": [
+   {
+    "from": "2013",
+    "to": "2037",
+    "rate": 0.021,
+    "base": "基準所得税額"
+   }
+  ],
+  "source": [
+   {
+    "title": "国税庁 タックスアンサー No.2260",
+    "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm"
+   },
+   {
+    "title": "財務省「所得税の税率構造の推移」",
+    "url": "https://www.mof.go.jp/tax_policy/summary/income/b02_2.pdf"
+   }
+  ],
+  "status": "confirmed",
+  "differences_from_history_py": "違いはない(2013年以降 1.021 倍)。",
+  "note": "国税庁の現行の記載は「平成25年から令和29年まで」。財務省の注記と国税庁の記載によると、令和8年度改正で2027年1月以後は復興特別所得税が1.1%に下がり、防衛特別所得税1%が加わり、課税期間は2047年まで延びる(合計の率は2.1%のまま)。対象期間の2026年までは2.1%。"
+ },
+ "income_tax_basic_deduction": {
+  "basis": "暦年(各年分)",
+  "table": [
+   {
+    "from": "1984",
+    "to": "1988",
+    "amount": 330000
+   },
+   {
+    "from": "1989",
+    "to": "1994",
+    "amount": 350000
+   },
+   {
+    "from": "1995",
+    "to": "2019",
+    "amount": 380000
+   },
+   {
+    "from": "2020",
+    "to": "2024",
+    "by_total_income": [
+     {
+      "up_to": 24000000,
+      "amount": 480000
+     },
+     {
+      "up_to": 24500000,
+      "amount": 320000
+     },
+     {
+      "up_to": 25000000,
+      "amount": 160000
+     },
+     {
+      "up_to": null,
+      "amount": 0
+     }
+    ]
+   },
+   {
+    "from": "2025",
+    "to": "2025",
+    "by_total_income": [
+     {
+      "up_to": 1320000,
+      "amount": 950000
+     },
+     {
+      "up_to": 3360000,
+      "amount": 880000
+     },
+     {
+      "up_to": 4890000,
+      "amount": 680000
+     },
+     {
+      "up_to": 6550000,
+      "amount": 630000
+     },
+     {
+      "up_to": 23500000,
+      "amount": 580000
+     },
+     {
+      "up_to": 24000000,
+      "amount": 480000
+     },
+     {
+      "up_to": 24500000,
+      "amount": 320000
+     },
+     {
+      "up_to": 25000000,
+      "amount": 160000
+     },
+     {
+      "up_to": null,
+      "amount": 0
+     }
+    ]
+   },
+   {
+    "from": "2026",
+    "to": "2027",
+    "by_total_income": [
+     {
+      "up_to": 4890000,
+      "amount": 1040000
+     },
+     {
+      "up_to": 6550000,
+      "amount": 670000
+     },
+     {
+      "up_to": 23500000,
+      "amount": 620000
+     },
+     {
+      "up_to": 24000000,
+      "amount": 480000
+     },
+     {
+      "up_to": 24500000,
+      "amount": 320000
+     },
+     {
+      "up_to": 25000000,
+      "amount": 160000
+     },
+     {
+      "up_to": null,
+      "amount": 0
+     }
+    ]
+   }
+  ],
+  "source": [
+   {
+    "title": "国税庁 タックスアンサー No.1199 基礎控除(令和8年4月1日現在法令等)",
+    "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm",
+    "confirms": "令和元年分以前38万円、令和2〜6年分、令和7年分、令和8・9年分"
+   },
+   {
+    "title": "税制調査会 基礎問題小委員会 資料(所得税関係)平成14年4月16日「人的控除額の推移」",
+    "url": "https://www.cao.go.jp/zei-cho/history/1996-2009/gijiroku/kiso/2002/pdf/kiso11a.pdf",
+    "confirms": "昭和59〜63年 33万円、平成元〜6年 35万円、平成7年〜 38万円"
+   }
+  ],
+  "status": "partly_confirmed",
+  "differences_from_history_py": "違いはない(2019年まで38万円、2020〜2024年48万円と逓減、2025年と2026年の所得区分別の額)。1994年以前の35万円・33万円は history.py にない。",
+  "note": "2026年分の「489万円以下 104万円」は、国税庁の表で132万円以下・336万円以下・489万円以下の欄がまとめて104万円になっているという WebFetch の読み取りによる(表の画面での照合はしていない)。1984〜1994年の額は税制調査会資料の WebFetch による読み取りで、画面での照合はしていない。この2点が partly_confirmed の理由。"
+ },
+ "employment_income_deduction": {
+  "basis": "暦年(各年分)",
+  "table": [
+   {
+    "from": "1984",
+    "to": "1988",
+    "minimum": 570000,
+    "formula": [
+     {
+      "up_to": 1650000,
+      "rate": 0.4,
+      "add": 0
+     },
+     {
+      "up_to": 3300000,
+      "rate": 0.3,
+      "add": 165000
+     },
+     {
+      "up_to": 6000000,
+      "rate": 0.2,
+      "add": 495000
+     },
+     {
+      "up_to": 10000000,
+      "rate": 0.1,
+      "add": 1095000
+     },
+     {
+      "up_to": null,
+      "rate": 0.05,
+      "add": 1595000
+     }
+    ],
+    "cap": null
+   },
+   {
+    "from": "1989",
+    "to": "1994",
+    "minimum": 650000,
+    "formula": [
+     {
+      "up_to": 1650000,
+      "rate": 0.4,
+      "add": 0
+     },
+     {
+      "up_to": 3300000,
+      "rate": 0.3,
+      "add": 165000
+     },
+     {
+      "up_to": 6000000,
+      "rate": 0.2,
+      "add": 495000
+     },
+     {
+      "up_to": 10000000,
+      "rate": 0.1,
+      "add": 1095000
+     },
+     {
+      "up_to": null,
+      "rate": 0.05,
+      "add": 1595000
+     }
+    ],
+    "cap": null
+   },
+   {
+    "from": "1995",
+    "to": "2012",
+    "minimum": 650000,
+    "formula": [
+     {
+      "up_to": 1800000,
+      "rate": 0.4,
+      "add": 0
+     },
+     {
+      "up_to": 3600000,
+      "rate": 0.3,
+      "add": 180000
+     },
+     {
+      "up_to": 6600000,
+      "rate": 0.2,
+      "add": 540000
+     },
+     {
+      "up_to": 10000000,
+      "rate": 0.1,
+      "add": 1200000
+     },
+     {
+      "up_to": null,
+      "rate": 0.05,
+      "add": 1700000
+     }
+    ],
+    "cap": null
+   },
+   {
+    "from": "2013",
+    "to": "2015",
+    "minimum": 650000,
+    "formula": "1995〜2012年と同じ",
+    "cap": 2450000,
+    "cap_applies_over": 15000000
+   },
+   {
+    "from": "2016",
+    "to": "2016",
+    "minimum": 650000,
+    "formula": "1995〜2012年と同じ",
+    "cap": 2300000,
+    "cap_applies_over": 12000000
+   },
+   {
+    "from": "2017",
+    "to": "2019",
+    "minimum": 650000,
+    "formula": "1995〜2012年と同じ",
+    "cap": 2200000,
+    "cap_applies_over": 10000000
+   },
+   {
+    "from": "2020",
+    "to": "2024",
+    "minimum": 550000,
+    "formula": [
+     {
+      "up_to": 1625000,
+      "fixed": 550000
+     },
+     {
+      "up_to": 1800000,
+      "rate": 0.4,
+      "add": -100000
+     },
+     {
+      "up_to": 3600000,
+      "rate": 0.3,
+      "add": 80000
+     },
+     {
+      "up_to": 6600000,
+      "rate": 0.2,
+      "add": 440000
+     },
+     {
+      "up_to": 8500000,
+      "rate": 0.1,
+      "add": 1100000
+     },
+     {
+      "up_to": null,
+      "fixed": 1950000
+     }
+    ],
+    "cap": 1950000,
+    "cap_applies_over": 8500000
+   },
+   {
+    "from": "2025",
+    "to": "2025",
+    "minimum": 650000,
+    "formula": [
+     {
+      "up_to": 1900000,
+      "fixed": 650000
+     },
+     {
+      "up_to": 3600000,
+      "rate": 0.3,
+      "add": 80000
+     },
+     {
+      "up_to": 6600000,
+      "rate": 0.2,
+      "add": 440000
+     },
+     {
+      "up_to": 8500000,
+      "rate": 0.1,
+      "add": 1100000
+     },
+     {
+      "up_to": null,
+      "fixed": 1950000
+     }
+    ],
+    "cap": 1950000,
+    "cap_applies_over": 8500000
+   },
+   {
+    "from": "2026",
+    "to": "2027",
+    "minimum": 740000,
+    "minimum_breakdown": "本則69万円+特例5万円(令和8・9年分)",
+    "formula": [
+     {
+      "up_to": 2200000,
+      "fixed": 740000
+     },
+     {
+      "up_to": 3600000,
+      "rate": 0.3,
+      "add": 80000
+     },
+     {
+      "up_to": 6600000,
+      "rate": 0.2,
+      "add": 440000
+     },
+     {
+      "up_to": 8500000,
+      "rate": 0.1,
+      "add": 1100000
+     },
+     {
+      "up_to": null,
+      "fixed": 1950000
+     }
+    ],
+    "cap": 1950000,
+    "cap_applies_over": 8500000
+   }
+  ],
+  "source": [
+   {
+    "title": "税制調査会 基礎問題小委員会 資料(所得税関係)平成14年4月16日「給与所得控除の沿革」",
+    "url": "https://www.cao.go.jp/zei-cho/history/1996-2009/gijiroku/kiso/2002/pdf/kiso11a.pdf",
+    "confirms": "昭和59〜63年 最低57万円・165/330/600/1000万円、平成元〜6年 最低65万円、平成7年〜 180/360/660/1000万円(画面で確認)"
+   },
+   {
+    "title": "財務省「給与所得控除の適正化」",
+    "url": "https://www.mof.go.jp/tax_policy/summary/income/b08_3.pdf",
+    "confirms": "上限 245万円(平成25〜27年分)、230万円(28年分)、220万円(29年分〜)、平成24年分以前は上限なし(画面で確認)"
+   },
+   {
+    "title": "財務省「給与所得控除制度・給与所得控除の最低保障額の特例の概要」",
+    "url": "https://www.mof.go.jp/tax_policy/summary/income/049.pdf",
+    "confirms": "令和7年分65万円、令和8年分以後69万円、令和8・9年分は5万円加算、上限195万円(850万円超)(画面で確認)"
+   },
+   {
+    "title": "国税庁 タックスアンサー No.1410 給与所得控除",
+    "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm",
+    "confirms": "令和2〜6年分、令和7年分、令和8・9年分の表"
+   }
+  ],
+  "status": "confirmed",
+  "differences_from_history_py": "違いはない(2019年までの算式と上限245万円・230万円・220万円、2020年以降の算式、最低額2025年65万円・2026年74万円)。1994年以前の区分と最低57万円は history.py にない。",
+  "note": "add は「収入×rate+add」の加算額で、区分と控除率から計算した。2020年以降の add は国税庁の表の値。子育て世帯などの所得金額調整控除(2020年〜、最大15万円)は別の制度で、この表には入れていない。"
+ },
+ "resident_tax": {
+  "basis": "年度(その年度分の住民税。課税の対象は前年の所得)",
+  "income_levy_rate": {
+   "table": [
+    {
+     "from": "1984",
+     "to": "1984",
+     "prefectural": [
+      {
+       "up_to": 1500000,
+       "rate": 0.02
+      },
+      {
+       "up_to": null,
+       "rate": 0.04
+      }
+     ],
+     "municipal": [
+      {
+       "up_to": 300000,
+       "rate": 0.02
+      },
+      {
+       "up_to": 450000,
+       "rate": 0.03
+      },
+      {
+       "up_to": 700000,
+       "rate": 0.04
+      },
+      {
+       "up_to": 1000000,
+       "rate": 0.05
+      },
+      {
+       "up_to": 1300000,
+       "rate": 0.06
+      },
+      {
+       "up_to": 2300000,
+       "rate": 0.07
+      },
+      {
+       "up_to": 3700000,
+       "rate": 0.08
+      },
+      {
+       "up_to": 5700000,
+       "rate": 0.09
+      },
+      {
+       "up_to": 9500000,
+       "rate": 0.1
+      },
+      {
+       "up_to": 19000000,
+       "rate": 0.11
+      },
+      {
+       "up_to": 29000000,
+       "rate": 0.12
+      },
+      {
+       "up_to": 49000000,
+       "rate": 0.13
+      },
+      {
+       "up_to": null,
+       "rate": 0.14
+      }
+     ],
+     "combined": [
+      {
+       "up_to": 300000,
+       "rate": 0.04
+      },
+      {
+       "up_to": 450000,
+       "rate": 0.05
+      },
+      {
+       "up_to": 700000,
+       "rate": 0.06
+      },
+      {
+       "up_to": 1000000,
+       "rate": 0.07
+      },
+      {
+       "up_to": 1300000,
+       "rate": 0.08
+      },
+      {
+       "up_to": 1500000,
+       "rate": 0.09
+      },
+      {
+       "up_to": 2300000,
+       "rate": 0.11
+      },
+      {
+       "up_to": 3700000,
+       "rate": 0.12
+      },
+      {
+       "up_to": 5700000,
+       "rate": 0.13
+      },
+      {
+       "up_to": 9500000,
+       "rate": 0.14
+      },
+      {
+       "up_to": 19000000,
+       "rate": 0.15
+      },
+      {
+       "up_to": 29000000,
+       "rate": 0.16
+      },
+      {
+       "up_to": 49000000,
+       "rate": 0.17
+      },
+      {
+       "up_to": null,
+       "rate": 0.18
+      }
+     ]
+    },
+    {
+     "from": "1985",
+     "to": "1987",
+     "prefectural": [
+      {
+       "up_to": 1500000,
+       "rate": 0.02
+      },
+      {
+       "up_to": null,
+       "rate": 0.04
+      }
+     ],
+     "municipal": [
+      {
+       "up_to": 200000,
+       "rate": 0.025
+      },
+      {
+       "up_to": 450000,
+       "rate": 0.03
+      },
+      {
+       "up_to": 700000,
+       "rate": 0.04
+      },
+      {
+       "up_to": 950000,
+       "rate": 0.05
+      },
+      {
+       "up_to": 1200000,
+       "rate": 0.06
+      },
+      {
+       "up_to": 2200000,
+       "rate": 0.07
+      },
+      {
+       "up_to": 3700000,
+       "rate": 0.08
+      },
+      {
+       "up_to": 5700000,
+       "rate": 0.09
+      },
+      {
+       "up_to": 9500000,
+       "rate": 0.1
+      },
+      {
+       "up_to": 19000000,
+       "rate": 0.11
+      },
+      {
+       "up_to": 29000000,
+       "rate": 0.12
+      },
+      {
+       "up_to": 49000000,
+       "rate": 0.13
+      },
+      {
+       "up_to": null,
+       "rate": 0.14
+      }
+     ],
+     "combined": [
+      {
+       "up_to": 200000,
+       "rate": 0.045
+      },
+      {
+       "up_to": 450000,
+       "rate": 0.05
+      },
+      {
+       "up_to": 700000,
+       "rate": 0.06
+      },
+      {
+       "up_to": 950000,
+       "rate": 0.07
+      },
+      {
+       "up_to": 1200000,
+       "rate": 0.08
+      },
+      {
+       "up_to": 1500000,
+       "rate": 0.09
+      },
+      {
+       "up_to": 2200000,
+       "rate": 0.11
+      },
+      {
+       "up_to": 3700000,
+       "rate": 0.12
+      },
+      {
+       "up_to": 5700000,
+       "rate": 0.13
+      },
+      {
+       "up_to": 9500000,
+       "rate": 0.14
+      },
+      {
+       "up_to": 19000000,
+       "rate": 0.15
+      },
+      {
+       "up_to": 29000000,
+       "rate": 0.16
+      },
+      {
+       "up_to": 49000000,
+       "rate": 0.17
+      },
+      {
+       "up_to": null,
+       "rate": 0.18
+      }
+     ]
+    },
+    {
+     "from": "1988",
+     "to": "1988",
+     "prefectural": [
+      {
+       "up_to": 1300000,
+       "rate": 0.02
+      },
+      {
+       "up_to": 2600000,
+       "rate": 0.03
+      },
+      {
+       "up_to": null,
+       "rate": 0.04
+      }
+     ],
+     "municipal": [
+      {
+       "up_to": 600000,
+       "rate": 0.03
+      },
+      {
+       "up_to": 1300000,
+       "rate": 0.05
+      },
+      {
+       "up_to": 2600000,
+       "rate": 0.07
+      },
+      {
+       "up_to": 4600000,
+       "rate": 0.08
+      },
+      {
+       "up_to": 9500000,
+       "rate": 0.1
+      },
+      {
+       "up_to": 19000000,
+       "rate": 0.11
+      },
+      {
+       "up_to": null,
+       "rate": 0.12
+      }
+     ],
+     "combined": [
+      {
+       "up_to": 600000,
+       "rate": 0.05
+      },
+      {
+       "up_to": 1300000,
+       "rate": 0.07
+      },
+      {
+       "up_to": 2600000,
+       "rate": 0.1
+      },
+      {
+       "up_to": 4600000,
+       "rate": 0.12
+      },
+      {
+       "up_to": 9500000,
+       "rate": 0.14
+      },
+      {
+       "up_to": 19000000,
+       "rate": 0.15
+      },
+      {
+       "up_to": null,
+       "rate": 0.16
+      }
+     ]
+    },
+    {
+     "from": "1989",
+     "to": "1990",
+     "prefectural": [
+      {
+       "up_to": 5000000,
+       "rate": 0.02
+      },
+      {
+       "up_to": null,
+       "rate": 0.04
+      }
+     ],
+     "municipal": [
+      {
+       "up_to": 1200000,
+       "rate": 0.03
+      },
+      {
+       "up_to": 5000000,
+       "rate": 0.08
+      },
+      {
+       "up_to": null,
+       "rate": 0.11
+      }
+     ],
+     "combined": [
+      {
+       "up_to": 1200000,
+       "rate": 0.05
+      },
+      {
+       "up_to": 5000000,
+       "rate": 0.1
+      },
+      {
+       "up_to": null,
+       "rate": 0.15
+      }
+     ]
+    },
+    {
+     "from": "1991",
+     "to": "1994",
+     "prefectural": [
+      {
+       "up_to": 5500000,
+       "rate": 0.02
+      },
+      {
+       "up_to": null,
+       "rate": 0.04
+      }
+     ],
+     "municipal": [
+      {
+       "up_to": 1600000,
+       "rate": 0.03
+      },
+      {
+       "up_to": 5500000,
+       "rate": 0.08
+      },
+      {
+       "up_to": null,
+       "rate": 0.11
+      }
+     ],
+     "combined": [
+      {
+       "up_to": 1600000,
+       "rate": 0.05
+      },
+      {
+       "up_to": 5500000,
+       "rate": 0.1
+      },
+      {
+       "up_to": null,
+       "rate": 0.15
+      }
+     ]
+    },
+    {
+     "from": "1995",
+     "to": "1996",
+     "prefectural": [
+      {
+       "up_to": 7000000,
+       "rate": 0.02
+      },
+      {
+       "up_to": null,
+       "rate": 0.04
+      }
+     ],
+     "municipal": [
+      {
+       "up_to": 2000000,
+       "rate": 0.03
+      },
+      {
+       "up_to": 7000000,
+       "rate": 0.08
+      },
+      {
+       "up_to": null,
+       "rate": 0.11
+      }
+     ],
+     "combined": [
+      {
+       "up_to": 2000000,
+       "rate": 0.05
+      },
+      {
+       "up_to": 7000000,
+       "rate": 0.1
+      },
+      {
+       "up_to": null,
+       "rate": 0.15
+      }
+     ]
+    },
+    {
+     "from": "1997",
+     "to": "1998",
+     "prefectural": [
+      {
+       "up_to": 7000000,
+       "rate": 0.02
+      },
+      {
+       "up_to": null,
+       "rate": 0.03
+      }
+     ],
+     "municipal": [
+      {
+       "up_to": 2000000,
+       "rate": 0.03
+      },
+      {
+       "up_to": 7000000,
+       "rate": 0.08
+      },
+      {
+       "up_to": null,
+       "rate": 0.12
+      }
+     ],
+     "combined": [
+      {
+       "up_to": 2000000,
+       "rate": 0.05
+      },
+      {
+       "up_to": 7000000,
+       "rate": 0.1
+      },
+      {
+       "up_to": null,
+       "rate": 0.15
+      }
+     ]
+    },
+    {
+     "from": "1999",
+     "to": "2006",
+     "prefectural": [
+      {
+       "up_to": 7000000,
+       "rate": 0.02
+      },
+      {
+       "up_to": null,
+       "rate": 0.03
+      }
+     ],
+     "municipal": [
+      {
+       "up_to": 2000000,
+       "rate": 0.03
+      },
+      {
+       "up_to": 7000000,
+       "rate": 0.08
+      },
+      {
+       "up_to": null,
+       "rate": 0.1
+      }
+     ],
+     "combined": [
+      {
+       "up_to": 2000000,
+       "rate": 0.05
+      },
+      {
+       "up_to": 7000000,
+       "rate": 0.1
+      },
+      {
+       "up_to": null,
+       "rate": 0.13
+      }
+     ]
+    },
+    {
+     "from": "2007",
+     "to": null,
+     "prefectural": [
+      {
+       "up_to": null,
+       "rate": 0.04
+      }
+     ],
+     "municipal": [
+      {
+       "up_to": null,
+       "rate": 0.06
+      }
+     ],
+     "combined": [
+      {
+       "up_to": null,
+       "rate": 0.1
+      }
+     ],
+     "note": "2018年度から指定都市の区域は道府県民税2%・市民税8%(合計は同じ)"
+    }
+   ],
+   "status": "partly_confirmed",
+   "note": "市町村民税の表は総務省資料を画面で読んで確認した(1984年度は昭和55年度改正の13段階、1985〜1987年度は昭和60年度改正の13段階、1988年度は7段階、1989年度から3段階)。道府県民税は、1984〜1987年度 150万円以下2%・超4%、1988年度 130万円以下2%・260万円以下3%・超4%、1989年度 500万円、1991年度 550万円、1995年度 700万円を境に2%・4%までを確認した。1997年度の道府県民税の700万円超の率は、総務省資料の画面では4%と読めたが、同じ年度の市町村民税12%との合計が財務省資料の最高税率15%(平成7年)と合わず、1999年度に道府県民税の改正の記載がないまま合計の最高税率が13%(市町村10%)になっているので、3%として置いた。この1点が未確定。合計(combined)の最高税率は財務省資料の18%(昭和59・62年)、16%(63年)、15%(平成元・7年)、13%(11年)、10%(19年)と一致する。1987年度と1988年度の境は総務省資料の「63年度」の列による。"
+  },
+  "per_capita_levy": {
+   "table": [
+    {
+     "from": "1980",
+     "to": "1984",
+     "prefectural": 500,
+     "municipal_by_population": {
+      "500000_or_more": 2000,
+      "50000_to_499999": 1500,
+      "other": 1000
+     }
+    },
+    {
+     "from": "1985",
+     "to": "1995",
+     "prefectural": 700,
+     "municipal_by_population": {
+      "500000_or_more": 2500,
+      "50000_to_499999": 2000,
+      "other": 1500
+     }
+    },
+    {
+     "from": "1996",
+     "to": "2003",
+     "prefectural": 1000,
+     "municipal_by_population": {
+      "500000_or_more": 3000,
+      "50000_to_499999": 2500,
+      "other": 2000
+     }
+    },
+    {
+     "from": "2004",
+     "to": "2013",
+     "prefectural": 1000,
+     "municipal": 3000
+    },
+    {
+     "from": "2014",
+     "to": "2023",
+     "prefectural": 1500,
+     "municipal": 3500,
+     "note": "復興財源のため各500円を加算"
+    },
+    {
+     "from": "2024",
+     "to": null,
+     "prefectural": 1000,
+     "municipal": 3000,
+     "forest_environment_tax_national": 1000
+    }
+   ],
+   "status": "confirmed",
+   "note": "標準税率(年額、円)。自治体の超過課税(森林税など)は含まない。道府県民税の2014〜2023年度の1,500円は総務省資料の WebFetch による読み取り、市町村民税の3,500円(平成26〜35年度)は画面で確認した。"
+  },
+  "basic_deduction": {
+   "table": [
+    {
+     "from": "1984",
+     "to": "1984",
+     "amount": 260000,
+     "note": "25万3千円に臨時特例法で7千円を加算"
+    },
+    {
+     "from": "1985",
+     "to": "1987",
+     "amount": 260000
+    },
+    {
+     "from": "1988",
+     "to": "1989",
+     "amount": 280000
+    },
+    {
+     "from": "1990",
+     "to": "1990",
+     "amount": 300000
+    },
+    {
+     "from": "1991",
+     "to": "1994",
+     "amount": 310000
+    },
+    {
+     "from": "1995",
+     "to": "2020",
+     "amount": 330000
+    },
+    {
+     "from": "2021",
+     "to": null,
+     "amount": 430000,
+     "note": "合計所得金額2,400万円超で逓減し2,500万円超で0円。逓減の途中の額(29万円、15万円)は未確認"
+    }
+   ],
+   "status": "partly_confirmed",
+   "note": "1984〜1995年度の額は総務省資料を画面で確認した。2021年度からの43万円は総務省のページ(最高43万円)と同資料の WebFetch による読み取りで確認した。逓減の途中の額は確認していない。"
+  },
+  "tax_credit_reductions": {
+   "table": [
+    {
+     "from": "1994",
+     "to": "1994",
+     "kind": "特別減税",
+     "rate": 0.2,
+     "cap": 200000
+    },
+    {
+     "from": "1995",
+     "to": "1996",
+     "kind": "特別減税",
+     "rate": 0.15,
+     "cap": 20000
+    },
+    {
+     "from": "1998",
+     "to": "1998",
+     "kind": "特別減税(定額)",
+     "amount_self": 17000,
+     "amount_per_dependent": 8500
+    },
+    {
+     "from": "1999",
+     "to": "2005",
+     "kind": "定率減税",
+     "rate": 0.15,
+     "cap": 40000
+    },
+    {
+     "from": "2006",
+     "to": "2006",
+     "kind": "定率減税",
+     "rate": 0.075,
+     "cap": 20000
+    },
+    {
+     "from": "2007",
+     "to": null,
+     "kind": "廃止",
+     "rate": 0,
+     "cap": 0
+    }
+   ],
+   "status": "confirmed",
+   "note": "道府県民税と市町村民税の所得割額の合計に対する率と限度額。総務省資料の注記を画面で確認した。"
+  },
+  "source": [
+   {
+    "title": "総務省「地方税に関する参考計数資料(平成30年度)17 地方税の税率等の推移」",
+    "url": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/pdf/ichiran06_h30/ichiran06_h30_17.pdf"
+   },
+   {
+    "title": "税制調査会「わが国税制の現状と課題」(2000年)資料26 均等割の税率改正と収入額等の推移",
+    "url": "https://www.cao.go.jp/zei-cho/history/1996-2009/etc/2000/p151.html"
+   },
+   {
+    "title": "総務省 個人住民税",
+    "url": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/150790_06.html"
+   },
+   {
+    "title": "財務省「所得税の税率構造の推移」",
+    "url": "https://www.mof.go.jp/tax_policy/summary/income/b02_2.pdf"
+   }
+  ],
+  "status": "partly_confirmed",
+  "differences_from_history_py": "history.py は2009年以降だけで、所得割10%、均等割(所得の年で2013〜2022年が5,000円、ほかは4,000円)、森林環境税1,000円(所得の年で2023年以降)、基礎控除(所得の年で2019年まで33万円、2020年以降43万円と逓減)を使っている。確認した範囲で違いはない。ただし history.py は所得の年で数えているので、年度の表を使うときは1年ずらす必要がある(例: 均等割の加算は2014〜2023年度)。2006年度以前の税率表、定率減税、人口段階別の均等割は history.py にない。",
+  "note": "年度の表。たとえば2007年度分の10%は2006年の所得にかかる。"
+ },
+ "employees_pension_rate": {
+  "basis": "変更日(その月分の保険料から。納付は翌月)",
+  "table": [
+   {
+    "from": "1980-10",
+    "to": "1985-09",
+    "rate": 0.106,
+    "employee_share": 0.053,
+    "levied_on": "標準報酬月額"
+   },
+   {
+    "from": "1985-10",
+    "to": "1989-12",
+    "rate": 0.124,
+    "employee_share": 0.062,
+    "levied_on": "標準報酬月額"
+   },
+   {
+    "from": "1990-01",
+    "to": "1990-12",
+    "rate": 0.143,
+    "employee_share": 0.0715,
+    "levied_on": "標準報酬月額"
+   },
+   {
+    "from": "1991-01",
+    "to": "1994-10",
+    "rate": 0.145,
+    "employee_share": 0.0725,
+    "levied_on": "標準報酬月額"
+   },
+   {
+    "from": "1994-11",
+    "to": "1996-09",
+    "rate": 0.165,
+    "employee_share": 0.0825,
+    "levied_on": "標準報酬月額"
+   },
+   {
+    "from": "1996-10",
+    "to": "2003-03",
+    "rate": 0.1735,
+    "employee_share": 0.08675,
+    "levied_on": "標準報酬月額"
+   },
+   {
+    "from": "2003-04",
+    "to": "2004-09",
+    "rate": 0.1358,
+    "employee_share": 0.0679,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2004-10",
+    "to": "2005-08",
+    "rate": 0.13934,
+    "employee_share": 0.06967,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2005-09",
+    "to": "2006-08",
+    "rate": 0.14288,
+    "employee_share": 0.07144,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2006-09",
+    "to": "2007-08",
+    "rate": 0.14642,
+    "employee_share": 0.07321,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2007-09",
+    "to": "2008-08",
+    "rate": 0.14996,
+    "employee_share": 0.07498,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2008-09",
+    "to": "2009-08",
+    "rate": 0.1535,
+    "employee_share": 0.07675,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2009-09",
+    "to": "2010-08",
+    "rate": 0.15704,
+    "employee_share": 0.07852,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2010-09",
+    "to": "2011-08",
+    "rate": 0.16058,
+    "employee_share": 0.08029,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2011-09",
+    "to": "2012-08",
+    "rate": 0.16412,
+    "employee_share": 0.08206,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2012-09",
+    "to": "2013-08",
+    "rate": 0.16766,
+    "employee_share": 0.08383,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2013-09",
+    "to": "2014-08",
+    "rate": 0.1712,
+    "employee_share": 0.0856,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2014-09",
+    "to": "2015-08",
+    "rate": 0.17474,
+    "employee_share": 0.08737,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2015-09",
+    "to": "2016-08",
+    "rate": 0.17828,
+    "employee_share": 0.08914,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2016-09",
+    "to": "2017-08",
+    "rate": 0.18182,
+    "employee_share": 0.09091,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   },
+   {
+    "from": "2017-09",
+    "to": null,
+    "rate": 0.183,
+    "employee_share": 0.0915,
+    "levied_on": "標準報酬月額と標準賞与額(総報酬制)"
+   }
+  ],
+  "bonus_special_premium": {
+   "table": [
+    {
+     "from": "1995-04",
+     "to": "2003-03",
+     "rate": 0.01,
+     "employee_share": 0.005,
+     "note": "賞与にかかる特別保険料。労使折半。年金額には反映されない"
+    }
+   ],
+   "status": "partly_confirmed",
+   "note": "1995年4月の開始と1%・労使折半は厚生白書(平成7年版)で確認した。終了(2003年3月)は総報酬制の導入によるもので、日付を直接書いた出典は開いていない。1995年3月以前は賞与に保険料はかからない。"
+  },
+  "monthly_remuneration_cap": {
+   "table": [
+    {
+     "from": "1980-10",
+     "to": "1985-09",
+     "cap": 410000
+    },
+    {
+     "from": "1985-10",
+     "to": "1989-11",
+     "cap": 470000
+    },
+    {
+     "from": "1989-12",
+     "to": "1994-10",
+     "cap": 530000
+    },
+    {
+     "from": "1994-11",
+     "to": "2000-09",
+     "cap": 590000
+    },
+    {
+     "from": "2000-10",
+     "to": "2020-08",
+     "cap": 620000
+    },
+    {
+     "from": "2020-09",
+     "to": null,
+     "cap": 650000
+    }
+   ],
+   "status": "confirmed"
+  },
+  "bonus_cap": {
+   "table": [
+    {
+     "from": "2003-04",
+     "to": null,
+     "cap_per_payment": 1500000,
+     "note": "同じ月に2回以上あれば合算"
+    }
+   ],
+   "status": "confirmed"
+  },
+  "source": [
+   {
+    "title": "日本年金機構「厚生年金保険料率の変遷」(料率表PDF)",
+    "url": "https://www.nenkin.go.jp/service/kounen/hokenryo/ryogaku/20140710.files/kouseinennkinnhokennryourituhyou.pdf"
+   },
+   {
+    "title": "厚生労働省 社会保障審議会資料(各制度の保険料率の推移)",
+    "url": "https://www.mhlw.go.jp/shingi/0112/s1225-1f3.html"
+   },
+   {
+    "title": "厚生労働省 年金部会資料(標準報酬月額の上限の改定の経緯、標準賞与額の上限)",
+    "url": "https://www.mhlw.go.jp/content/12601000/001183530.pdf"
+   },
+   {
+    "title": "日本年金機構「厚生年金保険における標準報酬月額の上限の改定」",
+    "url": "https://www.nenkin.go.jp/oshirase/taisetu/2020/202009/20200901.html"
+   },
+   {
+    "title": "日本年金機構「厚生年金保険の保険料」",
+    "url": "https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20150515-01.html"
+   },
+   {
+    "title": "厚生白書(平成7年版)",
+    "url": "https://www.mhlw.go.jp/toukei_hakusho/hakusho/kousei/1995/dl/08.pdf"
+   }
+  ],
+  "status": "confirmed",
+  "differences_from_history_py": "history.py の PEN は各年9月からの率(2009年 15.704% など)を暦年の1年分に当てている。実際は1〜8月分が前年9月からの率(2009年1〜8月分は15.35%、2017年1〜8月分は18.182%)。率そのものと、標準報酬月額の上限62万円・65万円、賞与の上限1回150万円は一致した(上限65万円は2020年9月分から)。2008年以前の率と賞与の特別保険料は history.py にない。",
+  "note": "一般の被保険者(第1種、男子)の率。労使合計で、本人負担は半分。厚生年金基金の加入者は免除保険料率の分だけ低い。第2種(女子)は1993年まで第1種より低く、1994年1月から同じ率。料率は日本年金機構の表(WebFetch による読み取り)と厚生労働省の表で一致した。"
+ },
+ "health_insurance_rate": {
+  "basis": "変更日(その月分の保険料から。納付は翌月)",
+  "table": [
+   {
+    "from": "1981-11",
+    "to": "1984-02",
+    "rate": 0.085,
+    "scope": "政府管掌健康保険・全国一律",
+    "status": "partly_confirmed"
+   },
+   {
+    "from": "1984-03",
+    "to": "1986-02",
+    "rate": 0.084,
+    "scope": "政府管掌健康保険・全国一律",
+    "status": "partly_confirmed"
+   },
+   {
+    "from": "1986-03",
+    "to": "1990-02",
+    "rate": 0.083,
+    "scope": "政府管掌健康保険・全国一律",
+    "status": "partly_confirmed"
+   },
+   {
+    "from": "1990-03",
+    "to": "1992-03",
+    "rate": 0.084,
+    "scope": "政府管掌健康保険・全国一律",
+    "status": "partly_confirmed"
+   },
+   {
+    "from": "1992-04",
+    "to": "1997-08",
+    "rate": 0.082,
+    "scope": "政府管掌健康保険・全国一律",
+    "status": "partly_confirmed"
+   },
+   {
+    "from": "1997-09",
+    "to": "2003-03",
+    "rate": 0.085,
+    "scope": "政府管掌健康保険・全国一律",
+    "status": "partly_confirmed"
+   },
+   {
+    "from": "2003-04",
+    "to": "2009-08",
+    "rate": 0.082,
+    "scope": "全国一律(総報酬制。2008年10月から協会けんぽ)",
+    "status": "confirmed"
+   },
+   {
+    "from": "2009-09",
+    "to": "2010-02",
+    "rate": 0.082,
+    "scope": "都道府県別の全国平均",
+    "status": "confirmed"
+   },
+   {
+    "from": "2010-03",
+    "to": "2011-02",
+    "rate": 0.0934,
+    "scope": "都道府県別の全国平均",
+    "status": "confirmed"
+   },
+   {
+    "from": "2011-03",
+    "to": "2012-02",
+    "rate": 0.095,
+    "scope": "都道府県別の全国平均",
+    "status": "confirmed"
+   },
+   {
+    "from": "2012-03",
+    "to": "2026-02",
+    "rate": 0.1,
+    "scope": "都道府県別の全国平均",
+    "status": "confirmed"
+   },
+   {
+    "from": "2026-03",
+    "to": null,
+    "rate": 0.099,
+    "scope": "都道府県別の全国平均",
+    "status": "confirmed"
+   }
+  ],
+  "child_support_levy": {
+   "table": [
+    {
+     "from": "2026-04",
+     "to": null,
+     "rate": 0.0023,
+     "note": "子ども・子育て支援金率(協会けんぽ、全国一律)。医療保険料とあわせて徴収、労使折半"
+    }
+   ],
+   "status": "confirmed"
+  },
+  "monthly_remuneration_cap": {
+   "table": [
+    {
+     "from": "1981",
+     "to": "1984",
+     "cap": 470000,
+     "note": "昭和56年度末の上限"
+    },
+    {
+     "from": "1984",
+     "to": "1992",
+     "cap": 710000,
+     "note": "昭和59年改正で8等級追加。昭和59年度末の上限"
+    },
+    {
+     "from": "1992",
+     "to": "2007-03",
+     "cap": 980000,
+     "note": "平成4年度末の上限"
+    },
+    {
+     "from": "2007-04",
+     "to": "2016-03",
+     "cap": 1210000
+    },
+    {
+     "from": "2016-04",
+     "to": null,
+     "cap": 1390000
+    }
+   ],
+   "status": "partly_confirmed",
+   "note": "121万円(2007年4月)と139万円(2016年4月)は月まで確認した。47万円・71万円・98万円は年度末の時点の値だけを確認し、改定の月は確認していない。"
+  },
+  "bonus": {
+   "table": [
+    {
+     "from": "1984",
+     "to": "2003-03",
+     "treatment": "賞与は一般保険料の対象外。別に特別保険料があった",
+     "special_premium_rate": null,
+     "status": "unconfirmed",
+     "note": "特別保険料の率は公的な出典で確認できなかった(記憶では賞与の1%で、本人0.3%・事業主0.5%)。厚生白書(平成7年版)に、健康保険に賞与の特別保険料があったことだけ書かれている"
+    },
+    {
+     "from": "2003-04",
+     "to": "2007-03",
+     "treatment": "総報酬制。賞与にも一般保険料率",
+     "cap_per_payment": 2000000,
+     "status": "unconfirmed",
+     "note": "1回200万円の上限は記憶による"
+    },
+    {
+     "from": "2007-04",
+     "to": "2016-03",
+     "treatment": "総報酬制",
+     "cap_per_fiscal_year": 5400000,
+     "status": "unconfirmed",
+     "note": "年度累計540万円は記憶による(history.py と同じ値)"
+    },
+    {
+     "from": "2016-04",
+     "to": null,
+     "treatment": "総報酬制",
+     "cap_per_fiscal_year": 5730000,
+     "status": "confirmed"
+    }
+   ]
+  },
+  "source": [
+   {
+    "title": "協会けんぽ 大阪支部「協会けんぽの保険料額表・保険料率の推移」(全国の平均保険料率の列)",
+    "url": "https://www.kyoukaikenpo.or.jp/shibu/osaka/public_relations/013"
+   },
+   {
+    "title": "厚生労働省 医療保険部会資料(政管健保・協会けんぽの保険料率の推移)",
+    "url": "https://www.mhlw.go.jp/stf/shingi/2r9852000002gheu-att/2r9852000002ghjg.pdf"
+   },
+   {
+    "title": "厚生労働省 医療保険部会資料(同上の別の回)",
+    "url": "https://www.mhlw.go.jp/content/12401000/0000047077.pdf"
+   },
+   {
+    "title": "厚生労働省 年金部会資料(健康保険の標準報酬月額の上限、標準賞与額の上限)",
+    "url": "https://www.mhlw.go.jp/content/12601000/001183530.pdf"
+   },
+   {
+    "title": "協会けんぽ「令和8年度の協会けんぽの保険料率」",
+    "url": "https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08/index.html"
+   }
+  ],
+  "status": "partly_confirmed",
+  "differences_from_history_py": "history.py の HEALTH(2009年 8.2%、2010年 9.34%、2011年 9.5%、2012〜2025年 10.0%、2026年 9.9%)は年度の率と一致した。ただし暦年の1年分に当てているので、1〜2月分(実際は前年度の率。2010年1〜2月分は8.2%、2026年1〜2月分は10.0%)がずれる。2026年の +0.23%(子ども・子育て支援金)は率は一致したが、実際は2026年4月分からで、history.py は1年分に当てている。標準報酬月額の上限121万円・139万円は一致(139万円は2016年4月から)。賞与の上限540万円は確認できなかった。2008年以前の率は history.py にない。",
+  "note": "労使合計の率で、本人負担は半分。2008年以前の率は厚生労働省の資料2点の WebFetch による読み取りで、資料の月は納付月の表記とみられる(2010年・2011年・2012年の行が協会けんぽの「3月分(4月納付分)」と1か月ずれて一致する)ので、from は1か月前の「月分」に直した。この換算のため、2008年以前の from の月は1か月ずれている可能性がある。協会けんぽの「保険料率の変遷」のページは開けなかった。"
+ },
+ "care_insurance_rate": {
+  "basis": "変更日(その月分の保険料から)。おおむね年度ごと",
+  "table": [
+   {
+    "from": "2000-04",
+    "to": "2000-12",
+    "rate": 0.006,
+    "status": "unconfirmed"
+   },
+   {
+    "from": "2001-01",
+    "to": "2002-02",
+    "rate": 0.0108,
+    "status": "unconfirmed"
+   },
+   {
+    "from": "2002-03",
+    "to": "2003-03",
+    "rate": 0.0107,
+    "status": "unconfirmed"
+   },
+   {
+    "from": "2003-04",
+    "to": "2004-02",
+    "rate": 0.0089,
+    "status": "unconfirmed"
+   },
+   {
+    "from": "2004-03",
+    "to": "2005-02",
+    "rate": 0.0111,
+    "status": "unconfirmed"
+   },
+   {
+    "from": "2005-03",
+    "to": "2006-02",
+    "rate": 0.0125,
+    "status": "unconfirmed"
+   },
+   {
+    "from": "2006-03",
+    "to": "2008-02",
+    "rate": 0.0123,
+    "status": "unconfirmed"
+   },
+   {
+    "from": "2008-03",
+    "to": "2009-02",
+    "rate": 0.0113,
+    "status": "confirmed"
+   },
+   {
+    "from": "2009-03",
+    "to": "2010-02",
+    "rate": 0.0119,
+    "status": "confirmed"
+   },
+   {
+    "from": "2010-03",
+    "to": "2011-02",
+    "rate": 0.015,
+    "status": "confirmed"
+   },
+   {
+    "from": "2011-03",
+    "to": "2012-02",
+    "rate": 0.0151,
+    "status": "confirmed"
+   },
+   {
+    "from": "2012-03",
+    "to": "2014-02",
+    "rate": 0.0155,
+    "status": "confirmed"
+   },
+   {
+    "from": "2014-03",
+    "to": "2015-03",
+    "rate": 0.0172,
+    "status": "confirmed"
+   },
+   {
+    "from": "2015-04",
+    "to": "2017-02",
+    "rate": 0.0158,
+    "status": "confirmed"
+   },
+   {
+    "from": "2017-03",
+    "to": "2018-02",
+    "rate": 0.0165,
+    "status": "confirmed"
+   },
+   {
+    "from": "2018-03",
+    "to": "2019-02",
+    "rate": 0.0157,
+    "status": "confirmed"
+   },
+   {
+    "from": "2019-03",
+    "to": "2020-02",
+    "rate": 0.0173,
+    "status": "confirmed"
+   },
+   {
+    "from": "2020-03",
+    "to": "2021-02",
+    "rate": 0.0179,
+    "status": "confirmed"
+   },
+   {
+    "from": "2021-03",
+    "to": "2022-02",
+    "rate": 0.018,
+    "status": "confirmed"
+   },
+   {
+    "from": "2022-03",
+    "to": "2023-02",
+    "rate": 0.0164,
+    "status": "confirmed"
+   },
+   {
+    "from": "2023-03",
+    "to": "2024-02",
+    "rate": 0.0182,
+    "status": "confirmed"
+   },
+   {
+    "from": "2024-03",
+    "to": "2025-02",
+    "rate": 0.016,
+    "status": "confirmed"
+   },
+   {
+    "from": "2025-03",
+    "to": "2026-02",
+    "rate": 0.0159,
+    "status": "confirmed"
+   },
+   {
+    "from": "2026-03",
+    "to": null,
+    "rate": 0.0162,
+    "status": "confirmed"
+   }
+  ],
+  "source": [
+   {
+    "title": "協会けんぽ「協会けんぽの介護保険料率について」(2009年3月分以降)",
+    "url": "https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/002"
+   },
+   {
+    "title": "協会けんぽ 大阪支部「協会けんぽの保険料額表・保険料率の推移」(2008年3月分以降)",
+    "url": "https://www.kyoukaikenpo.or.jp/shibu/osaka/cat080/5517-93624"
+   }
+  ],
+  "status": "partly_confirmed",
+  "differences_from_history_py": "history.py の CARE(2024年 1.60%、2025年 1.59%、2026年 1.62%)は一致した。ただし各年度の率は3月分からで、history.py は暦年の1年分に当てている(2024年1〜2月分は1.82%)。2023年以前の率は history.py にない(0として扱われる)。",
+  "note": "40〜64歳(第2号被保険者)にかかる。労使合計で、本人負担は半分。2000年4月〜2008年2月の行は記憶による値で、公的な出典では確認できなかった(行ごとに unconfirmed)。2008年3月分以降は協会けんぽの2つのページで一致した。"
+ },
+ "employment_insurance_rate": {
+  "basis": "年度(4月1日〜翌年3月31日)。年度の途中の改定は変更日",
+  "table": [
+   {
+    "from": "1984-04",
+    "to": "1993-03",
+    "total": 0.0145,
+    "employee": 0.0055,
+    "employer": 0.009,
+    "status": "unconfirmed",
+    "note": "記憶による"
+   },
+   {
+    "from": "1993-04",
+    "to": "2001-03",
+    "total": 0.0115,
+    "employee": 0.004,
+    "employer": 0.0075,
+    "status": "unconfirmed",
+    "note": "記憶による"
+   },
+   {
+    "from": "2001-04",
+    "to": "2002-09",
+    "total": 0.0155,
+    "employee": 0.006,
+    "employer": 0.0095,
+    "status": "partly_confirmed",
+    "note": "2002年10月改定の前の値として確認。2001年4月の開始は記憶による"
+   },
+   {
+    "from": "2002-10",
+    "to": "2005-03",
+    "total": 0.0175,
+    "employee": 0.007,
+    "employer": 0.0105,
+    "status": "partly_confirmed",
+    "note": "2002年10月の改定を確認。2003・2004年度は失業等給付分14/1000を雇用保険部会資料の注で確認。2005年3月の終了は記憶による"
+   },
+   {
+    "from": "2005-04",
+    "to": "2007-03",
+    "total": 0.0195,
+    "employee": 0.008,
+    "employer": 0.0115,
+    "status": "unconfirmed",
+    "note": "記憶による"
+   },
+   {
+    "from": "2007-04",
+    "to": "2009-03",
+    "total": 0.015,
+    "employee": 0.006,
+    "employer": 0.009,
+    "status": "unconfirmed",
+    "note": "記憶による"
+   },
+   {
+    "from": "2009-04",
+    "to": "2010-03",
+    "total": 0.011,
+    "employee": 0.004,
+    "employer": 0.007,
+    "status": "confirmed"
+   },
+   {
+    "from": "2010-04",
+    "to": "2012-03",
+    "total": 0.0155,
+    "employee": 0.006,
+    "employer": 0.0095,
+    "status": "confirmed"
+   },
+   {
+    "from": "2012-04",
+    "to": "2016-03",
+    "total": 0.0135,
+    "employee": 0.005,
+    "employer": 0.0085,
+    "status": "confirmed"
+   },
+   {
+    "from": "2016-04",
+    "to": "2017-03",
+    "total": 0.011,
+    "employee": 0.004,
+    "employer": 0.007,
+    "status": "confirmed"
+   },
+   {
+    "from": "2017-04",
+    "to": "2022-03",
+    "total": 0.009,
+    "employee": 0.003,
+    "employer": 0.006,
+    "status": "confirmed",
+    "note": "2019年度は合計9/1000だけを確認し、内訳は前後の年度と同じとした"
+   },
+   {
+    "from": "2022-04",
+    "to": "2022-09",
+    "total": 0.0095,
+    "employee": 0.003,
+    "employer": 0.0065,
+    "status": "partly_confirmed",
+    "note": "令和4年度の案内に合計9.5・労働者3・事業主6.5の行があることを確認したが、WebFetch の読み取りでは期間の対応が乱れていた"
+   },
+   {
+    "from": "2022-10",
+    "to": "2023-03",
+    "total": 0.0135,
+    "employee": 0.005,
+    "employer": 0.0085,
+    "status": "confirmed"
+   },
+   {
+    "from": "2023-04",
+    "to": "2024-03",
+    "total": 0.0155,
+    "employee": 0.006,
+    "employer": 0.0095,
+    "status": "confirmed"
+   },
+   {
+    "from": "2024-04",
+    "to": "2025-03",
+    "total": 0.0155,
+    "employee": 0.006,
+    "employer": 0.0095,
+    "status": "unconfirmed",
+    "note": "記憶による(令和6年度の案内は開いていない)"
+   },
+   {
+    "from": "2025-04",
+    "to": "2026-03",
+    "total": 0.0145,
+    "employee": 0.0055,
+    "employer": 0.009,
+    "status": "confirmed"
+   },
+   {
+    "from": "2026-04",
+    "to": "2027-03",
+    "total": 0.0135,
+    "employee": 0.005,
+    "employer": 0.0085,
+    "status": "confirmed"
+   }
+  ],
+  "source": [
+   {
+    "title": "厚生労働省「令和8年度の雇用保険料率」",
+    "url": "https://www.mhlw.go.jp/content/001672589.pdf"
+   },
+   {
+    "title": "厚生労働省「令和5年度の雇用保険料率」",
+    "url": "https://www.mhlw.go.jp/content/001050206.pdf"
+   },
+   {
+    "title": "厚生労働省「令和4年度の雇用保険料率」",
+    "url": "https://www.mhlw.go.jp/content/000921550.pdf"
+   },
+   {
+    "title": "厚生労働省「令和3年度の雇用保険料率」",
+    "url": "https://www.mhlw.go.jp/content/000739455.pdf"
+   },
+   {
+    "title": "厚生労働省「平成28年度の雇用保険料率」",
+    "url": "https://www.mhlw.go.jp/file/06-Seisakujouhou-11600000-Shokugyouanteikyoku/0000122930.pdf"
+   },
+   {
+    "title": "厚生労働省「平成27年度の雇用保険料率」",
+    "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000073921.html"
+   },
+   {
+    "title": "厚生労働省「平成25年度の雇用保険料率」",
+    "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000017014.html"
+   },
+   {
+    "title": "厚生労働省「平成24年度の雇用保険料率」",
+    "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000017020.html"
+   },
+   {
+    "title": "厚生労働省「平成23年度の雇用保険料率」",
+    "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000016967.html"
+   },
+   {
+    "title": "厚生労働省(平成21・22年度の雇用保険料率)",
+    "url": "https://www.mhlw.go.jp/bunya/koyou/koyouhoken11/dl/05.pdf"
+   },
+   {
+    "title": "厚生労働省「雇用保険料率の改定について(平成14年10月1日から)」",
+    "url": "https://www.mhlw.go.jp/topics/2002/09/tp0909-1.html"
+   },
+   {
+    "title": "厚生労働省 雇用保険部会資料「雇用保険料率及び国庫負担の推移」",
+    "url": "https://www.mhlw.go.jp/content/11601000/000462531.pdf"
+   }
+  ],
+  "status": "partly_confirmed",
+  "differences_from_history_py": "history.py の EMP_E・EMP_R(2009〜2026年)は、確認できた年度の率とすべて一致した。2022年の 0.4%・0.75% は、4〜9月(0.3%・0.65%)と10〜3月(0.5%・0.85%)の平均に当たる。年度の率を暦年に当てているので1〜3月分がずれる。2008年以前の率は history.py にない。",
+  "note": "一般の事業の率。employee は労働者負担、employer は事業主負担(二事業分を含む)。2008年度以前の行の多くは公的な表を読み取れず、記憶による値で unconfirmed とした。厚生労働省の雇用保険部会資料に昭和50年度からの推移の表があるが、PDFの表が WebFetch では崩れて年度と数値を対応させられなかった。"
+ },
+ "child_allowance_contribution_rate": {
+  "basis": "年度(4月分から)",
+  "table": [
+   {
+    "from": "1984-04",
+    "to": "2007-03",
+    "rate": null,
+    "status": "unconfirmed",
+    "note": "2007年3月分までの率は1000分の0.9(改定の直前の値として確認)。1984年度から何年度まで0.9だったか、それ以前の率は確認できなかった"
+   },
+   {
+    "from": "2007-04",
+    "to": "2012-03",
+    "rate": 0.0013,
+    "status": "confirmed"
+   },
+   {
+    "from": "2012-04",
+    "to": "2016-03",
+    "rate": 0.0015,
+    "status": "partly_confirmed",
+    "note": "平成24年度に率が変わったこと(厚生労働省の通知)と、平成27年度が0.15%であること(厚生労働省の予算資料)を確認。2012〜2014年度の値は直接は確認していない"
+   },
+   {
+    "from": "2016-04",
+    "to": "2017-03",
+    "rate": 0.002,
+    "status": "partly_confirmed",
+    "note": "2017年4月の改定の前の値として確認。2016年4月の開始は直接は確認していない"
+   },
+   {
+    "from": "2017-04",
+    "to": "2018-03",
+    "rate": 0.0023,
+    "status": "confirmed"
+   },
+   {
+    "from": "2018-04",
+    "to": "2019-03",
+    "rate": 0.0029,
+    "status": "confirmed"
+   },
+   {
+    "from": "2019-04",
+    "to": "2020-03",
+    "rate": 0.0034,
+    "status": "confirmed"
+   },
+   {
+    "from": "2020-04",
+    "to": "2027-03",
+    "rate": 0.0036,
+    "status": "confirmed",
+    "note": "令和7年度・8年度が0.36%であることを日本年金機構のページで確認。2021〜2024年度は改定の記載がないことによる"
+   }
+  ],
+  "source": [
+   {
+    "title": "厚生労働省(平成19年4月分から拠出金率 0.9/1000→1.3/1000)",
+    "url": "https://www.mhlw.go.jp/topics/2007/04/tp0402-1.html"
+   },
+   {
+    "title": "厚生労働省 通知「児童手当拠出金の率の変更について」(平成24年4月4日)",
+    "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tb8225&dataType=1&pageNo=1"
+   },
+   {
+    "title": "厚生労働省 平成27年度予算(年金特別会計 子ども・子育て支援勘定)",
+    "url": "https://www.mhlw.go.jp/wp/yosan/kaiji/nenkin22-05.html"
+   },
+   {
+    "title": "日本年金機構(平成29年4月 0.2%→0.23%)",
+    "url": "https://www.nenkin.go.jp/oshirase/taisetu/2017/201704/2017040102.html"
+   },
+   {
+    "title": "日本年金機構(平成30年4月 0.23%→0.29%)",
+    "url": "https://www.nenkin.go.jp/oshirase/taisetu/2018/201804/2018040301.html"
+   },
+   {
+    "title": "日本年金機構(平成31年4月 0.29%→0.34%)",
+    "url": "https://www.nenkin.go.jp/oshirase/taisetu/2019/201904/2019040401.html"
+   },
+   {
+    "title": "日本年金機構(令和2年4月 0.34%→0.36%)",
+    "url": "https://www.nenkin.go.jp/oshirase/taisetu/2020/202005/20200514.html"
+   },
+   {
+    "title": "日本年金機構 保険料額表(令和8年度の拠出金率 0.36%)",
+    "url": "https://www.nenkin.go.jp/service/kounen/hokenryo/ryogaku/ryogakuhyo/20200825.html"
+   },
+   {
+    "title": "こども家庭庁「子ども・子育て拠出金事業について」(法定上限0.40%、適用率0.36%)",
+    "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/1bd66626-02b3-4966-8f38-20659fea0f1f/457e5ee9/20250318_councils_jigyounushi-kyougi_1bd66626_04.pdf"
+   }
+  ],
+  "status": "partly_confirmed",
+  "differences_from_history_py": "history.py の KYO(2009〜2011年 0.13%、2012〜2015年 0.15%、2016年 0.20%、2017年 0.23%、2018年 0.29%、2019年 0.34%、2020年以降 0.36%)は確認できた値とすべて一致した。年度の率を暦年に当てている点だけが違う。2008年以前は history.py にない。",
+  "note": "全額が事業主負担で、厚生年金の標準報酬月額と標準賞与額にかかる。2015年度から名称が子ども・子育て拠出金。2026年4月に始まった子ども・子育て支援金(医療保険料とあわせて徴収、労使折半)とは別のもので、そちらは health_insurance_rate の child_support_levy に入れた。"
+ },
+ "national_pension_premium": {
+  "basis": "年度(4月〜翌年3月)",
+  "table": [
+   {
+    "from": "1984-04",
+    "to": "1985-03",
+    "monthly_amount": 6220
+   },
+   {
+    "from": "1985-04",
+    "to": "1986-03",
+    "monthly_amount": 6740
+   },
+   {
+    "from": "1986-04",
+    "to": "1987-03",
+    "monthly_amount": 7100
+   },
+   {
+    "from": "1987-04",
+    "to": "1988-03",
+    "monthly_amount": 7400
+   },
+   {
+    "from": "1988-04",
+    "to": "1989-03",
+    "monthly_amount": 7700
+   },
+   {
+    "from": "1989-04",
+    "to": "1990-03",
+    "monthly_amount": 8000
+   },
+   {
+    "from": "1990-04",
+    "to": "1991-03",
+    "monthly_amount": 8400
+   },
+   {
+    "from": "1991-04",
+    "to": "1992-03",
+    "monthly_amount": 9000
+   },
+   {
+    "from": "1992-04",
+    "to": "1993-03",
+    "monthly_amount": 9700
+   },
+   {
+    "from": "1993-04",
+    "to": "1994-03",
+    "monthly_amount": 10500
+   },
+   {
+    "from": "1994-04",
+    "to": "1995-03",
+    "monthly_amount": 11100
+   },
+   {
+    "from": "1995-04",
+    "to": "1996-03",
+    "monthly_amount": 11700
+   },
+   {
+    "from": "1996-04",
+    "to": "1997-03",
+    "monthly_amount": 12300
+   },
+   {
+    "from": "1997-04",
+    "to": "1998-03",
+    "monthly_amount": 12800
+   },
+   {
+    "from": "1998-04",
+    "to": "1999-03",
+    "monthly_amount": 13300
+   },
+   {
+    "from": "1999-04",
+    "to": "2000-03",
+    "monthly_amount": 13300
+   },
+   {
+    "from": "2000-04",
+    "to": "2001-03",
+    "monthly_amount": 13300
+   },
+   {
+    "from": "2001-04",
+    "to": "2002-03",
+    "monthly_amount": 13300
+   },
+   {
+    "from": "2002-04",
+    "to": "2003-03",
+    "monthly_amount": 13300
+   },
+   {
+    "from": "2003-04",
+    "to": "2004-03",
+    "monthly_amount": 13300
+   },
+   {
+    "from": "2004-04",
+    "to": "2005-03",
+    "monthly_amount": 13300
+   },
+   {
+    "from": "2005-04",
+    "to": "2006-03",
+    "monthly_amount": 13580
+   },
+   {
+    "from": "2006-04",
+    "to": "2007-03",
+    "monthly_amount": 13860
+   },
+   {
+    "from": "2007-04",
+    "to": "2008-03",
+    "monthly_amount": 14100
+   },
+   {
+    "from": "2008-04",
+    "to": "2009-03",
+    "monthly_amount": 14410
+   },
+   {
+    "from": "2009-04",
+    "to": "2010-03",
+    "monthly_amount": 14660
+   },
+   {
+    "from": "2010-04",
+    "to": "2011-03",
+    "monthly_amount": 15100
+   },
+   {
+    "from": "2011-04",
+    "to": "2012-03",
+    "monthly_amount": 15020
+   },
+   {
+    "from": "2012-04",
+    "to": "2013-03",
+    "monthly_amount": 14980
+   },
+   {
+    "from": "2013-04",
+    "to": "2014-03",
+    "monthly_amount": 15040
+   },
+   {
+    "from": "2014-04",
+    "to": "2015-03",
+    "monthly_amount": 15250
+   },
+   {
+    "from": "2015-04",
+    "to": "2016-03",
+    "monthly_amount": 15590
+   },
+   {
+    "from": "2016-04",
+    "to": "2017-03",
+    "monthly_amount": 16260
+   },
+   {
+    "from": "2017-04",
+    "to": "2018-03",
+    "monthly_amount": 16490
+   },
+   {
+    "from": "2018-04",
+    "to": "2019-03",
+    "monthly_amount": 16340
+   },
+   {
+    "from": "2019-04",
+    "to": "2020-03",
+    "monthly_amount": 16410
+   },
+   {
+    "from": "2020-04",
+    "to": "2021-03",
+    "monthly_amount": 16540
+   },
+   {
+    "from": "2021-04",
+    "to": "2022-03",
+    "monthly_amount": 16610
+   },
+   {
+    "from": "2022-04",
+    "to": "2023-03",
+    "monthly_amount": 16590
+   },
+   {
+    "from": "2023-04",
+    "to": "2024-03",
+    "monthly_amount": 16520
+   },
+   {
+    "from": "2024-04",
+    "to": "2025-03",
+    "monthly_amount": 16980
+   },
+   {
+    "from": "2025-04",
+    "to": "2026-03",
+    "monthly_amount": 17510
+   },
+   {
+    "from": "2026-04",
+    "to": "2027-03",
+    "monthly_amount": 17920
+   }
+  ],
+  "source": [
+   {
+    "title": "日本年金機構「国民年金保険料の変遷」",
+    "url": "https://www.nenkin.go.jp/service/kokunen/hokenryo/hensen.html"
+   }
+  ],
+  "status": "confirmed",
+  "differences_from_history_py": "history.py に国民年金保険料の表はない(厚生年金の加入者だけを計算している)。",
+  "note": "定額の月額(円)。1984年1〜3月は1983年度の5,830円。付加保険料、前納の割引、免除は含まない。日本年金機構の表を WebFetch で読み取った。"
+ }
+}
