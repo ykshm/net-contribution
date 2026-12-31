@@ -16,8 +16,8 @@ def load(name):
 
 
 def main():
-    public, labor, wage, medical, params, alloc, place = (load(n) for n in
-        ("public.json", "labor_share.json", "wage_profile.json", "medical.json", "params/2026.json", "allocation.json", "place.json"))
+    public, labor, wage, medical, params, alloc, place, care = (load(n) for n in
+        ("public.json", "labor_share.json", "wage_profile.json", "medical.json", "params/2026.json", "allocation.json", "place.json", "care.json"))
     data = {
         "year": 2026,
         "params": params,
@@ -75,6 +75,10 @@ def main():
         "medical": {"year": medical["fiscal_year"],
                     "by_age": {a: {"per_capita": v["per_capita_yen"], "share": v["insurance_share"],
                                    "benefit": v["benefit_per_capita_yen"]} for a, v in medical["by_age"].items()}},
+        # 介護の給付: 年齢階級ごとの、人口1人当たりの保険給付額(年額)。to が null の階級は上限なし。min_age より下の年齢は0円
+        "care": {"year": care["fiscal_year"], "min_age": care["min_age"],
+                 "groups": [{"label": g["age"], "from": g["from_age"], "to": g["to_age"], "benefit": g["benefit_per_capita_yen"]}
+                            for g in care["by_age"]]},
     }
     body = json.dumps(data, ensure_ascii=False, indent=1)
     text = ("// scripts/build_site.py が data/ から作る。手で編集しない。\n"

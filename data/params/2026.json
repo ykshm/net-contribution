@@ -283,7 +283,16 @@
   "source": [
    "https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/kokuho/hokenryo/r7hokennryouritu.html",
    "https://www.mhlw.go.jp/content/12401000/001768124.pdf"
-  ]
+  ],
+  "not_working_ages": [
+   65,
+   74
+  ],
+  "not_working_with_income_ages": [
+   60,
+   64
+  ],
+  "not_working_note": "働いていない年(会社員と公務員の年収が0の年を含む)の国民健康保険。not_working_ages の年齢の年は、所得が0でも計上する(均等割だけになる)。not_working_with_income_ages の年齢の年は、所得(公的年金等の雑所得)がある場合だけ計上する。59歳以下の働いていない年には計上しない。本人が保険料を入力した年と、所得を申告していない場合には計上しない"
  },
  "education": {
   "national_university_grant_yen": 1097100000000,
@@ -399,7 +408,7 @@
   ]
  },
  "excise": {
-  "note": "たばこ、酒、ガソリン、自動車にかかる税(docs/method.md の 13.10)。2026年の額で、単位は円。過去の年にも同じ額を当てる。2026年の途中で税率が変わるものは、月数で按分した額を入れる。値は data/raw/taxes_research.json から写した",
+  "note": "たばこ、酒、ガソリン、自動車にかかる税(docs/method.md の 5.5)。2026年の額で、単位は円。過去の年にも同じ額を当てる。2026年の途中で税率が変わるものは、月数で按分した額を入れる。値は data/raw/taxes_research.json から写した",
   "days_per_year": 365,
   "days_per_year_note": "1日の本数は365をかけ、1週間の量は 365 ÷ 7 をかけて、1年の量にする",
   "tobacco": {
@@ -619,7 +628,7 @@
   }
  },
  "childcare": {
-  "note": "保育所に通った子どもへの公費の計算に使う、公定価格の基本分単価(docs/method.md の 13.7)。値は data/raw/childcare_school_research.json の items.childcare_official_price から写した",
+  "note": "保育所に通った子どもへの公費の計算に使う、公定価格の基本分単価(docs/method.md の 9.4)。値は data/raw/childcare_school_research.json の items.childcare_official_price から写した",
   "fiscal_year": 2026,
   "basic_unit_price_monthly_yen": {
    "other": {
@@ -666,6 +675,327 @@
   "source_titles": [
    "こども家庭庁 公定価格単価表 別表第2 保育所(令和8年こども家庭庁告示第9号)。20/100地域はPDFの1ページ、その他地域は36ページ、注は41ページ",
    "こども家庭庁 (子ども・子育て支援制度に関する)政省令(単価表の掲載ページ)"
+  ]
+ },
+ "public_pension_deduction": {
+  "note": "公的年金等に係る雑所得の速算表。年金の受給額を入力した年の所得税と住民税の計算に使う。値は data/raw/elderly_research.json の items.public_pension_deduction から写した",
+  "under_65": [
+   [
+    600000,
+    0,
+    0
+   ],
+   [
+    1300000,
+    1.0,
+    600000
+   ],
+   [
+    4100000,
+    0.75,
+    275000
+   ],
+   [
+    7700000,
+    0.85,
+    685000
+   ],
+   [
+    10000000,
+    0.95,
+    1455000
+   ],
+   [
+    null,
+    1.0,
+    1955000
+   ]
+  ],
+  "age_65_plus": [
+   [
+    1100000,
+    0,
+    0
+   ],
+   [
+    3300000,
+    1.0,
+    1100000
+   ],
+   [
+    4100000,
+    0.75,
+    275000
+   ],
+   [
+    7700000,
+    0.85,
+    685000
+   ],
+   [
+    10000000,
+    0.95,
+    1455000
+   ],
+   [
+    null,
+    1.0,
+    1955000
+   ]
+  ],
+  "table_format": "[公的年金等の収入金額の上限, 率, 引く額]。雑所得 = 収入金額 × 率 − 引く額。収入金額が上限以下である最初の行を使う(最初の行は雑所得が0円)。公的年金等控除額 = 収入金額 − 雑所得。行の境目の収入金額では、上の行と下の行の額が同じになる",
+  "age_65": 65,
+  "age_rule": "年齢はその年の12月31日時点で判定する(国税庁の表の区分は「65歳未満」「65歳以上」)。計算では、その年に達する満年齢で判定する",
+  "condition": "公的年金等に係る雑所得以外の合計所得金額が1,000万円以下の表。これを超える場合の表(控除額が10万円または20万円少ない)は、計算に入れていない",
+  "resident_tax": "住民税の計算にも同じ表を使う。総務省資料: 公的年金等控除は所得計算上の控除で、地方税法に特別の定めがなく所得税の例による(地方税法313条2項)。住民税は前年の収入に対して課税する",
+  "past_years": "過去の年の表は調べていない。過去の年にも、この表を当てる",
+  "effective": "令和2年分以後の所得税(2026年分も同じ表)。国税庁ページは令和8年4月1日現在法令等",
+  "status": "調査担当が2026-12-31に出典で確認した値(data/raw/elderly_research.json の status が confirmed)。国税庁の図1を読み取った値",
+  "source": [
+   {
+    "title": "国税庁 タックスアンサー No.1600 公的年金等の課税関係(令和8年4月1日現在法令等)",
+    "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm"
+   },
+   {
+    "title": "国税庁 No.1600 図1 公的年金等に係る雑所得の速算表(令和2年分以後、合計所得金額1,000万円以下)",
+    "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/img/1600_01.png"
+   },
+   {
+    "title": "国税庁 No.1600 図2(1,000万円超2,000万円以下)",
+    "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/img/1600_02.png"
+   },
+   {
+    "title": "総務省 自治税務局市町村税課 資料4「公的年金等控除における合計所得金額について」(2021年9月28日)",
+    "url": "https://www.soumu.go.jp/main_content/000775063.pdf"
+   },
+   {
+    "title": "日本年金機構 令和8年度税制改正による公的年金等に係る主な改正事項",
+    "url": "https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202606/0617.html"
+   },
+   {
+    "title": "財務省 令和8年度税制改正の大綱の概要",
+    "url": "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm"
+   }
+  ]
+ },
+ "care_premium_65_plus": {
+  "note": "65歳以上の介護保険料(第1号被保険者の保険料)。値は data/raw/elderly_research.json の items.care_premium_65_plus から写した",
+  "base_monthly_yen": 6225,
+  "base_basis": "第9期計画期間(2024〜2026年度)の基準額の、全国の保険者の加重平均。基準額は第5段階(割合1.0)の額。実際の額は市町村ごとに違い、段階の数や割合を国の標準から変えている市町村もある",
+  "months_per_year": 12,
+  "formula": "年額 = base_monthly_yen × months_per_year × その段階の rate",
+  "min_age": 65,
+  "since_year": 2000,
+  "since_year_note": "「その年の制度で計算する」を選んだ場合に、この年より前の年には、65歳以上の介護保険料と介護の給付を計上しない。介護保険の制度が始まった年(2000年4月)。この年は出典で確認していない(data/raw/history_research.json の介護保険の料率の表は2000年4月から始まる)。年の途中の開始を月数で按分せず、2000年は1年分を計上する",
+  "stages": [
+   {
+    "stage": 1,
+    "taxed": false,
+    "pension_income_etc_max_yen": 826500,
+    "rate": 0.285
+   },
+   {
+    "stage": 2,
+    "taxed": false,
+    "pension_income_etc_max_yen": 1200000,
+    "rate": 0.485
+   },
+   {
+    "stage": 3,
+    "taxed": false,
+    "pension_income_etc_max_yen": null,
+    "rate": 0.685
+   },
+   {
+    "stage": 6,
+    "taxed": true,
+    "total_income_below_yen": 1200000,
+    "rate": 1.2
+   },
+   {
+    "stage": 7,
+    "taxed": true,
+    "total_income_below_yen": 2100000,
+    "rate": 1.3
+   },
+   {
+    "stage": 8,
+    "taxed": true,
+    "total_income_below_yen": 3200000,
+    "rate": 1.5
+   },
+   {
+    "stage": 9,
+    "taxed": true,
+    "total_income_below_yen": 4200000,
+    "rate": 1.7
+   },
+   {
+    "stage": 10,
+    "taxed": true,
+    "total_income_below_yen": 5200000,
+    "rate": 1.9
+   },
+   {
+    "stage": 11,
+    "taxed": true,
+    "total_income_below_yen": 6200000,
+    "rate": 2.1
+   },
+   {
+    "stage": 12,
+    "taxed": true,
+    "total_income_below_yen": 7200000,
+    "rate": 2.3
+   },
+   {
+    "stage": 13,
+    "taxed": true,
+    "total_income_below_yen": null,
+    "rate": 2.4
+   }
+  ],
+  "stages_format": "国が示す標準の13段階のうち、本人1人の世帯で当てはまる段階。taxed は本人の住民税が課税かどうか。課税でない場合は、年金収入等が pension_income_etc_max_yen 以下である最初の行(null は上限なし)。課税の場合は、合計所得金額が total_income_below_yen 未満である最初の行(null は上限なし)。rate は基準額にかける割合で、第1〜3段階は公費による軽減の後の割合",
+  "pension_income_etc": "年金収入等 = 公的年金等の収入金額 +(合計所得金額 − 公的年金等に係る雑所得)。第1段階と第2段階の境の 826,500円 は2026年度の額(2024年度 800,000円、2025年度 809,000円)",
+  "welfare_stage": 1,
+  "welfare_stage_note": "生活保護を受けている年は第1段階とする(標準の段階の第1段階の条件)",
+  "unused_stages": [
+   {
+    "stage": 4,
+    "rate": 0.9,
+    "condition": "世帯に市町村民税の課税者がいる。本人は市町村民税非課税で、年金収入等が826,500円以下"
+   },
+   {
+    "stage": 5,
+    "rate": 1.0,
+    "condition": "世帯に市町村民税の課税者がいる。本人は市町村民税非課税で、年金収入等が826,500円超。この段階が基準額"
+   }
+  ],
+  "unused_stages_note": "第4段階と第5段階は、本人が非課税で、同じ世帯に住民税が課税の人がいる場合の段階。世帯の課税の状況の入力がないので、本人1人の世帯とみなし、この2つの段階は使わない",
+  "limits": "所得は前年ではなくその年の額で判定する。令和8年度だけの特例(給与所得控除の改正で段階が変わる人を改正前の段階に置く)、譲渡所得の特別控除を引く扱い、市町村ごとの基準額と段階の違い、端数の処理は入れていない",
+  "effective": "第9期計画期間(2024〜2026年度)。第1・第4段階の年金収入等の基準は2024年度80万円、2025年度80.9万円、2026年度82.65万円",
+  "status": "調査担当が2026-12-31に出典で確認した値(data/raw/elderly_research.json の status が confirmed)。since_year だけは出典で確認していない",
+  "source": [
+   {
+    "title": "厚生労働省 第9期計画期間における介護保険の第1号保険料について(令和6年5月14日)",
+    "url": "https://www.mhlw.go.jp/stf/newpage_40211.html"
+   },
+   {
+    "title": "厚生労働省老健局介護保険計画課 事務連絡「第9期計画期間に向けた第1号保険料に関する検討について(見直し内容及び諸係数)」介護保険最新情報 Vol.1190(令和5年12月22日)。標準乗率、公費軽減割合、基準所得金額、政令案の新旧対照",
+    "url": "https://www.mhlw.go.jp/content/001182658.pdf"
+   },
+   {
+    "title": "社会保障審議会介護保険部会(第139回)資料1「第1号保険料の在り方について」(令和8年11月26日)。82.65万円を入れた現行の13段階の図",
+    "url": "https://www.mhlw.go.jp/content/12300000/001772488.pdf"
+   },
+   {
+    "title": "社会保障審議会介護保険部会(第126回)資料3「介護保険料等における基準額の調整」(令和7年10月9日)。80.9万円→826,500円",
+    "url": "https://www.mhlw.go.jp/content/12300000/001576452.pdf"
+   },
+   {
+    "title": "介護保険最新情報 Vol.1347 介護保険法施行令の一部を改正する政令の公布について(令和7年1月22日)。80万円→80.9万円、令和7年4月1日施行",
+    "url": "https://www.mhlw.go.jp/content/001381907.pdf"
+   },
+   {
+    "title": "介護保険最新情報 Vol.1449 介護保険法施行令の一部を改正する政令の公布について(令和7年12月19日)。令和8年度の特例",
+    "url": "https://www.mhlw.go.jp/content/001617054.pdf"
+   }
+  ]
+ },
+ "late_elderly_medical": {
+  "note": "75歳以上の後期高齢者医療の保険料。値は data/raw/elderly_research.json の items.late_elderly_medical_premium から写した",
+  "basis": "令和8・9年度の全国平均の保険料率(子ども分と賦課限度額は令和8年度)。保険料率は都道府県(広域連合)ごとに違う(均等割 48,800〜69,800円、所得割率 8.50〜11.79%)",
+  "min_age": 75,
+  "since_year": 2008,
+  "since_year_note": "「その年の制度で計算する」を選んだ場合に、この年より前の年の75歳以上には、後期高齢者医療の保険料の代わりに国民健康保険の保険料を計算する。後期高齢者医療の制度が始まった年(2008年4月)。この年は出典で確認していない。年の途中の開始を月数で按分せず、2008年は1年分を計上する",
+  "per_capita_yen": {
+   "medical": 56083,
+   "child": 1351
+  },
+  "income_rate": {
+   "medical": 0.1017,
+   "child": 0.0025
+  },
+  "cap_yen": {
+   "medical": 850000,
+   "child": 21000
+  },
+  "parts_format": "medical は医療分、child は子ども・子育て支援金の分(令和8年度から)。年額 = 均等割額 × (1 − 軽減の割合) + (総所得金額等 − base_deduction) × 所得割率。医療分と子ども分をそれぞれ計算し、それぞれ cap_yen を上限にする",
+  "base_deduction": 430000,
+  "base_deduction_note": "住民税の基礎控除。合計所得金額が2,400万円を超える場合の逓減は入れていない",
+  "per_capita_reduction": {
+   "base_yen": 430000,
+   "tiers": [
+    [
+     0,
+     0.7
+    ],
+    [
+     310000,
+     0.5
+    ],
+    [
+     570000,
+     0.2
+    ]
+   ],
+   "tiers_format": "[被保険者1人当たりの加算額, 軽減の割合]。軽減の判定に使う所得 ≤ base_yen + 加算額 × insured_persons である最初の行の割合だけ、均等割額を減らす。どの行にも当たらなければ軽減はない",
+   "insured_persons": 1,
+   "insured_persons_note": "本人1人の世帯とみなす。実際は、同じ世帯の被保険者と世帯主の所得の合計で判定し、給与や年金の所得がある人が2人以上の世帯では base_yen に10万円 ×(その人数 − 1)を足す",
+   "pension_income_deduction_yen": 150000,
+   "pension_income_deduction_min_age": 65,
+   "pension_income_deduction_note": "65歳以上の人は、軽減の判定のときだけ、公的年金等の雑所得から15万円を引く。調査担当が読んだ資料の本文には書かれておらず、資料にある単身の年金収入の例(7割 168万円、5割 199万円、2割 225万円。pension_example_single_yen)からの逆算である。3つの例のすべてが、この15万円を引く計算と一致する",
+   "pension_example_single_yen": [
+    1680000,
+    1990000,
+    2250000
+   ],
+   "not_included": "医療分の7割軽減に、令和8・9年度に広域連合の判断で足せる0.2割の軽減。被用者保険の被扶養者だった人の軽減"
+  },
+  "effective": "令和8・9年度(2026・2027年度)の全国平均。子ども分と賦課限度額は令和8年度",
+  "status": "調査担当が2026-12-31に出典で確認した値(data/raw/elderly_research.json の status が confirmed)。since_year は出典で確認していない。軽減の判定の15万円は、資料の例からの逆算",
+  "source": [
+   {
+    "title": "厚生労働省 報道発表「後期高齢者医療制度の令和8・9年度の保険料率について」(令和8年4月10日)",
+    "url": "https://www.mhlw.go.jp/stf/newpage_72371.html"
+   },
+   {
+    "title": "同 別添PDF(都道府県別の保険料率)",
+    "url": "https://www.mhlw.go.jp/content/12403500/001689077.pdf"
+   },
+   {
+    "title": "第219回社会保障審議会医療保険部会 資料1「後期高齢者保険料について」(令和8年11月5日)。賦課限度額85万円・2.1万円、軽減の基準",
+    "url": "https://www.mhlw.go.jp/content/12401000/001765879.pdf"
+   },
+   {
+    "title": "第207回社会保障審議会医療保険部会 資料3「後期高齢者医療の保険料の賦課限度額について」(令和7年12月12日)",
+    "url": "https://www.mhlw.go.jp/content/12401000/001610193.pdf"
+   },
+   {
+    "title": "厚生労働省 後期高齢者医療制度被保険者実態調査 用語の解説(令和7年9月30日時点)。旧ただし書方式、基礎控除43万円、負担区分",
+    "url": "https://www.mhlw.go.jp/content/kouki_jittai_yougo_1.pdf"
+   }
+  ]
+ },
+ "average_pension": {
+  "note": "65歳以上の人の比較の相手(65歳まで平均的な会社員として働き、65歳から平均的な厚生年金を受けている人)に使う年金額。値は data/raw/elderly_research.json の items.average_pension から写した",
+  "employees_pension_monthly_yen": 154747,
+  "months_per_year": 12,
+  "definition": "厚生年金保険(第1号。民間の被用者)の老齢年金(受給資格期間25年以上に相当)の平均。併給する老齢基礎年金の月額を含む。共済(第2〜4号)の分は含まない。受給者(実際に年金を受けている人)の平均で、男女の計",
+  "by_sex_beneficiaries_monthly_yen": {
+   "male": 174637,
+   "female": 114375
+  },
+  "by_sex_note": "男女別は受給権者(全額支給停止の人を含む)の平均。計算には使っていない",
+  "start_age": 65,
+  "start_age_note": "比較の相手が働くのをやめる年齢と、年金を受け始める年齢。64歳の年まで働き、65歳の年から年金を受ける",
+  "as_of": "令和7年度末(2026年3月末)",
+  "status": "調査担当が2026-12-31に出典で確認した値(data/raw/elderly_research.json の status が confirmed)",
+  "source": [
+   {
+    "title": "厚生労働省年金局「令和7年度 厚生年金保険・国民年金事業の概況」(令和8年12月)。表6、表9、表12、表13、表20、表23、参考資料2",
+    "url": "https://www.mhlw.go.jp/content/001778802.pdf"
+   }
   ]
  }
 }

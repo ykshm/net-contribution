@@ -168,7 +168,7 @@ def pct(x):
     return f"{x * 100:.4g}%"
 
 
-# --- 児童手当(docs/method.md の 13.7) ---
+# --- 児童手当(docs/method.md の 9.6) ---
 # 支給対象の書き方: (第何子から, 対象の満年齢の上限)。年度の区切りは使わず、その年に達する満年齢で近似する。
 ELIGIBLE = [
     ("第2子以降、義務教育就学前", 2, 6), ("第1子から、3歳未満", 1, 2), ("義務教育就学前まで", 1, 6),
@@ -330,7 +330,7 @@ def child_allowance(P):
     return doc, {"rules": rules, "years": {y: v for y, v in years.items() if int(y) < LAST}}, unconfirmed, approximations
 
 
-# --- 高校の就学支援金(docs/method.md の 13.7) ---
+# --- 高校の就学支援金(docs/method.md の 9.7) ---
 SCHOOL_SUPPORT_FIRST = 2010  # 公立高校の授業料の不徴収と、就学支援金が始まった年度
 
 
@@ -571,13 +571,13 @@ def main():
     years[str(LAST)] = {"wage_index": y26["wage_index"], "cpi": y26["cpi"], "nominal_factor": 1, "real_factor": 1,
                         "same_as": "data/params/2026.json"}
 
-    # --- 児童手当(docs/method.md の 13.7) ---
+    # --- 児童手当(docs/method.md の 9.6) ---
     allowance_doc, allowance_site, allowance_unconfirmed, allowance_approximations = child_allowance(P)
 
-    # --- 高校の就学支援金(docs/method.md の 13.7) ---
+    # --- 高校の就学支援金(docs/method.md の 9.7) ---
     school_doc, school_site, school_unconfirmed, school_approximations = high_school_support(P)
 
-    # --- 未確認の箇所と近似(docs/method.md の 13.9 と 13.7 と同じ内容) ---
+    # --- 未確認の箇所と近似(docs/method.md の15章と同じ内容) ---
     unconfirmed = [
         "所得税の特別減税(1994〜1996年、1998年): 率と上限を公的な出典で確認できていない。計算に入れていない",
         "所得税の速算表の控除額(2006年以前): 区分と税率から計算した値。公的な速算表とは照合していない",

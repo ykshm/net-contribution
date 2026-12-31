@@ -9,49 +9,83 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* 配色と書体。帳簿の体裁: 白い紙面、濃い墨色の文字、数字は等幅。1列の入力の下に結果の表を並べる。 */
-:root{--bg:#f4f6f4;--surface:#fff;--ink:#1b2422;--muted:#5a6663;--line:#d3dad7;--accent:#0b5d57;--pos:#1d6b3c;--neg:#a5322b;
+/* --paid と --recv は図の2つの系列(渡した額、受け取った額)の色。明るい画面と暗い画面で別の値を使う。 */
+:root{--bg:#f4f6f4;--surface:#fff;--ink:#1b2422;--muted:#5a6663;--line:#d3dad7;--accent:#0b5d57;--pos:#1d6b3c;--neg:#a5322b;--paid:#008f80;--recv:#d2701f;
  --display:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--body:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111615;--surface:#1a211f;--ink:#e5ebe9;--muted:#9aa7a3;--line:#2d3936;--accent:#5cc3b6;--pos:#72cf98;--neg:#f08d83}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#111615;--surface:#1a211f;--ink:#e5ebe9;--muted:#9aa7a3;--line:#2d3936;--accent:#5cc3b6;--pos:#72cf98;--neg:#f08d83}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111615;--surface:#1a211f;--ink:#e5ebe9;--muted:#9aa7a3;--line:#2d3936;--accent:#5cc3b6;--pos:#72cf98;--neg:#f08d83;--paid:#2fa598;--recv:#d67f3a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111615;--surface:#1a211f;--ink:#e5ebe9;--muted:#9aa7a3;--line:#2d3936;--accent:#5cc3b6;--pos:#72cf98;--neg:#f08d83;--paid:#2fa598;--recv:#d67f3a}
 *{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 var(--body);font-variant-numeric:tabular-nums}
 main{max-width:980px;margin:0 auto;padding:24px 16px 64px;display:grid;gap:32px}
+main>*{min-width:0}
 h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.35}
 p{margin:0}a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 用語への移動。本文の用語を押すと、ページの下の「用語」の説明に移る。 */
+a.term{color:inherit;text-decoration:underline dotted var(--muted);text-underline-offset:3px}
 </style>
 </head>
 <body>
 <main>
 
 <style>
+header{display:grid;gap:10px}
 header h1{font-size:clamp(1.9rem,6vw,2.8rem);letter-spacing:.02em}
-header p{max-width:40em;color:var(--muted);margin-top:8px}
+header p{max-width:40em;color:var(--muted)}
+.howto{margin:0;padding-left:1.4em;max-width:42em;font-size:.92rem;display:grid;gap:2px}
+.pagenav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.92rem}
 </style>
 <header>
   <h1>あなたの価値は?</h1>
   <p>勤め先、国、自治体、社会保険のそれぞれについて、あなたが受け取った額と渡した額を計算し、差し引きを出す。出てくる数字は金額の収支で、人の価値を測るものではない。</p>
+  <ol class="howto">
+    <li>「基本の入力」の欄を、自分の値に書き換える。初めは入力例が入っている。</li>
+    <li>「結果」の要約と図で、渡した額と受け取った額を見る。</li>
+    <li>数字の根拠を見るときは、内訳の表の項目の名前を押す。その項目の計算式が開く。</li>
+  </ol>
+  <nav class="pagenav" aria-label="ページの中の移動"><a href="#inputForm">入力</a><a href="#resultSection">結果</a><a href="#about">読み方と限界</a><a href="#terms">用語</a><a href="method.html">計算方法の全文</a></nav>
 </header>
 
 <style>
 form{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px 16px;display:grid;gap:20px}
-fieldset{border:0;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+form>*{min-width:0}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));min-width:0}
 legend{font:600 1.05rem var(--display);padding:0;margin-bottom:8px}
-label{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
+label{display:grid;gap:4px;font-size:.88rem;color:var(--muted);align-content:start}
 input,select{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%;min-width:0}
 [hidden]{display:none!important}
-form details summary{cursor:pointer;color:var(--accent);font-weight:500}
-form details fieldset{margin-top:12px}
 button{font:inherit;font-weight:500;color:var(--surface);background:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:8px 16px;cursor:pointer;justify-self:start}
 button:disabled{opacity:.6;cursor:default}
 button.quiet{color:var(--accent);background:transparent;border-color:var(--line)}
-/* 住んだ場所: 1行が1つの期間。狭い画面では「何歳から」と都道府県を1段目、市区町村を2段目に置く。 */
+/* 入力の見出し: 「基本の入力」と「くわしい入力」 */
+.form-h{font:600 1.2rem var(--display)}
+.form-h+.caption{margin-top:-14px}
+/* 欄の下の短い説明 */
+.hint{font-size:.8rem;line-height:1.55;color:var(--muted)}
+/* 折りたたみ(くわしい入力)。見出しに、何を入れると何が変わるかを書く。 */
+.more{border-top:1px solid var(--line);padding-top:14px}
+.more>summary{cursor:pointer}
+.more>summary .s-title{font-weight:600;color:var(--accent)}
+.more>summary .s-set{font-size:.75rem;color:var(--accent);border:1px solid currentColor;border-radius:3px;padding:0 6px;margin-left:8px;white-space:nowrap}
+.more>summary .s-desc{display:block;font-size:.84rem;line-height:1.6;color:var(--muted);padding-left:1.15em}
+.more>fieldset,.more>.inner{margin-top:14px}
+.more .inner{display:grid;gap:12px}
 fieldset .wide{grid-column:1/-1}
 /* 項目名が折り返す幅でも、入力欄の高さと下端をそろえる */
 fieldset.excise label{align-content:end}
+/* 選べる仮定: 1つずつ、選択肢、意味、この入力での結果の順に並べる */
+fieldset.assume{grid-template-columns:1fr;gap:0}
+.opt{display:grid;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.opt:first-of-type{border-top:0;padding-top:0}
+.opt label{font-size:.95rem;font-weight:500;color:var(--ink)}
+.opt select{max-width:32em}
+.opt .fx{color:var(--ink)}
+/* 住んだ場所: 1行が1つの期間。1行目(都道府県と市区町村)は基本の入力に置き、住所と2行目からは折りたたみの中に置く。 */
 fieldset.places{grid-template-columns:1fr}
 #places{display:grid;gap:16px}
+#places:empty{display:none}
 .place{display:grid;gap:8px 12px;grid-template-columns:5.5em minmax(0,1fr);border-top:1px solid var(--line);padding-top:12px}
 .place>*{min-width:0}
 .place-head,.place .muni,.place .address,.place .status{grid-column:1/-1}
@@ -62,109 +96,170 @@ fieldset.places{grid-template-columns:1fr}
 .place input:disabled{color:var(--muted)}
 .place .status:empty{display:none}
 @media (min-width:640px){.place{grid-template-columns:7em minmax(0,1fr) minmax(0,1fr)}.place .muni{grid-column:auto}}
+#place0{border-top:0;padding-top:0}
+#place0extra{grid-template-columns:1fr}
+/* 住んだ場所が1件だけの間は、1行目の期間と「何歳から」を出さない */
+form:not(.multi) #place0{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+form:not(.multi) #place0 .muni{grid-column:auto}
+form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none}
 .flag{font-size:.85rem;color:var(--muted);border-left:3px solid var(--accent);padding-left:10px}
 </style>
-<form autocomplete="off">
-  <p class="flag" id="exampleFlag">入力例を表示している。自分の値に書き換えると結果が変わる。</p>
+<form autocomplete="off" id="inputForm">
+  <p class="flag" id="exampleFlag">入力例(1985年生まれ、東京都、大学卒、会社員、年収600万円)を表示している。自分の値に書き換えると、下の結果が変わる。</p>
+
+  <h2 class="form-h">基本の入力</h2>
+  <p class="caption">この欄だけで結果が出る。金額は万円で入れる。計算は、開いているブラウザの中で行う。</p>
   <fieldset>
     <legend>本人</legend>
-    <label>生まれ年(西暦)<input id="birthYear" type="number" inputmode="numeric" min="1900" max="2026" value="1985"></label>
-    <label>所得を申告しているか<select id="filed"><option value="yes">申告している(会社の年末調整を含む)</option><option value="no">申告していない</option></select></label>
+    <label>生まれ年(西暦)<input id="birthYear" type="number" inputmode="numeric" min="1900" max="2026" value="1985"><span class="hint" id="ageHint"></span></label>
+    <label>最終学歴<select id="education"><option>中学</option><option>高校</option><option>専門学校</option><option>高専・短大</option><option selected>大学</option><option>大学院</option></select><span class="hint">最後に卒業した学校。学校に通った年と、働き始めた年齢を決めるのに使う。</span></label>
   </fieldset>
   <fieldset class="places">
-    <legend>住んだ場所</legend>
-    <p class="caption">生まれてから現在までに住んだ場所を、住み始めた年齢の順に入れる。最後の行(「何歳から」が最も大きい行)が現在の場所になる。住所は入れなくてもよい。住所を入れて「割り出す」を押すと、その場所に住んでいた年の道路の費用を、住所から割り出した長さで計算する。住所は国土地理院の住所検索に送られる。</p>
-    <div id="places">
-      <div class="place" role="group" aria-label="住んだ場所 1件目">
-        <p class="place-head"><span data-part="title"></span><span class="now" data-part="now" hidden>現在の場所</span></p>
-        <label>何歳から<input data-part="from" type="number" value="0" disabled></label>
-        <label>都道府県<select id="pref" data-part="pref"></select></label>
-        <label class="muni">市区町村<select id="muni" data-part="muni"></select></label>
-        <div class="address">
-          <label>住所(任意。町名や字まで)<input id="address" data-part="address" type="text" placeholder="例: 徳島県三好市東祖谷菅生"></label>
-          <button type="button" data-part="lookup">割り出す</button>
-        </div>
-        <p class="caption status" data-part="status" role="status"></p>
-      </div>
+    <legend id="placeLegend">住んでいる場所</legend>
+    <div class="place" id="place0" role="group" aria-label="住んだ場所 1件目">
+      <p class="place-head"><span data-part="title"></span><span class="now" data-part="now" hidden>現在の場所</span></p>
+      <label class="from">何歳から<input data-part="from" type="number" value="0" disabled></label>
+      <label>都道府県<select id="pref" data-part="pref"></select></label>
+      <label class="muni">市区町村<select id="muni" data-part="muni"></select><span class="hint">選ぶと、自治体の支出と公立の小中学校の経費に、その市区町村の額を使う。</span></label>
     </div>
-    <template id="placeTemplate">
-      <div class="place" role="group">
-        <p class="place-head"><span data-part="title"></span><span class="now" data-part="now" hidden>現在の場所</span><button type="button" class="quiet" data-part="remove" aria-label="この行を消す">消す</button></p>
-        <label>何歳から<input data-part="from" type="number" inputmode="numeric" min="1" max="120"></label>
-        <label>都道府県<select data-part="pref"></select></label>
-        <label class="muni">市区町村<select data-part="muni"></select></label>
-        <div class="address">
-          <label>住所(任意。町名や字まで)<input data-part="address" type="text" placeholder="例: 香川県綾川町滝宮"></label>
-          <button type="button" data-part="lookup">割り出す</button>
+    <details class="more" id="placesMore" data-group="places">
+      <summary><span class="s-title">住んだ場所の追加と住所</span><span class="s-desc">引っ越したことがある場合と、住所から道路の費用を計算する場合に入れる。自治体から受け取った額が変わる。</span></summary>
+      <div class="inner">
+        <p class="caption">生まれてから現在までに住んだ場所を、住み始めた年齢の順に入れる。最後の行(「何歳から」が最も大きい行)が現在の場所になる。住所は入れなくてもよい。住所を入れて「割り出す」を押すと、その場所に住んでいた年の道路の費用を、住所から割り出した長さで計算する。住所は国土地理院の住所検索に送られる。</p>
+        <div class="place" id="place0extra">
+          <p class="place-head"><span>上で選んだ場所(<span id="place0period"></span>)の住所</span></p>
+          <div class="address">
+            <label>住所(任意。町名や字まで)<input id="address" data-part="address" type="text" placeholder="例: 徳島県三好市東祖谷菅生"></label>
+            <button type="button" data-part="lookup">割り出す</button>
+          </div>
+          <p class="caption status" data-part="status" role="status"></p>
         </div>
-        <p class="caption status" data-part="status" role="status"></p>
+        <div id="places"></div>
+        <template id="placeTemplate">
+          <div class="place" role="group">
+            <p class="place-head"><span data-part="title"></span><span class="now" data-part="now" hidden>現在の場所</span><button type="button" class="quiet" data-part="remove" aria-label="この行を消す">消す</button></p>
+            <label>何歳から<input data-part="from" type="number" inputmode="numeric" min="1" max="120"></label>
+            <label>都道府県<select data-part="pref"></select></label>
+            <label class="muni">市区町村<select data-part="muni"></select></label>
+            <div class="address">
+              <label>住所(任意。町名や字まで)<input data-part="address" type="text" placeholder="例: 香川県綾川町滝宮"></label>
+              <button type="button" data-part="lookup">割り出す</button>
+            </div>
+            <p class="caption status" data-part="status" role="status"></p>
+          </div>
+        </template>
+        <button type="button" class="quiet" id="addPlace">場所を追加</button>
+        <p class="hint">「場所を追加」を押すと、行が1つ増える。増えた行の「何歳から」に、その場所に住み始めた年齢を入れる。</p>
       </div>
-    </template>
-    <button type="button" class="quiet" id="addPlace">場所を追加</button>
-  </fieldset>
-  <fieldset>
-    <legend>学校</legend>
-    <label>最終学歴<select id="education"><option>中学</option><option>高校</option><option>専門学校</option><option>高専・短大</option><option selected>大学</option><option>大学院</option></select></label>
-    <label>小学校<select id="elementary"><option value="public">公立</option><option value="private">私立</option></select></label>
-    <label>中学校<select id="juniorHigh"><option value="public">公立</option><option value="private">私立</option></select></label>
-    <label id="highField">高校<select id="high"><option value="public">公立</option><option value="private">私立</option></select></label>
-    <label id="universityField">大学<select id="university"><option value="private">私立</option><option value="national">国立</option><option value="public">公立(未計上)</option></select></label>
+    </details>
   </fieldset>
   <fieldset>
     <legend>仕事</legend>
-    <label>働き方<select id="work"><option value="employee">会社員</option><option value="public">公務員</option><option value="self">自営業</option><option value="none">働いていない</option></select></label>
-    <label>働き始めた年齢(空欄なら最終学歴から決める)<input id="startAge" type="number" inputmode="numeric" min="15" max="100"></label>
-    <label data-work="employee public">現在の年収(額面、万円)<input id="income" type="number" inputmode="decimal" min="0" value="600"></label>
-    <label data-work="employee">業種<select id="industry"></select></label>
-    <label data-work="employee" id="sizeField">勤め先の資本金<select id="size"></select></label>
-    <label data-work="self">売上(年、万円)<input id="sales" type="number" inputmode="decimal" min="0" value="1500"></label>
-    <label data-work="self">仕入(年、万円)<input id="purchases" type="number" inputmode="decimal" min="0" value="800"></label>
-    <label data-work="self">外部に支払った経費(家賃など、年、万円)<input id="expenses" type="number" inputmode="decimal" min="0" value="250"></label>
-    <label data-work="self">減価償却費(年、万円)<input id="depreciation" type="number" inputmode="decimal" min="0" value="30"></label>
-    <label data-work="none">働くのをやめた年齢(働いたことがなければ空欄)<input id="stopAge" type="number" inputmode="numeric" min="15" max="100"></label>
-    <label data-work="none">やめる直前の年収(額面、万円)<input id="lastIncome" type="number" inputmode="decimal" min="0" value="0"></label>
-    <label data-work="none">支払っている社会保険料(年、万円)<input id="premiums" type="number" inputmode="decimal" min="0" value="0"></label>
+    <label>働き方<select id="work"><option value="employee">会社員</option><option value="public">公務員</option><option value="self">自営業</option><option value="none">働いていない</option></select><span class="hint">現在の働き方。選んだ働き方に合わせて、右または下の欄が変わる。</span></label>
+    <label data-work="employee public">現在の年収(額面、万円)<input id="income" type="number" inputmode="decimal" min="0" value="600"><span class="hint">税と社会保険料が引かれる前の1年の額。源泉徴収票では「支払金額」の欄。過去の年収は、この額と賃金統計から推計する。</span></label>
+    <label data-work="self">売上(年、万円)<input id="sales" type="number" inputmode="decimal" min="0" value="1500"><span class="hint">1年の売上の合計。青色申告決算書と収支内訳書では「売上(収入)金額」。</span></label>
+    <label data-work="self">仕入(年、万円)<input id="purchases" type="number" inputmode="decimal" min="0" value="800"><span class="hint">売るために買った商品や材料の、1年の代金。</span></label>
+    <label data-work="self">外部に支払った経費(家賃など、年、万円)<input id="expenses" type="number" inputmode="decimal" min="0" value="250"><span class="hint">家賃、水道光熱費、外注費など、他の事業者に支払った代金。従業員の給与、借入の利息、税は入れない。</span></label>
+    <label data-work="self">減価償却費(年、万円)<input id="depreciation" type="number" inputmode="decimal" min="0" value="30"><span class="hint">設備や車の購入費を、使う年数に分けて経費にした1年分の額。</span></label>
+    <label data-work="none">働くのをやめた年齢(働いたことがなければ空欄)<input id="stopAge" type="number" inputmode="numeric" min="15" max="100"><span class="hint">例: 60。働いたことがある場合は、その期間を会社員として計算する。</span></label>
+    <label data-work="none">やめる直前の年収(額面、万円)<input id="lastIncome" type="number" inputmode="decimal" min="0" value="0"><span class="hint">やめる前の最後の1年の、税と社会保険料が引かれる前の額。</span></label>
+    <label data-work="none">支払っている社会保険料(年、万円)<input id="premiums" type="number" inputmode="decimal" min="0" value="0"><span class="hint">国民年金、国民健康保険、介護保険などの保険料の、1年の合計。0のままにすると、60歳以上の年の保険料(国民健康保険、65歳以上の介護保険料、75歳以上の後期高齢者医療の保険料)を、所得から式で計算する。額を入れると、働くのをやめた後の20歳以上の年に、その額だけを計上し、式の計算はしない。59歳以下の働いていない年の保険料は、入れなければ0円のままである。</span></label>
   </fieldset>
-  <fieldset>
-    <legend>子ども</legend>
-    <label>子どもの生まれ年(西暦。複数なら「、」で区切る)<input id="children" type="text" inputmode="numeric" placeholder="例: 2015、2018"></label>
-    <label>子どもが保育所に通い始めた年齢<select id="childcareFrom"><option value="">通っていない</option><option value="0">0歳から</option><option value="1">1歳から</option><option value="2">2歳から</option><option value="3">3歳から</option></select></label>
-  </fieldset>
-  <fieldset class="excise">
-    <legend>たばこ、酒、車</legend>
-    <p class="caption wide">たばこ、酒、ガソリン、自動車にかかる税を、渡した額に入れる。現在の使い方を入れると、始めた年齢から同じ使い方が続いていたとして計算する。使っていないものは0のままにする。酒は1週間に飲む量を入れる(0.5などの小数も入る)。チューハイの欄には、缶のハイボールも入れる。</p>
-    <label>たばこ(紙巻)の1日の本数<input id="cigarettesPerDay" type="number" inputmode="decimal" min="0" value="0"></label>
-    <label>吸い始めた年齢<input id="smokingFromAge" type="number" inputmode="numeric" min="0" max="120" value="20"></label>
-    <label>やめた年齢(吸っていれば空欄)<input id="smokingToAge" type="number" inputmode="numeric" min="0" max="120"></label>
-    <label>ビール(350ml缶、週の本数)<input id="drinkBeer" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
-    <label>チューハイ(350ml缶、週の本数)<input id="drinkChuhai" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
-    <label>清酒(週の合数。1合は180ml)<input id="drinkSake" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
-    <label>ワイン(750mlのボトル、週の本数)<input id="drinkWine" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
-    <label>焼酎25度(週の合数。1合は180ml)<input id="drinkShochu" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
-    <label>酒を飲み始めた年齢<input id="drinkingFromAge" type="number" inputmode="numeric" min="0" max="120" value="20"></label>
-    <label>ガソリン(1年の給油量、リットル)<input id="gasolineLiters" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
-    <label>持っている車<select id="car"></select></label>
-    <label>車を持ち始めた年齢<input id="carFromAge" type="number" inputmode="numeric" min="0" max="120" value="20"></label>
-    <p class="caption wide" id="gasolineHint"></p>
-  </fieldset>
-  <fieldset>
-    <legend>仮定(切り替えられる)</legend>
-    <label>個人に切り分けられない支出の配り方<select id="commonAlloc"><option value="equal">人口で均等に割る</option><option value="mixed">全員のための支出だけ所得に比例させる</option><option value="income">すべて仕事の所得に比例させる</option></select></label>
-    <label>子どもの分を本人の受け取りに入れる割合<select id="childrenShare"><option value="0">入れない(別に表示する)</option><option value="0.5">半分(親2人で分ける)</option><option value="1">全部</option></select></label>
-    <label>住所から割り出す道路の範囲<select id="roadScope"><option value="municipal">市区町村道だけ</option><option value="all">国道と都道府県道も含める</option></select></label>
-    <label>年金の受給権(将来受け取る年金)<select id="pensionRights"><option value="no">受け取りに入れない</option><option value="yes">受け取りに入れる</option></select></label>
-    <label>過去の年の税と保険料、児童手当、高校の就学支援金<select id="history"><option value="no">現在の制度を当てはめる</option><option value="yes">その年の制度で計算する</option></select></label>
-  </fieldset>
-  <details>
-    <summary>年金、生活保護、金融所得、固定資産税、医療費の割合を入力する</summary>
+  <p class="caption">ここまでの入力で、結果が出ている。<a href="#resultSection">結果を見る</a></p>
+
+  <h2 class="form-h">くわしい入力</h2>
+  <p class="caption">入れなくても結果は出る。当てはまるものを開いて入れると、その分だけ結果が変わる。</p>
+
+  <details class="more" data-group="school">
+    <summary><span class="s-title">学校の種類(公立、私立、国立)</span><span class="s-desc">私立か国立の学校に通った場合に選ぶ。国と自治体から受け取った額が変わる。</span></summary>
     <fieldset>
-      <label>公的年金の受給額(年、万円)<input id="pensionAnnual" type="number" inputmode="decimal" min="0" value="0"></label>
-      <label>年金を受け始めた年齢<input id="pensionStart" type="number" inputmode="numeric" min="0" max="100" value="65"></label>
-      <label>生活保護の受給額(年、万円)<input id="welfareAnnual" type="number" inputmode="decimal" min="0" value="0"></label>
-      <label>生活保護を受け始めた年齢<input id="welfareStart" type="number" inputmode="numeric" min="0" max="100" value="0"></label>
-      <label>金融所得(配当、利子、売却益。年、万円)<input id="financialIncome" type="number" inputmode="decimal" min="0" value="0"></label>
-      <label>固定資産税(年、万円)<input id="propertyTax" type="number" inputmode="decimal" min="0" value="0"></label>
-      <label>自分の医療費は、同じ年齢の平均の何%か(分からなければ100)<input id="medicalPercent" type="number" inputmode="decimal" value="100" min="0"></label>
+      <label>小学校<select id="elementary"><option value="public">公立</option><option value="private">私立</option></select></label>
+      <label>中学校<select id="juniorHigh"><option value="public">公立</option><option value="private">私立</option></select></label>
+      <label id="highField">高校<select id="high"><option value="public">公立</option><option value="private">私立</option></select></label>
+      <label id="universityField">大学<select id="university"><option value="private">私立</option><option value="national">国立</option><option value="public">公立(未計上)</option></select><span class="hint">公立大学への支出は、計算に入れていない。</span></label>
+      <p class="hint wide">公立は、児童生徒1人当たりの学校の経費を計上する。私立は、児童生徒や学生1人当たりの補助の額を計上する。高校と大学の欄は、最終学歴で通ったことになる場合にだけ出る。</p>
+    </fieldset>
+  </details>
+
+  <details class="more" data-group="work">
+    <summary><span class="s-title">仕事のくわしい入力</span><span class="s-desc">業種、資本金、働き始めた年齢、所得の申告を入れる。勤め先の寄与と、渡した額が変わる。</span></summary>
+    <fieldset>
+      <label data-work="employee">業種<select id="industry"></select><span class="hint">勤め先の主な事業。業種ごとの<a class="term" href="#t-bunpairitsu">労働分配率</a>を使って、寄与を計算する。分からなければ「全産業」のままにする。</span></label>
+      <label data-work="employee" id="sizeField">勤め先の資本金<select id="size"></select><span class="hint">勤め先の会社の資本金。会社の案内や登記に書いてある。分からなければ「全規模」のままにする。</span></label>
+      <label>働き始めた年齢(空欄なら最終学歴から決める)<input id="startAge" type="number" inputmode="numeric" min="15" max="100"><span class="hint">空欄の場合は、中学卒15歳、高校卒18歳、短大・専門学校卒20歳、大学卒22歳、大学院卒24歳とする。それより前の年の年収は0として計算する。</span></label>
+      <label>所得を申告しているか<select id="filed"><option value="yes">申告している(会社の年末調整を含む)</option><option value="no">申告していない</option></select><span class="hint">会社が年末調整をしている場合と、確定申告をしている場合は「申告している」。「申告していない」を選ぶと、所得税、住民税、個人事業税、社会保険料を0として計算する。</span></label>
+    </fieldset>
+  </details>
+
+  <details class="more" data-group="children">
+    <summary><span class="s-title">子ども</span><span class="s-desc">生まれ年を入れると、公的部門が子どもに使った額(学校、医療、児童手当など)を、結果に出す。</span></summary>
+    <fieldset>
+      <label>子どもの生まれ年(西暦。複数なら「、」で区切る)<input id="children" type="text" inputmode="numeric" placeholder="例: 2015、2018"><span class="hint">子どもが18歳の年までの分を計算する。本人の受け取った額に入れるかどうかは、「選べる仮定」で選ぶ。</span></label>
+      <label>子どもが保育所に通い始めた年齢<select id="childcareFrom"><option value="">通っていない</option><option value="0">0歳から</option><option value="1">1歳から</option><option value="2">2歳から</option><option value="3">3歳から</option></select><span class="hint">選ぶと、その年齢から5歳の年までの、保育所への公費を計上する。子ども全員に同じ値を使う。</span></label>
+    </fieldset>
+  </details>
+
+  <details class="more" data-group="excise">
+    <summary><span class="s-title">たばこ、酒、車</span><span class="s-desc">使い方を入れると、それぞれにかかる税が、国と自治体に渡した額に加わる。</span></summary>
+    <fieldset class="excise">
+      <p class="caption wide">たばこ、酒、ガソリン、自動車にかかる税を、渡した額に入れる。現在の使い方を入れると、始めた年齢から同じ使い方が続いていたとして計算する。使っていないものは0のままにする。酒は1週間に飲む量を入れる(0.5などの小数も入る)。チューハイの欄には、缶のハイボールも入れる。</p>
+      <label>たばこ(紙巻)の1日の本数<input id="cigarettesPerDay" type="number" inputmode="decimal" min="0" value="0"></label>
+      <label>吸い始めた年齢<input id="smokingFromAge" type="number" inputmode="numeric" min="0" max="120" value="20"></label>
+      <label>やめた年齢(吸っていれば空欄)<input id="smokingToAge" type="number" inputmode="numeric" min="0" max="120"></label>
+      <label>ビール(350ml缶、週の本数)<input id="drinkBeer" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+      <label>チューハイ(350ml缶、週の本数)<input id="drinkChuhai" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+      <label>清酒(週の合数。1合は180ml)<input id="drinkSake" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+      <label>ワイン(750mlのボトル、週の本数)<input id="drinkWine" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+      <label>焼酎25度(週の合数。1合は180ml)<input id="drinkShochu" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+      <label>酒を飲み始めた年齢<input id="drinkingFromAge" type="number" inputmode="numeric" min="0" max="120" value="20"></label>
+      <label>ガソリン(1年の給油量、リットル)<input id="gasolineLiters" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+      <label>持っている車<select id="car"></select></label>
+      <label>車を持ち始めた年齢<input id="carFromAge" type="number" inputmode="numeric" min="0" max="120" value="20"></label>
+      <p class="caption wide" id="gasolineHint"></p>
+    </fieldset>
+  </details>
+
+  <details class="more" data-group="benefit">
+    <summary><span class="s-title">年金、生活保護、金融所得、固定資産税、医療費</span><span class="s-desc">年金と生活保護は受け取った額に、金融所得の税と固定資産税は渡した額に入る。年金には、所得税と住民税を計算する。医療費の割合は、医療の給付の額を変える。</span></summary>
+    <fieldset>
+      <label>公的年金の受給額(年、万円)<input id="pensionAnnual" type="number" inputmode="decimal" min="0" value="0"><span class="hint">1年に受け取っている公的年金の合計。受け取っていなければ0のままにする。この額から<a class="term" href="#t-nenkinkojo">公的年金等控除</a>(年金の受給額から引ける額)を引いた額に、所得税と住民税を計算する。遺族年金と障害年金を入れた場合も、同じ計算になる。</span></label>
+      <label>年金を受け始めた年齢<input id="pensionStart" type="number" inputmode="numeric" min="0" max="100" value="65"><span class="hint">この年齢からの各年に、上の額を計上する。</span></label>
+      <label>生活保護の受給額(年、万円)<input id="welfareAnnual" type="number" inputmode="decimal" min="0" value="0"><span class="hint">1年に受け取っている生活保護の合計。受け取っていなければ0のままにする。</span></label>
+      <label>生活保護を受け始めた年齢<input id="welfareStart" type="number" inputmode="numeric" min="0" max="100" value="0"><span class="hint">この年齢からの各年に、上の額を計上する。</span></label>
+      <label>金融所得(配当、利子、売却益。年、万円)<input id="financialIncome" type="number" inputmode="decimal" min="0" value="0"><span class="hint">1年の配当、利子、株式などの売却益の合計。税は直近1年にだけ計上する。</span></label>
+      <label>固定資産税(年、万円)<input id="propertyTax" type="number" inputmode="decimal" min="0" value="0"><span class="hint">市区町村から届く納税通知書の、1年の税額。直近1年にだけ計上する。</span></label>
+      <label>自分の医療費は、同じ年齢の平均の何%か(分からなければ100)<input id="medicalPercent" type="number" inputmode="decimal" value="100" min="0"><span class="hint">医療の給付は、同じ年齢の1人当たりの平均額で計算している。50と入れると半分、200と入れると2倍にする。全期間に同じ割合を使う。<a class="term" href="#t-kaigokyufu">介護の給付</a>には使わない。</span></label>
+    </fieldset>
+  </details>
+
+  <details class="more" data-group="assume">
+    <summary><span class="s-title">選べる仮定</span><span class="s-desc">決め手がない計算の規則を、5つ切り替えられる。選択肢ごとの結果を、それぞれの欄の下に出す。</span></summary>
+    <fieldset class="assume">
+      <div class="opt">
+        <label>個人に切り分けられない支出の配り方<select id="commonAlloc"><option value="equal">人口で均等に割る</option><option value="mixed">全員のための支出だけ所得に比例させる</option><option value="income">すべて仕事の所得に比例させる</option></select></label>
+        <p class="hint">防衛、警察、道路など、誰がどれだけ使ったかを分けられない支出(<a class="term" href="#t-kyotsu">個人に切り分けられない支出</a>)を、各人の受け取った額にどう配るかを決める。「人口で均等に割る」は、全員に同じ額を配る。所得に比例させると、仕事の所得が人口1人当たりの額(<span id="perCapitaIncome"></span>)より多い年は受け取った額が増えて収支が下がり、少ない年は受け取った額が減って収支が上がる。</p>
+        <p class="hint fx" id="fx-commonAlloc"></p>
+      </div>
+      <div class="opt">
+        <label>子どもの分を本人の受け取りに入れる割合<select id="childrenShare"><option value="0">入れない(別に表示する)</option><option value="0.5">半分(親2人で分ける)</option><option value="1">全部</option></select></label>
+        <p class="hint">公的部門が子どもに使った額(学校、医療、児童手当など)を、親である本人の受け取った額に入れる割合を決める。割合を大きくすると、受け取った額が増え、収支が下がる。子どもの生まれ年を入れた場合だけ、結果が変わる。</p>
+        <p class="hint fx" id="fx-childrenShare"></p>
+      </div>
+      <div class="opt">
+        <label>住所から割り出す道路の範囲<select id="roadScope"><option value="municipal">市区町村道だけ</option><option value="all">国道と都道府県道も含める</option></select></label>
+        <p class="hint">住所から道路の長さを割り出した場合に、本人の分として計算する道路の範囲を決める。「市区町村道だけ」は、国道と都道府県道を平均の額のままにする。住所を入れて「割り出す」を押した場合だけ、結果が変わる。収支が動く向きは、住所の周りの道路の長さと人口で決まる。</p>
+        <p class="hint fx" id="fx-roadScope"></p>
+      </div>
+      <div class="opt">
+        <label>年金の受給権(将来受け取る年金)<select id="pensionRights"><option value="no">受け取りに入れない</option><option value="yes">受け取りに入れる</option></select></label>
+        <p class="hint">年金の保険料は、払った年に渡した額に入る。年金は、受け取り始めるまで受け取った額に出てこない。「受け取りに入れる」を選ぶと、保険料を納めた年ごとに、将来受け取る年金のうちその年に増えた分(<a class="term" href="#t-jukyuken">年金の受給権</a>)を、受け取った額に入れる。社会保険から受け取った額が増え、収支が下がる。年金の受給額を入力した人には計上しない。</p>
+        <p class="hint fx" id="fx-pensionRights"></p>
+      </div>
+      <div class="opt">
+        <label>過去の年の税と保険料、児童手当、高校の就学支援金<select id="history"><option value="no">現在の制度を当てはめる</option><option value="yes">その年の制度で計算する</option></select></label>
+        <p class="hint">「現在の制度を当てはめる」は、過去の年にも現在の税率と保険料率を使う。「その年の制度で計算する」は、各年の税率、保険料率、児童手当の制度を使い、出た額を現在の物価に直す。受け取った額は、児童手当と、1999年までの介護の給付(「その年の制度で計算する」では計上しない)を除いて、どちらを選んでも現在の水準のままである。収支が動く向きは、生まれ年と年収で変わる。</p>
+        <p class="hint fx" id="fx-history"></p>
+      </div>
     </fieldset>
   </details>
 </form>
@@ -173,6 +268,7 @@ fieldset.places{grid-template-columns:1fr}
 #resultSection{display:grid;gap:16px}
 #resultSection>h2{font-size:1.5rem}
 #result{display:grid;gap:16px}
+#result>*{min-width:0}
 .cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:6px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
 /* カードの中の表(年ごとの明細など)が広くても、カードの幅を広げずに、表の枠の中で横に送る */
@@ -194,17 +290,56 @@ tbody th,thead th:first-child{text-align:left;font-weight:400;white-space:normal
 thead th{color:var(--muted);font-weight:500}
 tfoot th,tfoot td{font-weight:600;border-top:1px solid var(--ink);border-bottom:0}
 tfoot th{text-align:left}
-.steps .group th{color:var(--muted);font-weight:500;padding-top:12px}
 .formula{display:block;color:var(--muted);font-size:.82rem;line-height:1.5;margin-top:2px}
-.steps td{vertical-align:top}
 .tall{max-height:420px;overflow:auto}
 .yearly thead th{position:sticky;top:0;background:var(--surface);white-space:normal;min-width:4.5em;vertical-align:bottom;text-align:right}
 .yearly tbody th{text-align:right}
 .total details summary{cursor:pointer;color:var(--accent);font-size:.9rem;font-weight:500}
-.sub{font-size:1.15rem;margin-top:8px}
+.sub{font-size:1.25rem;margin-top:12px}
+.sub+.caption{margin-top:-10px}
 .card h4{font:600 .95rem var(--body);margin:12px 0 0}
 .current th,.current td{font-weight:600;background:color-mix(in srgb,var(--accent) 10%,transparent)}
-.plain{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:.92rem;max-width:46em}
+.plain{margin:8px 0 0;padding-left:1.2em;display:grid;gap:6px;font-size:.92rem;max-width:46em}
+/* 結果の中の移動 */
+.toc{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:.88rem}
+/* 要約 */
+.summary .lead{font-size:1.12rem;line-height:1.85}
+.summary p{max-width:46em;font-size:.95rem}
+.summary b{font-weight:600;white-space:nowrap}
+/* 折りたたんだ注記 */
+.notes{display:grid;gap:8px}
+.notes>.note{margin-top:8px}
+/* 内訳の表: 項目の名前を押すと、すぐ下に計算式が開く */
+button.why{font:inherit;color:inherit;background:none;border:0;border-radius:2px;padding:0;text-align:left;cursor:pointer;justify-self:auto;text-decoration:underline dotted var(--muted);text-underline-offset:3px}
+button.why::before{content:"";display:inline-block;border:.32em solid transparent;border-left-color:var(--accent);border-right-width:0;margin-right:.4em;transition:transform .15s}
+button.why[aria-expanded="true"]::before{transform:rotate(90deg)}
+tr.item{cursor:pointer}
+tr.item:hover th,tr.item:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var(--accent) 6%,transparent);padding:8px 10px 10px}
+.why-body{display:grid;gap:6px;font-size:.85rem;line-height:1.6}
+.why-body h5{margin:0;font:600 .82rem var(--body);color:var(--muted)}
+.why-body ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.why-body li{display:grid;gap:0}
+.why-body .amt{font-weight:500}
+/* 図 */
+.fig svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.fig text{font-family:var(--body);fill:var(--ink);font-size:12px}
+.fig .ax{fill:var(--muted);font-size:11px}
+.fig .gname{font-size:13px;font-weight:600}
+.fig .val{font-weight:500}
+.fig .t-pos{fill:var(--pos)}.fig .t-neg{fill:var(--neg)}.fig .t-zero{fill:var(--muted)}
+.fig .paid{fill:var(--paid)}.fig .recv{fill:var(--recv)}
+.fig .grid{stroke:var(--line);stroke-width:1}
+.fig .zero{stroke:var(--muted);stroke-width:1}
+.fig .cum{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.fig .dot{fill:var(--ink);stroke:var(--surface);stroke-width:2}
+.fig .cross{stroke:var(--muted);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:.82rem;color:var(--muted);margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:2px;flex:none}
+.legend .paid{background:var(--paid)}.legend .recv{background:var(--recv)}
+.legend .line{height:2px;width:16px;border-radius:0;background:var(--ink)}
+.readout{font-size:.88rem;font-weight:500;min-height:1.75em}
 </style>
 <section id="resultSection" aria-live="polite">
   <h2>結果</h2>
@@ -212,49 +347,99 @@ tfoot th{text-align:left}
 </section>
 
 <style>
-#about{display:grid;gap:12px;max-width:46em;font-size:.92rem}
-#about h2{font-size:1.3rem}#about h3{font-size:1.02rem;margin-top:8px}
+#about,#terms{display:grid;gap:12px;max-width:46em;font-size:.92rem}
+#about h2,#terms h2{font-size:1.3rem}#about h3{font-size:1.02rem;margin-top:8px}
 #about ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+#about details>summary{cursor:pointer;font:600 1.02rem var(--display);color:var(--accent)}
+#about details>ul{margin-top:8px}
 .credit{color:var(--muted);font-size:.82rem}
+#terms dl{display:grid;gap:10px;margin:0}
+#terms dl div{display:block;border-top:1px solid var(--line);padding:8px 0 0;font-size:.92rem}
+#terms dt{color:var(--ink);font-weight:600}
+#terms dd{white-space:normal;font-weight:400;margin:2px 0 0}
+#terms div:target{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
 </style>
 <section id="about">
   <h2>読み方と限界</h2>
   <h3>累計の意味</h3>
   <p>過去の各年も、現在の税率、保険料率、給付の水準、物価で計算している。累計は「現在の制度のもとで、同じ経歴の人が、生まれてから現在の年齢までに受け取る額と渡す額」である。実際に過去に受け取った額、払った額とは一致しない。</p>
-  <h3>計上していないもの</h3>
-  <ul>
-    <li>家事、育児、介護、地域の活動など、金銭の支払いを伴わない寄与</li>
-    <li>本人の仕事や消費が、他の事業者に生じさせた生産(波及分)</li>
-    <li>行政が企業活動を支えている分など、公務員の間接的な寄与</li>
-    <li>取引の当事者以外に生じる損害や利益</li>
-    <li>相続税、贈与税、退職金、介護の給付、失業給付、傷病手当金</li>
-    <li>年金にかかる所得税と住民税、65歳以上の介護保険料、75歳以上の後期高齢者医療の保険料(働いていない人が「支払っている社会保険料」に入れた分だけを計上する)</li>
-    <li>軽油にかかる税(軽油引取税)、車を買うときの環境性能割(2026年3月に廃止)、加熱式たばこ、発泡酒やウイスキーなど入力の欄にない酒の税</li>
-    <li>勤め先が原因の病気や離職によって生じた公的な費用を、勤め先の側に計上すること</li>
-    <li>公立大学、短期大学、専門学校への公的な支出</li>
-    <li>本人が保育所に通った場合の公費、育児休業給付、子どもの医療費の助成、無償化される前(2009年度以前)の公立高校の授業料</li>
-  </ul>
-  <h3>仮定</h3>
-  <ul>
-    <li>国と自治体の支出のうち、防衛、警察、道路など個人に切り分けられない分は、配り方を3つから選べる(人口で均等に割る、全員のための支出だけ仕事の所得に比例させる、すべて仕事の所得に比例させる)。結果の欄に、それぞれの場合の収支を並べている。</li>
-    <li>年金の受給権(将来受け取る年金)を、受け取りに入れるかどうかを選べる。入れない場合、年金の保険料は渡した額にだけ出てくる。</li>
-    <li>渡した額の行き先は、公的部門全体の支出の構成比で分けている。税と保険料の種類ごとの使い道は区別していない。</li>
-    <li>会社員の寄与は、業種と資本金の区分ごとの労働分配率から出している。同じ区分なら、寄与は人件費に比例する。</li>
-    <li>金融所得と固定資産税は、直近1年にだけ計上している。</li>
-    <li>たばこ、酒、ガソリン、自動車にかかる税は、入力した現在の使い方が、始めた年齢から続いていたとして、2026年の税額で計算している。自動車重量税は、排気量の区分ごとに車両重量を仮定している。同い年の平均的な会社員と、子どもの分には入れていない。</li>
-    <li>医療の給付は、同じ年齢の1人当たりの平均額である。本人の医療費が平均の何%かを入力すると、全期間にその割合をかける。</li>
-    <li>過去の年の税と保険料を「その年の制度で計算する」にすると、児童手当も各年の制度(額、対象の年齢、所得制限)で計算する。所得制限は本人の年収だけで判定する。高校の就学支援金に所得制限があった年度(2014〜2024年度)に、子どもが高校生で、本人の年収が年収の目安以上の場合は、公立高校の授業料を自治体に渡した額に入れる。</li>
-    <li>子どもの分は、子どもが18歳の年までを出している。19歳以上の年は、子ども自身の収支である。</li>
-    <li>子どもが保育所に通った場合の公費は、国が決めた公定価格の基本分(定員81〜90人の保育所、2026年度の単価)で計算している。加算を含まないので、実際の給付額より少ない。0〜2歳の保育料は引いていない。</li>
-    <li>所得を申告していない会社員と公務員は、社会保険に加入していないとみなし、本人分と会社分の社会保険料を0としている。</li>
-    <li>同い年の平均的な会社員との比較は、本人が65歳以上の場合は出していない。</li>
-    <li>配電線(架空線)の建設費の目安は、住所から割り出した道路と同じ長さがあるとみなして表示するだけで、収支には入れていない。</li>
-    <li>住民税の調整控除、配偶者控除や扶養控除などの所得控除は入れていない。</li>
-  </ul>
+  <h3>収支の符号</h3>
+  <p>収支は「渡した額 − 受け取った額」である。+は渡した額のほうが多く、−は受け取った額のほうが多い。国、自治体、社会保険の収支は足し合わせられる。足した数字を「公的部門の合計」と呼ぶ。勤め先の数字は、この合計に足せない。</p>
+  <details>
+    <summary>計上していないもの(14項目)</summary>
+    <ul>
+      <li>家事、育児、介護、地域の活動など、金銭の支払いを伴わない寄与</li>
+      <li>本人の仕事や消費が、他の事業者に生じさせた生産(波及分)</li>
+      <li>行政が企業活動を支えている分など、公務員の間接的な寄与</li>
+      <li>取引の当事者以外に生じる損害や利益</li>
+      <li>相続税、贈与税、退職金、失業給付、傷病手当金</li>
+      <li>本人が実際に受けた介護の給付。同じ年齢の人の平均の額を、全員に計上している</li>
+      <li>介護の給付のうち、自己負担が上限を超えた分の払い戻し(高額介護サービス費)、施設の食費と居住費の補助(特定入所者介護サービス費)、福祉用具の購入費と住宅改修費。計上している額より、これらを含む給付費の総額は約5%大きい</li>
+      <li>59歳以下の働いていない年の、国民年金と国民健康保険の保険料(「支払っている社会保険料」に入れた分だけを計上する)。60〜64歳の働いていない年で、所得がない年の国民健康保険も同じである</li>
+      <li>同じ世帯の人の所得で決まる、保険料の軽減と段階。65歳以上の介護保険料、後期高齢者医療の保険料、国民健康保険は、本人1人の世帯として計算している。家族の健康保険に入っている場合(保険料は0円)も区別していない</li>
+      <li>遺族年金と障害年金の区別。年金の欄に入れた額は、すべて税がかかる年金として計算する</li>
+      <li>軽油にかかる税(軽油引取税)、車を買うときの環境性能割(2026年3月に廃止)、加熱式たばこ、発泡酒やウイスキーなど入力の欄にない酒の税</li>
+      <li>勤め先が原因の病気や離職によって生じた公的な費用を、勤め先の側に計上すること</li>
+      <li>公立大学、短期大学、専門学校への公的な支出</li>
+      <li>本人が保育所に通った場合の公費、育児休業給付、子どもの医療費の助成、無償化される前(2009年度以前)の公立高校の授業料</li>
+    </ul>
+  </details>
+  <details>
+    <summary>計算に置いた仮定(17項目)</summary>
+    <ul>
+      <li>国と自治体の支出のうち、防衛、警察、道路など個人に切り分けられない分は、配り方を3つから選べる(人口で均等に割る、全員のための支出だけ仕事の所得に比例させる、すべて仕事の所得に比例させる)。結果の欄に、それぞれの場合の収支を並べている。</li>
+      <li>年金の受給権(将来受け取る年金)を、受け取りに入れるかどうかを選べる。入れない場合、年金の保険料は渡した額にだけ出てくる。</li>
+      <li>渡した額の行き先は、公的部門全体の支出の構成比で分けている。税と保険料の種類ごとの使い道は区別していない。</li>
+      <li>会社員の寄与は、業種と資本金の区分ごとの労働分配率から出している。同じ区分なら、寄与は人件費に比例する。</li>
+      <li>金融所得と固定資産税は、直近1年にだけ計上している。</li>
+      <li>たばこ、酒、ガソリン、自動車にかかる税は、入力した現在の使い方が、始めた年齢から続いていたとして、2026年の税額で計算している。自動車重量税は、排気量の区分ごとに車両重量を仮定している。同い年の平均的な会社員と、子どもの分には入れていない。</li>
+      <li>医療の給付は、同じ年齢の1人当たりの平均額である。本人の医療費が平均の何%かを入力すると、全期間にその割合をかける。</li>
+      <li>過去の年の税と保険料を「その年の制度で計算する」にすると、児童手当も各年の制度(額、対象の年齢、所得制限)で計算する。所得制限は本人の年収だけで判定する。高校の就学支援金に所得制限があった年度(2014〜2024年度)に、子どもが高校生で、本人の年収が年収の目安以上の場合は、公立高校の授業料を自治体に渡した額に入れる。</li>
+      <li>子どもの分は、子どもが18歳の年までを出している。19歳以上の年は、子ども自身の収支である。</li>
+      <li>子どもが保育所に通った場合の公費は、国が決めた公定価格の基本分(定員81〜90人の保育所、2026年度の単価)で計算している。加算を含まないので、実際の給付額より少ない。0〜2歳の保育料は引いていない。</li>
+      <li>所得を申告していない会社員と公務員は、社会保険に加入していないとみなし、本人分と会社分の社会保険料を0としている。</li>
+      <li>本人が65歳以上の場合は、比較の相手を、65歳まで平均的な会社員として働き、65歳から平均的な厚生年金を受けている人にしている。64歳までの場合は、同い年の平均的な会社員である。</li>
+      <li>年金の受給額は、全額を税がかかる年金として扱う。受給額から公的年金等控除を引いた額に、所得税と住民税を計算している。過去の年にも、現在の控除の表を使う。</li>
+      <li>65歳以上の介護保険料と、75歳以上の後期高齢者医療の保険料は、全国平均の料率で計算している。働いていない65〜74歳の年(60〜64歳は所得がある年)の国民健康保険は、横浜市の料率で計算している。実際の額は、住んでいる場所で変わる。</li>
+      <li>介護の給付は、同じ年齢の人口1人当たりの平均額(2025年度)を、40歳からの各年に計上している。</li>
+      <li>配電線(架空線)の建設費の目安は、住所から割り出した道路と同じ長さがあるとみなして表示するだけで、収支には入れていない。</li>
+      <li>住民税の調整控除、配偶者控除や扶養控除などの所得控除は入れていない。</li>
+    </ul>
+  </details>
   <h3>使っている統計</h3>
   <p id="dataYears"></p>
-  <p>計算方法の全文と統計の出典は、<a href="https://github.com/ykshm/net-contribution">リポジトリ</a>の docs/method.md と docs/data-sources.md にある。</p>
+  <p>計算の規則は「<a href="method.html">計算方法の全文</a>」に、統計の出典と取得の経路は「<a href="data-sources.html">統計の集め方</a>」にある。元の文書とプログラムは、<a href="https://github.com/ykshm/net-contribution">リポジトリ</a>の docs/method.md と docs/data-sources.md にある。</p>
   <p class="credit">このサービスは、政府統計総合窓口(e-Stat)のAPI機能を使用していますが、サービスの内容は国によって保証されたものではありません。</p>
+</section>
+
+<section id="terms">
+  <h2>用語</h2>
+  <p class="caption">本文で点線の下線が付いた用語を押すと、ここに移る。かっこの中の番号は、「<a href="method.html">計算方法の全文</a>」の章と節の番号。計算方法の<a href="method.html#sec-2">2章</a>にも、用語の一覧がある。</p>
+  <dl>
+    <div id="t-shozokusaki"><dt>所属先</dt><dd>本人が金を渡し、受け取る相手。勤め先、国、自治体(都道府県と市区町村)、社会保険の4つに分け、それぞれ別に収支を出す。(<a href="method.html#sec-1-1">1.1</a>)</dd></div>
+    <div id="t-watashita"><dt>渡した額</dt><dd>本人がその所属先に渡した額。国には国税、自治体には地方税、社会保険には保険料(本人分と会社分)、勤め先には本人の仕事が生んだ付加価値を数える。(<a href="method.html#sec-1-1">1.1</a>)</dd></div>
+    <div id="t-uketori"><dt>受け取り(受け取った額)</dt><dd>その所属先が本人のために支払った額。国と自治体は行政の費用、社会保険は医療や年金の給付、勤め先は人件費を数える。現金で受け取った額だけではなく、学校の経費や、個人に切り分けられない支出を配った分も入る。(<a href="method.html#sec-1-1">1.1</a>、<a href="method.html#sec-3-6">3.6</a>)</dd></div>
+    <div id="t-shushi"><dt>収支</dt><dd>渡した額 − 受け取り。+は渡した額のほうが多く、−は受け取った額のほうが多い。(<a href="method.html#sec-1-1">1.1</a>)</dd></div>
+    <div id="t-koteki"><dt>公的部門</dt><dd>国、自治体、社会保険の3つを合わせたもの。3つの収支は足し合わせられる。3つの間の資金の移転は、合計では打ち消される。勤め先の収支は足せない。勤め先から受け取った給与の一部が税と保険料になり、同じ金が両方に出てくるためである。(<a href="method.html#sec-1-2">1.2</a>)</dd></div>
+    <div id="t-ruikei"><dt>累計と直近1年</dt><dd>累計は、生まれた年(0歳の年)から現在の年齢の年までの合計。直近1年は、現在の年齢の1年分。(<a href="method.html#sec-3-1">3.1</a>)</dd></div>
+    <div id="t-gakumen"><dt>額面</dt><dd>税と社会保険料が引かれる前の給与の額。源泉徴収票の「支払金額」に当たる。</dd></div>
+    <div id="t-jinkenhi"><dt>人件費</dt><dd>勤め先が本人を雇うために払う額。額面の年収と、会社負担の社会保険料の合計。(<a href="method.html#sec-4-1">4.1</a>)</dd></div>
+    <div id="t-fukakachi"><dt>付加価値</dt><dd>事業が新しく生んだ価値の額。売上から、他の事業者から買った物とサービスの代金(仕入、外部に支払った経費)と減価償却費を引いた額である。人件費、利息、税、利益は、付加価値から支払われる。(<a href="method.html#sec-4-1">4.1</a>、<a href="method.html#sec-4-3">4.3</a>)</dd></div>
+    <div id="t-bunpairitsu"><dt>労働分配率</dt><dd>付加価値のうち、人件費として支払われた割合(人件費 ÷ 付加価値)。業種と資本金の区分ごとの統計の値(法人企業統計調査、直近5年度分の合算)を使う。(<a href="method.html#sec-4-1">4.1</a>)</dd></div>
+    <div id="t-kiyo"><dt>寄与</dt><dd>本人の仕事が生んだ付加価値として計算した額。会社員は「人件費 ÷ 労働分配率」で出す。業種と資本金の区分の平均から出す値で、本人の働きぶりの差は反映されない。公務員は、統計の約束により人件費と同額とする。(<a href="method.html#sec-4-1">4.1</a>、<a href="method.html#sec-4-2">4.2</a>)</dd></div>
+    <div id="t-kyotsu"><dt>個人に切り分けられない支出</dt><dd>防衛、外交、警察、消防、道路、一般行政、国債の利払いなど、特定の個人に帰属させられない国と自治体の支出。初めの設定では、人口で均等に割って、全員に同じ額を受け取りとして計上する。配り方は「選べる仮定」で変えられる。(<a href="method.html#sec-3-6">3.6</a>)</dd></div>
+    <div id="t-saigo"><dt>最後に支払った主体</dt><dd>公的な支出を、国、自治体、社会保険のどの受け取りに入れるかを決める規則。国から自治体への交付金のような、主体の間の移転は数えず、最後に支払った主体の受け取りに入れる。この規則のため、国の収支は黒字(+)に、自治体の収支は赤字(−)に寄る。(<a href="method.html#sec-3-5">3.5</a>)</dd></div>
+    <div id="t-jukyuken"><dt>年金の受給権</dt><dd>保険料を納めたことで、将来受け取ることになる年金。受け取りに入れる設定にすると、保険料を納めた年ごとに、その年に増えた年金額(年額)に、受け取る年数をかけた額を計上する。(<a href="method.html#sec-7-3">7.3</a>)</dd></div>
+    <div id="t-doitoshi"><dt>同い年の平均的な会社員</dt><dd>本人が64歳までの場合に、比較のために計算する相手。本人と同じ生まれ年、同じ最終学歴で、年収が賃金統計の各年齢の平均額、業種と規模が全産業・全規模の平均、住んでいる場所が全国平均の会社員。働いていない人を含む、同い年全体の平均ではない。(<a href="method.html#sec-12">12章</a>)</dd></div>
+    <div id="t-aite"><dt>比較の相手</dt><dd>本人の収支の横に並べて見せる人。本人が64歳までの場合は、同い年の平均的な会社員。本人が65歳以上の場合は、本人と同じ生まれ年、同じ最終学歴で、65歳まで平均的な会社員として働き、65歳から平均的な厚生年金(<span id="peerPension"></span>)を受けている人。住んでいる場所は全国平均とする。65歳以降も働いている人、自営業だった人は、この相手と条件が違う。(<a href="method.html#sec-12">12章</a>)</dd></div>
+    <div id="t-nenkinkojo"><dt>公的年金等控除と、公的年金等の雑所得</dt><dd>公的年金等控除は、税の計算で、年金の受給額から引ける額。額は、65歳未満か65歳以上かと、受給額で決まる。受給額からこの控除を引いた額を、公的年金等の雑所得と呼ぶ。所得税、住民税、保険料の計算では、この額を所得に入れる。(<a href="method.html#sec-5-2">5.2</a>)</dd></div>
+    <div id="t-kokuho"><dt>国民健康保険</dt><dd>勤め先の健康保険に入っていない、74歳までの人が入る医療保険。この計算では、自営業の年と、働いていない65〜74歳の年(60〜64歳は所得がある年)に、保険料を計上する。(<a href="method.html#sec-7-1">7.1</a>)</dd></div>
+    <div id="t-kaigohoken"><dt>介護保険料(65歳以上)</dt><dd>65歳以上の人が払う、介護保険の保険料。40〜64歳の人の介護保険の保険料は、健康保険や国民健康保険の保険料と一緒に払うので、別の行(介護保険、国民健康保険の介護分)に出る。(<a href="method.html#sec-7-1">7.1</a>)</dd></div>
+    <div id="t-kouki"><dt>後期高齢者医療の保険料</dt><dd>75歳以上の人が入る医療保険(後期高齢者医療制度)の保険料。75歳の年から、勤め先の健康保険と国民健康保険の保険料の代わりに計上する。(<a href="method.html#sec-7-1">7.1</a>)</dd></div>
+    <div id="t-kaigokyufu"><dt>介護の給付</dt><dd>介護保険が、介護のサービスの費用として支払った額。この計算では、年齢階級ごとの支払いの合計を、その年齢の人口で割った1人当たりの額を、40歳からの各年に計上する。介護を受けていない人にも、同じ額を計上する。(<a href="method.html#sec-7-2">7.2</a>)</dd></div>
+    <div id="t-kouseihi"><dt>構成比</dt><dd>全体に占める各部分の割合。「渡した額の行き先」では、公的部門全体の支出に占める、各分野の支出の割合を使う。(<a href="method.html#sec-11-1">11.1</a>)</dd></div>
+    <div id="t-meimoku"><dt>名目の年収と、現在の物価に直した額</dt><dd>名目の年収は、その年の賃金の水準での年収。「その年の制度で計算する」を選ぶと、名目の年収にその年の税率と保険料率を当て、出た額を消費者物価指数の比で現在の物価に直す。(<a href="method.html#sec-8-1">8.1</a>)</dd></div>
+  </dl>
 </section>
 
 </main>

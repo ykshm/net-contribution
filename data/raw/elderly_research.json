@@ -1,0 +1,912 @@
+{
+  "fetched": "2026-12-31",
+  "items": {
+    "public_pension_deduction": {
+      "values": {
+        "unit": "円。income_rate と deduction_rate は小数",
+        "formula": "公的年金等に係る雑所得 = 収入金額の合計額 × income_rate − income_subtract_yen。公的年金等控除額 = 収入金額 × deduction_rate + deduction_add_yen(収入金額が上限)",
+        "condition": "公的年金等に係る雑所得以外の合計所得金額が1,000万円以下",
+        "under_65": [
+          {
+            "revenue_min_yen": 0,
+            "revenue_max_yen": 600000,
+            "max_inclusive": true,
+            "income_rate": 0.0,
+            "income_subtract_yen": 0,
+            "income_is_zero": true,
+            "deduction": "収入金額の全額(雑所得は0円)"
+          },
+          {
+            "revenue_min_yen": 600000,
+            "min_exclusive": true,
+            "revenue_max_yen": 1300000,
+            "max_inclusive": false,
+            "income_rate": 1.0,
+            "income_subtract_yen": 600000,
+            "deduction_rate": 0.0,
+            "deduction_add_yen": 600000
+          },
+          {
+            "revenue_min_yen": 1300000,
+            "revenue_max_yen": 4100000,
+            "max_inclusive": false,
+            "income_rate": 0.75,
+            "income_subtract_yen": 275000,
+            "deduction_rate": 0.25,
+            "deduction_add_yen": 275000
+          },
+          {
+            "revenue_min_yen": 4100000,
+            "revenue_max_yen": 7700000,
+            "max_inclusive": false,
+            "income_rate": 0.85,
+            "income_subtract_yen": 685000,
+            "deduction_rate": 0.15,
+            "deduction_add_yen": 685000
+          },
+          {
+            "revenue_min_yen": 7700000,
+            "revenue_max_yen": 10000000,
+            "max_inclusive": false,
+            "income_rate": 0.95,
+            "income_subtract_yen": 1455000,
+            "deduction_rate": 0.05,
+            "deduction_add_yen": 1455000
+          },
+          {
+            "revenue_min_yen": 10000000,
+            "revenue_max_yen": null,
+            "income_rate": 1.0,
+            "income_subtract_yen": 1955000,
+            "deduction_rate": 0.0,
+            "deduction_add_yen": 1955000
+          }
+        ],
+        "age_65_plus": [
+          {
+            "revenue_min_yen": 0,
+            "revenue_max_yen": 1100000,
+            "max_inclusive": true,
+            "income_rate": 0.0,
+            "income_subtract_yen": 0,
+            "income_is_zero": true,
+            "deduction": "収入金額の全額(雑所得は0円)"
+          },
+          {
+            "revenue_min_yen": 1100000,
+            "min_exclusive": true,
+            "revenue_max_yen": 3300000,
+            "max_inclusive": false,
+            "income_rate": 1.0,
+            "income_subtract_yen": 1100000,
+            "deduction_rate": 0.0,
+            "deduction_add_yen": 1100000
+          },
+          {
+            "revenue_min_yen": 3300000,
+            "revenue_max_yen": 4100000,
+            "max_inclusive": false,
+            "income_rate": 0.75,
+            "income_subtract_yen": 275000,
+            "deduction_rate": 0.25,
+            "deduction_add_yen": 275000
+          },
+          {
+            "revenue_min_yen": 4100000,
+            "revenue_max_yen": 7700000,
+            "max_inclusive": false,
+            "income_rate": 0.85,
+            "income_subtract_yen": 685000,
+            "deduction_rate": 0.15,
+            "deduction_add_yen": 685000
+          },
+          {
+            "revenue_min_yen": 7700000,
+            "revenue_max_yen": 10000000,
+            "max_inclusive": false,
+            "income_rate": 0.95,
+            "income_subtract_yen": 1455000,
+            "deduction_rate": 0.05,
+            "deduction_add_yen": 1455000
+          },
+          {
+            "revenue_min_yen": 10000000,
+            "revenue_max_yen": null,
+            "income_rate": 1.0,
+            "income_subtract_yen": 1955000,
+            "deduction_rate": 0.0,
+            "deduction_add_yen": 1955000
+          }
+        ],
+        "age_rule": "年齢はその年の12月31日時点で判定する(国税庁の表の区分は「65歳未満」「65歳以上」)",
+        "other_income_over_10m": {
+          "note": "参考。公的年金等以外の合計所得金額が1,000万円超2,000万円以下のときは控除額が上の表より10万円少ない(国税庁 図2で確認。65歳未満の最低50万円、65歳以上の最低100万円、上限185.5万円)。2,000万円超は図3(未読取。20万円少ないはずだが画像は確認していない)",
+          "over_10m_to_20m_reduction_yen": 100000
+        },
+        "resident_tax": {
+          "same_table": true,
+          "basis": "総務省資料: 公的年金等控除は所得計算上の控除で、地方税法に特別の定めがなく所得税の例による(地方税法313条2項)。住民税は前年の収入に対して課税する"
+        },
+        "withholding_2026": {
+          "note": "参考(確定申告の控除額の表とは別)。令和8年度税制改正で、年金の源泉徴収の対象とならない年金額が65歳以上 205万円未満→214万円未満、65歳未満 155万円未満→164万円未満に変わった(日本年金機構)"
+        }
+      },
+      "effective": "令和2年分以後の所得税(2026年分も同じ表)。国税庁ページは令和8年4月1日現在法令等",
+      "source": [
+        {
+          "title": "国税庁 タックスアンサー No.1600 公的年金等の課税関係(令和8年4月1日現在法令等)",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm"
+        },
+        {
+          "title": "国税庁 No.1600 図1 公的年金等に係る雑所得の速算表(令和2年分以後、合計所得金額1,000万円以下)",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/img/1600_01.png"
+        },
+        {
+          "title": "国税庁 No.1600 図2(1,000万円超2,000万円以下)",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/img/1600_02.png"
+        },
+        {
+          "title": "総務省 自治税務局市町村税課 資料4「公的年金等控除における合計所得金額について」(2021年9月28日)",
+          "url": "https://www.soumu.go.jp/main_content/000775063.pdf"
+        },
+        {
+          "title": "日本年金機構 令和8年度税制改正による公的年金等に係る主な改正事項",
+          "url": "https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202606/0617.html"
+        },
+        {
+          "title": "財務省 令和8年度税制改正の大綱の概要",
+          "url": "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm"
+        }
+      ],
+      "status": "confirmed",
+      "note": "表は国税庁の画像(図1、図2)を直接読み取った。令和7年度・令和8年度の税制改正は基礎控除と給与所得控除、年金の源泉徴収の控除額を変えたが、公的年金等控除額の表そのものは変えていない(国税庁の令和8年4月1日現在のページが「令和2年分以後」の表を載せている。日本年金機構と財務省の改正の説明に公的年金等控除額の表の変更の記載がない)。依頼文の「令和7年度税制改正後の額」は、この表については改正前と同じ額になる。年金の税額を出すときは、2026年分の基礎控除(財務省の概要では4万円引き上げと特例の加算)を別に反映する必要がある。"
+    },
+    "care_premium_65_plus": {
+      "values": {
+        "national_average_base_premium_monthly_yen": 6225,
+        "national_average_base_premium_annual_yen": 74700,
+        "previous_period_monthly_yen": 6014,
+        "growth_from_previous": 0.035,
+        "average_type": "全国の保険者の加重平均。基準額は第5段階(乗率1.0)の額。実際の額は市町村ごとに違い、段階数や乗率を国の標準から変えている市町村もある",
+        "premium_formula": "年額 = 基準額(月額) × 12 × final_rate(第1〜3段階は公費による軽減後の割合)",
+        "pension_income_etc_definition": "年金収入等 = 前年の公的年金等の収入金額 + (合計所得金額 − 公的年金等に係る雑所得)。政令の文言は「公的年金等収入金額及び合計所得金額から所得税法第35条第2項第1号に掲げる金額を控除して得た額の合計額」",
+        "pension_income_etc_threshold_by_fiscal_year_yen": {
+          "2024": 800000,
+          "2025": 809000,
+          "2026": 826500
+        },
+        "stages": [
+          {
+            "stage": 1,
+            "household": "世帯全員が市町村民税非課税",
+            "person": "生活保護の被保護者、老齢福祉年金の受給者、または本人の年金収入等が826,500円以下",
+            "pension_income_etc_max_yen": 826500,
+            "standard_rate": 0.455,
+            "public_reduction": 0.17,
+            "final_rate": 0.285
+          },
+          {
+            "stage": 2,
+            "household": "世帯全員が市町村民税非課税",
+            "person": "本人の年金収入等が826,500円超120万円以下",
+            "pension_income_etc_min_exclusive_yen": 826500,
+            "pension_income_etc_max_yen": 1200000,
+            "standard_rate": 0.685,
+            "public_reduction": 0.2,
+            "final_rate": 0.485
+          },
+          {
+            "stage": 3,
+            "household": "世帯全員が市町村民税非課税",
+            "person": "本人の年金収入等が120万円超",
+            "pension_income_etc_min_exclusive_yen": 1200000,
+            "standard_rate": 0.69,
+            "public_reduction": 0.005,
+            "final_rate": 0.685
+          },
+          {
+            "stage": 4,
+            "household": "世帯に市町村民税の課税者がいる",
+            "person": "本人は市町村民税非課税で、年金収入等が826,500円以下",
+            "pension_income_etc_max_yen": 826500,
+            "standard_rate": 0.9,
+            "final_rate": 0.9
+          },
+          {
+            "stage": 5,
+            "household": "世帯に市町村民税の課税者がいる",
+            "person": "本人は市町村民税非課税で、年金収入等が826,500円超。この段階が基準額",
+            "pension_income_etc_min_exclusive_yen": 826500,
+            "standard_rate": 1.0,
+            "final_rate": 1.0
+          },
+          {
+            "stage": 6,
+            "person": "本人が市町村民税課税、合計所得金額120万円未満",
+            "total_income_min_yen": null,
+            "total_income_max_exclusive_yen": 1200000,
+            "standard_rate": 1.2,
+            "final_rate": 1.2
+          },
+          {
+            "stage": 7,
+            "person": "本人が市町村民税課税、合計所得金額120万円以上210万円未満",
+            "total_income_min_yen": 1200000,
+            "total_income_max_exclusive_yen": 2100000,
+            "standard_rate": 1.3,
+            "final_rate": 1.3
+          },
+          {
+            "stage": 8,
+            "person": "同 210万円以上320万円未満",
+            "total_income_min_yen": 2100000,
+            "total_income_max_exclusive_yen": 3200000,
+            "standard_rate": 1.5,
+            "final_rate": 1.5
+          },
+          {
+            "stage": 9,
+            "person": "同 320万円以上420万円未満",
+            "total_income_min_yen": 3200000,
+            "total_income_max_exclusive_yen": 4200000,
+            "standard_rate": 1.7,
+            "final_rate": 1.7
+          },
+          {
+            "stage": 10,
+            "person": "同 420万円以上520万円未満",
+            "total_income_min_yen": 4200000,
+            "total_income_max_exclusive_yen": 5200000,
+            "standard_rate": 1.9,
+            "final_rate": 1.9
+          },
+          {
+            "stage": 11,
+            "person": "同 520万円以上620万円未満",
+            "total_income_min_yen": 5200000,
+            "total_income_max_exclusive_yen": 6200000,
+            "standard_rate": 2.1,
+            "final_rate": 2.1
+          },
+          {
+            "stage": 12,
+            "person": "同 620万円以上720万円未満",
+            "total_income_min_yen": 6200000,
+            "total_income_max_exclusive_yen": 7200000,
+            "standard_rate": 2.3,
+            "final_rate": 2.3
+          },
+          {
+            "stage": 13,
+            "person": "同 720万円以上",
+            "total_income_min_yen": 7200000,
+            "total_income_max_exclusive_yen": null,
+            "standard_rate": 2.4,
+            "final_rate": 2.4
+          }
+        ],
+        "stage_share_of_insured_2023": {
+          "1": 0.1749,
+          "2": 0.0967,
+          "3": 0.0864,
+          "4": 0.1074,
+          "5": 0.1405,
+          "6": 0.1333,
+          "7": 0.1361,
+          "8": 0.061,
+          "9": 0.0241,
+          "10": 0.0115,
+          "11": 0.0061,
+          "12": 0.0039,
+          "13": 0.0181
+        },
+        "stage_share_note": "第9期の調整交付金の算定に使う全国の所得段階別の加入割合(厚生労働省事務連絡 令和5年12月22日)。比較の相手を作るときに使える",
+        "fy2026_special_rule": "令和8年度だけ、令和7年度税制改正(給与所得控除の最低保障額55万円→65万円)で段階が変わる人を改正前と同じ段階に置く特例がある(令和7年政令第420号)。給与収入55.1万円以上65.1万円未満の人だけに関係する"
+      },
+      "effective": "第9期計画期間(2024〜2026年度)。第1・第4段階の年金収入等の基準は2024年度80万円、2025年度80.9万円、2026年度82.65万円",
+      "source": [
+        {
+          "title": "厚生労働省 第9期計画期間における介護保険の第1号保険料について(令和6年5月14日)",
+          "url": "https://www.mhlw.go.jp/stf/newpage_40211.html"
+        },
+        {
+          "title": "厚生労働省老健局介護保険計画課 事務連絡「第9期計画期間に向けた第1号保険料に関する検討について(見直し内容及び諸係数)」介護保険最新情報 Vol.1190(令和5年12月22日)。標準乗率、公費軽減割合、基準所得金額、政令案の新旧対照",
+          "url": "https://www.mhlw.go.jp/content/001182658.pdf"
+        },
+        {
+          "title": "社会保障審議会介護保険部会(第139回)資料1「第1号保険料の在り方について」(令和8年11月26日)。82.65万円を入れた現行の13段階の図",
+          "url": "https://www.mhlw.go.jp/content/12300000/001772488.pdf"
+        },
+        {
+          "title": "社会保障審議会介護保険部会(第126回)資料3「介護保険料等における基準額の調整」(令和7年10月9日)。80.9万円→826,500円",
+          "url": "https://www.mhlw.go.jp/content/12300000/001576452.pdf"
+        },
+        {
+          "title": "介護保険最新情報 Vol.1347 介護保険法施行令の一部を改正する政令の公布について(令和7年1月22日)。80万円→80.9万円、令和7年4月1日施行",
+          "url": "https://www.mhlw.go.jp/content/001381907.pdf"
+        },
+        {
+          "title": "介護保険最新情報 Vol.1449 介護保険法施行令の一部を改正する政令の公布について(令和7年12月19日)。令和8年度の特例",
+          "url": "https://www.mhlw.go.jp/content/001617054.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "基準額6,225円、13段階の乗率、合計所得金額の区切り(120・210・320・420・520・620・720万円)は厚生労働省の事務連絡のPDFを直接読んで確認した。82.65万円は、令和8年11月26日の部会資料の現行の図に載っていることで確認した(82.65万円に改めた政令そのものの公布通知は見つけていない)。第6段階以上の「合計所得金額」は、長期・短期譲渡所得の特別控除を引いた後の額を使う扱いがあるが、ここでは確認していない。"
+    },
+    "late_elderly_medical_premium": {
+      "values": {
+        "medical_part_fy2026_2027": {
+          "per_capita_levy_annual_yen": 56083,
+          "per_capita_levy_monthly_yen": 4673,
+          "income_rate": 0.1017,
+          "cap_annual_yen": 850000,
+          "cap_note": "賦課限度額は令和8年度の額。令和6・7年度は80万円",
+          "average_premium_monthly_yen": 7989,
+          "average_premium_annual_yen": 95875,
+          "previous_fy2024_2025": {
+            "per_capita_levy_annual_yen": 50389,
+            "income_rate": 0.1021,
+            "average_premium_monthly_yen": 7411,
+            "average_premium_annual_yen": 88940,
+            "cap_annual_yen": 800000
+          },
+          "growth_of_average_monthly": 0.078
+        },
+        "child_support_part_fy2026": {
+          "per_capita_levy_annual_yen": 1351,
+          "per_capita_levy_monthly_yen": 112,
+          "income_rate": 0.0025,
+          "cap_annual_yen": 21000,
+          "average_premium_monthly_yen": 194,
+          "average_premium_annual_yen": 2333,
+          "note": "子ども・子育て支援金の分。令和8年度から。令和9年度の率は令和8年度末までに各広域連合が決める"
+        },
+        "formula": "年額 = 均等割額 × (1 − 軽減割合) + 所得割の基礎 × 所得割率。医療分と子ども分をそれぞれ計算し、それぞれの賦課限度額を上限にする。個人単位で賦課する",
+        "income_basis": {
+          "name": "旧ただし書き方式による課税標準額",
+          "definition": "所得額(前年の総所得金額及び山林所得金額に、他の所得と区分して計算される所得の金額を加えた額。基礎控除前。退職所得は含まない) − 基礎控除額",
+          "basic_deduction_yen": 430000,
+          "basic_deduction_note": "住民税の基礎控除。合計所得金額が2,400万円を超えると逓減・消滅する",
+          "pension_only_example": "年金だけの人は、年金収入 − 公的年金等控除額 − 43万円"
+        },
+        "per_capita_reduction_fy2026": {
+          "judged_on": "同一世帯の被保険者と世帯主の所得の合計(基礎控除前)",
+          "base_yen": 430000,
+          "base_addition": "給与所得者等(給与・年金の所得者)が2人以上の世帯は 10万円 × (その人数 − 1) を足す",
+          "tiers": [
+            {
+              "reduction": 0.7,
+              "threshold": "43万円 以下",
+              "per_insured_add_yen": 0,
+              "pension_example_single_yen": 1680000
+            },
+            {
+              "reduction": 0.5,
+              "threshold": "43万円 + 31万円 × 被保険者数 以下",
+              "per_insured_add_yen": 310000,
+              "pension_example_single_yen": 1990000
+            },
+            {
+              "reduction": 0.2,
+              "threshold": "43万円 + 57万円 × 被保険者数 以下",
+              "per_insured_add_yen": 570000,
+              "pension_example_single_yen": 2250000
+            }
+          ],
+          "extra": "医療分に限り、令和8・9年度は広域連合の判断で7割軽減にさらに0.2割を足せる(基礎年金だけの人の例: 年金収入84万円で月額1,309円)",
+          "pension_income_note": "65歳以上の年金所得者は、軽減の判定のときだけ年金所得から15万円を引く扱いがある(単身の年金収入168万円 = 110万円 + 15万円 + 43万円 と整合する)。この15万円の扱いは今回読んだ資料の本文には書かれておらず、年金収入額の例からの逆算である",
+          "fy2025_values": {
+            "five_tenths_per_insured_add_yen": 305000,
+            "two_tenths_per_insured_add_yen": 560000
+          }
+        },
+        "former_dependents": "被用者保険の被扶養者だった人は、加入後2年間は均等割5割軽減、所得割は賦課されない",
+        "structure": {
+          "per_capita_share": 0.48,
+          "income_share": 0.52
+        }
+      },
+      "effective": "令和8・9年度(2026・2027年度)の全国平均。子ども分と賦課限度額は令和8年度",
+      "source": [
+        {
+          "title": "厚生労働省 報道発表「後期高齢者医療制度の令和8・9年度の保険料率について」(令和8年4月10日)",
+          "url": "https://www.mhlw.go.jp/stf/newpage_72371.html"
+        },
+        {
+          "title": "同 別添PDF(都道府県別の保険料率)",
+          "url": "https://www.mhlw.go.jp/content/12403500/001689077.pdf"
+        },
+        {
+          "title": "第219回社会保障審議会医療保険部会 資料1「後期高齢者保険料について」(令和8年11月5日)。賦課限度額85万円・2.1万円、軽減の基準",
+          "url": "https://www.mhlw.go.jp/content/12401000/001765879.pdf"
+        },
+        {
+          "title": "第207回社会保障審議会医療保険部会 資料3「後期高齢者医療の保険料の賦課限度額について」(令和7年12月12日)",
+          "url": "https://www.mhlw.go.jp/content/12401000/001610193.pdf"
+        },
+        {
+          "title": "厚生労働省 後期高齢者医療制度被保険者実態調査 用語の解説(令和7年9月30日時点)。旧ただし書方式、基礎控除43万円、負担区分",
+          "url": "https://www.mhlw.go.jp/content/kouki_jittai_yougo_1.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "全国平均の率と額は報道発表のPDFを直接読んだ。平均保険料額は条例改正時の見込みで、実際に課された額の平均ではない。保険料率は都道府県(広域連合)ごとに違う(均等割 48,800〜69,800円、所得割率 8.50〜11.79%)。所得割の基礎が「総所得金額等 − 基礎控除43万円」であることは実態調査の用語の解説で確認した。"
+    },
+    "care_benefit_by_age": {
+      "values": {
+        "fiscal_year": "令和7(2025)年度(令和7年5月審査分〜令和8年4月審査分。サービス提供月では令和7年4月〜令和8年3月にほぼ対応)",
+        "by_age": [
+          {
+            "age": "40～64歳",
+            "insurance_benefit_million_yen": 172957,
+            "population_thousand": 42130,
+            "benefit_per_capita_annual_yen": 4105,
+            "benefit_per_capita_annual_yen_scaled_to_total": 4314,
+            "recipients_monthly_average_thousand": 133.7,
+            "recipient_share_of_population": 0.0032,
+            "benefit_per_recipient_monthly_yen": 107815,
+            "cost_million_yen": 242005,
+            "user_copay_million_yen": 17373,
+            "public_expense_million_yen": 51675,
+            "comprehensive_service_payment_million_yen": 2596,
+            "comprehensive_service_per_capita_annual_yen": 62
+          },
+          {
+            "age": "65～69歳",
+            "insurance_benefit_million_yen": 249509,
+            "population_thousand": 7207,
+            "benefit_per_capita_annual_yen": 34620,
+            "benefit_per_capita_annual_yen_scaled_to_total": 36383,
+            "recipients_monthly_average_thousand": 149.8,
+            "recipient_share_of_population": 0.0208,
+            "benefit_per_recipient_monthly_yen": 138778,
+            "cost_million_yen": 278859,
+            "user_copay_million_yen": 22226,
+            "public_expense_million_yen": 7125,
+            "comprehensive_service_payment_million_yen": 7411,
+            "comprehensive_service_per_capita_annual_yen": 1028
+          },
+          {
+            "age": "70～74歳",
+            "insurance_benefit_million_yen": 533258,
+            "population_thousand": 7766,
+            "benefit_per_capita_annual_yen": 68666,
+            "benefit_per_capita_annual_yen_scaled_to_total": 72161,
+            "recipients_monthly_average_thousand": 323.9,
+            "recipient_share_of_population": 0.0417,
+            "benefit_per_recipient_monthly_yen": 137211,
+            "cost_million_yen": 594209,
+            "user_copay_million_yen": 49363,
+            "public_expense_million_yen": 11588,
+            "comprehensive_service_payment_million_yen": 17607,
+            "comprehensive_service_per_capita_annual_yen": 2267
+          },
+          {
+            "age": "75～79歳",
+            "insurance_benefit_million_yen": 1145746,
+            "population_thousand": 8353,
+            "benefit_per_capita_annual_yen": 137166,
+            "benefit_per_capita_annual_yen_scaled_to_total": 144148,
+            "recipients_monthly_average_thousand": 699.9,
+            "recipient_share_of_population": 0.0838,
+            "benefit_per_recipient_monthly_yen": 136428,
+            "cost_million_yen": 1276664,
+            "user_copay_million_yen": 111971,
+            "public_expense_million_yen": 18948,
+            "comprehensive_service_payment_million_yen": 41482,
+            "comprehensive_service_per_capita_annual_yen": 4966
+          },
+          {
+            "age": "80～84歳",
+            "insurance_benefit_million_yen": 1889363,
+            "population_thousand": 5982,
+            "benefit_per_capita_annual_yen": 315841,
+            "benefit_per_capita_annual_yen_scaled_to_total": 331919,
+            "recipients_monthly_average_thousand": 1131.6,
+            "recipient_share_of_population": 0.1892,
+            "benefit_per_recipient_monthly_yen": 139137,
+            "cost_million_yen": 2106874,
+            "user_copay_million_yen": 195944,
+            "public_expense_million_yen": 21567,
+            "comprehensive_service_payment_million_yen": 74819,
+            "comprehensive_service_per_capita_annual_yen": 12507
+          },
+          {
+            "age": "85～89歳",
+            "insurance_benefit_million_yen": 2708765,
+            "population_thousand": 4008,
+            "benefit_per_capita_annual_yen": 675840,
+            "benefit_per_capita_annual_yen_scaled_to_total": 710242,
+            "recipients_monthly_average_thousand": 1488.3,
+            "recipient_share_of_population": 0.3713,
+            "benefit_per_recipient_monthly_yen": 151669,
+            "cost_million_yen": 3028869,
+            "user_copay_million_yen": 299243,
+            "public_expense_million_yen": 20861,
+            "comprehensive_service_payment_million_yen": 91260,
+            "comprehensive_service_per_capita_annual_yen": 22769
+          },
+          {
+            "age": "90～94歳",
+            "insurance_benefit_million_yen": 2683444,
+            "population_thousand": 2110,
+            "benefit_per_capita_annual_yen": 1271774,
+            "benefit_per_capita_annual_yen_scaled_to_total": 1336512,
+            "recipients_monthly_average_thousand": 1290.4,
+            "recipient_share_of_population": 0.6116,
+            "benefit_per_recipient_monthly_yen": 173298,
+            "cost_million_yen": 3008041,
+            "user_copay_million_yen": 310790,
+            "public_expense_million_yen": 13807,
+            "comprehensive_service_payment_million_yen": 58815,
+            "comprehensive_service_per_capita_annual_yen": 27874
+          },
+          {
+            "age": "95歳以上",
+            "insurance_benefit_million_yen": 1499871,
+            "population_thousand": 718,
+            "benefit_per_capita_annual_yen": 2088957,
+            "benefit_per_capita_annual_yen_scaled_to_total": 2195291,
+            "recipients_monthly_average_thousand": 613.6,
+            "recipient_share_of_population": 0.8546,
+            "benefit_per_recipient_monthly_yen": 203690,
+            "cost_million_yen": 1685266,
+            "user_copay_million_yen": 179078,
+            "public_expense_million_yen": 6317,
+            "comprehensive_service_payment_million_yen": 13819,
+            "comprehensive_service_per_capita_annual_yen": 19247
+          },
+          {
+            "age": "90歳以上",
+            "insurance_benefit_million_yen": 4183315,
+            "population_thousand": 2828,
+            "benefit_per_capita_annual_yen": 1479249,
+            "benefit_per_capita_annual_yen_scaled_to_total": 1554547,
+            "recipients_monthly_average_thousand": 1904.0,
+            "recipient_share_of_population": 0.6733,
+            "benefit_per_recipient_monthly_yen": 183092,
+            "cost_million_yen": 4693307,
+            "user_copay_million_yen": 489868,
+            "public_expense_million_yen": 20124,
+            "comprehensive_service_payment_million_yen": 72634,
+            "comprehensive_service_per_capita_annual_yen": 25684
+          },
+          {
+            "age": "65歳以上",
+            "insurance_benefit_million_yen": 10709956,
+            "population_thousand": 36144,
+            "benefit_per_capita_annual_yen": 296314,
+            "benefit_per_capita_annual_yen_scaled_to_total": 311397,
+            "recipients_monthly_average_thousand": 5697.5,
+            "recipient_share_of_population": 0.1576,
+            "benefit_per_recipient_monthly_yen": 156648,
+            "cost_million_yen": 11978782,
+            "user_copay_million_yen": 1168615,
+            "public_expense_million_yen": 100213,
+            "comprehensive_service_payment_million_yen": 305213,
+            "comprehensive_service_per_capita_annual_yen": 8444
+          }
+        ],
+        "units": "insurance_benefit / cost / user_copay / public_expense / comprehensive_service は百万円(年度累計)。population と recipients は千人。per_capita と per_recipient は円",
+        "definitions": {
+          "insurance_benefit": "介護給付費等実態統計の「保険給付額」(介護予防サービス 第11表 + 介護サービス 第12表)。介護保険が払った額で、利用者負担額と公費負担額(生活保護などの公費負担医療・介護扶助の分)を含まない。高額介護サービス費、高額医療合算介護サービス費、特定入所者介護サービス費(補足給付)、償還払い(福祉用具購入費、住宅改修費など)も含まない",
+          "benefit_per_capita_annual_yen": "保険給付額 ÷ その年齢階級の総人口(2025年10月1日)。受給していない人も分母に入れた1人当たりの年額",
+          "benefit_per_capita_annual_yen_scaled_to_total": "上の額に scale_to_total_benefit を掛けた額。高額介護サービス費などを含む給付費の総額に合わせるための補正で、含まれない給付が年齢階級ごとに保険給付額と同じ比率で分布すると仮定している",
+          "recipients_monthly_average_thousand": "年間累計受給者数(各審査月の受給者数の合計)÷12",
+          "comprehensive_service": "介護予防・日常生活支援総合事業の事業費支給額(第77表)。保険給付ではなく地域支援事業。保険給付額には含まれない",
+          "age_40_64": "40〜64歳は第2号被保険者の受給者(特定疾病による要介護・要支援)"
+        },
+        "totals": {
+          "insurance_benefit_fy2025_million_yen": 10882912,
+          "cost_fy2025_million_yen": 12220787,
+          "user_copay_fy2025_million_yen": 1185987,
+          "public_expense_fy2025_million_yen": 151888,
+          "comprehensive_service_payment_fy2025_million_yen": 307809,
+          "insurance_benefit_fy2024_million_yen": 10640942,
+          "benefit_total_fy2024_jigyo_hokoku_million_yen": 11182600,
+          "cost_total_fy2024_jigyo_hokoku_million_yen": 12095200,
+          "benefit_total_fy2023_jigyo_hokoku_million_yen": 10826300,
+          "benefit_per_first_insured_fy2024_yen": 312000,
+          "first_insured_end_fy2024_persons": 35840000,
+          "scale_to_total_benefit": 1.0509,
+          "scale_note": "介護保険事業状況報告(年報)令和6年度の給付費 11兆1,826億円(高額介護サービス費、高額医療合算介護サービス費、特定入所者介護サービス費を含む。利用者負担を除く) ÷ 介護給付費等実態統計 令和6年度の保険給付額 10兆6,409億円",
+          "budget_fy2026": {
+            "benefit_trillion_yen": 13.5,
+            "total_cost_trillion_yen": 14.6,
+            "user_copay_trillion_yen": 1.1,
+            "note": "令和8年度予算額ベース。地域支援事業を含むとみられる予算の数字で、実績の給付費(令和6年度 11.2兆円)より大きい。内訳の定義は確認していない"
+          }
+        },
+        "financing": {
+          "public_share": 0.5,
+          "national": 0.25,
+          "national_fixed": 0.2,
+          "national_adjustment_grant": 0.05,
+          "prefecture": 0.125,
+          "municipality": 0.125,
+          "premium_share": 0.5,
+          "first_insured_65_plus": 0.23,
+          "second_insured_40_64": 0.27,
+          "facility_benefit_exception": {
+            "national_fixed": 0.15,
+            "national_adjustment_grant": 0.05,
+            "prefecture": 0.175,
+            "municipality": 0.125
+          },
+          "period": "第9期(2024〜2026年度)。第1号と第2号の割合は3年ごとに人口比で決め直す",
+          "fy2026_budget_trillion_yen": {
+            "first_insured": 3.1,
+            "second_insured": 3.7,
+            "national_fixed": 2.5,
+            "national_adjustment_grant": 0.7,
+            "prefecture": 1.9,
+            "municipality": 1.7
+          },
+          "note": "調整交付金5%は市町村ごとに増減する。第1号保険料の低所得者軽減には別枠の公費が入る。第2号保険料にも国保などへの公費負担がある(令和8年度予算で0.3兆円)"
+        },
+        "population_source": "総務省統計局 人口推計 2025年10月1日現在 第1表(各歳、総人口。令和7年国勢調査を基準)",
+        "estat": [
+          {
+            "table": "第11表 保険給付額，月・年齢階級・介護予防サービス種類・要支援状態区分別(累計)2025年度",
+            "statInfId": "000040509780",
+            "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040509780&fileKind=1"
+          },
+          {
+            "table": "第12表 保険給付額，月・年齢階級・介護サービス種類・要介護状態区分別(累計)2025年度",
+            "statInfId": "000040509793",
+            "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040509793&fileKind=1"
+          },
+          {
+            "table": "第3表 受給者数，月・性・年齢階級・要介護(要支援)状態区分別(累計)2025年度",
+            "statInfId": "000040509736",
+            "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040509736&fileKind=1"
+          },
+          {
+            "table": "第7表・第8表 費用額(年齢階級別)2025年度",
+            "statInfId": "000040509752, 000040509765",
+            "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040509765&fileKind=1"
+          },
+          {
+            "table": "第15表・第16表 公費負担額(年齢階級別)2025年度",
+            "statInfId": "000040509808, 000040509821",
+            "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040509821&fileKind=1"
+          },
+          {
+            "table": "第19表・第20表 利用者負担額(年齢階級別)2025年度",
+            "statInfId": "000040509836, 000040509849",
+            "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040509849&fileKind=1"
+          },
+          {
+            "table": "第77表 事業費支給額(総合事業、年齢階級別)2025年度",
+            "statInfId": "000040510050",
+            "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040510050&fileKind=1"
+          },
+          {
+            "table": "第11表・第12表 保険給付額(年齢階級別)2024年度",
+            "statInfId": "000040332138, 000040332151",
+            "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040332151&fileKind=1"
+          },
+          {
+            "table": "人口推計 第1表 年齢(各歳)、男女別人口(2025年10月1日現在)",
+            "statInfId": "000040526742",
+            "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040526742&fileKind=4"
+          },
+          {
+            "table": "統計表の一覧(介護給付費等実態統計 2025年度 年度次)",
+            "statInfId": "",
+            "url": "https://www.e-stat.go.jp/stat-search/files?page=1&toukei=00450049&tstat=000001123535&cycle=8&tclass1=000001248119&tclass2=000001248136&layout=datalist&tclass3val=0"
+          }
+        ]
+      },
+      "effective": "年齢階級別の値は2025年度(令和7年度)。総額の補正は2024年度(令和6年度)の比率。財源の割合は第9期(2024〜2026年度)",
+      "source": [
+        {
+          "title": "厚生労働省 令和7(2025)年度 介護給付費等実態統計の概況",
+          "url": "https://www.mhlw.go.jp/toukei/saikin/hw/kaigo/kyufu/25/index.html"
+        },
+        {
+          "title": "e-Stat 介護給付費等実態統計(政府統計コード 00450049)2025年度 年度次",
+          "url": "https://www.e-stat.go.jp/stat-search/files?page=1&toukei=00450049&tstat=000001123535&cycle=8&tclass1=000001248119&tclass2=000001248136&layout=datalist&tclass3val=0"
+        },
+        {
+          "title": "厚生労働省 令和6年度 介護保険事業状況報告(年報)のポイント",
+          "url": "https://www.mhlw.go.jp/topics/kaigo/osirase/jigyo/24/dl/r06_point.pdf"
+        },
+        {
+          "title": "社保審 介護給付費分科会(第256回、令和8年4月27日)資料3「介護分野の最近の動向」。財源構成と規模(令和8年度予算額ベース)",
+          "url": "https://www.mhlw.go.jp/content/12300000/001713329.pdf"
+        },
+        {
+          "title": "e-Stat 人口推計(政府統計コード 00200524)2025年10月1日現在 第1表",
+          "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040526742&fileKind=4"
+        }
+      ],
+      "status": "confirmed",
+      "note": "年齢階級別の人口1人当たりの給付費の表は公表されていないので、e-Stat の年齢階級別の保険給付額(年度累計)を人口推計の人口で割って計算した。元の数字(保険給付額、受給者数、人口)は公表値をそのまま読み、割り算だけこちらで行った。費用額の合計 12兆2,208億円は厚生労働省の概況の表5と一致した。2025年度の介護保険事業状況報告(年報)はまだ出ていないので、総額への補正は2024年度どうしの比率(約1.05)を使った。厚生労働省の概況の図2(2025年11月審査分)の年齢階級別の受給者割合(男女別。例: 85〜89歳 男28.5%、女42.4%)は、ここで計算した月平均の受給者割合と近い。"
+    },
+    "medical_copay_elderly": {
+      "values": {
+        "copay_rate": {
+          "under_6_preschool": 0.2,
+          "age_6_to_69": 0.3,
+          "age_70_74": {
+            "general": 0.2,
+            "working_level_income": 0.3
+          },
+          "age_75_plus": {
+            "general": 0.1,
+            "certain_income": 0.2,
+            "working_level_income": 0.3
+          }
+        },
+        "criteria": {
+          "working_level_income_70_plus": {
+            "rate": 0.3,
+            "rule": "国保・後期高齢者医療: 本人または同一世帯の被保険者(70歳以上)の住民税の課税所得が145万円以上。被用者保険: 標準報酬月額28万円以上",
+            "taxable_income_min_yen": 1450000,
+            "exception": "収入が単身で383万円未満、同じ制度の70歳以上の被保険者が複数いる世帯で合計520万円未満のときは、現役並み所得者にしない(一般の区分になる)。旧ただし書き所得の合計が210万円以下の場合も同じ",
+            "income_single_max_exclusive_yen": 3830000,
+            "income_multi_max_exclusive_yen": 5200000
+          },
+          "certain_income_75_plus": {
+            "rate": 0.2,
+            "rule": "現役並み所得者に当たらず、本人または同一世帯の後期高齢者医療の被保険者の課税所得が28万円以上で、かつ「年金収入 + その他の合計所得金額」が単身で200万円以上、被保険者が2人以上の世帯で合計320万円以上",
+            "taxable_income_min_yen": 280000,
+            "pension_plus_other_income_single_min_yen": 2000000,
+            "pension_plus_other_income_multi_min_yen": 3200000,
+            "since": "令和4年10月1日"
+          },
+          "general_75_plus": {
+            "rate": 0.1,
+            "rule": "上の2つに当たらない人(住民税非課税の人を含む)"
+          },
+          "general_70_74": {
+            "rate": 0.2,
+            "rule": "現役並み所得者に当たらない人"
+          }
+        },
+        "share_of_75_plus": "75歳以上のうち1割負担の人が7割強(厚生労働省 令和8年10月1日資料)",
+        "insurance_for_65_74": {
+          "same_as_working_age": true,
+          "explanation": "65〜74歳(前期高齢者)は独立した制度に入らず、国民健康保険か被用者保険(協会けんぽ、健保組合、共済)に加入したままになる。前期高齢者の制度は保険者の間の財政調整で、本人の保険料の計算の方法は変わらない。75歳になると後期高齢者医療制度に移る",
+          "differences_from_under_65": [
+            "65歳以上は介護保険の第1号被保険者になり、介護保険料を市町村が直接徴収する(原則年金から天引き)。国保料・健保の保険料に上乗せされる介護分(第2号保険料。40〜64歳だけ)はなくなる",
+            "70歳から窓口負担が2割(現役並み所得者は3割)になる",
+            "国保の保険料も、条件を満たす65〜74歳の世帯主は年金から天引きになる(この点は今回は出典を確認していない)"
+          ],
+          "enrollment_fy2026_budget_base": {
+            "total_65_74_million_persons": 14.0,
+            "national_health_insurance": 9.4,
+            "kyokai_kenpo": 3.3,
+            "kenpo_kumiai": 1.0,
+            "kyosai": 0.4,
+            "unit": "百万人"
+          }
+        }
+      },
+      "effective": "2026年10月時点の制度(75歳以上の2割負担は2022年10月から)",
+      "source": [
+        {
+          "title": "第217回社会保障審議会医療保険部会 資料2-1「高齢者医療制度について」(令和8年10月1日)。自己負担割合、判定基準、制度の体系",
+          "url": "https://www.mhlw.go.jp/content/12401000/001754424.pdf"
+        },
+        {
+          "title": "厚生労働省 後期高齢者医療制度被保険者実態調査 用語の解説(令和7年9月30日時点)。現役並み所得者、一般所得者IIの定義",
+          "url": "https://www.mhlw.go.jp/content/kouki_jittai_yougo_1.pdf"
+        },
+        {
+          "title": "厚生労働省「医療費の一部負担(自己負担)割合について」ほか(高額療養費制度の資料)",
+          "url": "https://www.mhlw.go.jp/content/000937919.pdf"
+        },
+        {
+          "title": "厚生労働省 参考資料(後期高齢者の窓口負担割合の在り方について)。70歳以上の所得区分の基準",
+          "url": "https://www.mhlw.go.jp/content/000882869.pdf"
+        },
+        {
+          "title": "厚生労働省 リーフレット「介護保険制度について(40歳になられた方へ)」。第1号・第2号被保険者の保険料の徴収方法",
+          "url": "https://www.mhlw.go.jp/file/06-Seisakujouhou-12300000-Roukenkyoku/2gou_leaflet.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "窓口負担の割合と基準は厚生労働省の資料のPDFを直接読んだ。「現役並み所得」の基準は見直しが検討されている(2028年度までに検討)。課税所得は住民税の課税所得(各種の所得控除を引いた後)。65〜74歳で国保に入る人の保険料は現役と同じ式でよいが、介護分を外し、別に第1号の介護保険料(care_premium_65_plus)を足すこと。"
+    },
+    "average_pension": {
+      "values": {
+        "as_of": "令和7年度末(2026年3月末)",
+        "employees_pension_type1_old_age": {
+          "recipients_average_monthly_yen": 154747,
+          "beneficiaries_average_monthly_yen": 154001,
+          "beneficiaries_male_monthly_yen": 174637,
+          "beneficiaries_female_monthly_yen": 114375,
+          "age_65_plus_male_monthly_yen": 175554,
+          "age_65_plus_female_monthly_yen": 117447,
+          "new_awards_recipients_monthly_yen": 95231,
+          "beneficiaries_persons": 15923251,
+          "includes_basic_pension": true,
+          "definition": "厚生年金保険(第1号。民間の被用者)の老齢年金(受給資格期間25年以上に相当)の平均。併給する老齢基礎年金の月額を含む。共済(第2〜4号)の分は含まない",
+          "previous_year_recipients_monthly_yen": 151142
+        },
+        "national_pension_old_age": {
+          "recipients_average_monthly_yen": 60770,
+          "beneficiaries_average_monthly_yen": 60645,
+          "basic_only_recipients_monthly_yen": 57880,
+          "basic_only_no_kyosai_recipients_monthly_yen": 55893,
+          "new_awards_recipients_monthly_yen": 57153,
+          "beneficiaries_persons": 33541720,
+          "definition": "国民年金の老齢年金(25年以上)。厚生年金を上乗せで受ける人の基礎年金も含む全体の平均。basic_only は厚生年金保険(第1号)の受給権がない人、basic_only_no_kyosai はさらに共済の加入期間もない人",
+          "previous_year_recipients_monthly_yen": 59431
+        },
+        "by_age_beneficiaries": {
+          "columns": [
+            "age",
+            "employees_pension_persons",
+            "employees_pension_monthly_yen",
+            "national_pension_persons",
+            "national_pension_monthly_yen"
+          ],
+          "rows": [
+            [
+              "60-64",
+              474211,
+              82123,
+              350155,
+              49426
+            ],
+            [
+              "65-69",
+              3055134,
+              154981,
+              5695477,
+              62725
+            ],
+            [
+              "70-74",
+              3623579,
+              151171,
+              6949150,
+              61956
+            ],
+            [
+              "75-79",
+              3824103,
+              153209,
+              8238490,
+              60697
+            ],
+            [
+              "80-84",
+              2432865,
+              158873,
+              5506359,
+              59410
+            ],
+            [
+              "85-89",
+              1567193,
+              167206,
+              3908813,
+              60441
+            ],
+            [
+              "90+",
+              946166,
+              166508,
+              2893276,
+              57241
+            ]
+          ]
+        },
+        "terms": "受給者 = 実際に年金を受けている人。受給権者 = 全額支給停止の人を含む。年齢別と男女別の表は受給権者の数字"
+      },
+      "effective": "令和7年度末(2026年3月末)現在",
+      "source": [
+        {
+          "title": "厚生労働省年金局「令和7年度 厚生年金保険・国民年金事業の概況」(令和8年12月)。表6、表9、表12、表13、表20、表23、参考資料2",
+          "url": "https://www.mhlw.go.jp/content/001778802.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "PDFを直接読んだ。厚生年金の平均は老齢基礎年金を含む額なので、国民年金の平均と足し合わせないこと。比較の相手にするなら、会社員だった人は厚生年金(第1号)の 154,747円(男 174,637円、女 114,375円は受給権者)、自営業などで厚生年金がない人は 57,880円 が近い。"
+    }
+  }
+}

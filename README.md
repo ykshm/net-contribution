@@ -2,10 +2,10 @@
 
 ある人が、所属先(勤め先、国、自治体、社会保険)から受け取った額と、所属先に渡した額を計算し、所属先ごとの収支を出すサイト。
 
-- 計算方法: [docs/method.md](docs/method.md)
-- 統計の集め方: [docs/data-sources.md](docs/data-sources.md)
+- 計算方法: [docs/method.md](docs/method.md)(サイトでは `site/method.html`。docs を直したら `scripts/build_docs.py` で作り直す)
+- 統計の集め方: [docs/data-sources.md](docs/data-sources.md)(サイトでは `site/data-sources.html`)
 - 計算ツール: `site/`(`index.html` をブラウザで開くと動く)
-- 状態: 最初の版。計算方法の説明にある「後の版で検討する項目」は未実装。
+- 状態: 最初の版。計算方法の18章「後で扱うこと」の項目は未実装。
 
 ## データの取得
 
@@ -23,12 +23,14 @@ python3 scripts/build_place.py      # 道路統計年報から道路の単価を
 python3 scripts/build_mesh.py       # 500m区画の人口(2020年国勢調査)を site/mesh/ に作る
 python3 scripts/build_allocation.py  # 機能別支出の構成比と、1人当たりの仕事の所得を data/allocation.json に作る
 python3 scripts/build_history.py     # 過去の年の制度の値(税、社会保険料、児童手当)を data/history.json と site/history.js に作る(--fetch で賃金と物価の系列を取り直す)
+python3 scripts/build_care.py        # 年齢階級別の、人口1人当たりの介護の給付額を data/care.json に作る(data/raw/elderly_research.json から)
 ```
 
-サイトが読むデータと検算:
+サイトが読むデータ、説明のページ、検算:
 
 ```
 python3 scripts/build_site.py        # data/ から site/data.js を作る
+python3 scripts/build_docs.py        # docs/method.md と docs/data-sources.md から site/method.html と site/data-sources.html を作る(markdown パッケージが必要)
 python3 tests/check_calc.py          # 計算ツールの結果を、別に書いた計算と突き合わせる(node が必要)
 ```
 

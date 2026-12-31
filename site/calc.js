@@ -41,10 +41,11 @@
   }
 
   // 税と保険料の関数は、制度の値 R を引数で受け取る。省略すると2026年の制度(P)を使う。
-  // 「その年の制度で計算する」を選んだ場合は、regime(年) が返すその年の値を渡す(docs/method.md の 13.9)。
+  // 「その年の制度で計算する」を選んだ場合は、regime(年) が返すその年の値を渡す(docs/method.md の8章。式は 8.1)。
 
   // 過去の年の制度。NC_HISTORY(site/history.js)にある年の値を、P と同じ形にして返す。
-  // 表にない項目(国民健康保険、個人事業税、労災保険、支出の割合など)は P の値をそのまま使う。
+  // 表にない項目(国民健康保険、個人事業税、労災保険、支出の割合、公的年金等控除、65歳以上の介護保険料、
+  // 後期高齢者医療の保険料など)は P の値をそのまま使う。
   const regimes = {};
   function regime(year) {
     const H = root.NC_HISTORY;
@@ -129,13 +130,15 @@
     return r;
   }
 
-  // 自営業の社会保険料(国民年金と国民健康保険)
-  function selfInsurance(income, age, R = P) {
+  // 自営業の社会保険料(国民年金と国民健康保険)。働いていない年の国民健康保険にも、同じ式を使う。
+  // income は所得(事業の所得と、公的年金等の雑所得の合計)。
+  // anyAge が true の場合は、75歳以上にも国民健康保険を計算する(「その年の制度で計算する」場合の、後期高齢者医療の制度がなかった年)。
+  function selfInsurance(income, age, R = P, anyAge = false) {
     const n = R.national_health_insurance;
     const base = Math.max(0, income - n.base_deduction);
     const part = (k) => Math.min(n.cap_yen[k], base * n.income_rate[k] + n.per_capita_yen[k]);
     const r = { base, medical: 0, support: 0, child: 0, care: 0 };
-    if (age < 75) {
+    if (age < R.late_elderly_medical.min_age || anyAge) {
       r.medical = part("medical"); r.support = part("support"); r.child = part("child");
       if (inRange(age, n.care_ages)) r.care = part("care");
     }
@@ -144,7 +147,51 @@
     return r;
   }
 
-  // 所得にかかる税。totalIncome は給与所得または事業の所得、insurance は本人が払った社会保険料。
+  // 公的年金等の雑所得。revenue は公的年金等の収入金額(年金の受給額)、age はその年の年齢。
+  // 速算表は、65歳未満と65歳以上で違う。公的年金等以外の合計所得金額が1,000万円以下の表だけを使う。
+  function pensionIncome(revenue, age, R = P) {
+    const t = R.public_pension_deduction;
+    const senior = age >= t.age_65;
+    const row = (senior ? t.age_65_plus : t.under_65).find((r) => r[0] === null || revenue <= r[0]);
+    const income = Math.max(0, revenue * row[1] - row[2]);
+    return { revenue, income, deduction: revenue - income, senior };
+  }
+
+  // 65歳以上の介護保険料(第1号被保険者の保険料)。国が示す標準の段階のうち、本人1人の世帯で当てはまる段階を使う。
+  // totalIncome は合計所得金額、pensionRevenue は公的年金等の収入金額、pensionMisc は公的年金等の雑所得、
+  // taxed は本人の住民税が課税かどうか、onWelfare は生活保護を受けているかどうか。
+  function carePremium(totalIncome, pensionRevenue, pensionMisc, taxed, onWelfare, R = P) {
+    const c = R.care_premium_65_plus;
+    const pensionEtc = pensionRevenue + (totalIncome - pensionMisc); // 年金収入等
+    const st = onWelfare ? c.stages.find((s) => s.stage === c.welfare_stage)
+      : taxed ? c.stages.find((s) => s.taxed && (s.total_income_below_yen === null || totalIncome < s.total_income_below_yen))
+        : c.stages.find((s) => !s.taxed && (s.pension_income_etc_max_yen === null || pensionEtc <= s.pension_income_etc_max_yen));
+    return { stage: st.stage, rate: st.rate, taxed: !onWelfare && taxed, onWelfare, pensionEtc, totalIncome,
+      amount: c.base_monthly_yen * c.months_per_year * st.rate };
+  }
+
+  // 75歳以上の後期高齢者医療の保険料。医療分と子ども分(子ども・子育て支援金の分)を、それぞれ
+  // 均等割額 × (1 − 軽減の割合) + (総所得金額等 − 基礎控除) × 所得割率 で計算し、それぞれの賦課限度額を上限にする。
+  // 均等割の軽減は、本人1人の世帯として判定する。判定のときだけ、公的年金等の雑所得から15万円を引く。
+  function lateElderlyPremium(totalIncome, pensionMisc, R = P) {
+    const L = R.late_elderly_medical, red = L.per_capita_reduction;
+    const base = Math.max(0, totalIncome - L.base_deduction);
+    const judged = totalIncome - Math.min(pensionMisc, red.pension_income_deduction_yen);
+    const tier = red.tiers.find((x) => judged <= red.base_yen + x[0] * red.insured_persons);
+    const reduction = tier ? tier[1] : 0;
+    const raw = (k) => L.per_capita_yen[k] * (1 - reduction) + base * L.income_rate[k];
+    const part = (k) => Math.min(L.cap_yen[k], raw(k));
+    return { base, judged, reduction, threshold: tier ? red.base_yen + tier[0] * red.insured_persons : null,
+      raw: { medical: raw("medical"), child: raw("child") }, medical: part("medical"), child: part("child") };
+  }
+
+  // その年齢の、人口1人当たりの介護の給付額(年額)。40歳未満は0。
+  function careBenefit(age) {
+    const g = D.care.groups.find((x) => age >= x.from && (x.to === null || age <= x.to));
+    return g ? { label: g.label, benefit: g.benefit } : { label: null, benefit: 0 };
+  }
+
+  // 所得にかかる税。totalIncome は合計所得金額(給与所得、事業の所得、公的年金等の雑所得の合計)、insurance は本人が払った社会保険料。
   function incomeTaxes(totalIncome, insurance, R = P) {
     const it = R.income_tax, rt = R.resident_tax;
     const basic = basicDeduction(totalIncome, R);
@@ -196,7 +243,7 @@
     const givenStart = input.startAge != null && input.startAge !== "" ? Number(input.startAge) : NaN;
     const startAge = Number.isFinite(givenStart) ? Math.max(0, Math.round(givenStart)) : edu.start;
     const works = input.work !== "none";
-    // 選べる仮定(docs/method.md の13章)。指定がなければ最初の版と同じ計算をする。
+    // 選べる仮定(docs/method.md の10章)。指定がなければ、初めの設定の計算をする。
     const opt = Object.assign({ commonAlloc: "equal", pensionRights: false, childrenShare: 0, roadScope: "municipal", history: false }, input.options);
     opt.history = !!(opt.history && root.NC_HISTORY); // 過去の制度の表がない環境では、現在の制度を当てはめる
     const W = D.allocation.work_income_per_capita, PB = P.pension_benefit;
@@ -206,6 +253,13 @@
     // 本人の医療費が、同じ年齢の平均の何倍か(入力値。指定がなければ1)。全期間に同じ値を使う。子どもの分には使わない。
     const medRatio = Number.isFinite(input.medicalRatio) ? Math.max(0, input.medicalRatio) : 1;
     const medical = { ratio: medRatio, average: { total: 0, latest: 0 }, own: { total: 0, latest: 0 } };
+    // 年金にかかる税、65歳以上の介護保険料、後期高齢者医療の保険料、働いていない年の国民健康保険、介護の給付について、画面に返す値。
+    // latest は直近1年の計算の中身(当てはまらなければ null)。years は、それぞれを計上した年の数。
+    const CP = P.care_premium_65_plus, LE = P.late_elderly_medical, NH = P.national_health_insurance;
+    const NHI_PARTS = [["medical", "医療分"], ["support", "支援金分"], ["child", "子ども分"], ["care", "介護分"]];
+    const elderly = { latest: { pension: null, care: null, lateElderly: null, nhi: null, premiumsInput: false },
+      years: { pensionIncome: 0, carePremium: 0, lateElderly: 0, nhiNotWorking: 0, nhiBeforeLateElderly: 0, premiumsInput: 0 },
+      careBenefit: { total: 0, latest: 0 } };
     const lastWorkAge = works ? age : (input.stopAge != null ? input.stopAge - 1 : -1);
     const refAge = Math.max(startAge, Math.min(lastWorkAge, age));
     const books = {}, byAge = [], steps = [];
@@ -286,7 +340,7 @@
       const rawBase = scaled(kind === "self" ? input.valueAdded : (works ? input.income : input.lastIncome || 0), a);
       const base = Number.isFinite(rawBase) && rawBase > 0 ? rawBase : 0;
       byAge[a].base = base;
-      // 渡した額をその年の制度で計算する場合(13.9): その年の制度 R、名目にする係数 nf、現在の物価に直す係数 rf。
+      // 渡した額をその年の制度で計算する場合(docs/method.md の 8.1): その年の制度 R、名目にする係数 nf、現在の物価に直す係数 rf。
       // 選んでいない場合と直近の年は、R = P、nf = rf = 1 で、これまでと同じ計算になる。
       const hist = opt.history && !now ? regime(byAge[a].year) : null;
       const R = hist ? hist.R : P, nf = hist ? hist.nominal : 1, rf = hist ? hist.real : 1;
@@ -383,38 +437,79 @@
       const welfare = input.welfare && a >= input.welfare.startAge ? input.welfare.annual : 0;
       add("social", "received", "年金", pension, a);
       add("local", "received", "生活保護", welfare, a);
+      // 介護の給付: その年齢階級の、人口1人当たりの保険給付額(40歳未満は0)。全員に平均の額を当てる。医療費の割合(medRatio)は使わない。
+      // 「その年の制度で計算する」場合は、介護保険の制度が始まる前の年には計上しない。
+      const careGroup = careBenefit(a);
+      const careGiven = hist && byAge[a].year < CP.since_year ? 0 : careGroup.benefit;
+      add("social", "received", "介護の給付(年齢別の平均)", careGiven, a);
+      elderly.careBenefit.total += careGiven;
       if (now) {
+        elderly.careBenefit.latest += careGiven;
         step("social", "received", "医療の給付",
           `${group(MEDICAL_GROUPS, a)}の1人当たり国民医療費${yen(med.per_capita)} × 保険が給付した割合${pc(med.share)}`
           + (medRatio !== 1 ? ` × 平均に対する本人の医療費の割合${pc(medRatio)}(入力値)` : ""), medOwn);
+        if (careGiven) step("social", "received", "介護の給付(年齢別の平均)",
+          `${careGroup.label}の介護保険の保険給付額 ÷ その年齢階級の総人口(${D.care.year}年度)。介護を受けていない人を含む1人当たりの額`, careGiven);
         if (pension) step("social", "received", "年金", "入力値", pension);
         if (welfare) step("local", "received", "生活保護", "入力値", welfare);
       }
 
       // --- 仕事 ---
       let cash = (pension + welfare) / rf; // 手元に入る額(その年の名目の額)。消費税の計算に使う
-      let insurance = 0, taxes = null, businessTax = 0, totalIncome = 0;
+      // workIncome は仕事の所得(給与所得、または事業の所得)。公的年金等の雑所得を足した額が、合計所得金額(totalIncome)になる。
+      let insurance = 0, taxes = null, businessTax = 0, workIncome = 0;
       // 年金の受給権のうち、この年に増えた分(年額)。保険料を納めた年にだけ増える。
       let rightEarnings = 0, rightBasic = 0, pensionBaseNow = 0;
+      // 公的年金等の雑所得 = 年金の受給額 − 公的年金等控除。年金の受給額(入力値)は現在の物価の額なので、その年の名目の額に戻して表に当てる。
+      // 所得を申告している場合だけ、税と保険料の計算に使う。
+      const pensionNominal = pension / rf;
+      const pin = input.filed && pensionNominal > 0 ? pensionIncome(pensionNominal, a, R) : null;
+      const misc = pin ? pin.income : 0;
+      if (pin) elderly.years.pensionIncome++;
+      if (now && pin) {
+        elderly.latest.pension = pin;
+        step("national", "paid", "公的年金等の雑所得(計算の前提)",
+          `年金の受給額${yen(pensionNominal)} − 公的年金等控除${yen(pin.deduction)}(${pin.senior ? "65歳以上" : "65歳未満"}の表)`, misc);
+      }
+      const selfYear = kind === "self" && a >= startAge && a <= lastWorkAge; // 自営業で、事業をしている年
+      const idle = !selfYear && !(base > 0);                                // 働いていない年(会社員と公務員の年収が0の年を含む)
+      // 働いていない人が入力した保険料を使う年。この年には、国民健康保険、65歳以上の介護保険料、後期高齢者医療の保険料を計算しない。
+      const usesInput = !!(idle && a >= 20 && !works && input.premiums && a > lastWorkAge);
+      // 「その年の制度で計算する」場合は、制度が始まる前の年には、65歳以上の介護保険料を計上せず、
+      // 75歳以上の後期高齢者医療の保険料の代わりに、国民健康保険の保険料を計算する。
+      const careOn = a >= CP.min_age && !(hist && byAge[a].year < CP.since_year);
+      const lateOn = a >= LE.min_age && !(hist && byAge[a].year < LE.since_year);
+      const oldNhi = a >= LE.min_age && !lateOn;
+      // 国民健康保険を、医療分、支援金分、子ども分、介護分に分けて計上する。計算式には、実際の計算と同じ順に、
+      // 所得割の対象になる額(所得 − 基礎控除。0円未満は0円)、均等割、上限を書く。
+      const bookNhi = (si, income, incomeNote) => {
+        for (const [k, name] of NHI_PARTS) {
+          add("social", "paid", `国民健康保険(${name})`, si[k] * rf, a);
+          if (!now || !si[k]) continue;
+          const raw = si.base * NH.income_rate[k] + NH.per_capita_yen[k];
+          step("social", "paid", `国民健康保険(${name})`,
+            (income > NH.base_deduction ? `(所得${yen(income)}${incomeNote} − ${yen(NH.base_deduction)})`
+              : `所得割の対象になる額0円(所得${yen(income)}${incomeNote}が${yen(NH.base_deduction)}以下のため)`)
+            + ` × ${pc(NH.income_rate[k])} + 均等割${yen(NH.per_capita_yen[k])}`
+            + (raw > NH.cap_yen[k] ? ` = ${yen(raw)}。上限の${yen(NH.cap_yen[k])}を超えるので、上限の額とする` : `。上限${yen(NH.cap_yen[k])}`), si[k]);
+        }
+      };
 
       // 自営業は、事業をしている年(働き始めた年齢から現在まで)に、付加価値が0でも国民年金と国民健康保険の保険料を計上する
       // (docs/method.md の 7.1)。付加価値が0の年には、付加価値、税、消費税は出てこない。
-      if (kind === "self" && a >= startAge && a <= lastWorkAge) {
+      if (selfYear) {
         add("work", "paid", "付加価値", nominal * rf, a);
         if (now && base > 0) step("work", "paid", "付加価値", "売上 − 仕入 − 外部に支払った経費 − 減価償却費(入力値から計算)", base);
         cash += nominal;
-        totalIncome = nominal;
+        workIncome = nominal;
         if (input.filed) {
-          const si = selfInsurance(nominal, a, R);
+          // 国民健康保険の所得は、事業の所得と公的年金等の雑所得の合計。75歳以上の年は、後期高齢者医療の保険料を下で計算する
+          const si = selfInsurance(nominal + misc, a, R, oldNhi);
           insurance = si.pension + si.health;
-          const n = P.national_health_insurance;
           add("social", "paid", "国民年金", si.pension * rf, a);
           if (now && si.pension) step("social", "paid", "国民年金", `月額${yen(P.national_pension.monthly_yen)} × 12`, si.pension);
-          for (const [k, name] of [["medical", "医療分"], ["support", "支援金分"], ["child", "子ども分"], ["care", "介護分"]]) {
-            add("social", "paid", `国民健康保険(${name})`, si[k] * rf, a);
-            if (now && si[k]) step("social", "paid", `国民健康保険(${name})`,
-              `(所得${yen(base)} − ${yen(n.base_deduction)}) × ${pc(n.income_rate[k])} + 均等割${yen(n.per_capita_yen[k])}。上限${yen(n.cap_yen[k])}`, si[k]);
-          }
+          bookNhi(si, nominal + misc, misc ? `(事業の所得${yen(nominal)} + 公的年金等の雑所得${yen(misc)})` : "");
+          if (si.health) { if (oldNhi) elderly.years.nhiBeforeLateElderly++; if (now) elderly.latest.nhi = "self"; }
           if (si.pension) rightBasic = PB.basic_full_monthly_yen * 12 * 12 / PB.basic_full_months;
           businessTax = R.business_tax.rate * Math.max(0, nominal - R.business_tax.owner_deduction);
           if (now && businessTax) step("local", "paid", "個人事業税",
@@ -422,7 +517,7 @@
         }
       } else if (base > 0) {
         const si = employeeInsurance(nominal, a, R);
-        // 所得を申告していない場合は、社会保険に加入していないとみなし、会社負担の社会保険料を0とする(docs/method.md の 4.1)。
+        // 所得を申告していない場合は、社会保険に加入していないとみなし、会社負担の社会保険料を0とする(docs/method.md の 3.8)。
         // 人件費は額面の給与だけになり、社会保険の欄にも勤め先の欄にも保険料は出ない。
         const employer = input.filed ? si.employer : 0;
         const personnel = nominal + employer;
@@ -431,7 +526,7 @@
         add("work", "received", "会社負担の社会保険料", employer * rf, a);
         add("work", "paid", "寄与(付加価値)", contribution * rf, a);
         cash += nominal;
-        totalIncome = employmentIncome(nominal, R);
+        workIncome = employmentIncome(nominal, R);
         if (now) {
           step("work", "received", "給与(額面)", "入力値", base);
           if (input.filed) step("work", "received", "会社負担の社会保険料", "社会保険の欄の「会社分」の合計", employer);
@@ -449,8 +544,9 @@
           for (const [name, amount, baseAmount, rate] of si.split) {
             add("social", "paid", `${name}(本人分)`, amount / 2 * rf, a);
             add("social", "paid", `${name}(会社分)`, amount / 2 * rf, a);
-            if (now && amount) step("social", "paid", `${name}(本人分と会社分)`,
-              `保険料の対象になる額${yen(baseAmount)} × ${pc(rate)} = ${yen(amount)}。半分ずつ負担`, amount);
+            // 計算式の行の名前は、内訳の項目名(本人分、会社分)と同じにする。式は同じで、額は半分ずつ。
+            if (now && amount) for (const who of ["本人分", "会社分"]) step("social", "paid", `${name}(${who})`,
+              `保険料の対象になる額${yen(baseAmount)} × ${pc(rate)} = ${yen(amount)}。本人と会社が半分ずつ負担する。その${who}`, amount / 2);
           }
           add("social", "paid", "雇用保険(本人分)", si.employmentEmployee * rf, a);
           add("social", "paid", "雇用保険(会社分)", si.employmentEmployer * rf, a);
@@ -462,13 +558,71 @@
             if (si.childContribution) step("social", "paid", "子ども・子育て拠出金(会社分)",
               `厚生年金の対象になる額${yen(si.pensionBase)} × ${pc(S.child_contribution.employer_rate)}`, si.childContribution);
             step("social", "paid", "労災保険(会社分)", `年収${yen(base)} × ${pc(S.workers_compensation.employer_rate)}(全業種の平均)`, si.workersComp);
-            step("national", "paid", "給与所得(計算の前提)", `年収${yen(base)} − 給与所得控除${yen(base - totalIncome)}`, totalIncome);
+            step("national", "paid", "給与所得(計算の前提)", `年収${yen(base)} − 給与所得控除${yen(base - workIncome)}`, workIncome);
           }
         }
-      } else if (a >= 20 && !works && input.premiums && a > lastWorkAge) {
+      } else if (usesInput) {
         insurance = input.premiums / rf; // 入力値は現在の物価の額として扱う
         add("social", "paid", "入力した保険料", input.premiums, a);
-        if (now) step("social", "paid", "入力した保険料", "入力値", insurance);
+        elderly.years.premiumsInput++;
+        if (now) { elderly.latest.premiumsInput = true; step("social", "paid", "入力した保険料", "入力値", insurance); }
+      }
+
+      const totalIncome = workIncome + misc; // 合計所得金額(給与所得または事業の所得 + 公的年金等の雑所得)
+      // 所得の内訳を書いた文(計算式に使う)
+      const incomeParts = [workIncome ? `${kind === "self" ? "事業の所得" : "給与所得"}${yen(workIncome)}` : "", misc ? `公的年金等の雑所得${yen(misc)}` : ""].filter(Boolean);
+      const incomeNote = incomeParts.length > 1 ? `(${incomeParts.join(" + ")})` : misc ? "(公的年金等の雑所得)" : "";
+
+      // --- 働いていない年の国民健康保険、75歳以上の後期高齢者医療の保険料、65歳以上の介護保険料 ---
+      // 所得を申告している場合に計算する。本人が保険料を入力した年(usesInput)には計算しない。
+      // 金額は、2026年の規則をその年の名目の所得に当てて出し、消費者物価指数で現在の物価に直す(国民健康保険と同じ扱い)。
+      if (input.filed && !usesInput) {
+        // 国民健康保険: 働いていない年のうち、65〜74歳の年(所得が0でも均等割を計上する)と、60〜64歳で所得がある年。
+        // 後期高齢者医療の制度がなかった年の75歳以上(oldNhi)は、働いているかどうかによらず、国民健康保険として計算する。
+        // 自営業で事業をしている年は、上で計算している。会社員と公務員で年収がある74歳までの年は、勤め先の健康保険に入っている。
+        const idleNhi = idle && (inRange(a, NH.not_working_ages) || (inRange(a, NH.not_working_with_income_ages) && totalIncome > 0));
+        if (!selfYear && (idleNhi || oldNhi)) {
+          const si = selfInsurance(totalIncome, a, R, oldNhi);
+          insurance += si.health;
+          bookNhi(si, totalIncome, incomeNote);
+          if (oldNhi) elderly.years.nhiBeforeLateElderly++; else elderly.years.nhiNotWorking++;
+          if (now) elderly.latest.nhi = "notWorking";
+        }
+        if (lateOn) {
+          const le = lateElderlyPremium(totalIncome, misc, R);
+          insurance += le.medical + le.child;
+          elderly.years.lateElderly++;
+          const red = LE.per_capita_reduction;
+          for (const [k, name] of [["medical", "医療分"], ["child", "子ども分"]]) {
+            add("social", "paid", `後期高齢者医療の保険料(${name})`, le[k] * rf, a);
+            if (!now || !le[k]) continue;
+            step("social", "paid", `後期高齢者医療の保険料(${name})`,
+              `均等割${yen(LE.per_capita_yen[k])}` + (le.reduction ? ` × (1 − 軽減の割合${pc(le.reduction)})` : "")
+              + (totalIncome > LE.base_deduction ? ` + (所得${yen(totalIncome)}${incomeNote} − ${yen(LE.base_deduction)})`
+                : ` + 所得割の対象になる額0円(所得${yen(totalIncome)}${incomeNote}が${yen(LE.base_deduction)}以下のため)`)
+              + ` × ${pc(LE.income_rate[k])}`
+              + (le.raw[k] > LE.cap_yen[k] ? ` = ${yen(le.raw[k])}。上限の${yen(LE.cap_yen[k])}を超えるので、上限の額とする` : `。上限${yen(LE.cap_yen[k])}`)
+              + (le.reduction ? `。均等割の軽減は、判定に使う所得${yen(le.judged)}(公的年金等の雑所得から${yen(red.pension_income_deduction_yen)}までを引いた額)が${yen(le.threshold)}以下のため`
+                : "。均等割の軽減はない"), le[k]);
+          }
+          if (now) elderly.latest.lateElderly = le;
+        }
+        if (careOn) {
+          // 本人の住民税が課税かどうかは、合計所得金額が住民税の基礎控除を超えるかどうかで判定する(社会保険料を引く前の額で見る)
+          const taxed = totalIncome > R.resident_tax.basic_deduction;
+          const cp = carePremium(totalIncome, pensionNominal, misc, taxed, welfare > 0, R);
+          insurance += cp.amount;
+          elderly.years.carePremium++;
+          add("social", "paid", "介護保険料(65歳以上)", cp.amount * rf, a);
+          if (now) {
+            elderly.latest.care = cp;
+            const why = cp.onWelfare ? "生活保護を受けているため"
+              : cp.taxed ? `本人の住民税が課税(合計所得金額${yen(totalIncome)}が${yen(P.resident_tax.basic_deduction)}を超える)で、合計所得金額で決まる段階`
+                : `本人の住民税が非課税(合計所得金額${yen(totalIncome)}が${yen(P.resident_tax.basic_deduction)}以下)で、年金収入等${yen(cp.pensionEtc)}で決まる段階`;
+            step("social", "paid", "介護保険料(65歳以上)",
+              `基準額(月額、全国平均)${yen(CP.base_monthly_yen)} × ${CP.months_per_year} × 第${cp.stage}段階の割合${cp.rate}。${why}。本人1人の世帯として判定`, cp.amount);
+          }
+        }
       }
 
       if (rightsOn && a < PB.start_age) {
@@ -485,12 +639,14 @@
         taxes = incomeTaxes(totalIncome, insurance, R);
         if (now) {
           step("national", "paid", "課税所得(計算の前提)",
-            `所得${yen(totalIncome)} − 社会保険料${yen(insurance)} − 基礎控除${yen(taxes.basic)}。千円未満を切り捨て`, taxes.taxable);
+            `所得${yen(totalIncome)}${incomeNote} − 社会保険料${yen(insurance)} − 基礎控除${yen(taxes.basic)}。千円未満を切り捨て`, taxes.taxable);
           step("national", "paid", "所得税",
             `(課税所得${yen(taxes.taxable)} × ${pc(taxes.rate)} − ${yen(taxes.subtract)}) × ${1 + P.income_tax.reconstruction_surtax_rate}(復興特別所得税を含む)`, taxes.incomeTax);
           if (taxes.forestTax) step("national", "paid", "森林環境税", "定額", taxes.forestTax);
           step("local", "paid", "住民税",
-            `(所得${yen(totalIncome)} − 社会保険料${yen(insurance)} − 基礎控除${yen(P.resident_tax.basic_deduction)}) × ${pc(P.resident_tax.income_rate)} + 均等割${yen(P.resident_tax.per_capita_yen)}`, taxes.residentTax);
+            taxes.residentBase > 0
+              ? `(所得${yen(totalIncome)}${incomeNote} − 社会保険料${yen(insurance)} − 基礎控除${yen(P.resident_tax.basic_deduction)}) × ${pc(P.resident_tax.income_rate)} + 均等割${yen(P.resident_tax.per_capita_yen)}`
+              : `所得${yen(totalIncome)}${incomeNote} − 社会保険料${yen(insurance)} − 基礎控除${yen(P.resident_tax.basic_deduction)} が0円以下なので、0円`, taxes.residentTax);
         }
       }
       const tx = taxes || { incomeTax: 0, residentTax: 0, forestTax: 0 };
@@ -531,7 +687,7 @@
       }
     }
 
-    // --- たばこ、酒、ガソリン、自動車にかかる税(docs/method.md の 13.10) ---
+    // --- たばこ、酒、ガソリン、自動車にかかる税(docs/method.md の 5.5) ---
     // 入力した使い方 × 2026年の税額を、その習慣がある年齢の各年に、渡した額として計上する。
     // 「その年の制度で計算する」を選んでいても、2026年の額のまま計算する(過去の年の税額の表がないため)。
     // 入力がないか、すべて0の場合は何も計上せず、excise は null になる。
@@ -623,7 +779,7 @@
     // childrenShare(0、0.5、1)の割合だけ、本人の受け取りに入れる。0でも、別の表に表示するために計算する。
     // 親の側に出すのは、子どもが18歳の年までである。19歳以上の年は子ども自身の収支であり、ここには出さない。
     // 「その年の制度で計算する」を選んだ場合は、児童手当を各年の制度(NC_HISTORY.child_allowance)で計算し、
-    // 高校の就学支援金の所得制限(NC_HISTORY.high_school_support)を当てる(docs/method.md の 13.7)。
+    // 高校の就学支援金の所得制限(NC_HISTORY.high_school_support)を当てる(docs/method.md の 9.6 と 9.7)。
     const CH = P.children;
     const CHILD_UNTIL_AGE = 18;
     // 保育所: 子どもが通い始めた年齢(0〜3歳。入力がなければ通っていない)。子ども全員に同じ値を使う。
@@ -664,7 +820,7 @@
         .map((p) => ({ fromAge: Math.max(0, p.fromAge - born), pref: p.pref, muni: p.muni, road: p.road }));
       const child = compute({ birthYear: by, education: "高校", school: { elementary: "public", junior_high: "public", high: "public" },
         university: "private", work: "none", places: childPlaces, filed: true,
-        options: { commonAlloc: opt.commonAlloc } });
+        options: { commonAlloc: opt.commonAlloc, roadScope: opt.roadScope } });
       for (const r of child.byAge) {
         const pa = by - input.birthYear + r.age; // その年の本人の年齢
         if (pa > age || r.age > CHILD_UNTIL_AGE) break;
@@ -789,6 +945,10 @@
       localCommon, books, totals, publicBalance: pub, byAge, steps,
       everWorked: startAge <= lastWorkAge,
       medical,
+      // 年金にかかる税と、高齢の年の保険料、介護の給付。latest は直近1年の計算の中身(公的年金等の雑所得、介護保険料の段階、
+      // 後期高齢者医療の保険料の軽減、国民健康保険を計上した理由、入力した保険料を使ったか)。years はそれぞれを計上した年の数。
+      // careBenefit は介護の給付の累計と直近1年。
+      elderly,
       // たばこ、酒、ガソリン、自動車にかかる税。入力がなければ null。項目ごとの1年の額、計上した年数、累計、直近1年と、入力から計算した1年の量
       excise,
       // lostToIncomeLimit: その年の制度で、所得制限がなければ受け取れた児童手当 − 実際の額(現在の物価)。現在の制度には所得制限がないので、直近1年は0。
@@ -804,17 +964,24 @@
     };
   }
 
-  // 比較の相手: 同じ生まれ年、同じ学歴と学校の、平均的な会社員
+  // 比較の相手: 同じ生まれ年、同じ学歴と学校の、平均的な会社員。
+  // 本人が65歳以上の場合は、65歳まで平均的な会社員として働き(64歳の年まで。各年齢の年収は賃金統計の平均)、
+  // 65歳から平均的な厚生年金(老齢基礎年金を含む平均月額 × 12)を受けている人にする。
+  // 保険料の入力はないので、65歳以上の介護保険料、国民健康保険、後期高齢者医療の保険料は式で計算される。
   function peerInput(input) {
     const age = D.year - input.birthYear;
     const start = EDUCATION[input.education].start;
-    return {
-      birthYear: input.birthYear, education: input.education, school: input.school, university: input.university,
-      work: "employee", income: age >= start ? averageIncome(input.education, age) : 0,
-      industry: "104", size: "26", pref: null, filed: true, options: input.options,
-    };
+    const base = { birthYear: input.birthYear, education: input.education, school: input.school, university: input.university,
+      pref: null, filed: true, options: input.options };
+    const AP = P.average_pension;
+    if (age >= AP.start_age) {
+      return Object.assign(base, { work: "none", stopAge: AP.start_age, lastIncome: averageIncome(input.education, AP.start_age - 1),
+        pension: { annual: AP.employees_pension_monthly_yen * AP.months_per_year, startAge: AP.start_age } });
+    }
+    return Object.assign(base, { work: "employee", income: age >= start ? averageIncome(input.education, age) : 0,
+      industry: "104", size: "26" });
   }
 
   root.NC = { compute, peerInput, averageIncome, employeeInsurance, selfInsurance, incomeTaxes, employmentIncome,
-    consumptionTax, laborShare, EDUCATION, LEDGERS };
+    pensionIncome, carePremium, lateElderlyPremium, careBenefit, consumptionTax, laborShare, EDUCATION, LEDGERS };
 })(typeof window !== "undefined" ? window : globalThis);

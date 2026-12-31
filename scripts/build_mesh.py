@@ -1,5 +1,5 @@
 """2020年国勢調査の4次メッシュ(約500m四方)の人口を e-Stat の統計GIS から取得し、
-site/mesh/<1次メッシュ>.json に変換する。住所から道路の長さを割り出す計算(docs/method.md の 13.6)が読む。
+site/mesh/<1次メッシュ>.json に変換する。住所から道路の長さを割り出す計算(docs/method.md の 6.6)が読む。
 
 使い方: python3 scripts/build_mesh.py
 

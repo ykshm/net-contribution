@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>統計の集め方 | あなたの価値は?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* 書体と配色は index.html と同じ。scripts/build_docs.py が作るファイルなので、直すときは build_docs.py を直す。 */
+:root{--bg:#f4f6f4;--surface:#fff;--ink:#1b2422;--muted:#5a6663;--line:#d3dad7;--accent:#0b5d57;
+ --display:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--body:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111615;--surface:#1a211f;--ink:#e5ebe9;--muted:#9aa7a3;--line:#2d3936;--accent:#5cc3b6}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111615;--surface:#1a211f;--ink:#e5ebe9;--muted:#9aa7a3;--line:#2d3936;--accent:#5cc3b6}
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.8 var(--body);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.page{max-width:1180px;margin:0 auto;padding:24px 16px 64px;display:grid;gap:24px}
+.page>*{min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.92rem}
+.contents{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;font-size:.9rem;line-height:1.6}
+.contents h2{font:600 1rem var(--display);margin:0 0 6px;padding:0;border:0}
+.contents ul{margin:0;padding-left:1.1em;display:grid;gap:4px}
+.contents>div>ul{padding-left:0;list-style:none}
+.contents ul ul{margin-top:4px;font-size:.86rem}
+.contents a{text-decoration:none}
+.contents a:hover{text-decoration:underline}
+/* 狭い画面では、目次は章だけを出す。広い画面では、左に固定して節も出す。 */
+@media (max-width:899px){.contents ul ul{display:none}}
+@media (min-width:900px){
+  .page{grid-template-columns:270px minmax(0,1fr);align-items:start}
+  .top{grid-column:1/-1}
+  .contents{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+}
+article{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:6px;padding:20px 20px 32px;max-width:52em}
+article>*{min-width:0}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.4;text-wrap:balance}
+h1{font-size:clamp(1.6rem,5vw,2.2rem);margin:0 0 12px}
+h2{font-size:1.35rem;margin:40px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+h3{font-size:1.12rem;margin:28px 0 8px}
+h4{font:600 1rem var(--body);margin:22px 0 6px}
+p{margin:10px 0}
+ul,ol{margin:10px 0;padding-left:1.3em;display:grid;gap:4px}
+li>ul,li>ol{margin:4px 0}
+:target{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
+code{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:.88em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px;overflow-wrap:anywhere}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:12px;overflow-x:auto;line-height:1.6;font-size:.88rem}
+pre code{background:none;border:0;padding:0;font-size:inherit;overflow-wrap:normal}
+.scroll{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:5em}
+thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);white-space:nowrap}
+.foot{color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="top" aria-label="ほかのページ"><a href="index.html">計算ツールに戻る(あなたの価値は?)</a><a href="method.html">計算方法の全文</a><a href="index.html#terms">用語</a></nav>
+<nav class="contents" aria-label="目次"><h2>目次</h2><div class="toc">
+<ul>
+<li><a href="#節の一覧">節の一覧</a></li>
+<li><a href="#sec-1">1. 結論</a></li>
+<li><a href="#sec-2">2. 経路</a></li>
+<li><a href="#sec-3">3. 統計ごとの取得経路</a></li>
+<li><a href="#sec-4">4. 既存のライブラリ</a></li>
+<li><a href="#sec-5">5. アプリケーションID</a></li>
+<li><a href="#sec-6">6. 取得したデータの保存</a></li>
+<li><a href="#sec-7">7. 取得済みのデータ(2026-12-25)</a></li>
+<li><a href="#sec-8">8. e-Stat API で取得したデータ(2026-12-26)</a></li>
+<li><a href="#sec-9">9. 税率、保険料率、大学、金融業(2026-12-26)</a></li>
+<li><a href="#sec-10">10. 出典での確認(2026-12-26、ブラウザで閲覧)</a></li>
+<li><a href="#sec-11">11. 機能別支出と年金額(2026-12-31)</a></li>
+<li><a href="#sec-12">12. 市区町村のデータ(2026-12-31)</a></li>
+<li><a href="#sec-13">13. 住所から割り出すためのデータ(2026-12-31)</a></li>
+<li><a href="#sec-14">14. 過去の制度の表と、賃金と物価の指数(2026-12-31)</a></li>
+<li><a href="#sec-15">15. たばこ、酒、ガソリン、自動車にかかる税(2026-12-31)</a></li>
+<li><a href="#sec-16">16. 保育所の公定価格、高校の就学支援金、配電線、電話(2026-12-31)</a></li>
+<li><a href="#sec-17">17. 年金にかかる税、高齢の年の保険料、介護の給付、平均の年金額(2026-12-31)</a></li>
+</ul>
+</div>
+</nav>
+<article>
+<h1 id="統計の集め方">統計の集め方</h1>
+<p>調査日: 2026-12-25</p>
+<p><a href="method.html">計算方法</a>の16章に挙げた統計を、どの経路で取得するかを調べた結果である。</p>
+<h2 id="節の一覧">節の一覧</h2>
+<p>この文書は、調べた順に書いた記録である。何がどの節にあるかを、次の表に示す。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>節</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 結論</td>
+<td>取得の経路が3つあること。取得スクリプトを自前で書くこと。税率と保険料率は手で書くこと</td>
+</tr>
+<tr>
+<td>2. 経路</td>
+<td>e-Stat API、統計ダッシュボード API、内閣府と財務省のサイト。登録の要否と、取れるもの</td>
+</tr>
+<tr>
+<td>3. 統計ごとの取得経路</td>
+<td>計算に使う箇所ごとの、統計、経路、統計表IDや系列コード</td>
+</tr>
+<tr>
+<td>4. 既存のライブラリ</td>
+<td>e-Stat を扱うライブラリの一覧と、使わない理由</td>
+</tr>
+<tr>
+<td>5. アプリケーションID</td>
+<td>e-Stat のアプリケーションIDの発行と、GitHub のシークレットでの扱い</td>
+</tr>
+<tr>
+<td>6. 取得したデータの保存</td>
+<td><code>data/</code> に保存する形式と、各ファイルに入れる項目</td>
+</tr>
+<tr>
+<td>7. 取得済みのデータ(2026-12-25)</td>
+<td>登録が要らない経路の取得スクリプトと保存先。<code>data/public.json</code> の主な値。年度の違いなどの、残っている問題</td>
+</tr>
+<tr>
+<td>8. e-Stat API で取得したデータ(2026-12-26)</td>
+<td>法人企業統計調査、賃金構造基本統計調査、国民医療費の統計表。労働分配率、年齢別の年収、医療費のファイルの主な値。残っている問題</td>
+</tr>
+<tr>
+<td>9. 税率、保険料率、大学、金融業(2026-12-26)</td>
+<td><code>data/params/2026.json</code> に手で記入した値。代表値として使う市や県。金融業と保険業の労働分配率</td>
+</tr>
+<tr>
+<td>10. 出典での確認(2026-12-26)</td>
+<td>税率と保険料率を、出典のページで確認した結果。未確認のまま残っている値</td>
+</tr>
+<tr>
+<td>11. 機能別支出と年金額(2026-12-31)</td>
+<td>一般政府の機能別支出(COFOG)の版と検算。人口1人当たりの仕事の所得。年金額と平均余命</td>
+</tr>
+<tr>
+<td>12. 市区町村のデータ(2026-12-31)</td>
+<td>全市区町村の歳出と人口の取り方。歳出の合計額と、指数だけを使う理由</td>
+</tr>
+<tr>
+<td>13. 住所から割り出すためのデータ(2026-12-31)</td>
+<td>住所検索、道路の中心線、約500m四方の区画の人口、道路の事業費、水道管と配電線の単価の取得元</td>
+</tr>
+<tr>
+<td>14. 過去の制度の表と、賃金と物価の指数(2026-12-31)</td>
+<td>過去の税率と保険料率、児童手当の制度の表のファイル。賃金と消費者物価指数の系列</td>
+</tr>
+<tr>
+<td>15. たばこ、酒、ガソリン、自動車にかかる税(2026-12-31)</td>
+<td>税額を調べた結果のファイルと、計算に使う項目</td>
+</tr>
+<tr>
+<td>16. 保育所の公定価格、高校の就学支援金、配電線、電話(2026-12-31)</td>
+<td>調べた結果のファイルと、計算に使う項目、確認できなかった値</td>
+</tr>
+<tr>
+<td>17. 年金にかかる税、高齢の年の保険料、介護の給付、平均の年金額(2026-12-31)</td>
+<td>調べた結果のファイルと、計算に使う項目、確認できなかった値</td>
+</tr>
+</tbody>
+</table></div>
+<p>本文の中の「計算方法の 8章」などの番号は、<a href="method.html">計算方法</a>の章と節の番号である。</p>
+<h2 id="sec-1">1. 結論</h2>
+<ul>
+<li>取得の経路は3つある。e-Stat の API、統計ダッシュボードの API、府省のサイトにある Excel ファイルの直接取得。</li>
+<li>3つとも、開発に使っている作業環境から到達できることを確認した。</li>
+<li>既存のライブラリは使わず、短い取得スクリプトを自前で書く(Python、pandas、openpyxl)。理由は4章。</li>
+<li>税率と保険料率を返す API はない。値を手で書き、出典の URL と確認日を記録する。</li>
+</ul>
+<h2 id="sec-2">2. 経路</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>経路</th>
+<th>登録</th>
+<th>取れるもの</th>
+<th>確認結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>e-Stat API(<code>api.e-stat.go.jp/rest/3.0</code>)</td>
+<td>利用登録とアプリケーションIDが必要</td>
+<td>e-Stat のデータベースに収録された統計表。統計表IDを指定して JSON か CSV で取得する</td>
+<td>到達できる。IDなしの要求は認証エラーになる</td>
+</tr>
+<tr>
+<td>統計ダッシュボード API(<code>dashboard.e-stat.go.jp/api/1.0</code>)</td>
+<td>不要</td>
+<td>主要な系列 5,828 本。全国、都道府県、市区町村の時系列</td>
+<td>到達でき、データを取得できた</td>
+</tr>
+<tr>
+<td>内閣府のサイト(<code>esri.cao.go.jp</code>)</td>
+<td>不要</td>
+<td>国民経済計算の年次推計の Excel ファイル</td>
+<td>到達でき、ファイルの一覧を取得できた</td>
+</tr>
+<tr>
+<td>財務省のサイト(<code>mof.go.jp</code>)</td>
+<td>不要</td>
+<td>法人企業統計調査の結果の概要</td>
+<td>到達できる</td>
+</tr>
+</tbody>
+</table></div>
+<p>地域別データの API だった RESAS は、2025年3月に提供を終了しているので使えない。</p>
+<h2 id="sec-3">3. 統計ごとの取得経路</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>使う箇所</th>
+<th>統計</th>
+<th>経路</th>
+<th>識別子、備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>業種・規模別の労働分配率</td>
+<td>法人企業統計調査(財務省)</td>
+<td>e-Stat API</td>
+<td>時系列データ、統計表ID <code>0003060791</code>(金融業、保険業以外の業種、原数値)。調査項目232、業種62。人件費、付加価値、賃借料の項目をここから取る</td>
+</tr>
+<tr>
+<td>年齢別の平均年収</td>
+<td>賃金構造基本統計調査(厚生労働省)</td>
+<td>e-Stat API</td>
+<td>政府統計コード <code>00450091</code>。ダッシュボードにも系列はあるが、年齢階級が3つしかなく足りない</td>
+</tr>
+<tr>
+<td>国、自治体、社会保険が直接支払った額</td>
+<td>国民経済計算(内閣府)</td>
+<td>Excel の直接取得</td>
+<td>2025年度年次推計(2020年基準)。「一般政府の部門別勘定」<code>2025s6_jp.xlsx</code>、「一般政府から家計への移転の明細表(社会保障関係)」<code>2025s9_jp.xlsx</code></td>
+</tr>
+<tr>
+<td>都道府県別の1人当たり歳出</td>
+<td>社会・人口統計体系(総務省)</td>
+<td>ダッシュボード API</td>
+<td>系列 <code>1302060202000110000</code>「人口1人当たり歳出決算総額(県・市町村財政合計)」。1975〜2022年度、単位は千円。2023年度以降が必要なら e-Stat API で取る</td>
+</tr>
+<tr>
+<td>公立学校の児童生徒1人当たり経費</td>
+<td>地方教育費調査(文部科学省)</td>
+<td>ダッシュボード API</td>
+<td>系列 <code>1201400103000010010</code>(小学校)、<code>1201400104000010010</code>(中学校)、<code>1201400105000010010</code>(高校・全日制)</td>
+</tr>
+<tr>
+<td>年齢別の1人当たり医療費と給付の割合</td>
+<td>国民医療費(厚生労働省)</td>
+<td>e-Stat API、なければ Excel</td>
+<td>政府統計コード <code>00450032</code>。ダッシュボードには総額の系列しかない</td>
+</tr>
+<tr>
+<td>年齢階級別の1人当たりの介護の給付</td>
+<td>介護給付費等実態統計(厚生労働省)、人口推計(総務省)</td>
+<td>手で記入</td>
+<td><code>data/raw/elderly_research.json</code> の <code>items.care_benefit_by_age</code>。年齢階級別の保険給付額を、人口で割って出す(17章)</td>
+</tr>
+<tr>
+<td>年金にかかる税、65歳以上の介護保険料、後期高齢者医療の保険料、平均の年金額</td>
+<td>国税庁、厚生労働省</td>
+<td>手で記入</td>
+<td><code>data/raw/elderly_research.json</code> から <code>data/params/2026.json</code> に写した(17章)</td>
+</tr>
+<tr>
+<td>所得に対する消費の割合</td>
+<td>家計調査(総務省)</td>
+<td>ダッシュボード API</td>
+<td>「二人以上の世帯のうち勤労者世帯 平均消費性向」の系列がある。年収階級別が必要なら e-Stat API</td>
+</tr>
+<tr>
+<td>総人口、都道府県別人口</td>
+<td>人口推計(総務省)</td>
+<td>ダッシュボード API</td>
+<td>系列 <code>0201010000000010000</code></td>
+</tr>
+<tr>
+<td>物価(過去の年の額を現在の物価に直す)</td>
+<td>消費者物価指数(総務省)</td>
+<td>ダッシュボード API</td>
+<td>系列 <code>0703010601010090000</code>「消費者物価指数(総合)2025年基準」の年平均。1970〜2025年</td>
+</tr>
+<tr>
+<td>過去の年の名目の賃金</td>
+<td>賃金構造基本統計調査(厚生労働省)</td>
+<td>ダッシュボード API</td>
+<td>「きまって支給する現金給与額」の男と女の系列(14章)。1975〜2024年</td>
+</tr>
+<tr>
+<td>過去の年の税率、保険料率</td>
+<td>財務省、国税庁、総務省、厚生労働省、日本年金機構、全国健康保険協会、税制調査会</td>
+<td>手で記入</td>
+<td><code>data/raw/history_research.json</code>。項目ごとに出典の URL と確認の状態を書いてある(14章)</td>
+</tr>
+<tr>
+<td>税率、保険料率</td>
+<td>国税庁、総務省、日本年金機構、全国健康保険協会、厚生労働省</td>
+<td>手で記入</td>
+<td>出典の URL と確認日を値と一緒に記録する</td>
+</tr>
+<tr>
+<td>たばこ、酒、ガソリン、自動車にかかる税の税額</td>
+<td>財務省、国税庁、国土交通省、総務省、都道府県</td>
+<td>手で記入</td>
+<td><code>data/raw/taxes_research.json</code> から <code>data/params/2026.json</code> の <code>excise</code> に写した(15章)</td>
+</tr>
+</tbody>
+</table></div>
+<p>e-Stat API が必要なのは、労働分配率、年齢別の年収、年齢別の医療費である。勤め先の収支の計算は、アプリケーションIDがないと進められない。</p>
+<h2 id="sec-4">4. 既存のライブラリ</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>名前</th>
+<th>種類</th>
+<th>状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>estatjp</td>
+<td>Python</td>
+<td>2026年3月公開の 0.1 版。CSV を pandas の表にして返す</td>
+</tr>
+<tr>
+<td>estatpandas</td>
+<td>Python</td>
+<td>統計表IDを渡すと pandas の表を返す</td>
+</tr>
+<tr>
+<td>estat-api-dlt-helper</td>
+<td>Python</td>
+<td>データ基盤への取り込み用</td>
+</tr>
+<tr>
+<td>estat-mcp、estat-mcp-server</td>
+<td>MCP サーバー</td>
+<td>AI から e-Stat を検索、取得する。アプリケーションIDと手元での設定が必要</td>
+</tr>
+<tr>
+<td>jpstat、estatapi</td>
+<td>R</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>使わない理由は次のとおり。</p>
+<ul>
+<li>e-Stat API は、URL にパラメータを付けて GET するだけの単純な仕様で、3.0版は2019年から変わっていない。必要な処理は、統計表IDの指定、ページ送り、分類コードと名称の結合で、100行程度で書ける。</li>
+<li>どのライブラリも小規模で、公開から日が浅いものが多い。取得が止まったときに原因を追いにくい。</li>
+<li>取得した値を計算方法の説明と結び付けるには、統計表ID、分類コード、取得日を自分で記録する必要がある。自前で書けばその記録を出力に含められる。</li>
+</ul>
+<h2 id="sec-5">5. アプリケーションID</h2>
+<ul>
+<li>発行には e-Stat の利用登録が必要で、登録した本人が行う。1人3つまで発行できる。</li>
+<li>規約上、第三者に譲渡、貸与できない。リポジトリは公開なので、ファイルには書かない。</li>
+<li>GitHub のリポジトリに <code>ESTAT_APP_ID</code> という名前のシークレットとして登録し、GitHub Actions の中だけで使う。取得スクリプトを GitHub Actions で走らせ、結果のデータファイルをリポジトリに保存する。</li>
+<li>API を使って公開するサイトには、e-Stat が定めるクレジットを表示する必要がある。</li>
+</ul>
+<h2 id="sec-6">6. 取得したデータの保存</h2>
+<ul>
+<li>取得した値は <code>data/</code> に JSON で保存する。</li>
+<li>各ファイルに、統計名、統計表IDまたは系列コード、調査年、取得日、取得元の URL を入れる。</li>
+<li>計算ツールはこの JSON だけを読む。サイトの利用者のブラウザから統計の API を呼ぶことはしない。</li>
+</ul>
+<h2 id="sec-7">7. 取得済みのデータ(2026-12-25)</h2>
+<p>登録が要らない経路の分を取得した。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>スクリプト</th>
+<th>取得元</th>
+<th>保存先</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/fetch_dashboard.py</code></td>
+<td>統計ダッシュボード API(11系列。全国と都道府県、取得できる全期間)</td>
+<td><code>data/raw/dashboard_*.json</code></td>
+</tr>
+<tr>
+<td><code>scripts/fetch_sna.py</code></td>
+<td>内閣府「一般政府の部門別勘定(GFS)」(1994〜2025年度)</td>
+<td><code>data/raw/sna_gfs.json</code></td>
+</tr>
+<tr>
+<td><code>scripts/build_public.py</code></td>
+<td>上の2つから計算</td>
+<td><code>data/public.json</code></td>
+</tr>
+<tr>
+<td><code>scripts/fetch_sna_extra.py</code></td>
+<td>内閣府「一般政府の機能別支出(COFOG)」(2005〜2024年度)と「所得の発生勘定」(1994〜2025年度)</td>
+<td><code>data/raw/sna_cofog.json</code>、<code>data/raw/sna_income.json</code></td>
+</tr>
+<tr>
+<td><code>scripts/fetch_municipal.py</code></td>
+<td>統計ダッシュボード API。全市区町村の歳出(目的別12系列)と住民基本台帳人口、都道府県の歳出(2022年度)</td>
+<td><code>data/raw/dashboard_municipal.json</code></td>
+</tr>
+<tr>
+<td><code>scripts/build_municipal.py</code></td>
+<td>上から計算した市区町村ごとの指数と目的別の1人当たり歳出</td>
+<td><code>data/municipal.json</code>、<code>site/muni.js</code></td>
+</tr>
+<tr>
+<td><code>scripts/fetch_school_municipal.py</code></td>
+<td>統計ダッシュボード API。市区町村と都道府県の小学校費と中学校費、児童生徒数、教員数(2018〜2022年度)</td>
+<td><code>data/raw/dashboard_school_municipal.json</code></td>
+</tr>
+<tr>
+<td><code>scripts/build_school_municipal.py</code></td>
+<td>上から計算した、市区町村ごとの公立小中学校の1人当たり経費</td>
+<td><code>data/school_municipal.json</code>、<code>site/school.js</code></td>
+</tr>
+<tr>
+<td><code>scripts/build_allocation.py</code></td>
+<td>上の表と、GFS の利子、国民医療費、人口から計算</td>
+<td><code>data/allocation.json</code></td>
+</tr>
+<tr>
+<td><code>scripts/build_history.py</code></td>
+<td>統計ダッシュボード API(消費者物価指数と賃金の5系列。全国、暦年)と、過去の制度の表 <code>data/raw/history_research.json</code>、児童手当の表 <code>data/raw/children_research.json</code>、高校の就学支援金の表 <code>data/raw/childcare_school_research.json</code>(16章)</td>
+<td><code>data/raw/dashboard_history_*.json</code>、<code>data/history.json</code>、<code>site/history.js</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>data/public.json</code> の主な値:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>値</th>
+<th>年度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>国が直接支払った額</td>
+<td>45.3兆円(1人当たり36.8万円)</td>
+<td>2025</td>
+</tr>
+<tr>
+<td>自治体が直接支払った額</td>
+<td>87.8兆円</td>
+<td>2025</td>
+</tr>
+<tr>
+<td>社会保険が直接支払った額(検算用)</td>
+<td>120.4兆円(1人当たり97.9万円)</td>
+<td>2025</td>
+</tr>
+<tr>
+<td>公立学校の在学者1人当たり経費</td>
+<td>小学校100.6万円、中学校116.2万円、高校(全日制)132.2万円</td>
+<td>2022</td>
+</tr>
+<tr>
+<td>公立学校の経費の総額(1人当たり経費 × 公立の在学者数)</td>
+<td>12.0兆円</td>
+<td>2022</td>
+</tr>
+<tr>
+<td>生活保護費(都道府県と市町村の合計)</td>
+<td>3.9兆円</td>
+<td>2022</td>
+</tr>
+<tr>
+<td>自治体の、個人に切り分けられない分</td>
+<td>71.9兆円(全国平均で1人当たり58.5万円)</td>
+<td>2025(学校と生活保護は2022)</td>
+</tr>
+<tr>
+<td>都道府県別の1人当たりの額</td>
+<td>最小は埼玉県40.5万円、最大は島根県90.1万円</td>
+<td>指数は2022</td>
+</tr>
+</tbody>
+</table></div>
+<p>残っている問題:</p>
+<ul>
+<li>年度がそろっていない。直接支払った額は2025年度、学校の経費、生活保護費、都道府県別の指数は2022年度である。統計ダッシュボードの収録が2022年度までのためで、e-Stat API が使えるようになったら新しい年度に入れ替える。</li>
+<li>2022年度の都道府県別の歳出には、新型コロナウイルス対策の支出が含まれている。</li>
+<li>高校の経費は全日制の1人当たりの額を、定時制を含む公立高校の全生徒数にかけている。</li>
+<li>国立大学と私立大学への支出を個人に帰属させる分は、まだ国の額から引いていない。</li>
+</ul>
+<h2 id="sec-8">8. e-Stat API で取得したデータ(2026-12-26)</h2>
+<p><code>ESTAT_APP_ID</code> を GitHub のシークレットに登録し、GitHub Actions(<code>.github/workflows/fetch-estat.yml</code>)で取得した。取得する統計表と絞り込みの条件は <code>scripts/estat_jobs.json</code> に書いてある。このファイルか <code>scripts/fetch_estat.py</code> を変更して push すると、取得が走り、結果が <code>data/raw/estat/</code> に保存される。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>保存先</th>
+<th>統計表ID</th>
+<th>内容</th>
+<th>収録期間</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>corporate_value_added.json</code></td>
+<td><code>0003060791</code></td>
+<td>法人企業統計調査。人件費の各項目、付加価値、賃借料など。62業種、資本金6区分</td>
+<td>2016〜2025年度</td>
+</tr>
+<tr>
+<td><code>wage_by_age.json</code></td>
+<td><code>0003425893</code></td>
+<td>賃金構造基本統計調査。年齢階級、学歴、企業規模、性別の給与額と賞与。産業計、民営事業所</td>
+<td>2020〜2023年</td>
+</tr>
+<tr>
+<td><code>medical_by_age.json</code></td>
+<td><code>0003356094</code></td>
+<td>国民医療費。年齢階級別の総額と1人当たりの額</td>
+<td>2014〜2023年度</td>
+</tr>
+<tr>
+<td><code>medical_by_scheme.json</code></td>
+<td><code>0003356115</code></td>
+<td>国民医療費。制度区分別(医療保険、後期高齢者医療、公費負担、患者負担)</td>
+<td>2014〜2023年度</td>
+</tr>
+<tr>
+<td><code>medical_by_source.json</code></td>
+<td><code>0003353850</code></td>
+<td>国民医療費。財源別(公費、保険料、患者負担)。検算用</td>
+<td>1954〜2023年度</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>scripts/build_estat.py</code> がこれらから次のファイルを作る。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>内容</th>
+<th>主な値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/labor_share.json</code></td>
+<td>業種・資本金区分別の労働分配率(2021〜2025年度の合算、賃借料を除く)</td>
+<td>全産業・全規模72.1%、資本金10億円以上53.7%、1千万円未満91.0%</td>
+</tr>
+<tr>
+<td><code>data/wage_profile.json</code></td>
+<td>学歴・年齢階級別の平均年収(2023年)</td>
+<td>学歴計で20〜24歳335万円、55〜59歳605万円</td>
+</tr>
+<tr>
+<td><code>data/medical.json</code></td>
+<td>年齢階級別の1人当たり医療費と保険の給付額(2023年度)</td>
+<td>保険の給付は20〜24歳7.9万円、80〜84歳85.3万円</td>
+</tr>
+</tbody>
+</table></div>
+<p>確認したこと:</p>
+<ul>
+<li>保存したファイルにアプリケーションIDが含まれていない(取得のたびに検索して確かめた)。</li>
+<li>法人企業統計の付加価値が、構成要素(人件費、支払利息等、賃借料、租税公課、営業純益)の合計と一致する。</li>
+<li>国民医療費の年齢階級別の合計が総数と一致し、制度区分別の総数とも一致する。</li>
+</ul>
+<p>残っている問題:</p>
+<ul>
+<li>労働分配率が100%以上になる区分が27ある(農林水産業、資本金1千万円未満の一部の製造業など)。この区分では勤め先の収支が赤字になる。</li>
+<li>賃金構造基本統計調査は、取得できた統計表の収録が2023年までである。2024年以降の統計表は検索で見つかっていない。</li>
+<li>介護給付の年齢別の値は、e-Stat のデータベースに見つからなかった。年齢階級別の保険給付額の表から出す方法は、17章にある。</li>
+<li>社会・人口統計体系の都道府県別の財政指標は、e-Stat API でも2022年度までだった。新しい年度は地方財政状況調査の統計表から取る必要がある。</li>
+<li>所得に対する消費の割合は、年収階級別の統計表が見つからなかった。当面は統計ダッシュボードの勤労者世帯の平均値を使う。</li>
+</ul>
+<h2 id="sec-9">9. 税率、保険料率、大学、金融業(2026-12-26)</h2>
+<ul>
+<li>税率と保険料率は <code>data/params/2026.json</code> に手で記入した。値ごとに出典の URL と確認の状態を書いてある。所得税の基礎控除と給与所得控除の最低保障額(令和8年度税制改正)、協会けんぽの料率、介護保険料率、子ども・子育て支援金率、雇用保険料率、国民年金保険料、国民健康保険の料率と賦課限度額は、出典のページで確認した。</li>
+<li>所得税の税率表、住民税の税率、消費税の国と地方の内訳、厚生年金保険料率、労災保険率などは、長く変わっていない値を記憶から記入してあり、「未確認」と書いてある。実装前に出典のページで確認する。</li>
+<li>国民健康保険の料率は市区町村ごとに違う。横浜市の令和8年度の料率を代表値として使う。</li>
+<li>私立の中学校と高校への補助の単価は都道府県ごとに違う。愛知県(高校)と青森県(中学校)の令和8年度の単価を代表値として使う。</li>
+<li>大学の学生1人当たりの額は、国立253.1万円、私立14.1万円になった。分母の学生数は学部の学生だけで、大学院生が入っていない。国立大学は大学院生が多いので、国立の額は過大である。大学院生を含む学生数に入れ替える必要がある。</li>
+<li>金融業、保険業の労働分配率は、国民経済計算の「経済活動別の国内総生産・要素所得」(<code>scripts/fetch_sna_industry.py</code>)から45.8%と出した。同じ表の市場生産者全体の値は72.7%で、法人企業統計の全産業・全規模の72.1%と近い。</li>
+<li>消費税の計算に使う、支出のうち標準税率、軽減税率、非課税の割合は、仮の値を置いてある。家計調査の支出の内訳から求めた値に置き換える。</li>
+</ul>
+<h2 id="sec-10">10. 出典での確認(2026-12-26、ブラウザで閲覧)</h2>
+<p>9章で「未確認」としていた値を、出典のページを開いて確認した。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>値</th>
+<th>出典</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>所得税の税率表、復興特別所得税2.1%</td>
+<td>国税庁 タックスアンサー No.2260(令和8年4月1日現在法令等)</td>
+<td>一致</td>
+</tr>
+<tr>
+<td>給与所得控除の表</td>
+<td>同 No.1410</td>
+<td>一致(収入220万円までは74万円)</td>
+</tr>
+<tr>
+<td>消費税の国と地方の内訳</td>
+<td>同 No.6303</td>
+<td>一致(国7.8%と6.24%、地方2.2%)</td>
+</tr>
+<tr>
+<td>金融所得の税率</td>
+<td>同 No.1463</td>
+<td>一致(所得税15%、住民税5%)</td>
+</tr>
+<tr>
+<td>住民税の税率、均等割、森林環境税</td>
+<td>総務省「個人住民税」</td>
+<td>一致(所得割10%、均等割4,000円、森林環境税1,000円)</td>
+</tr>
+<tr>
+<td>厚生年金保険料率18.3%、賞与の上限150万円</td>
+<td>日本年金機構</td>
+<td>一致</td>
+</tr>
+<tr>
+<td>健康保険の上限(月額139万円、賞与は年度の累計573万円)</td>
+<td>日本年金機構</td>
+<td>一致</td>
+</tr>
+<tr>
+<td>個人事業税(第1種事業5%、事業主控除290万円)</td>
+<td>東京都主税局</td>
+<td>一致</td>
+</tr>
+</tbody>
+</table></div>
+<p>未確認のまま残っているのは、労災保険率の全業種平均(0.44%)と、住民税の基礎控除(43万円)である。</p>
+<h2 id="sec-11">11. 機能別支出と年金額(2026-12-31)</h2>
+<ul>
+<li>「一般政府の機能別支出(COFOG)」は、年次推計の本体より遅れて公表される。2026年12月31日の時点で、2025年度年次推計の分は一覧に載っているがファイルがない。2024年度年次推計の表(2024年度まで)を使った。公表されたら <code>scripts/fetch_sna_extra.py</code> の <code>COFOG_EDITION</code> を変える。</li>
+<li>この表は一般政府の合計だけで、中央政府、地方政府、社会保障基金の別はない。小分類(2桁)まである。利子の支払いは含まれない。</li>
+<li>検算: 小分類の和は大分類と一致し、大分類の和は合計と一致した(差は0.1以下、単位10億円)。2024年度の合計は251.5兆円、GFS の利子9.4兆円を加えて260.8兆円。</li>
+<li>人口1人当たりの仕事の所得: 2025年度の賃金・俸給278.0兆円と混合所得(純)11.1兆円の和を、総人口122,972,528人で割って2,350,908円。</li>
+<li>年金額と平均余命は <code>data/params/2026.json</code> の <code>pension_benefit</code> に手で記入した。出典で確認した値:</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>値</th>
+<th>出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>老齢基礎年金(満額)の月額、令和8年度</td>
+<td>70,608円</td>
+<td>日本年金機構「令和8年4月分からの年金額等について」</td>
+</tr>
+<tr>
+<td>報酬比例部分の乗率(平成15年4月以降の加入期間)</td>
+<td>5.481/1000</td>
+<td>日本年金機構「報酬比例部分」</td>
+</tr>
+<tr>
+<td>65歳の平均余命、令和7年簡易生命表</td>
+<td>男19.68年、女24.52年</td>
+<td>厚生労働省「令和7年簡易生命表の概況」</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sec-12">12. 市区町村のデータ(2026-12-31)</h2>
+<ul>
+<li>統計ダッシュボード API の <code>getData</code> は、<code>RegionalRank=4</code> と <code>Time</code> を指定すると、1系列について全市区町村の値を1回で返す(約3秒)。市区町村の名前は <code>getRegionInfo</code> で取れる。</li>
+<li>国勢調査の総人口は市区町村では5年ごとにしかないので、住民基本台帳人口(総数、系列 <code>0201200000000010010</code>)を使った。</li>
+<li>地域コード <code>13100</code>(特別区部)は23区の合計なので除いた。政令指定都市の区は値がない。</li>
+<li>市区町村の歳出の合計は70.4兆円、都道府県の歳出の合計は61.7兆円、人口の合計は1億2,593万人。都道府県から市区町村への支出金は両方に入っているので、合計額そのものは使わず、全国平均に対する比(指数)だけを使う。</li>
+<li>道路の延長、水道管の延長は、統計ダッシュボードの市区町村の系列にはない。</li>
+</ul>
+<h2 id="sec-13">13. 住所から割り出すためのデータ(2026-12-31)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>用途</th>
+<th>取得元</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>住所から緯度経度</td>
+<td>国土地理院 住所検索 <code>https://msearch.gsi.go.jp/address-search/AddressSearch?q=</code></td>
+<td>登録不要。利用者のブラウザから呼ぶ</td>
+</tr>
+<tr>
+<td>道路の中心線</td>
+<td>国土地理院ベクトルタイル <code>https://cyberjapandata.gsi.go.jp/xyz/experimental_rdcl/16/{x}/{y}.geojson</code></td>
+<td>属性 <code>rdCtg</code> に道路の種別(国道、都道府県道、市区町村道等、高速自動車国道等)。利用者のブラウザから呼ぶ</td>
+</tr>
+<tr>
+<td>500m区画の人口</td>
+<td>e-Stat 統計GIS <code>https://www.e-stat.go.jp/gis/statmap-search/data?statsId=T001141&amp;code=&lt;1次メッシュ&gt;&amp;downloadType=2</code></td>
+<td>2020年国勢調査の4次メッシュ。1次メッシュごとの zip。<code>site/mesh/</code> に変換して置く</td>
+</tr>
+<tr>
+<td>市町村道の事業費と実延長</td>
+<td>国土交通省 道路統計年報2025 の表91と表2(Excel)</td>
+<td><code>scripts/build_place.py</code> が読む</td>
+</tr>
+<tr>
+<td>水道管の更新の単価</td>
+<td>国土交通省「水道事業の再構築に関する施設更新費用算定の手引き」(令和7年3月)</td>
+<td><code>scripts/build_place.py</code> に値を記入</td>
+</tr>
+<tr>
+<td>配電線(架空線)の建設費の目安</td>
+<td>国土交通省「令和3年度政策レビュー結果(評価書)無電柱化の推進」(2022年3月)、資源エネルギー庁「電力における無電柱化の取組」(2022年4月)</td>
+<td><code>data/raw/childcare_school_research.json</code> の <code>items.electricity_distribution</code> から <code>scripts/build_place.py</code> が読む(16章)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>統計GIS のメッシュの統計表は、T001140 が3次メッシュ(1km)、T001141 が4次メッシュ(500m)、T001142 が5次メッシュ(250m)。</li>
+<li>道路統計年報の表2の延長は、単位の表示は km だが、値は m で入っている(市町村道の実延長 1,036,101,778)。</li>
+<li>作業環境から OpenStreetMap(overpass-api.de、geofabrik.de)には届かなかった。</li>
+<li><code>scripts/build_place.py</code> は、指定がなければ、保存してある <code>data/raw/road_stats.json</code>(道路統計年報から読んだ値)から <code>data/place.json</code> を作る。<code>--fetch</code> を付けると、道路統計年報の Excel を取り直す。</li>
+</ul>
+<h2 id="sec-14">14. 過去の制度の表と、賃金と物価の指数(2026-12-31)</h2>
+<p>計算方法の8章(渡した額をその年の制度で計算する)と、9.6(児童手当をその年の制度で計算する)で使う。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>内容</th>
+<th>作り方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/raw/history_research.json</code></td>
+<td>1984〜2026年の、所得税、住民税、消費税、厚生年金、健康保険、介護保険、雇用保険、児童手当拠出金、国民年金の表。項目ごとに basis(暦年、年度、変更日)、table、source、status、note</td>
+<td>公的な出典を調べて記入した</td>
+</tr>
+<tr>
+<td><code>data/raw/children_research.json</code></td>
+<td>子どもに関する制度の表(児童手当の現在の制度と過去の制度、出産育児一時金、育児休業給付、高校の就学支援金、幼児教育と保育の無償化、保育の公費、子育ての費用)。項目ごとに values、source、status、note。計算には <code>items.child_allowance_history</code>(期間ごとの対象、月額、所得制限の限度額、特例給付)だけを使う</td>
+<td>公的な出典を調べて記入した(2026-12-31)</td>
+</tr>
+<tr>
+<td><code>data/raw/dashboard_history_cpi_total.json</code></td>
+<td>消費者物価指数(総合)2025年基準の年平均。系列 <code>0703010601010090000</code>。1970〜2025年</td>
+<td><code>scripts/build_history.py --fetch</code></td>
+</tr>
+<tr>
+<td><code>data/raw/dashboard_history_wage_male_to2019.json</code>、<code>..._wage_male.json</code></td>
+<td>きまって支給する現金給与額(男)。系列 <code>0302120101000010010</code>(1975〜2019年)、<code>0302120101000010011</code>(2020〜2024年)。千円</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>data/raw/dashboard_history_wage_female_to2019.json</code>、<code>..._wage_female.json</code></td>
+<td>きまって支給する現金給与額(女)。系列 <code>0302120201000010010</code>(1975〜2019年)、<code>0302120201000010011</code>(2020〜2024年)。千円</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>data/history.json</code></td>
+<td>年ごとの制度の値(1984〜2025年)、賃金と物価の指数と係数、児童手当の制度(<code>child_allowance</code>。期間、限度額、年ごとの制度の番号と月数)、高校の就学支援金の年度ごとの制度(<code>high_school_support</code>。16章)、出典、埋めた箇所(<code>fills</code>)、未確認の箇所(<code>unconfirmed</code>)、近似(<code>approximations</code>)</td>
+<td><code>scripts/build_history.py</code></td>
+</tr>
+<tr>
+<td><code>site/history.js</code></td>
+<td>計算ツールが読む形(<code>NC_HISTORY</code>)。1984〜2025年の制度の値と、名目にする係数、現在の物価に直す係数。<code>NC_HISTORY.child_allowance</code> に児童手当の制度(<code>rules</code>)と、年ごとの、制度の番号と月数の組(<code>years</code>)。<code>NC_HISTORY.high_school_support</code> に、高校の就学支援金に所得制限がある年度の値(16章)</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>統計ダッシュボードの全国の賃金の系列で、1984年より前から2024年まで続くものは、賃金構造基本統計調査の「きまって支給する現金給与額」と「所定内給与額」の男と女だけである(出典の表示は「社会・人口統計体系」)。男女計の系列はない。年収の定義(きまって支給する現金給与額 × 12 + 賞与)に近い「きまって支給する現金給与額」を使い、男と女の額の単純平均を指数にした。</li>
+<li>この系列は2019年までと2020年からに分かれている。2020年に推計方法が変わったためで、重なる年はない。</li>
+<li>毎月勤労統計調査の現金給与総額と名目賃金指数は、統計ダッシュボードでは2012年からしかない。</li>
+<li>消費者物価指数は、基準年ごとに別の系列になっている。最新の2025年基準を使った。年平均の値は原数値だけである。</li>
+<li><code>scripts/build_history.py</code> は、調べた表の2026年12月の値が <code>data/params/2026.json</code> と一致することを確かめる。一致しなければ止まる。</li>
+<li>調べた表で未確認の行と、表に行がない期間は、最も近い確認済みの行の値で埋めた。埋め方は計算方法の 8.5、一覧は15章(53番から60番)にある。</li>
+<li>児童手当の表は、1986年の改正からである。1990年代の所得制限の限度額、一部の改正の月、1992〜1994年の経過措置は確認できていない。埋め方は計算方法の 9.6 と、15章(62番から68番)にある。<code>scripts/build_history.py</code> は、表の最後の期間の額と対象が <code>data/params/2026.json</code> の <code>children.allowance</code> と一致することを確かめる。</li>
+</ul>
+<h2 id="sec-15">15. たばこ、酒、ガソリン、自動車にかかる税(2026-12-31)</h2>
+<p>計算方法の 5.5 で使う。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>内容</th>
+<th>作り方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/raw/taxes_research.json</code></td>
+<td>現行の税額を調べた結果。<code>items</code> の下に、たばこ税(<code>tobacco_tax</code>)、ガソリンと軽油にかかる税(<code>gasoline_tax</code>)、自動車にかかる税(<code>car_tax</code>)、酒税(<code>liquor_tax</code>)、家計調査の支出と購入数量(<code>household_spending</code>)、保育の公費(<code>childcare_public_cost</code>)がある。項目ごとに values、effective(いつの税率か)、source(出典の名前と URL)、status、note</td>
+<td>公的な出典を調べて記入した(2026-12-31)</td>
+</tr>
+<tr>
+<td><code>data/params/2026.json</code> の <code>excise</code></td>
+<td>計算に使う2026年の税額。たばこ(1本当たり)、酒(種類ごとの1リットル当たりと、入力の単位の量)、ガソリン(1リットル当たり)、自動車(車の区分ごとの年額と、仮定した車両重量)。国の分と地方の分を分けて持つ。項目ごとに、按分の有無(proration)、確認の状態(status)、出典(source)を書いてある</td>
+<td>上のファイルから写した</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>計算に使うのは、<code>tobacco_tax</code>、<code>gasoline_tax</code>、<code>car_tax</code>、<code>liquor_tax</code> と、<code>household_spending</code> のガソリンの購入数量(入力の欄の説明に出す、1世帯当たり年440リットル)である。この5項目の status は confirmed である。</li>
+<li><code>childcare_public_cost</code>(保育の公費)は status が unconfirmed で、計算に使っていない。</li>
+<li>2026年の途中で税率が変わる酒税(10月1日)は、月数で按分した額を <code>data/params/2026.json</code> に入れた。改定前の額と改定後の額も、並べて入れてある。</li>
+<li>軽油引取税(2026年4月1日に税率が変わった)と環境性能割(2026年3月31日に廃止)は、調べた結果にあるが、計算に入れていない。</li>
+<li>自動車重量税の計算に使う車両重量は、統計の値ではなく、排気量の区分ごとに置いた仮定である(計算方法の 5.5)。</li>
+<li><code>tests/check_calc.py</code> は、<code>data/params/2026.json</code> の <code>excise</code> の値が <code>data/raw/taxes_research.json</code> の値と一致することを確かめる。</li>
+<li><code>scripts/build_site.py</code> は <code>data/params/2026.json</code> をそのまま <code>site/data.js</code> に入れるので、変えていない。</li>
+</ul>
+<h2 id="sec-16">16. 保育所の公定価格、高校の就学支援金、配電線、電話(2026-12-31)</h2>
+<p>計算方法の 6.7(配電線、電話)、9.4(保育所の公定価格)、9.7(高校の就学支援金)で使う。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>内容</th>
+<th>作り方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/raw/childcare_school_research.json</code></td>
+<td>調べた結果。<code>items</code> の下に、保育所の公定価格の単価(<code>childcare_official_price</code>)、保育料と利用児童数(<code>childcare_fee_and_usage</code>)、市区町村の例(<code>childcare_municipal_examples</code>)、高校の就学支援金の改正ごとの額と所得制限(<code>high_school_support_history</code>)、電話とブロードバンドのユニバーサルサービス(<code>telephone_universal_service</code>)、配電線の建設費と離島への供給(<code>electricity_distribution</code>)がある。項目ごとに values、effective、source(出典の名前と URL)、status、note</td>
+<td>公的な出典を調べて記入した(2026-12-31)</td>
+</tr>
+<tr>
+<td><code>data/params/2026.json</code> の <code>childcare</code></td>
+<td>保育所の公定価格の基本分単価(保育標準時間、定員81〜90人、月額)。年齢区分4つ × 地域区分2つ(その他地域、20/100地域)。確認の状態(status)、出典(source)、限界(limits)を書いてある</td>
+<td>上のファイルから写した</td>
+</tr>
+<tr>
+<td><code>data/history.json</code> の <code>high_school_support</code></td>
+<td>2010〜2026年度の、年度ごとの制度(公立の授業料の扱い、就学支援金の額、所得制限の年収の目安、所得制限で受けられなかった額)</td>
+<td><code>scripts/build_history.py</code></td>
+</tr>
+<tr>
+<td><code>site/history.js</code> の <code>NC_HISTORY.high_school_support</code></td>
+<td>所得制限がある年度(2014〜2025年度)の、年収の目安、受けられなかった額(公立)、所得制限を当てる入学の年度</td>
+<td><code>scripts/build_history.py</code></td>
+</tr>
+<tr>
+<td><code>data/place.json</code> の <code>power_line</code></td>
+<td>配電線(架空線)の建設費の目安(1km当たり2,000万円、1m当たり20,000円)、負担の仕組み、出典</td>
+<td><code>scripts/build_place.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>計算に使うのは、<code>childcare_official_price</code> の基本分単価、<code>high_school_support_history</code> の額と所得制限、<code>electricity_distribution</code> の架空線の整備費である。この3項目の status は confirmed である。</li>
+<li>確認できなかった値は使っていない。公定価格に占める基本分の割合、年齢別の平均の給付額、0〜2歳の保育料の全国の平均額、2009年度以前の公立高校の授業料の全国の標準額、配電線の年間の維持費、人口の密度の区分ごとの電話の1回線当たりの費用である。</li>
+<li><code>data/params/2026.json</code> の就学支援金の上限額(私立全日制)は、457,000円から、調べた値の457,200円に直した。<code>scripts/build_history.py</code> は、この値が調べた表の2026年度の額と一致することを確かめる。</li>
+<li><code>telephone_universal_service</code> は、計算方法の 6.7 に制度の値を書いただけで、計算には使っていない。</li>
+<li><code>tests/check_calc.py</code>(check_additions)は、<code>data/params/2026.json</code> の <code>childcare</code> と就学支援金の上限額、<code>data/place.json</code> の配電線の単価が、調べた表の値と一致することを確かめる。</li>
+</ul>
+<h2 id="sec-17">17. 年金にかかる税、高齢の年の保険料、介護の給付、平均の年金額(2026-12-31)</h2>
+<p>計算方法の 5.2(年金にかかる税)、7.1(65歳以上の介護保険料、後期高齢者医療の保険料、働いていない年の国民健康保険)、7.2(介護の給付)、12章(65歳以上の人の比較の相手)で使う。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>内容</th>
+<th>作り方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/raw/elderly_research.json</code></td>
+<td>調べた結果。<code>items</code> の下に、公的年金等の雑所得の速算表(<code>public_pension_deduction</code>)、65歳以上の介護保険料(<code>care_premium_65_plus</code>)、後期高齢者医療の保険料(<code>late_elderly_medical_premium</code>)、年齢階級別の介護の給付(<code>care_benefit_by_age</code>)、高齢者の医療費の窓口負担(<code>medical_copay_elderly</code>)、平均の年金額(<code>average_pension</code>)がある。項目ごとに values、effective、source(出典の名前と URL)、status、note</td>
+<td>公的な出典を調べて記入した(2026-12-31)</td>
+</tr>
+<tr>
+<td><code>data/params/2026.json</code> の <code>public_pension_deduction</code>、<code>care_premium_65_plus</code>、<code>late_elderly_medical</code>、<code>average_pension</code></td>
+<td>計算に使う値。速算表(65歳未満と65歳以上)、基準額と段階の割合、均等割と所得割の率と上限と軽減の基準、平均の厚生年金の月額。項目ごとに、確認の状態(status)と出典(source)を書いてある</td>
+<td>上のファイルから写した</td>
+</tr>
+<tr>
+<td><code>data/params/2026.json</code> の <code>national_health_insurance</code> の <code>not_working_ages</code>、<code>not_working_with_income_ages</code></td>
+<td>働いていない年に国民健康保険を計上する年齢(65〜74歳、60〜64歳)</td>
+<td>手で記入した</td>
+</tr>
+<tr>
+<td><code>data/care.json</code></td>
+<td>年齢階級別(40〜64歳から95歳以上までの8階級)の、人口1人当たりの介護の給付額。保険給付額と総人口も入れてある</td>
+<td><code>scripts/build_care.py</code></td>
+</tr>
+<tr>
+<td><code>site/data.js</code> の <code>NC_DATA.care</code></td>
+<td>計算ツールが読む形(年度、計上を始める年齢、年齢階級ごとの額)</td>
+<td><code>scripts/build_site.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>計算に使うのは、<code>public_pension_deduction</code>、<code>care_premium_65_plus</code>、<code>late_elderly_medical_premium</code>、<code>care_benefit_by_age</code>、<code>average_pension</code> である。この5項目の status は confirmed である。<code>medical_copay_elderly</code> は計算に使っていない。</li>
+<li>年齢階級別の、人口1人当たりの介護の給付額の表は、公表されていない。介護給付費等実態統計(政府統計コード <code>00450049</code>、2025年度、第11表と第12表)の年齢階級別の保険給付額を、人口推計(2025年10月1日現在、第1表)の総人口で割った。<code>scripts/build_care.py</code> は、割り算をやり直し、調べた結果の値と一致しなければ止まる。</li>
+<li>高額介護サービス費などを含む給付費の総額は、介護保険事業状況報告(令和6年度)の値である。保険給付額との比(約1.05)は <code>data/care.json</code> に入れてあるが、計算には使っていない。</li>
+<li>確認できなかった値: 後期高齢者医療の均等割の軽減の判定で、公的年金等の雑所得から引く15万円(資料の例からの逆算)。介護保険と後期高齢者医療の制度が始まった年(2000年、2008年)。住民税の非課税限度額。所得金額調整控除の額。過去の年の公的年金等控除の表。遺族年金と障害年金の課税の扱い。一覧は計算方法の15章(85番から109番)にある。</li>
+<li><code>tests/check_calc.py</code>(check_elderly)は、<code>data/params/2026.json</code> の値と <code>data/care.json</code> の額が、調べた結果の値と一致することを確かめる。</li>
+</ul>
+<p class="foot">このページは、リポジトリの docs/data-sources.md から scripts/build_docs.py で作った。</p>
+</article>
+</div>
+</body>
+</html>

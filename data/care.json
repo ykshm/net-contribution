@@ -1,0 +1,139 @@
+{
+ "note": "scripts/build_care.py が data/raw/elderly_research.json から作る。手で編集しない。",
+ "definition": "人口1人当たりの介護の給付額 = 介護給付費等実態統計の年齢階級別の保険給付額(介護予防サービスと介護サービスの合計、年度の累計) ÷ 人口推計のその年齢階級の総人口。介護を受けていない人も分母に入れた、1人当たりの年額。40歳未満は介護保険の被保険者でないので0円とする。",
+ "fiscal_year": 2025,
+ "fiscal_year_note": "令和7(2025)年度(令和7年5月審査分〜令和8年4月審査分。サービス提供月では令和7年4月〜令和8年3月にほぼ対応)",
+ "min_age": 40,
+ "by_age": [
+  {
+   "age": "40～64歳",
+   "from_age": 40,
+   "to_age": 64,
+   "benefit_per_capita_yen": 4105,
+   "insurance_benefit_million_yen": 172957,
+   "population_thousand": 42130,
+   "recipient_share_of_population": 0.0032,
+   "benefit_per_capita_scaled_to_total_yen": 4314
+  },
+  {
+   "age": "65～69歳",
+   "from_age": 65,
+   "to_age": 69,
+   "benefit_per_capita_yen": 34620,
+   "insurance_benefit_million_yen": 249509,
+   "population_thousand": 7207,
+   "recipient_share_of_population": 0.0208,
+   "benefit_per_capita_scaled_to_total_yen": 36383
+  },
+  {
+   "age": "70～74歳",
+   "from_age": 70,
+   "to_age": 74,
+   "benefit_per_capita_yen": 68666,
+   "insurance_benefit_million_yen": 533258,
+   "population_thousand": 7766,
+   "recipient_share_of_population": 0.0417,
+   "benefit_per_capita_scaled_to_total_yen": 72161
+  },
+  {
+   "age": "75～79歳",
+   "from_age": 75,
+   "to_age": 79,
+   "benefit_per_capita_yen": 137166,
+   "insurance_benefit_million_yen": 1145746,
+   "population_thousand": 8353,
+   "recipient_share_of_population": 0.0838,
+   "benefit_per_capita_scaled_to_total_yen": 144148
+  },
+  {
+   "age": "80～84歳",
+   "from_age": 80,
+   "to_age": 84,
+   "benefit_per_capita_yen": 315841,
+   "insurance_benefit_million_yen": 1889363,
+   "population_thousand": 5982,
+   "recipient_share_of_population": 0.1892,
+   "benefit_per_capita_scaled_to_total_yen": 331919
+  },
+  {
+   "age": "85～89歳",
+   "from_age": 85,
+   "to_age": 89,
+   "benefit_per_capita_yen": 675840,
+   "insurance_benefit_million_yen": 2708765,
+   "population_thousand": 4008,
+   "recipient_share_of_population": 0.3713,
+   "benefit_per_capita_scaled_to_total_yen": 710242
+  },
+  {
+   "age": "90～94歳",
+   "from_age": 90,
+   "to_age": 94,
+   "benefit_per_capita_yen": 1271774,
+   "insurance_benefit_million_yen": 2683444,
+   "population_thousand": 2110,
+   "recipient_share_of_population": 0.6116,
+   "benefit_per_capita_scaled_to_total_yen": 1336512
+  },
+  {
+   "age": "95歳以上",
+   "from_age": 95,
+   "to_age": null,
+   "benefit_per_capita_yen": 2088957,
+   "insurance_benefit_million_yen": 1499871,
+   "population_thousand": 718,
+   "recipient_share_of_population": 0.8546,
+   "benefit_per_capita_scaled_to_total_yen": 2195291
+  }
+ ],
+ "by_age_format": "benefit_per_capita_yen が計算に使う額(円、年額)。insurance_benefit_million_yen は保険給付額(百万円)、population_thousand は総人口(千人)。recipient_share_of_population(月平均の受給者数 ÷ 人口)と benefit_per_capita_scaled_to_total_yen は参考の値で、計算に使わない",
+ "not_included": "利用者負担額。公費負担額(生活保護の介護扶助など)。高額介護サービス費、高額医療合算介護サービス費、特定入所者介護サービス費(補足給付)、償還払いの分(福祉用具の購入費、住宅改修費など)。介護予防・日常生活支援総合事業の事業費(保険給付ではなく地域支援事業)。これらのうち高額介護サービス費などを含む給付費の総額は、保険給付額の約1.0509倍である(benefit_per_capita_scaled_to_total_yen は、その倍率をどの年齢階級にも同じにかけた額)。",
+ "age_40_64_note": "40〜64歳は第2号被保険者の受給者(特定疾病による要介護・要支援)",
+ "totals": {
+  "insurance_benefit_fy2025_million_yen": 10882912,
+  "scale_to_total_benefit": 1.0509,
+  "scale_note": "介護保険事業状況報告(年報)令和6年度の給付費 11兆1,826億円(高額介護サービス費、高額医療合算介護サービス費、特定入所者介護サービス費を含む。利用者負担を除く) ÷ 介護給付費等実態統計 令和6年度の保険給付額 10兆6,409億円"
+ },
+ "population_source": "総務省統計局 人口推計 2025年10月1日現在 第1表(各歳、総人口。令和7年国勢調査を基準)",
+ "status": "調査担当が2026-12-31に出典で確認した値(元の数字は公表値で、割り算だけを行った)",
+ "research_note": "年齢階級別の人口1人当たりの給付費の表は公表されていないので、e-Stat の年齢階級別の保険給付額(年度累計)を人口推計の人口で割って計算した。元の数字(保険給付額、受給者数、人口)は公表値をそのまま読み、割り算だけこちらで行った。費用額の合計 12兆2,208億円は厚生労働省の概況の表5と一致した。2025年度の介護保険事業状況報告(年報)はまだ出ていないので、総額への補正は2024年度どうしの比率(約1.05)を使った。厚生労働省の概況の図2(2025年11月審査分)の年齢階級別の受給者割合(男女別。例: 85〜89歳 男28.5%、女42.4%)は、ここで計算した月平均の受給者割合と近い。",
+ "source": [
+  {
+   "title": "厚生労働省 令和7(2025)年度 介護給付費等実態統計の概況",
+   "url": "https://www.mhlw.go.jp/toukei/saikin/hw/kaigo/kyufu/25/index.html"
+  },
+  {
+   "title": "e-Stat 介護給付費等実態統計(政府統計コード 00450049)2025年度 年度次",
+   "url": "https://www.e-stat.go.jp/stat-search/files?page=1&toukei=00450049&tstat=000001123535&cycle=8&tclass1=000001248119&tclass2=000001248136&layout=datalist&tclass3val=0"
+  },
+  {
+   "title": "厚生労働省 令和6年度 介護保険事業状況報告(年報)のポイント",
+   "url": "https://www.mhlw.go.jp/topics/kaigo/osirase/jigyo/24/dl/r06_point.pdf"
+  },
+  {
+   "title": "社保審 介護給付費分科会(第256回、令和8年4月27日)資料3「介護分野の最近の動向」。財源構成と規模(令和8年度予算額ベース)",
+   "url": "https://www.mhlw.go.jp/content/12300000/001713329.pdf"
+  },
+  {
+   "title": "e-Stat 人口推計(政府統計コード 00200524)2025年10月1日現在 第1表",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040526742&fileKind=4"
+  }
+ ],
+ "estat_tables": [
+  {
+   "table": "第11表 保険給付額，月・年齢階級・介護予防サービス種類・要支援状態区分別(累計)2025年度",
+   "statInfId": "000040509780",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040509780&fileKind=1"
+  },
+  {
+   "table": "第12表 保険給付額，月・年齢階級・介護サービス種類・要介護状態区分別(累計)2025年度",
+   "statInfId": "000040509793",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040509793&fileKind=1"
+  },
+  {
+   "table": "人口推計 第1表 年齢(各歳)、男女別人口(2025年10月1日現在)",
+   "statInfId": "000040526742",
+   "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040526742&fileKind=4"
+  }
+ ]
+}
