@@ -230,6 +230,25 @@ def check_options():
     eq, inc_ = plain["common"]["total"], res["common"]["total"]
     close("一部を所得比例: 累計は均等割りと所得比例の加重平均", mixed["common"]["total"],
           all_share * inc_ + (1 - all_share) * eq, tol=eq * 2e-5)
+    # 17歳までを別の都道府県で過ごした場合
+    moved = run(dict(base, pref="13000", prefGrown="37000"))
+    lp = PUB["local"]["by_pref"]
+    close("育った都道府県: 自治体の個人に切り分けられない支出(累計)",
+          moved["books"]["local"]["received"]["個人に切り分けられない支出"]["total"],
+          18 * lp["37000"]["common_cost_per_capita_yen"] + (age - 17) * lp["13000"]["common_cost_per_capita_yen"])
+    # 市区町村を選んだ場合: 指数を元のデータから計算し直す
+    rawm = json.loads((raw / "dashboard_municipal.json").read_text())
+    regs = {k: v for k, v in rawm["regions"].items()}
+    popsum = sum(r["population"] for r in regs.values())
+    nat = (sum(v for k, v in rawm["pref_total"].items() if k != "00000") + sum(r["total"] for r in regs.values())) * 1000 / popsum
+    def muni_index(code):
+        pc = code[:2] + "000"
+        ppop = sum(r["population"] for k, r in regs.items() if k[:2] == code[:2])
+        return (rawm["pref_total"][pc] * 1000 / ppop + regs[code]["total"] * 1000 / regs[code]["population"]) / nat
+    village = run(dict(base, pref="07000", muni="07364"))
+    want = PUB["local"]["common_cost_per_capita_national_yen"] * muni_index("07364")
+    close("市区町村(檜枝岐村): 自治体の個人に切り分けられない支出(直近1年)",
+          latest(village, "local", "received", "個人に切り分けられない支出"), want, tol=want * 1e-4)
     # すでに年金を受けている人には受給権を計上しない
     res = run(dict(birthYear=1950, education="高校", school=base["school"], university="private", work="none", stopAge=65,
                    lastIncome=5000000, pension=dict(annual=1800000, startAge=65), pref="13000", filed=True,

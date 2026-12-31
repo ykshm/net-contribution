@@ -191,6 +191,19 @@
     </article>`;
   }
 
+  // 住んでいる市区町村の、目的別の1人当たり歳出を全国平均と並べる
+  function municipalTable(res) {
+    const m = res.muni, M = root.NC_MUNI;
+    if (!m || !M) return "";
+    const rows = M.keys.map((k) => {
+      const v = m.perCapita[k], n = M.national[k];
+      return `<tr><th scope="row">${esc(M.labels[k])}</th><td>${yenText(v)}</td><td>${yenText(n)}</td><td>${(v / n).toFixed(2)}倍</td></tr>`;
+    }).join("");
+    return `<h4>${esc(m.name)}の1人当たりの歳出(${M.year}年度)</h4>
+      <p class="caption">市区町村の普通会計の決算額 ÷ 人口(${m.population.toLocaleString("ja-JP")}人)。都道府県の分は含まない。自治体の受け取りには、都道府県の分と合わせた指数(全国平均の${res.placeIndex.toFixed(2)}倍)を使った。</p>
+      <div class="scroll"><table><thead><tr><th scope="col">目的</th><th scope="col">この市区町村</th><th scope="col">全国平均</th><th scope="col">比</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
   // 個人に切り分けられない支出の内訳の目安
   function commonCard(res) {
     const c = res.common;
@@ -203,6 +216,7 @@
       <details><summary>機能ごとの明細</summary><div class="scroll"><table>${shareHead("支出の機能", '<th scope="col">誰のため</th>')}<tbody>
         ${d.slice().sort((a, b) => b.total - a.total).map((x) => shareRow(x.label, x, `<td>${esc(x.target)}</td>`)).join("")}</tbody></table></div></details>
       <p class="note">この計算で使う「個人に切り分けられない支出」と、統計の機能別支出は、範囲が完全には一致しない。構成比を当てはめた目安である。</p>
+      ${municipalTable(res)}
     </article>`;
   }
 
@@ -225,6 +239,9 @@
       const pb = D.params.pension_benefit;
       L.push(`年金の受給権を受け取りに入れた。保険料を納めた年ごとに、その年に増えた年金額(年額)の${pb.receiving_years}年分を計上した。${pb.receiving_years}年は65歳の平均余命の男女の単純平均。将来の額を割り引いていない。`);
     }
+    L.push(res.prefGrownName
+      ? `自治体の個人に切り分けられない支出は、${res.grownUntil}歳までは${res.prefGrownName}、その後は${res.prefName}の1人当たりの額を使った。`
+      : `自治体の個人に切り分けられない支出は、全期間に${res.prefName}の1人当たりの額を使った。`);
     if (!input.filed) L.push("所得を申告していないので、所得税、住民税、個人事業税、社会保険料を0とした。");
     if (res.kind === "self") L.push("付加価値の全額を事業の所得として、税と保険料を計算した。国民健康保険は横浜市の料率を使った。");
     L.push(`医療の給付は、各年齢の1人当たりの平均額(${D.medical.year}年度)。本人が実際に使った額ではない。`);
@@ -270,8 +287,9 @@
       + `<option value="FIN">金融業、保険業</option>`;
     $("size").innerHTML = D.labor.size_order.map((c) =>
       `<option value="${c}">${esc(c === "26" ? "全規模(分からない場合)" : D.labor.sizes[c].replace(" - ", "〜"))}</option>`).join("");
-    $("pref").innerHTML = Object.keys(D.public.pref).sort().map((c) => [c, D.public.pref[c]]).map(([c, v]) =>
-      `<option value="${c}"${c === "13000" ? " selected" : ""}>${esc(v.name)}</option>`).join("");
+    const prefs = Object.keys(D.public.pref).sort().map((c) => [c, D.public.pref[c]]);
+    $("pref").innerHTML = prefs.map(([c, v]) => `<option value="${c}"${c === "13000" ? " selected" : ""}>${esc(v.name)}</option>`).join("");
+    $("prefGrown").innerHTML = `<option value="">現在と同じ</option>` + prefs.map(([c, v]) => `<option value="${c}">${esc(v.name)}</option>`).join("");
   }
 
   function readInput() {
@@ -281,7 +299,8 @@
       education: $("education").value,
       school: { elementary: $("elementary").value, junior_high: $("juniorHigh").value, high: $("high").value },
       university: $("university").value,
-      work, pref: $("pref").value, filed: $("filed").value === "yes",
+      work, pref: $("pref").value, muni: $("muni").value || null,
+      prefGrown: $("prefGrown").value || null, muniGrown: $("muniGrown").value || null, filed: $("filed").value === "yes",
       financialIncome: yen("financialIncome"), propertyTax: yen("propertyTax"),
       options: { commonAlloc: $("commonAlloc").value, pensionRights: $("pensionRights").value === "yes" },
     };
@@ -298,7 +317,19 @@
     return input;
   }
 
+  // 都道府県を選ぶと、その中の市区町村の一覧を入れ替える
+  function fillMunicipalities(prefId, muniId) {
+    const rows = (root.NC_MUNI && root.NC_MUNI.pref[$(prefId).value]) || [];
+    const keep = $(muniId).value;
+    $(muniId).innerHTML = `<option value="">選ばない(都道府県の平均を使う)</option>`
+      + rows.map((r) => `<option value="${r[0]}">${esc(r[1])}</option>`).join("");
+    if (rows.some((r) => r[0] === keep)) $(muniId).value = keep;
+    $(muniId).closest("label").hidden = !rows.length;
+  }
+
   function showFields() {
+    fillMunicipalities("pref", "muni");
+    fillMunicipalities("prefGrown", "muniGrown");
     const work = $("work").value, edu = $("education").value;
     for (const el of document.querySelectorAll("[data-work]")) {
       el.hidden = !el.dataset.work.split(" ").includes(work);

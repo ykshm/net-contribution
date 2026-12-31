@@ -181,8 +181,21 @@
       return base * averageIncome(input.education, a) / averageIncome(input.education, refAge);
     }
 
-    const pref = input.pref && D.public.pref[input.pref];
+    // 住んでいる場所。市区町村を選んだ場合は市区町村の指数、選ばなければ都道府県の平均の指数を使う。
+    function place(prefCode, muniCode) {
+      const pr = prefCode && D.public.pref[prefCode];
+      const row = muniCode && root.NC_MUNI && (root.NC_MUNI.pref[muniCode.slice(0, 2) + "000"] || []).find((r) => r[0] === muniCode);
+      if (!row) return pr || null;
+      const perCapita = {};
+      root.NC_MUNI.keys.forEach((k, i) => { perCapita[k] = row[4 + i]; });
+      return { name: (pr ? pr.name : "") + row[1], index: row[2], common: Math.round(D.public.local_common_per_capita_national * row[2]),
+        muni: { name: row[1], population: row[3], perCapita } };
+    }
+    const pref = place(input.pref, input.muni);
     const localCommon = pref ? pref.common : D.public.local_common_per_capita_national;
+    // 17歳までを別の場所で過ごした場合は、その期間だけその場所の額を使う
+    const prefGrown = input.prefGrown ? place(input.prefGrown, input.muniGrown) : null;
+    const GROWN_UNTIL = 17;
     const E = P.education, S = P.employee_social_insurance, C = P.consumption_tax;
     const kind = works ? input.work : "employee"; // 働いていない人の過去の勤めは会社員として扱う
     const industry = works && input.work === "employee" ? input.industry : "104";
@@ -206,18 +219,20 @@
       const incomeText = `本人の仕事の所得${yen(base)} ÷ 人口1人当たりの仕事の所得${yen(W)}`;
       const ratioText = opt.commonAlloc === "income" ? ` × (${incomeText})`
         : opt.commonAlloc === "mixed" ? ` × (全員のための支出の割合${pc(allShare)} × ${incomeText} + それ以外の割合${pc(1 - allShare)})` : "";
-      const perCapita = D.public.central_common_per_capita + localCommon;
+      const pf = a <= GROWN_UNTIL && prefGrown ? prefGrown : pref;
+      const lc = pf ? pf.common : D.public.local_common_per_capita_national;
+      const perCapita = D.public.central_common_per_capita + lc;
       commonEqual.total += perCapita; commonScaled.total += perCapita * ratio;
       if (now) { commonEqual.latest += perCapita; commonScaled.latest += perCapita * ratio; }
       add("national", "received", "個人に切り分けられない支出", D.public.central_common_per_capita * factor, a);
-      add("local", "received", "個人に切り分けられない支出", localCommon * factor, a);
+      add("local", "received", "個人に切り分けられない支出", lc * factor, a);
       if (now) {
         step("national", "received", "個人に切り分けられない支出",
           `国が直接支払った額(大学の分を除く)${yen(D.public.central_common_total)} ÷ 総人口${D.public.population.toLocaleString("ja-JP")}人${ratioText}`,
           D.public.central_common_per_capita * factor);
         step("local", "received", "個人に切り分けられない支出",
-          (pref ? `全国平均の1人当たりの額${yen(D.public.local_common_per_capita_national)} × ${pref.name}の指数${pref.index}`
-            : "全国平均の1人当たりの額") + ratioText, localCommon * factor);
+          (pf ? `全国平均の1人当たりの額${yen(D.public.local_common_per_capita_national)} × ${pf.name}の指数${pf.index}`
+            : "全国平均の1人当たりの額") + ratioText, lc * factor);
       }
 
       // --- 受け取り: 学校 ---
@@ -436,6 +451,8 @@
     for (const x of commonBreakdown) x.share = common.total ? x.total / common.total : 0;
     return {
       age, startAge, kind: works ? input.work : "none", share, prefName: pref ? pref.name : "全国平均",
+      prefGrownName: prefGrown ? prefGrown.name : null, grownUntil: GROWN_UNTIL,
+      muni: pref && pref.muni ? pref.muni : null, placeIndex: pref ? pref.index : 1,
       localCommon, books, totals, publicBalance: pub, byAge, steps,
       everWorked: startAge <= lastWorkAge,
       options: opt, rightsSkipped: opt.pensionRights && !rightsOn,
