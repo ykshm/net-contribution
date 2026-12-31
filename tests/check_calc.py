@@ -260,6 +260,24 @@ def check_options():
     close("道路: 自治体の受け取りの差(累計)",
           remote["totals"]["local"]["received"]["total"] - without["totals"]["local"]["received"]["total"],
           (age + 1) * (673.0 * unit - regs["36208"]["roads"] * 1000 / regs["36208"]["population"]), tol=5000)
+    # 子ども: 児童手当を別に計算する(2010年、2017年、2026年生まれ。親は1980年生まれ)
+    kids = [2010, 2017, 2026]
+    fam = run(dict(base, children=kids))
+    want = 0
+    for by in kids:
+        for ca in range(0, min(2026 - by, 18) + 1):
+            rank = sum(1 for o in kids if o <= by and by + ca - o <= 22)
+            want += 12 * (30000 if rank >= 3 else 15000 if ca < 3 else 10000)
+    close("子ども: 児童手当(累計)", fam["children"]["items"]["児童手当"]["total"], want)
+    close("子ども: 出産育児一時金(累計)", fam["children"]["items"]["出産育児一時金"]["total"], 3 * 500000)
+    close("子ども: 入れない場合は本人の収支が変わらない", fam["publicBalance"]["total"], plain["publicBalance"]["total"])
+    half = run(dict(base, children=kids, options=dict(childrenShare=0.5)))
+    close("子ども: 半分を入れた場合の収支の差", plain["publicBalance"]["total"] - half["publicBalance"]["total"],
+          0.5 * sum(v["total"] for v in fam["children"]["items"].values()))
+    alone = run(dict(birthYear=2010, education="高校", school=base["school"], university="private", work="none", pref="23000", filed=True))
+    close("子ども: 子どもへの支出は、その子を1人で計算した受け取りと同じ",
+          sum(alone["totals"][k]["received"]["total"] for k in ("national", "local", "social")),
+          sum(v["total"] for k, v in run(dict(base, children=[2010]))["children"]["items"].items() if k not in ("児童手当", "出産育児一時金")))
     # すでに年金を受けている人には受給権を計上しない
     res = run(dict(birthYear=1950, education="高校", school=base["school"], university="private", work="none", stopAge=65,
                    lastIncome=5000000, pension=dict(annual=1800000, startAge=65), pref="13000", filed=True,

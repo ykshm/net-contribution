@@ -345,6 +345,61 @@
        "status": "2026-12-31に出典で確認"
       }
      ]
+    },
+    "children": {
+     "allowance": {
+      "monthly_yen": {
+       "under_3": 15000,
+       "age_3_and_over": 10000,
+       "third_child_and_later": 30000
+      },
+      "max_age": 18,
+      "count_siblings_until_age": 22,
+      "note": "高校生年代(18歳になった後の最初の3月31日)まで。第3子以降は、22歳になった後の最初の3月31日までの子を上から数える。所得制限はない(2024年10月分から)。計算では年度の区切りを使わず、満年齢で近似する"
+     },
+     "childbirth_lump_sum_yen": 500000,
+     "rearing_cost": {
+      "annual_yen_by_age": [
+       585909,
+       840003,
+       709467,
+       922505,
+       844986,
+       794869,
+       1127815,
+       992804,
+       1150172,
+       1045075,
+       1123446,
+       1062967,
+       1407520,
+       1416037,
+       1404614,
+       1944302,
+       1815032,
+       1643922
+      ],
+      "ages": "0歳から5歳は満年齢、6歳から17歳は小学1年から高校3年の値を当てた",
+      "definition": "家計が子ども1人に払った年間の費用(預貯金と保険を除く)。第一子が対象の調査",
+      "survey": "日本における0〜18歳の子育てに要する費用の調査 2024(国立成育医療研究センター)"
+     },
+     "source": [
+      {
+       "item": "児童手当の月額と対象",
+       "url": "https://www.cfa.go.jp/policies/kokoseido/jidouteate/annai",
+       "status": "2026-12-31に出典で確認"
+      },
+      {
+       "item": "出産育児一時金",
+       "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/shussan",
+       "status": "2026-12-31に出典で確認"
+      },
+      {
+       "item": "子育ての費用",
+       "url": "https://www.ncchd.go.jp/press/2025/1016.html",
+       "status": "2026-12-31に出典で確認。預貯金と保険を除いた額は、表の総額から引いた計算値"
+      }
+     ]
     }
    },
    "assumptions": {

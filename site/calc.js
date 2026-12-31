@@ -155,7 +155,7 @@
     const startAge = input.startAge != null ? input.startAge : edu.start;
     const works = input.work !== "none";
     // 選べる仮定(docs/method.md の13章)。指定がなければ最初の版と同じ計算をする。
-    const opt = Object.assign({ commonAlloc: "equal", pensionRights: false }, input.options);
+    const opt = Object.assign({ commonAlloc: "equal", pensionRights: false, childrenShare: 0 }, input.options);
     const W = D.allocation.work_income_per_capita, PB = P.pension_benefit;
     const allShare = D.allocation.common_all_share; // 個人に切り分けられない支出のうち、全員のための支出の割合
     const commonEqual = { total: 0, latest: 0 }, commonScaled = { total: 0, latest: 0 };
@@ -421,6 +421,43 @@
       }
     }
 
+    // --- 子ども ---
+    // 子ども自身への公的な支出(子どもを1人の人として計算したもの)と、児童手当、出産育児一時金を出す。
+    // childrenShare(0、0.5、1)の割合だけ、本人の受け取りに入れる。0でも、別の表に表示するために計算する。
+    const CH = P.children;
+    const kids = (input.children || []).filter((y) => Number.isFinite(y) && y > input.birthYear && y <= D.year).sort((x, y) => x - y);
+    const childItems = {}, childCost = { total: 0, latest: 0 };
+    function addChild(ledger, label, amount, pa) {
+      if (!amount) return;
+      const it = childItems[label] || (childItems[label] = { ledger, total: 0, latest: 0 });
+      it.total += amount;
+      if (pa === age) it.latest += amount;
+      if (opt.childrenShare) add(ledger, "received", `子どもの分: ${label}`, amount * opt.childrenShare, pa);
+    }
+    const sumValues = (o) => Object.values(o).reduce((t, v) => t + v, 0);
+    for (const by of kids) {
+      const child = compute({ birthYear: by, education: "高校", school: { elementary: "public", junior_high: "public", high: "public" },
+        university: "private", work: "none", pref: input.pref, muni: input.muni, road: input.road, filed: true,
+        options: { commonAlloc: opt.commonAlloc } });
+      for (const r of child.byAge) {
+        const pa = by - input.birthYear + r.age; // その年の本人の年齢
+        if (pa > age) break;
+        addChild("national", "国から子どもへの支出", sumValues(r.national.received), pa);
+        addChild("local", "自治体から子どもへの支出(学校を含む)", sumValues(r.local.received), pa);
+        addChild("social", "子どもの医療の給付", sumValues(r.social.received), pa);
+        if (r.age <= CH.allowance.max_age) {
+          // その年に、上から何番目の子か。年上のきょうだいは一定の年齢まで数に入れる。
+          const rank = kids.filter((o) => o <= by && by + r.age - o <= CH.allowance.count_siblings_until_age).length;
+          const m = CH.allowance.monthly_yen;
+          addChild("local", "児童手当", 12 * (rank >= 3 ? m.third_child_and_later : r.age < 3 ? m.under_3 : m.age_3_and_over), pa);
+        }
+        if (r.age === 0) addChild("social", "出産育児一時金", CH.childbirth_lump_sum_yen, pa);
+        const cost = CH.rearing_cost.annual_yen_by_age[r.age] || 0;
+        childCost.total += cost;
+        if (pa === age) childCost.latest += cost;
+      }
+    }
+
     // 合計と収支
     const sumOf = (obj, key) => Object.values(obj).reduce((s, v) => s + (key ? v[key] : v), 0);
     const totals = {};
@@ -475,6 +512,7 @@
         pipe: road.metersPerPerson * D.place.pipe_unit } : null,
       localCommon, books, totals, publicBalance: pub, byAge, steps,
       everWorked: startAge <= lastWorkAge,
+      children: kids.length ? { years: kids, items: childItems, privateCost: childCost, share: opt.childrenShare } : null,
       options: opt, rightsSkipped: opt.pensionRights && !rightsOn,
       publicPaid, common, destinations, commonBreakdown,
     };

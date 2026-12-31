@@ -147,7 +147,7 @@
     const rows = [];
     for (const c of ["equal", "mixed", "income"]) for (const r of [false, true]) {
       const current = c === res.options.commonAlloc && r === res.options.pensionRights;
-      const x = current ? res : NC.compute(Object.assign({}, input, { options: { commonAlloc: c, pensionRights: r } }));
+      const x = current ? res : NC.compute(Object.assign({}, input, { options: Object.assign({}, res.options, { commonAlloc: c, pensionRights: r }) }));
       const b = x.publicBalance;
       rows.push(`<tr${current ? ' class="current"' : ""}><th scope="row">${ALLOC_NAMES[c]}${current ? "(表示中)" : ""}</th>`
         + `<td>${r ? (x.rightsSkipped ? "入れない(受給中)" : "入れる") : "入れない"}</td>`
@@ -188,6 +188,26 @@
         ${d.map((x) => shareRow(x.label, x, `<td>${esc(x.target)}</td><td>${esc(x.future)}</td>`)).join("")}</tbody></table></div></details>
       <p class="note">「将来の生産につながるか」と「誰のための支出か」は、このサイトで置いた仮の分類である。子ども、教育、研究開発を「つながる」、主に高齢者が受け取る給付を「つながらない」、それ以外を「分けられない」とした。</p>
       <p class="note">税と保険料の種類ごとの使い道は区別していない。渡した額が、公的部門の支出全体と同じ構成比で使われたと仮定している。支出の一部は借入で賄われている。</p>
+    </article>`;
+  }
+
+  // 子ども: 公的部門が子どもに使った額、親に支給された額、家計が払った費用
+  function childrenCard(res) {
+    const c = res.children;
+    if (!c) return "";
+    const rows = Object.entries(c.items);
+    const sum = (k) => rows.reduce((t, [, v]) => t + v[k], 0);
+    const shareText = c.share === 1 ? "全額を本人の受け取りに入れている。" : c.share === 0.5 ? "半分を本人の受け取りに入れている。" : "本人の受け取りには入れていない。";
+    return `<article class="card total">
+      <h3>子ども(${c.years.length}人。${c.years.join("年、")}年生まれ)</h3>
+      <p class="caption">公的部門が子どもに使った額と、子どもについて支給された額。${shareText}</p>
+      <div class="scroll"><table><thead><tr><th scope="col">項目</th><th scope="col">累計</th><th scope="col">直近1年</th></tr></thead><tbody>
+        ${rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${man(v.total)}</td><td>${man(v.latest)}</td></tr>`).join("")}
+        </tbody><tfoot><tr><th scope="row">計</th><td>${man(sum("total"))}</td><td>${man(sum("latest"))}</td></tr></tfoot></table></div>
+      <dl><div><dt>家計が払った子育ての費用(統計の平均、累計)</dt><dd>${man(c.privateCost.total)}</dd></div>
+        <div><dt>同(直近1年)</dt><dd>${man(c.privateCost.latest)}</dd></div></dl>
+      <p class="note">子どもへの支出は、子どもを1人の人として、本人と同じ方法で計算した(住んでいる場所は本人と同じ、学校は公立)。児童手当と出産育児一時金は現在の制度の額。保育所への公費、育児休業給付、子どもの医療費の助成は入っていない。</p>
+      <p class="note">家計が払った費用は、国立成育医療研究センターの2024年の調査の年齢別の平均(預貯金と保険を除く)。本人の実際の額ではない。公的部門の収支には入れていない。子どもが将来払う税と保険料も入れていない。</p>
     </article>`;
   }
 
@@ -289,6 +309,7 @@
         ${scenarioTable(res, input)}
         ${overallYearly(res)}
       </article>
+      ${childrenCard(res)}
       ${placeCard(res, place)}
       ${destinationCard(res)}
       ${commonCard(res)}
@@ -326,7 +347,9 @@
       work, pref: $("pref").value, muni: $("muni").value || null,
       prefGrown: $("prefGrown").value || null, muniGrown: $("muniGrown").value || null, filed: $("filed").value === "yes",
       financialIncome: yen("financialIncome"), propertyTax: yen("propertyTax"),
-      options: { commonAlloc: $("commonAlloc").value, pensionRights: $("pensionRights").value === "yes" },
+      children: $("children").value.split(/[^0-9]+/).filter(Boolean).map(Number),
+      options: { commonAlloc: $("commonAlloc").value, pensionRights: $("pensionRights").value === "yes",
+        childrenShare: parseFloat($("childrenShare").value) || 0 },
     };
     if (work === "employee" || work === "public") input.income = yen("income");
     if (work === "employee") { input.industry = $("industry").value; input.size = $("size").value; }

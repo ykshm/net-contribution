@@ -87,8 +87,13 @@ button:disabled{opacity:.6;cursor:default}
     <label data-work="none">支払っている社会保険料(年、万円)<input id="premiums" type="number" inputmode="decimal" min="0" value="0"></label>
   </fieldset>
   <fieldset>
+    <legend>子ども</legend>
+    <label>子どもの生まれ年(西暦。複数なら「、」で区切る)<input id="children" type="text" inputmode="numeric" placeholder="例: 2015、2018"></label>
+  </fieldset>
+  <fieldset>
     <legend>仮定(切り替えられる)</legend>
     <label>個人に切り分けられない支出の配り方<select id="commonAlloc"><option value="equal">人口で均等に割る</option><option value="mixed">全員のための支出だけ所得に比例させる</option><option value="income">すべて仕事の所得に比例させる</option></select></label>
+    <label>子どもの分を本人の受け取りに入れる割合<select id="childrenShare"><option value="0">入れない(別に表示する)</option><option value="0.5">半分(親2人で分ける)</option><option value="1">全部</option></select></label>
     <label>年金の受給権(将来受け取る年金)<select id="pensionRights"><option value="no">受け取りに入れない</option><option value="yes">受け取りに入れる</option></select></label>
   </fieldset>
   <details>

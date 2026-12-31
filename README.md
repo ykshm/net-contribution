@@ -17,6 +17,8 @@ python3 scripts/fetch_municipal.py   # 統計ダッシュボード API(全市区
 python3 scripts/build_public.py      # data/raw/ から data/public.json を作る
 python3 scripts/build_municipal.py   # 市区町村ごとの指数を data/municipal.json と site/muni.js に作る
 python3 scripts/build_estat.py       # data/raw/estat/ から労働分配率、年齢別年収、医療費のファイルを作る
+python3 scripts/build_place.py      # 道路統計年報から道路の単価を data/place.json に作る
+python3 scripts/build_mesh.py       # 500m区画の人口(2020年国勢調査)を site/mesh/ に作る
 python3 scripts/build_allocation.py  # 機能別支出の構成比と、1人当たりの仕事の所得を data/allocation.json に作る
 ```
 
