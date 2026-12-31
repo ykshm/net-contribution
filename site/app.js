@@ -52,6 +52,7 @@
     [/^年金$/, "入力した受給額。受け始めた年齢からの各年に計上する。この額にかかる所得税と住民税は、国と自治体に渡した額に入れている。"],
     [/^年金の受給権/, "保険料を納めた年に増えた、将来受け取る年金の額。その年に増えた年金額(年額)に、受け取る年数をかける。"],
     [/^子どもの分: /, "公的部門が子どもに使った額のうち、本人の受け取りに入れた分。入れる割合は「選べる仮定」で選ぶ。項目ごとの額は「子ども」の欄にある。"],
+    [/^配偶者の分: /, "扶養していた配偶者について計算した額のうち、本人の欄に入れた分。入れる割合は「選べる仮定」で選ぶ。項目ごとの額は「配偶者」の欄にある。"],
     [/^住所から割り出した/, "入力した住所から割り出した、本人1人当たりの道路の長さに、1m当たりの事業費をかけた額。"],
     [/^平均の.*\(差し引き\)$/, "個人に切り分けられない支出に入っている、平均の道路の費用。住所から割り出した費用と入れ替えるために引く。"],
     [/^給与\(額面\)$/, "税と社会保険料が引かれる前の給与。過去の年は、現在の年収に、賃金統計の年齢別の平均年収の比をかけて推計した。過去の年収を入力した場合は、入力した額から出した。"],
@@ -263,18 +264,32 @@
     return { lo, hi, ticks };
   }
   const tickText = (v) => (v === 0 ? "0" : (v > 0 ? "+" : "−") + Math.abs(v).toLocaleString("ja-JP"));
-  // 年齢ごとの、公的部門の収支(万円)と、0歳の年からの累計(万円)
+  // 年齢ごとの、公的部門の収支(万円)と、0歳の年からの累計(万円)。
+  // これからの年の見込み(res.lifetime)がある場合は、現在の年齢の後に、これからの各年を続ける(生存の割合をかけない額)。
+  // n0 は現在までの年の数。ages と years は各年の年齢と西暦。survival は、これからの年の生存の割合(現在の年齢の人が、その年齢に生きている割合)。
+  // start は、これからの年の累計の出発点(現在までの累計。年金の受給権を受け取りに入れている場合は、受給権を除いた額)。
   function ageSeries(res) {
     let c = 0;
     const yearly = res.byAge.map((r) => r.balance.public / 10000);
-    return { yearly, cum: yearly.map((v) => (c += v)) };
+    const cum = yearly.map((v) => (c += v));
+    const s = { yearly, cum, n0: yearly.length, ages: res.byAge.map((r) => r.age), years: res.byAge.map((r) => r.year), survival: [], start: c };
+    const L = res.lifetime;
+    if (L && L.byAge.length) {
+      s.start = L.present.balance / 10000;
+      for (const r of L.byAge) {
+        s.yearly.push(r.balance / 10000); s.cum.push(r.cumulative / 10000);
+        s.ages.push(r.age); s.years.push(r.year); s.survival[s.yearly.length - 1] = r.survival;
+      }
+    }
+    return s;
   }
 
   // 図2: 上の段に各年の公的部門の収支(棒)、下の段に0歳の年からの累計(線)。2つの段は、横の軸(年齢)をそろえる。
   // 額の大きさが違うので、縦の軸は段ごとに別にする。W は図の幅(px)。
+  // これからの年は、薄い棒と点線で描き、現在の年齢の位置に縦の線と「現在」の文字を置く。
   function figureAges(res, W) {
-    const { yearly, cum } = ageSeries(res), n = yearly.length, last = n - 1;
-    const A = axisOf(Math.min(...yearly), Math.max(...yearly), 4), B = axisOf(Math.min(...cum), Math.max(...cum), 4);
+    const S = ageSeries(res), { yearly, cum } = S, n = yearly.length, last = S.n0 - 1, future = n > S.n0;
+    const A = axisOf(Math.min(...yearly), Math.max(...yearly), 4), B = axisOf(Math.min(...cum, S.start), Math.max(...cum, S.start), 4);
     const left = Math.max(30, ...A.ticks.concat(B.ticks).map((v) => textWidth(tickText(v)))) + 8, right = 8;
     const plot = Math.max(40, W - left - right), step = plot / n;
     const hA = 150, hB = 150, yA = 24, yB = yA + hA + 40, H = yB + hB + 26;
@@ -290,22 +305,40 @@
     };
     frame(A, ya, "各年の収支(万円)", yA);
     frame(B, yb, "0歳の年からの累計(万円)", yB);
-    // 棒: 上向きは渡した額のほうが多い年、下向きは受け取った額のほうが多い年
+    // 現在の年齢の位置の縦の線と、「現在」の文字(これからの年がある場合)
+    if (future) {
+      const x = xc(last) + step / 2;
+      // 文字は、2つの段の間に置く。線の左に「現在」、右に「これから(見込み)」。右に入らない幅では、右の文字を出さない
+      const yt = yA + hA + 15, more = "これから(見込み)";
+      out.push(`<line class="nowline" x1="${f1(x)}" x2="${f1(x)}" y1="${yA}" y2="${yB + hB}"/>`, svgText(x - 4, yt, "現在", "ax", "end"));
+      if (x + 4 + textWidth(more) <= W) out.push(svgText(x + 4, yt, more, "ax"));
+    }
+    // 棒: 上向きは渡した額のほうが多い年、下向きは受け取った額のほうが多い年。これからの年は薄い色
     const bw = step >= 5 ? step - 2 : step >= 3 ? step - 1 : step * 0.8;
     yearly.forEach((v, i) => {
       const h = Math.abs(ya(v) - ya(0));
       if (h < 0.3) return;
-      out.push(`<rect class="${v > 0 ? "paid" : "recv"}" x="${f1(xc(i) - bw / 2)}" y="${f1(v > 0 ? ya(v) : ya(0))}" width="${f1(bw)}" height="${f1(h)}"/>`);
+      out.push(`<rect class="${v > 0 ? "paid" : "recv"}${i > last ? " fut" : ""}" x="${f1(xc(i) - bw / 2)}" y="${f1(v > 0 ? ya(v) : ya(0))}" width="${f1(bw)}" height="${f1(h)}"/>`);
     });
     // 文字を置く向き: 左端に近ければ左寄せ、右端に近ければ右寄せ
     const anchorAt = (x, s) => { const w = textWidth(s) / 2 + 2; return x - w < left ? ["start", left + 2] : x + w > W - 2 ? ["end", W - 2] : ["middle", x]; };
-    const mark = (i, v, y, above) => {
-      const s = `${res.byAge[i].age}歳 ${manText(v * 10000, true)}`, [anchor, x] = anchorAt(xc(i), s);
-      out.push(svgText(x, above ? y - 5 : y + 15, s, "val", anchor));
+    // 置いた文字の範囲。後から置く文字が、前に置いた文字と重なる場合は、後の文字を出さない
+    const placed = [];
+    const put = (x, y, s, anchor) => {
+      const w = textWidth(s), x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+      const box = [x0 - 3, y - 13, x0 + w + 3, y + 4];
+      if (future && placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return false;
+      placed.push(box);
+      out.push(svgText(x, y, s, "val", anchor));
+      return true;
+    };
+    const mark = (i, v, y, above, name) => {
+      const s = `${name || `${S.ages[i]}歳`} ${manText(v * 10000, true)}`, [anchor, x] = anchorAt(xc(i), s);
+      return put(x, above ? y - 5 : y + 15, s, anchor);
     };
     // 棒の数字は、文字の幅に入る棒のうち、最も高い棒の上(最も低い棒の下)に置く
     const markBar = (i, above) => {
-      const s = `${res.byAge[i].age}歳 ${manText(yearly[i] * 10000, true)}`, [anchor, x] = anchorAt(xc(i), s), w = textWidth(s);
+      const s = `${S.ages[i]}歳 ${manText(yearly[i] * 10000, true)}`, [anchor, x] = anchorAt(xc(i), s), w = textWidth(s);
       const x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
       const covered = yearly.filter((v, k) => xc(k) + bw / 2 >= x0 && xc(k) - bw / 2 <= x0 + w);
       mark(i, yearly[i], ya(above ? Math.max(...covered) : Math.min(...covered)), above);
@@ -313,22 +346,37 @@
     const hiIdx = yearly.indexOf(Math.max(...yearly)), loIdx = yearly.indexOf(Math.min(...yearly));
     if (Math.round(yearly[hiIdx]) > 0) markBar(hiIdx, true);
     if (Math.round(yearly[loIdx]) < 0) markBar(loIdx, false);
-    // 累計の線。最も低い年と、現在の年に数字を書く
-    if (n > 1) out.push(`<path class="cum" d="${cum.map((v, i) => `${i ? "L" : "M"}${f1(xc(i))} ${f1(yb(v))}`).join("")}"/>`);
-    out.push(`<circle class="dot" cx="${f1(xc(last))}" cy="${f1(yb(cum[last]))}" r="5"/>`);
+    // 累計の線。現在までは実線、これからの年は点線。現在の年、最後の年、最も高い年、最も低い年に数字を書く
+    const path = (from, to, head) => (head || "") + cum.slice(from, to + 1).map((v, k) => `${k || head ? "L" : "M"}${f1(xc(from + k))} ${f1(yb(v))}`).join("");
+    if (last > 0) out.push(`<path class="cum" d="${path(0, last)}"/>`);
+    if (future) out.push(`<path class="cum fut" d="${path(S.n0, n - 1, `M${f1(xc(last))} ${f1(yb(S.start))}`)}"/>`);
+    const dot = (i, v, r) => out.push(`<circle class="dot" cx="${f1(xc(i))}" cy="${f1(yb(v))}" r="${r}"/>`);
+    dot(last, cum[last], 5);
     const rising = cum[last] >= cum[Math.max(0, last - 5)];
-    out.push(svgText(W - 2, yb(cum[last]) + (rising ? -10 : 20), `現在 ${manText(cum[last] * 10000, true)}`, "val", "end"));
-    const minIdx = cum.indexOf(Math.min(...cum));
+    if (future) {
+      // 現在の数字は、縦の線の左に置く。左に入らない幅では、右に置く
+      const nowText = `現在 ${manText(cum[last] * 10000, true)}`, xn = xc(last) - 8;
+      const leftSide = xn - textWidth(nowText) >= left;
+      put(leftSide ? xn : xc(last) + step / 2 + 6, yb(cum[last]) + (rising ? -9 : 19), nowText, leftSide ? "end" : "start");
+      dot(n - 1, cum[n - 1], 4);
+      mark(n - 1, cum[n - 1], yb(cum[n - 1]) + (cum[n - 1] >= cum[n - 2] ? -4 : 4), cum[n - 1] >= cum[n - 2]);
+      // これからの年のうち、累計が最も高い年(現在の年と最後の年を除く)
+      const peak = cum.indexOf(Math.max(...cum.slice(S.n0)), S.n0);
+      if (peak > last && peak < n - 1 && cum[peak] > cum[last]) { if (mark(peak, cum[peak], yb(cum[peak]) - 4, true)) dot(peak, cum[peak], 4); }
+    } else {
+      out.push(svgText(W - 2, yb(cum[last]) + (rising ? -10 : 20), `現在 ${manText(cum[last] * 10000, true)}`, "val", "end"));
+    }
+    const minIdx = cum.indexOf(Math.min(...cum.slice(0, S.n0)));
     const apart = Math.abs(xc(minIdx) - xc(last)) > 120 || Math.abs(yb(cum[minIdx]) - yb(cum[last])) > 34;
     if (minIdx !== last && apart) {
-      out.push(`<circle class="dot" cx="${f1(xc(minIdx))}" cy="${f1(yb(cum[minIdx]))}" r="4"/>`);
-      mark(minIdx, cum[minIdx], yb(cum[minIdx]) + 3, false);
+      if (!future) { dot(minIdx, cum[minIdx], 4); mark(minIdx, cum[minIdx], yb(cum[minIdx]) + 3, false); }
+      else if (mark(minIdx, cum[minIdx], yb(cum[minIdx]) + 3, false)) dot(minIdx, cum[minIdx], 4);
     }
     // 横の軸(年齢)。目盛りは10歳ごと。幅が狭いときは20歳ごと
     const every = 10 * step >= 28 ? 10 : 20;
     out.push(svgText(left - 6, yB + hB + 18, "年齢", "ax", "end"));
     for (let a = 0; a < n; a += every) {
-      out.push(`<line class="grid" x1="${f1(xc(a))}" x2="${f1(xc(a))}" y1="${yB + hB}" y2="${yB + hB + 4}"/>`, svgText(xc(a), yB + hB + 18, String(res.byAge[a].age), "ax", "middle"));
+      out.push(`<line class="grid" x1="${f1(xc(a))}" x2="${f1(xc(a))}" y1="${yB + hB}" y2="${yB + hB + 4}"/>`, svgText(xc(a), yB + hB + 18, String(S.ages[a]), "ax", "middle"));
     }
     // 指やマウスを置いた年齢を示す縦の線(初めは出さない)と、指やマウスを受ける面
     out.push(`<line class="cross" x1="0" x2="0" y1="${yA}" y2="${yB + hB}" visibility="hidden"/>`,
@@ -337,17 +385,26 @@
   }
   // 図2の内容を文にしたもの(図の下に出し、読み上げにも使う)
   function agesSentence(res) {
-    const { yearly, cum } = ageSeries(res), last = cum.length - 1;
+    const S = ageSeries(res), yearly = S.yearly.slice(0, S.n0), cum = S.cum.slice(0, S.n0), last = cum.length - 1;
     const neg = yearly.filter((v) => Math.round(v) < 0).length, pos = yearly.filter((v) => Math.round(v) > 0).length;
     const minIdx = cum.indexOf(Math.min(...cum));
-    return `0歳の年から現在の${res.age}歳の年までの${yearly.length}年のうち、受け取った額のほうが多い年は${neg}年、渡した額のほうが多い年は${pos}年。`
+    let text = `0歳の年から現在の${res.age}歳の年までの${yearly.length}年のうち、受け取った額のほうが多い年は${neg}年、渡した額のほうが多い年は${pos}年。`
       + (minIdx === last ? `累計は、現在の${manText(cum[last] * 10000, true)}が最も低い。`
         : `累計が最も低いのは${res.byAge[minIdx].age}歳の年(${manText(cum[minIdx] * 10000, true)})で、現在は${manText(cum[last] * 10000, true)}。`);
+    if (S.yearly.length > S.n0) {
+      // これからの年: 累計が最も高い年と、最後の年
+      const n = S.yearly.length, peak = S.cum.indexOf(Math.max(...S.cum.slice(S.n0)), S.n0);
+      text += `これからの年を、現在の制度が続くとして足すと、累計は`
+        + (peak < n - 1 && S.cum[peak] > S.start ? `${S.ages[peak]}歳の年に${manText(S.cum[peak] * 10000, true)}で最も高くなり、` : "")
+        + `${S.ages[n - 1]}歳の年に${manText(S.cum[n - 1] * 10000, true)}になる(その年齢まで生きた場合の額)。`;
+    }
+    return text;
   }
   // 図2の下に出す、1つの年齢の数字
   function ageReadout(res, i) {
-    const { yearly, cum } = ageSeries(res), r = res.byAge[i];
-    return `${r.age}歳の年(${r.year}年): その年の収支 ${manText(yearly[i] * 10000, true)}、0歳の年からの累計 ${manText(cum[i] * 10000, true)}`;
+    const S = ageSeries(res);
+    const head = `${S.ages[i]}歳の年(${S.years[i]}年${i >= S.n0 ? "。見込み" : ""}): その年の収支 ${manText(S.yearly[i] * 10000, true)}、0歳の年からの累計 ${manText(S.cum[i] * 10000, true)}`;
+    return i >= S.n0 ? `${head}。生存の割合(現在${res.age}歳の人が、この年齢に生きている割合) ${pct(S.survival[i])}` : head;
   }
   // ---------- 図3: 公的部門の支出の財源の割合(年度ごと) ----------
   // 年度ごとの、財源の区分の割合。{ first, last, keys, labels, rows(年度ごとの割合の配列) }
@@ -420,6 +477,7 @@
   }
 
   function figureCards(res, width) {
+    const L = res.lifetime, future = !!(L && L.byAge.length);
     return `<div class="cards" id="sec-figures">
       <article class="card">
         <h3>図1 渡した額と受け取った額(累計)</h3>
@@ -429,11 +487,13 @@
       </article>
       <article class="card">
         <h3>図2 年齢ごとの公的部門の収支と、その累計</h3>
-        <p class="caption">上の段は、各年に公的部門(国、自治体、社会保険)へ渡した額から、受け取った額を引いた額。下の段は、それを0歳の年から足していった額。</p>
-        <ul class="legend"><li><i class="paid"></i>上向きの棒: 渡した額のほうが多い年</li><li><i class="recv"></i>下向きの棒: 受け取った額のほうが多い年</li><li><i class="line"></i>線: 0歳の年からの累計</li></ul>
+        <p class="caption">上の段は、各年に公的部門(国、自治体、社会保険)へ渡した額から、受け取った額を引いた額。下の段は、それを0歳の年から足していった額。${future ? `「現在」の線より右は、これからの年の見込みである(${L.fromAge}歳の年から${L.lastAge}歳の年まで。現在の制度が続くとした額)。` : ""}</p>
+        <ul class="legend"><li><i class="paid"></i>上向きの棒: 渡した額のほうが多い年</li><li><i class="recv"></i>下向きの棒: 受け取った額のほうが多い年</li><li><i class="line"></i>線: 0歳の年からの累計</li>${future ? `<li><i class="paid fut"></i><i class="recv fut"></i>薄い棒: これからの年(見込み)</li><li><i class="line dash"></i>点線: これからの年の累計。その年齢まで生きた場合の額で、生存の割合をかけていない</li>` : ""}</ul>
         <div class="fig" data-fig="ages">${figureAges(res, width)}</div>
         <p class="readout" data-part="readout">${ageReadout(res, res.byAge.length - 1)}</p>
         <p class="caption">図の上に指やマウスを置くと、その年齢の数字を上の行に出す。${agesSentence(res)}</p>
+        ${future && L.rightsExcluded ? `<p class="caption">点線は、現在までの累計から年金の受給権(${man(L.rightsExcluded)})を除いた額から始めている。これからの年に受け取る年金として計算しているためである。</p>` : ""}
+        ${future ? `<p class="caption">これからの年の各年の数字は、<a href="#sec-lifetime">これからの年の見込み</a>の「年齢ごとの明細」にある。</p>` : ""}
         ${overallYearly(res)}
       </article>
     </div>`;
@@ -530,7 +590,15 @@
     if (peer) {
       const who = peerRetired(res.age) ? `${term("aite", "比較の相手")}(${peerRetiredText()})` : term("doitoshi", "同い年の平均的な会社員");
       facts.push(fact(`${who}の差(累計。${side(peer.publicBalance.total)})`, signed(peer.publicBalance.total)));
+      if (res.lifetime && peer.lifetime) facts.push(fact(`${peerName(res.age)}の、生涯の差(現在まで + これからの見込み。${side(peer.lifetime.total.balance)})`, signed(peer.lifetime.total.balance)));
     }
+    // これからの年の見込みと、生涯の収支(docs/method.md の 3.9)。表のすぐ下に、項目と数字の行で出す
+    const L = res.lifetime;
+    const life = !L ? "" : `<dl class="lifesum">
+        ${fact(L.years ? `これからの見込みの差(${L.fromAge}歳の年から${L.lastAge}歳の年まで)` : `これからの見込みの差(計算する年がない)`, signed(L.future.balance))}
+        ${fact(`${term("shogai", "生涯")}の差(現在まで + これから)`, signed(L.total.balance))}
+      </dl>
+      <p class="caption">生涯の収支は、現在の制度が続くと仮定した見込みである。これからの見込みは、各年の差に、${term("seizon", "生存の割合")}(その年齢に生きている割合)をかけて足した額。${L.rightsExcluded ? `生涯の差では、現在までの受け取った額から年金の受給権(${man(L.rightsExcluded)})を除いた。これからの年に受け取る年金として計算しているためである。` : ""}内訳は、<a href="#sec-lifetime">これからの年の見込み</a>にある。</p>`;
     let work;
     if (!res.everWorked) {
       work = `<p class="caption">働いた期間がないので、勤め先には何も計上していない。</p>`;
@@ -557,6 +625,7 @@
         <tr><th scope="row">受け取った額</th><td>${man(pt.received.total)}</td><td>${man(pt.received.latest)}</td></tr>
         <tr><th scope="row">差(渡した額 − 受け取った額)</th><td>${signed(pub.total)}</td><td>${signed(pub.latest)}</td></tr>
       </tbody></table></div>
+      ${life}
       ${facts.length ? `<dl>${facts.join("")}</dl>` : ""}
       <h4>勤め先</h4>
       ${work}
@@ -571,7 +640,7 @@
     const rows = [];
     for (const c of ["equal", "mixed", "income"]) for (const r of [false, true]) {
       const current = c === res.options.commonAlloc && r === res.options.pensionRights;
-      const x = current ? res : NC.compute(Object.assign({}, input, { options: Object.assign({}, res.options, { commonAlloc: c, pensionRights: r }) }));
+      const x = current ? res : NC.compute(Object.assign({}, input, { options: Object.assign({}, res.options, { commonAlloc: c, pensionRights: r }) }), { noLifetime: true });
       const b = x.publicBalance;
       rows.push(`<tr${current ? ' class="current"' : ""}><th scope="row">${ALLOC_NAMES[c]}${current ? "(表示中)" : ""}</th>`
         + `<td>${r ? (x.rightsSkipped ? "入れない(受給中)" : "入れる") : "入れない"}</td>`
@@ -716,6 +785,173 @@
         childcareNote,
         schoolNote,
         "家計が払った費用は、国立成育医療研究センターの2024年の調査の年齢別の平均(預貯金と保険を除く)。本人の実際の額ではない。公的部門の収支には入れていない。子どもが将来払う税と保険料も入れていない。",
+      ])}
+    </article>`;
+  }
+
+  // ---------- これからの年の見込みと、生涯の収支(docs/method.md の 3.9) ----------
+  // 万円、小数1桁(年金の年額など)
+  const manOne = (yen) => (yen / 10000).toFixed(1) + "万円";
+  const SEX_NAMES = { male: "男", female: "女", both: "指定なし(男と女の平均)" };
+  // これからの年の項目を、主な区分にまとめる。[区分の名前, 側, 項目(所属先 k、名前 l)がその区分に入るか]。上から順に当てはめる。
+  const LIFE_GROUPS = [
+    ["所得税、住民税(森林環境税を含む)", "paid", (k, l) => /^(所得税|住民税|森林環境税)$/.test(l)],
+    ["消費税", "paid", (k, l) => /^消費税/.test(l)],
+    ["配偶者の分(消費税)", "paid", (k, l) => /^配偶者の分: /.test(l)],
+    ["社会保険料(本人分と会社分)", "paid", (k) => k === "social"],
+    ["そのほかの税", "paid", () => true],
+    ["年金", "received", (k, l) => l === "年金"],
+    ["医療の給付", "received", (k, l) => l === "医療の給付"],
+    ["介護の給付", "received", (k, l) => /^介護の給付/.test(l)],
+    ["個人に切り分けられない支出", "received", (k, l) => l === "個人に切り分けられない支出" || /^住所から割り出した|\(差し引き\)$/.test(l)],
+    ["学校と大学", "received", (k, l) => /^(公立|私立)(小学校|中学校|高校)$|大学/.test(l)],
+    ["生活保護", "received", (k, l) => l === "生活保護"],
+    ["子どもの分", "received", (k, l) => /^子どもの分: /.test(l)],
+    ["配偶者の分", "received", (k, l) => /^配偶者の分: /.test(l)],
+    ["そのほか", "received", () => true],
+  ];
+  // 国、自治体、社会保険の項目(items[所属先][側][名前] = 額)を、区分ごとに足す。返す値: 区分の並びと同じ順の額の配列
+  function lifeGroupSums(items) {
+    const sums = LIFE_GROUPS.map(() => 0);
+    for (const k of PUBLIC_KEYS) for (const side of ["paid", "received"]) {
+      for (const [label, v] of Object.entries(items[k][side])) sums[LIFE_GROUPS.findIndex((g) => g[1] === side && g[2](k, label))] += v;
+    }
+    return sums;
+  }
+  // これからの年の、仕事の仮定を書いた文
+  function lifeWorkText(res) {
+    const L = res.lifetime;
+    if (res.kind === "none") return "働いていない(これからも働かないとする)";
+    return L.lastWorkAge != null ? `${L.lastWorkAge}歳の年まで、今の働き方を続ける(やめる年齢は${L.retireAge}歳)`
+      : `次の年から働かない(現在の年齢が、やめる年齢の${L.retireAge}歳以上のため)`;
+  }
+  // これからの年の、年金の仮定を書いた文
+  function lifePensionText(L) {
+    const p = L.pension;
+    if (p.source === "input") return `入力した受給額(${p.startAge}歳から、年${manOne(p.annual)})が続く`;
+    if (!(p.annual > 0)) return "0円(保険料を納めた年がない)";
+    return `${p.startAge}歳の年から、年${manOne(p.annual)}(式で出した額)`;
+  }
+
+  function lifetimeCard(res, peer) {
+    const L = res.lifetime;
+    if (!L) return "";
+    const PB = D.params.pension_benefit, CA = PB.claim_age, WP = PB.working_pension, FP = PB.financial_projection;
+    const signed = (bal) => `<span class="${tone(bal)}">${man(bal, true)}</span>`;
+    if (!L.years) {
+      return `<article class="card total" id="sec-lifetime"><h3>これからの年の見込み</h3>
+        <p class="caption">現在の年齢(${res.age}歳)が、生命表の最後の年齢(${L.lastAge}歳)以上なので、これからの年は計算していない。${term("shogai", "生涯の収支")}は、現在までの収支と同じである。</p></article>`;
+    }
+    const p = L.pension, fact = (name, value) => `<div><dt>${name}</dt><dd>${value}</dd></div>`;
+    const facts = [
+      fact("計算した範囲", `${L.fromAge}歳の年から${L.lastAge}歳の年まで(${L.years}年分)`),
+      fact(`${term("seizon", "生存の割合")}に使った表`, `${esc(L.table)}。性別は${SEX_NAMES[L.sex]}`),
+      L.expectedYears != null ? fact(`${res.age}歳の人の平均余命(同じ表)`, `${L.expectedYears}年`) : "",
+      fact("仕事", lifeWorkText(res)),
+      fact("年金", lifePensionText(L)),
+    ];
+    if (p.source === "formula" && p.annual > 0) {
+      facts.push(fact("年金のうち、報酬比例の分(老齢厚生年金)", `年${manOne(p.earnings)}`),
+        fact(`同、基礎年金の分(保険料を納めた月数 ${Math.round(p.basicMonths)}か月)`, `年${manOne(p.basic)}`));
+      if (p.factor !== 1) facts.push(fact(`${p.claimAge < CA.standard ? "繰上げ" : "繰下げ"}の率(${p.claimAge}歳から受け取る。上の額は、この率をかけた後の額)`, `${ratioText(p.factor)}`));
+      if (p.first && Math.round(p.first.annual) !== Math.round(p.annual)) facts.push(fact(`受け取り始める${p.first.age}歳の年の額(その前の年までに納めた分${p.first.stopped ? "から、支給停止の額を引いた額" : ""})`, `年${manOne(p.first.annual)}`));
+    }
+    const cols = [L.present, L.future, L.total];
+    const mainRows = [["渡した額", "paid"], ["受け取った額", "received"]].map(([name, s]) => `<tr><th scope="row">${name}</th>${cols.map((c) => `<td>${man(c[s])}</td>`).join("")}</tr>`).join("")
+      + `<tr><th scope="row">差(渡した額 − 受け取った額)</th>${cols.map((c) => `<td>${signed(c.balance)}</td>`).join("")}</tr>`;
+    const ledgerRows = PUBLIC_KEYS.map((k) => `<tr><th scope="row">${LEDGER_NAMES[k]}</th>${cols.map((c) => `<td>${signed(c[k].balance)}</td>`).join("")}</tr>`).join("");
+    // これからの年の内訳(生存の割合をかけた額)
+    const sums = lifeGroupSums(L.items);
+    const groupRows = (side) => LIFE_GROUPS.map(([name, s], i) => (s === side && Math.round(sums[i]) !== 0 ? `<tr><th scope="row">${name}</th><td>${man(sums[i])}</td></tr>` : "")).join("");
+    const w = L.workplace;
+    const workRows = Math.round(w.paid) || Math.round(w.received)
+      ? (res.kind === "self" ? fact("事業が生む付加価値(これからの見込み)", man(w.paid))
+        : fact("勤め先の人件費(給与と会社負担の社会保険料。これからの見込み)", man(w.received)) + fact("本人の仕事が生む付加価値(同)", man(w.paid))) : "";
+    const kidsSum = L.children ? Object.values(L.children.items).reduce((s, v) => s + v, 0) : 0;
+    const spouseSum = L.spouse ? Object.values(L.spouse.items).reduce((s, v) => s + (v.side === "paid" ? -v.amount : v.amount), 0) : 0;
+    const extra = [
+      peer && peer.lifetime ? fact(`${peerName(res.age)}の、これからの見込みの差`, signed(peer.lifetime.future.balance)) + fact("同、生涯の差", signed(peer.lifetime.total.balance)) : "",
+      workRows,
+      Math.round(kidsSum) ? fact(`子どもの分(これからの見込み。割合をかける前の額。${L.children.share ? `このうち${ratioText(L.children.share)}を、上の表に入れている` : "上の表には入れていない"})`, man(kidsSum)) : "",
+      L.spouse && Math.round(spouseSum) ? fact(`配偶者の分(これからの見込み。受け取った額 − 渡した額。割合をかける前の額。${L.spouse.share ? `このうち${ratioText(L.spouse.share)}を、上の表に入れている` : "上の表には入れていない"})`, man(spouseSum)) : "",
+    ].join("");
+    // 年齢ごとの明細(生存の割合をかけない額)
+    const yearly = L.byAge.map((r) => {
+      const g = lifeGroupSums(r), paidOf = (i) => g[i], sumSide = (side, skip) => LIFE_GROUPS.reduce((s, x, i) => s + (x[1] === side && !skip.includes(i) ? g[i] : 0), 0);
+      return `<tr><th scope="row">${r.age}</th><td>${r.year}</td><td>${pct(r.survival)}</td><td>${man1(r.base)}</td>`
+        + `<td>${man1(paidOf(0) + paidOf(1) + paidOf(2) + paidOf(4))}</td><td>${man1(paidOf(3))}</td>`
+        + `<td>${man1(g[5])}</td><td>${man1(g[6])}</td><td>${man1(g[7])}</td><td>${man1(g[8])}</td><td>${man1(sumSide("received", [5, 6, 7, 8]))}</td>`
+        + `<td class="${tone(r.balance)}">${man1(r.balance)}</td><td class="${tone(r.cumulative)}">${man1(r.cumulative)}</td></tr>`;
+    }).join("");
+    const stopText = p.source === "formula" ? `働きながら年金を受け取る年(${WP.max_insured_age}歳まで)は、年金の報酬比例の分の月額と、月給と賞与の1か月当たりの額の合計が${man(WP.threshold_monthly_yen)}を超えた分の半分を、支給停止とした(在職老齢年金)。${p.stoppedYears ? `この入力では、${p.stoppedYears}年分、計${man(p.stoppedTotal)}を支給停止とした。` : "この入力では、支給停止になる年はない。"}` : "";
+    const cases = FP.cases.map((c) => `${c.case}で${pct(c.final_replacement_rate)}(${c.adjustment_end_fiscal_year}年度)`).join("、");
+    return `<article class="card total" id="sec-lifetime">
+      <h3>これからの年の見込み</h3>
+      <p class="caption">この欄は、現在の年齢の次の年から${L.lastAge}歳の年までを、現在の制度と現在の物価で計算した見込みを示す。各年の額に、${term("seizon", "生存の割合")}(現在${res.age}歳の人が、その年齢に生きている割合)をかけて足した。現在までの額と足したものが、${term("shogai", "生涯の収支")}である。</p>
+      <dl class="stack">${facts.join("")}</dl>
+      <h4>生涯の収支(公的部門の合計)</h4>
+      <div class="scroll"><table class="lifetable"><thead><tr><th scope="col"></th><th scope="col">現在まで</th><th scope="col">これから</th><th scope="col">生涯</th></tr></thead><tbody>${mainRows}</tbody></table></div>
+      <h4>所属先ごとの差</h4>
+      <div class="scroll"><table class="lifetable"><thead><tr><th scope="col"></th><th scope="col">現在まで</th><th scope="col">これから</th><th scope="col">生涯</th></tr></thead><tbody>${ledgerRows}</tbody>
+        <tfoot><tr><th scope="row">公的部門の合計</th>${cols.map((c) => `<td>${signed(c.balance)}</td>`).join("")}</tr></tfoot></table></div>
+      ${L.rightsExcluded ? `<p class="note">「現在まで」の受け取った額からは、年金の受給権(${man(L.rightsExcluded)})を除いている。これからの年に受け取る年金として計算しているためである。要約の累計の数字とは、この分だけ違う。</p>` : ""}
+      <h4>これからの年の内訳</h4>
+      <p class="caption">${L.fromAge}歳の年から${L.lastAge}歳の年までの各年の額に、生存の割合をかけて足した額。</p>
+      <div class="scroll"><table><thead><tr><th scope="col">渡した額</th><th scope="col">これから</th></tr></thead><tbody>${groupRows("paid")}</tbody>
+        <tfoot><tr><th scope="row">計</th><td>${man(L.future.paid)}</td></tr></tfoot></table>
+      <table><thead><tr><th scope="col">受け取った額</th><th scope="col">これから</th></tr></thead><tbody>${groupRows("received")}</tbody>
+        <tfoot><tr><th scope="row">計</th><td>${man(L.future.received)}</td></tr></tfoot></table></div>
+      ${extra ? `<dl>${extra}</dl>` : ""}
+      <details data-k="yearly/lifetime"><summary>年齢ごとの明細(万円)</summary>
+        <p class="caption">これからの各年の額。生存の割合をかけていない額である。「渡」は渡した額、「受」は受け取った額。「累計」は、0歳の年からその年までの差を足した額で、その年齢まで生きた場合の生涯の収支に当たる。</p>
+        <div class="scroll tall"><table class="yearly"><thead><tr><th scope="col">年齢</th><th scope="col">西暦</th><th scope="col">生存の割合</th><th scope="col">年収</th><th scope="col">渡:税</th><th scope="col">渡:保険料</th><th scope="col">受:年金</th><th scope="col">受:医療の給付</th><th scope="col">受:介護の給付</th><th scope="col">受:個人に切り分けられない支出</th><th scope="col">受:そのほか</th><th scope="col">その年の差</th><th scope="col">累計</th></tr></thead><tbody>${yearly}</tbody></table></div></details>
+      ${foldNotes("notes/lifetime", [
+        `これからの各年は、その年齢になった本人を、現在(${D.year}年)の制度と現在の物価で計算した。将来の制度の変更、賃金と物価の変化は入れていない。将来の額を、現在の価値に割り引いていない。`,
+        `生存の割合は、${esc(L.table)}の生存数(生まれた10万人のうち、その年齢に生きている人の数)から出した。その年齢の生存数 ÷ 現在の年齢の生存数である。性別を指定しない場合は、男と女の生存数の平均を使う。図2の点線と、年齢ごとの明細の累計は、この割合をかけていない額である。`,
+        res.kind === "none" ? "働いていない人は、これからも働かないとした。" : `働いている人は、やめる年齢の前の年まで、今の働き方を続けるとした。各年の年収${res.kind === "self" ? "(付加価値)" : ""}は、現在の額に、賃金統計の年齢別の平均年収の比をかけた額である。過去の年収を入力した場合も、現在の額をもとにした。`,
+        p.source === "input" ? "年金は、入力した受給額が、これからも同じ額で続くとした。"
+          : `年金は、老齢厚生年金(厚生年金の対象になる額の合計 × ${PB.earnings_related_multiplier * 1000}/1000)と、老齢基礎年金(満額の年${manOne(PB.basic_full_monthly_yen * 12)} × 保険料を納めた月数 ÷ ${PB.basic_full_months})の合計とした。これからの年に働く分を含む。${CA.standard}歳より前に受け取り始めると1か月につき${ratioText(CA.early_reduction_per_month)}減り、後に受け取り始めると1か月につき${ratioText(CA.deferral_increase_per_month)}増える(${CA.min}〜${CA.max}歳)。現在の年齢が、受け取り始める年齢以上の場合は、次の年から受け取るとした。`,
+        stopText,
+        `令和6年の財政検証(国が5年ごとに行う、年金の財政の見通しの計算)では、所得代替率(現役の男性の手取りの賃金に対する、夫婦2人の年金の割合)が、${FP.base_fiscal_year}年度の${pct(FP.replacement_rate)}から、${cases}に下がる見通しである。この低下は、計算に入れていない。`,
+        "税、保険料、医療の給付、介護の給付、個人に切り分けられない支出は、現在までの年と同じ規則で計算した。住んでいる場所は、現在の場所が続くとした。金融所得、固定資産税、たばこ、酒、ガソリン、自動車の使い方、生活保護、入力した保険料、医療費の割合は、現在の入力が続くとした。",
+        res.children ? "子どもの分は、現在いる子どもが18歳になる年までを計算した。これから生まれる子どもは入れていない。" : "",
+        res.history ? "「その年の制度で計算する」は、現在までの年にだけ使った。これからの年は、現在の制度で計算した。" : "",
+        peer && peer.lifetime ? `${peerName(res.age)}は、本人と同じ性別の生存の割合を使い、${peer.lifetime.pension.source === "input" ? "平均的な厚生年金が続く" : `${peer.lifetime.retireAge}歳の前の年まで働き、${peer.lifetime.pension.startAge}歳から年${manOne(peer.lifetime.pension.annual)}の年金(同じ式で出した額)を受け取る`}として計算した。` : "",
+      ], "仮定と注記")}
+    </article>`;
+  }
+
+  // ---------- 扶養していた配偶者(docs/method.md の 3.10) ----------
+  function spouseCard(res) {
+    const s = res.spouse;
+    if (!s) return "";
+    const L = res.lifetime && res.lifetime.years ? res.lifetime.spouse : null;
+    const labels = Object.keys(s.items).concat(L ? Object.keys(L.items).filter((l) => !s.items[l]) : []);
+    const sideOf = (l) => (s.items[l] || L.items[l]).side;
+    const row = (l) => `<tr><th scope="row">${sideOf(l) === "paid" ? "渡した額: " : ""}${esc(l)}</th><td>${man(s.items[l] ? s.items[l].total : 0)}</td><td>${man(s.items[l] ? s.items[l].latest : 0)}</td>${L ? `<td>${man(L.items[l] ? L.items[l].amount : 0)}</td>` : ""}</tr>`;
+    const total = (side, f) => labels.filter((l) => sideOf(l) === side).reduce((t, l) => t + f(l), 0);
+    const foot = (side, name) => (labels.some((l) => sideOf(l) === side) ? `<tr><th scope="row">${name}</th><td>${man(total(side, (l) => (s.items[l] ? s.items[l].total : 0)))}</td><td>${man(total(side, (l) => (s.items[l] ? s.items[l].latest : 0)))}</td>${L ? `<td>${man(total(side, (l) => (L.items[l] ? L.items[l].amount : 0)))}</td>` : ""}</tr>` : "");
+    const shareText = s.share === 1 ? "全額を本人の欄に入れている。" : s.share > 0 ? `${ratioText(s.share)}を本人の欄に入れている。` : "本人の欄には入れていない。";
+    const period = s.years ? `本人が${s.fromAge}歳の年から${s.toAge}歳の年${s.toAge === res.age ? "(現在)" : ""}まで(${s.years}年分)` : `本人が${s.fromAge}歳の年から(現在までに当たる年はない)`;
+    const d = s.deduction;
+    const deduction = d ? `<div><dt>配偶者控除で減った所得税(累計)</dt><dd>${man(d.incomeTax.total)}</dd></div><div><dt>同(直近1年)</dt><dd>${yenText(d.incomeTax.latest)}</dd></div>
+        <div><dt>配偶者控除で減った住民税(累計)</dt><dd>${man(d.residentTax.total)}</dd></div><div><dt>同(直近1年)</dt><dd>${yenText(d.residentTax.latest)}</dd></div>` : "";
+    return `<article class="card total" id="sec-spouse">
+      <h3>配偶者</h3>
+      <p class="caption">この欄は、扶養していた配偶者について計算した額を示す。${period}、収入のない配偶者を扶養していたとして計算した。配偶者の年齢は、本人と同じとみなした。${shareText}</p>
+      ${L ? `<p class="caption">「これから」は、これからの年の見込みで、各年の額に生存の割合をかけて足した額。</p>` : ""}
+      ${labels.length ? `<div class="scroll"><table class="lifetable"><thead><tr><th scope="col">配偶者の分(割合をかける前の額)</th><th scope="col">累計</th><th scope="col">直近1年</th>${L ? '<th scope="col">これから</th>' : ""}</tr></thead><tbody>
+        ${labels.map(row).join("")}</tbody><tfoot>${foot("received", "受け取った額の計")}${foot("paid", "渡した額の計")}</tfoot></table></div>` : ""}
+      <dl>${deduction}
+        <div><dt>${term("daisango", "第3号被保険者")}の期間(現在まで)</dt><dd>${s.pension.months}か月</dd></div>
+        <div><dt>その期間の分の基礎年金(年額)</dt><dd>${manOne(s.pension.annual)}</dd></div>
+        ${L ? `<div><dt>これからの期間を足した基礎年金(年額。${L.pension.startAge}歳から受け取るとする)</dt><dd>${manOne(L.pension.annual)}</dd></div>` : ""}</dl>
+      ${d ? "" : `<p class="note">配偶者控除(配偶者を扶養している人の所得税と住民税を減らす控除)による税の軽減は、計算に入れていない。控除の額を、出典で確認していないためである。入れた場合は、本人が国と自治体に渡した額が減る。</p>`}
+      ${foldNotes("notes/spouse", [
+        "配偶者の分として計算したのは、国と自治体の個人に切り分けられない支出の1人分と、本人と同じ年齢の平均の医療の給付である。本人の医療費の割合の入力は使っていない。個人に切り分けられない支出を仕事の所得に比例させて配る場合は、配偶者の仕事の所得が0なので、比例させる分は0になる。",
+        `第3号被保険者は、会社員か公務員に扶養されている、20〜59歳の配偶者である。自分では保険料を払わずに、基礎年金の加入期間になる。この計算では、配偶者を扶養していた年のうち、本人が厚生年金に入っていた20〜59歳の年を、その期間とした。この期間の分の基礎年金は、年金の受給権を受け取りに入れた場合と、これからの年の見込みで計上する。`,
+        "配偶者が払う消費税は、現在までの年には計上していない。消費の額は手取りの所得から出していて、配偶者には所得がないためである。世帯の消費にかかる消費税は、本人の手取りから計算した額に入っている。これからの年は、配偶者が受け取る年金の額に、本人と同じ消費の割合をかけて計算した。",
+        `配偶者の介護の給付、配偶者が65歳から払う介護保険料と75歳から払う後期高齢者医療の保険料、遺族年金、住所から割り出した道路の費用の入れ替えは、入れていない。${res.lifetime ? "これからの年は、配偶者が本人と同じ割合で生きているとして計算した。" : ""}`,
       ])}
     </article>`;
   }
@@ -908,6 +1144,14 @@
       const pi = NC.peerInput(input);
       L.push(`比較の相手は、本人と同じ生まれ年と最終学歴で、${pi.stopAge - 1}歳の年まで平均的な会社員として働き(やめる直前の年収${man(pi.lastIncome)})、${pi.pension.startAge}歳の年から平均的な厚生年金(${peerPension()})を受けている人として計算した。住んでいる場所は全国平均とした。年金にかかる税、国民健康保険、介護保険料(65歳以上)、後期高齢者医療の保険料は、本人と同じ式で計算した。`);
     }
+    if (res.spouse) {
+      const s = res.spouse;
+      L.push(`配偶者を扶養していた年(本人が${s.fromAge}歳の年から${s.toAge}歳の年まで、${s.years}年分)について、配偶者の分(国と自治体の個人に切り分けられない支出の1人分、同じ年齢の平均の医療の給付)を計算した。${s.share ? `このうち${ratioText(s.share)}を、本人の受け取った額に入れた。` : "本人の受け取った額には入れていない。"}${s.deduction ? "扶養していた年の所得税と住民税は、配偶者控除を引いて計算した。" : "配偶者控除による税の軽減は、計算に入れていない。"}`);
+    }
+    if (res.lifetime && res.lifetime.years) {
+      const lf = res.lifetime;
+      L.push(`これからの年の見込みは、${lf.fromAge}歳の年から${lf.lastAge}歳の年までを、現在の制度と現在の物価で計算し、各年の額に、生存の割合(${esc(lf.table)}。性別は${SEX_NAMES[lf.sex]})をかけて足した。仕事: ${lifeWorkText(res)}。年金: ${lifePensionText(lf)}。`);
+    }
     if (res.excise) {
       // 入力した項目ごとに、計上した年齢の範囲を書く。現在の年齢より後に始める入力は、計上した年がない
       const x = res.excise, a = x.annual, p = x.periods;
@@ -933,15 +1177,16 @@
     const cards = [balanceCard(res, peer, "national", "", used), balanceCard(res, peer, "local", localNote, used),
       balanceCard(res, peer, "social", socialNote, used), workCard(res, peer, used)];
     const rest = res.steps.filter((x) => !used.has(x)); // どの項目にも出なかった式(あれば、計算の前提の欄に出す)
-    const L = notes(res, input), children = childrenCard(res), common = commonCard(res);
-    const toc = [["sec-summary", "要約"], ["sec-figures", "図"], ["sec-ledgers", "所属先ごとの収支"], ["sec-scenario", "仮定を変えた場合"],
-      children && ["sec-children", "子ども"], ["sec-dest", "渡した額の行き先"], res.funding && ["sec-funding", "受け取った額の財源"],
+    const L = notes(res, input), children = childrenCard(res), common = commonCard(res), life = lifetimeCard(res, peer), spouse = spouseCard(res);
+    const toc = [["sec-summary", "要約"], ["sec-figures", "図"], life && ["sec-lifetime", "これからの年の見込み"], ["sec-ledgers", "所属先ごとの収支"], ["sec-scenario", "仮定を変えた場合"],
+      children && ["sec-children", "子ども"], spouse && ["sec-spouse", "配偶者"], ["sec-dest", "渡した額の行き先"], res.funding && ["sec-funding", "受け取った額の財源"],
       common && ["sec-common", "個人に切り分けられない支出の内訳"],
       ["sec-notes", "計算の前提"]].filter(Boolean);
     return `
       <nav class="toc" aria-label="結果の中の移動">${toc.map(([id, name]) => `<a href="#${id}">${name}</a>`).join("")}</nav>
       ${summaryCard(res, peer)}
       ${figureCards(res, width)}
+      ${life}
       <h3 class="sub" id="sec-ledgers">所属先ごとの収支</h3>
       <p class="caption">国、自治体、社会保険、勤め先のそれぞれについて、${term("watashita", "渡した額")}、${term("uketori", "受け取り")}、${term("shushi", "収支")}と、その内訳を示す。収支は「渡した額 − 受け取り」で、+は渡した額のほうが多く、−は受け取った額のほうが多い。公的な支出をどの欄に入れるかは、${term("saigo", "最後に支払った主体")}で決めている。</p>
       <div class="cards">${cards.join("")}</div>
@@ -949,6 +1194,7 @@
       <p class="caption">ここから下は、仮定を変えた場合の数字と、入力に応じて出る欄、渡した額と受け取った額の中身を示す。</p>
       ${scenarioCard(res, input)}
       ${children}
+      ${spouse}
       ${usedPlaces(res).map((p) => placeCard(p.road, found && found[p.source], p.text)).join("")}
       ${destinationCard(res)}
       ${fundingCard(res, width)}
@@ -982,7 +1228,8 @@
     return Number.isFinite(a) && Number.isFinite(v) && v >= 0 ? { age: Math.round(a), income: Math.min(v, MAX_MAN_YEN) * 10000 } : null;
   };
 
-  root.NCApp = { render, man, amount, parseChildren, medicalRatioOf, startAgeOf, incomePointOf, peerOf, MAX_MAN_YEN, MAX_QUANTITY, figureBars, figureAges, figureFunding, fundingByYear };
+  root.NCApp = { render, man, amount, parseChildren, medicalRatioOf, startAgeOf, incomePointOf, peerOf, MAX_MAN_YEN, MAX_QUANTITY, figureBars, figureAges, figureFunding, fundingByYear,
+    lifetimeCard, spouseCard, lifeGroupSums };
   if (typeof document === "undefined") return;
 
   // ---------- ここから画面 ----------
@@ -1070,7 +1317,7 @@
       medicalRatio: medicalRatioOf($("medicalPercent").value),
       options: { commonAlloc: $("commonAlloc").value, pensionRights: $("pensionRights").value === "yes",
         childrenShare: parseFloat($("childrenShare").value) || 0, roadScope: $("roadScope").value,
-        history: $("history").value === "yes" },
+        history: $("history").value === "yes", spouseShare: parseFloat($("spouseShare").value) || 0 },
     };
     // たばこ、酒、ガソリン、自動車。量は空欄を0、始めた年齢は空欄を20歳、やめた年齢は空欄を「現在も続けている」として扱う
     const blank = (id) => ($(id).value.trim() === "" || !Number.isFinite(parseFloat($(id).value)) ? null : parseFloat($(id).value));
@@ -1098,6 +1345,17 @@
     incomeList = incomeRows().map((row) => ({ row, point: incomePointOf(rowPart(row, "age").value, rowPart(row, "income").value) })).filter((x) => x.point);
     if (incomeList.length) input.incomeHistory = incomeList.map((x) => x.point);
     if (yen("pensionAnnual") > 0) input.pension = { annual: yen("pensionAnnual"), startAge: num("pensionStart") || 65 };
+    // これからの年の見込み: 性別(生存の割合に使う)、仕事をやめる年齢、年金を受け取り始める年齢。空欄なら渡さない(初めの値で計算する)
+    if ($("sex").value) input.sex = $("sex").value;
+    const retire = blank("retireAge"), claim = blank("pensionAge");
+    if (retire != null) input.retireAge = Math.round(retire);
+    if (claim != null) input.pensionAge = Math.round(claim);
+    // 配偶者: 扶養していた(している)場合に、本人が何歳から何歳までかを渡す。「何歳まで」が空欄なら、現在まで
+    const spouseFrom = blank("spouseFrom"), spouseTo = blank("spouseTo");
+    if ($("spouseDependent").checked && spouseFrom != null) {
+      input.spouse = { dependent: true, fromAge: Math.round(spouseFrom) };
+      if (spouseTo != null) input.spouse.toAge = Math.round(spouseTo);
+    }
     if (yen("welfareAnnual") > 0) input.welfare = { annual: yen("welfareAnnual"), startAge: num("welfareStart") || 0 };
     return input;
   }
@@ -1222,7 +1480,7 @@
   // 選べる仮定のそれぞれについて、選択肢ごとの公的部門の収支(累計)を、欄の下に書く
   function showEffects(res, input) {
     const withOption = (name, value) => (res.options[name] === value ? res
-      : NC.compute(Object.assign({}, input, { options: Object.assign({}, res.options, { [name]: value }) })));
+      : NC.compute(Object.assign({}, input, { options: Object.assign({}, res.options, { [name]: value }) }), { noLifetime: true }));
     // 選択肢ごとに1行。選んでいる行に「選択中」と書く
     const list = (id, name, read) => "今の入力での、公的部門の合計の収支(累計)" + Array.from($(id).options).map((o) => {
       const value = read(o.value), x = withOption(name, value);
@@ -1236,15 +1494,18 @@
     $("fx-pensionRights").innerHTML = input.pension ? "年金の受給額を入力しているので、どちらを選んでも結果は変わらない。"
       : list("pensionRights", "pensionRights", (v) => v === "yes");
     $("fx-history").innerHTML = list("history", "history", (v) => v === "yes");
+    $("fx-spouseShare").innerHTML = res.spouse ? list("spouseShare", "spouseShare", (v) => parseFloat(v) || 0)
+      : "配偶者を入力していないので、どれを選んでも結果は変わらない。";
   }
 
   // くわしい入力の折りたたみの見出しに、初めの値から変えた欄があるかどうかを出す
   const initial = new Map(); // 欄 → 初めの値
+  const valueOf = (el) => (el.type === "checkbox" ? String(el.checked) : el.value); // チェックの欄は、入っているかどうかを値とする
   function showChanged() {
     for (const box of document.querySelectorAll("form details[data-group]")) {
       const changed = box.dataset.group === "places"
         ? placeRows().length > 1 || placeRows().some((row) => part(row, "address").value.trim() !== "")
-        : Array.from(box.querySelectorAll("input,select")).some((el) => initial.has(el) && initial.get(el) !== el.value)
+        : Array.from(box.querySelectorAll("input,select")).some((el) => initial.has(el) && initial.get(el) !== valueOf(el))
           || (box.dataset.group === "work" && incomeRows().length > 0);
       let mark = box.querySelector("summary .s-set");
       if (changed && !mark) {
@@ -1276,6 +1537,11 @@
     showEffects(res, input);
     showChanged();
     $("ageHint").textContent = `${D.year}年の年齢を${res.age}歳として、0歳の年から${res.age}歳の年までを計算する。`;
+    const lf = res.lifetime, sp = res.spouse;
+    $("lifeHint").textContent = !lf ? "" : !lf.years ? `現在の年齢(${res.age}歳)が${lf.lastAge}歳以上なので、これからの年は計算しない。`
+      : `${lf.fromAge}歳の年から${lf.lastAge}歳の年までを計算する。仕事: ${lifeWorkText(res)}。年金: ${lifePensionText(lf)}。`;
+    $("spouseHint").textContent = sp ? (sp.years ? `本人が${sp.fromAge}歳の年から${sp.toAge}歳の年${sp.toAge === res.age ? "(現在)" : ""}までの${sp.years}年分を、配偶者を扶養していた年として計算している。` : `本人が${sp.fromAge}歳の年からの入力で、現在までに当たる年がない。`)
+      : $("spouseDependent").checked ? "「本人が何歳から」を入れると、計算に使う。" : "";
     $("exampleFlag").hidden = touched;
   }
 
@@ -1362,7 +1628,7 @@
       + `公的部門の支出の機能別の構成比は${D.allocation.functions_year}年度、人口1人当たりの仕事の所得は${D.allocation.work_income_year}年度、年金額は${D.year}年度の値。`;
     const gas = D.params.excise.gasoline;
     $("gasolineHint").textContent = `ガソリンの給油量が分からない場合の目安: 家計調査(2025年、二人以上の世帯)の平均は、1世帯当たり年${gas.household_average_liters_per_year}リットル。ガソリンの税は、車を持ち始めた年齢から計上する(車を持っていない場合も同じ)。自動車重量税は、排気量の区分ごとに仮定した車両重量で計算する。`;
-    for (const el of document.querySelectorAll("form input, form select")) initial.set(el, el.value);
+    for (const el of document.querySelectorAll("form input, form select")) initial.set(el, valueOf(el));
     // 結果の中の操作: 内訳の項目を押すと計算式が開く。折りたたみの開閉を覚える。図2の上の指やマウスの位置を読む。
     const result = $("result");
     result.addEventListener("click", (e) => {

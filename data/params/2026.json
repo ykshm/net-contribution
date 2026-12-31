@@ -350,7 +350,75 @@
     "url": "https://www.mhlw.go.jp/toukei/saikin/hw/life/life25/dl/life25-02.pdf",
     "status": "2026-12-31に出典で確認"
    }
-  ]
+  ],
+  "claim_age": {
+   "note": "これからの年の見込み(docs/method.md の 3.9)で、年金を受け取り始める年齢と、繰上げ、繰下げの率に使う。値は、調査担当の確認結果(verify_and_lifetable.json の 10_pension_start_age_and_adjustment。status は confirmed)から写した",
+   "standard": 65,
+   "min": 60,
+   "max": 75,
+   "early_reduction_per_month": 0.004,
+   "early_condition": "1962(昭和37)年4月2日以降生まれ",
+   "deferral_increase_per_month": 0.007,
+   "deferral_max_months": 120,
+   "effective": "繰上げ0.4%、繰下げの上限75歳は2022年4月から",
+   "status": "調査担当が2026-12-31に出典で確認した値",
+   "source": [
+    {
+     "title": "日本年金機構「年金の繰上げ受給」",
+     "url": "https://www.nenkin.go.jp/service/jukyu/roureinenkin/kuriage-kurisage/20140421-01.html"
+    },
+    {
+     "title": "日本年金機構「年金の繰下げ受給」",
+     "url": "https://www.nenkin.go.jp/service/jukyu/roureinenkin/kuriage-kurisage/20140421-02.html"
+    }
+   ]
+  },
+  "working_pension": {
+   "note": "在職老齢年金(厚生年金に入って働きながら老齢厚生年金を受ける人の、支給停止)。これからの年の見込みで使う。値は、同じ確認結果から写した",
+   "fiscal_year": 2026,
+   "threshold_monthly_yen": 650000,
+   "stop_share_of_excess": 0.5,
+   "max_insured_age": 69,
+   "max_insured_age_note": "計算では、厚生年金に入る69歳までの年にだけ当てる(70歳以上で働く人の支給停止は入れていない)",
+   "formula": "基本月額(老齢厚生年金の報酬比例部分の月額。加給年金額は除く)+ 総報酬月額相当額(標準報酬月額 + 直近1年の標準賞与額の合計 ÷ 12)が基準額を超えるとき、超えた額の2分の1を支給停止。支給される月額 = 基本月額 −(基本月額 + 総報酬月額相当額 − 基準額)÷ 2",
+   "scope": "60歳以上で厚生年金保険に加入しながら老齢厚生年金を受ける人。老齢基礎年金は対象外",
+   "status": "調査担当が2026-12-31に出典で確認した値",
+   "source": [
+    {
+     "title": "日本年金機構「在職老齢年金制度が改正されました」",
+     "url": "https://www.nenkin.go.jp/tokusetsu/zairoukaisei.html"
+    }
+   ]
+  },
+  "financial_projection": {
+   "note": "令和6(2024)年財政検証の所得代替率の見通し。計算には使わない。これからの年の見込みの注記に出す。値は、同じファイルの 11_zaisei_kensho_2024(status は confirmed)から写した",
+   "definition": "所得代替率 =(夫婦2人の基礎年金 + 夫の厚生年金)÷ 現役男子の平均手取り収入額。65歳で受け取り始める時点の値(モデル年金)",
+   "base_fiscal_year": 2024,
+   "replacement_rate": 0.612,
+   "cases": [
+    {
+     "case": "過去30年投影ケース",
+     "final_replacement_rate": 0.504,
+     "adjustment_end_fiscal_year": 2057
+    },
+    {
+     "case": "成長型経済移行・継続ケース",
+     "final_replacement_rate": 0.576,
+     "adjustment_end_fiscal_year": 2037
+    }
+   ],
+   "status": "調査担当が2026-12-31に出典で確認した値",
+   "source": [
+    {
+     "title": "厚生労働省「令和6(2024)年財政検証結果の概要」(第16回社会保障審議会年金部会 資料2-1、2024年7月3日)",
+     "url": "https://www.mhlw.go.jp/content/001270530.pdf"
+    },
+    {
+     "title": "厚生労働省「令和6(2024)年財政検証関連資料」(同 資料4-1)",
+     "url": "https://www.mhlw.go.jp/content/001299208.pdf"
+    }
+   ]
+  }
  },
  "children": {
   "allowance": {

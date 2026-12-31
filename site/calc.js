@@ -192,22 +192,34 @@
   }
 
   // 所得にかかる税。totalIncome は合計所得金額(給与所得、事業の所得、公的年金等の雑所得の合計)、insurance は本人が払った社会保険料。
-  function incomeTaxes(totalIncome, insurance, R = P) {
+  // spouse は配偶者控除の額 { incomeTax, residentTax }(ない場合は省略する)。所得税と、住民税の所得割の計算で、所得から引く。
+  // 住民税の均等割と森林環境税がかかるかどうかは、配偶者控除を引く前の額で決める。
+  function incomeTaxes(totalIncome, insurance, R = P, spouse = null) {
     const it = R.income_tax, rt = R.resident_tax;
     const basic = basicDeduction(totalIncome, R);
-    const taxable = Math.floor(Math.max(0, totalIncome - insurance - basic) / 1000) * 1000;
+    const taxable = Math.floor(Math.max(0, totalIncome - insurance - basic - (spouse ? spouse.incomeTax : 0)) / 1000) * 1000;
     const row = it.brackets.find((b) => b[0] === null || taxable <= b[0]);
     const baseTax = bracketTax(taxable, R);
     const residentBase = Math.max(0, totalIncome - insurance - rt.basic_deduction);
     const levied = residentBase > 0;
+    const residentTaxable = spouse ? Math.max(0, residentBase - spouse.residentTax) : residentBase;
     // 住民税の所得割。2006年度までは段階税率の表(brackets)、2007年度からは一律の率。
-    const residentLevy = rt.brackets ? tableTax(residentBase, rt.brackets) : residentBase * rt.income_rate;
+    const residentLevy = rt.brackets ? tableTax(residentTaxable, rt.brackets) : residentTaxable * rt.income_rate;
     return {
       basic, taxable, rate: row[1], subtract: row[2], baseTax,
       incomeTax: (baseTax - taxCredit(baseTax, it.credit)) * (1 + it.reconstruction_surtax_rate),
       residentBase, residentTax: residentLevy - taxCredit(residentLevy, rt.credit) + (levied ? rt.per_capita_yen : 0),
       forestTax: levied ? rt.forest_environment_tax_yen : 0,
     };
+  }
+
+  // 配偶者控除の額。本人の合計所得金額の段階ごとの額の表(P.spouse_deduction)から読む。
+  // 表は [合計所得金額の上限, 控除額] の並びで、所得税の分と住民税の分がある。表がなければ null(配偶者控除を計算しない)。
+  function spouseDeduction(totalIncome) {
+    const t = P.spouse_deduction;
+    if (!t) return null;
+    const pick = (rows) => rows.find((r) => r[0] === null || totalIncome <= r[0])[1];
+    return { incomeTax: pick(t.income_tax), residentTax: pick(t.resident_tax) };
   }
 
   // 消費税。手取りに消費の割合をかけ、標準税率と軽減税率の支出に分ける。
@@ -232,11 +244,19 @@
   }
 
   const LEDGERS = ["work", "national", "local", "social"];
+  const PUBLIC_LEDGERS = ["national", "local", "social"]; // 公的部門の3つ
   const sides = () => ({ received: {}, paid: {} });
+  // これからの年の見込み(docs/method.md の 3.9)で、仕事をやめる年齢の初めの値
+  const DEFAULT_RETIRE_AGE = 65;
 
   // 入力から、所属先ごとの受け取りと渡した額を出す。
   // 返す内容: books(項目ごとの累計と直近1年)、byAge(年齢ごとの項目別の額)、steps(直近1年の計算式)
-  function compute(input) {
+  // internal は、この関数が自分を呼ぶときに渡す値(画面の、仮定を変えた場合の計算でも使う)。
+  //   noLifetime: これからの年の見込みを計算しない。
+  //   latestOnly: 現在の年齢の年だけを計算する(これからの年の1年分を出すときに使う。それより前の年の行は空になる)。
+  //   spousePension: その年に、扶養していた配偶者が受け取る年金の額(これからの年の計算で渡す)。
+  function compute(input, internal) {
+    internal = internal || {};
     const age = D.year - input.birthYear;
     const edu = EDUCATION[input.education];
     // 働き始めた年齢。入力(input.startAge)が数でなければ、最終学歴から決める(docs/method.md の 3.3)。
@@ -244,8 +264,10 @@
     const startAge = Number.isFinite(givenStart) ? Math.max(0, Math.round(givenStart)) : edu.start;
     const works = input.work !== "none";
     // 選べる仮定(docs/method.md の10章)。指定がなければ、初めの設定の計算をする。
-    const opt = Object.assign({ commonAlloc: "equal", pensionRights: false, childrenShare: 0, roadScope: "municipal", history: false }, input.options);
+    const opt = Object.assign({ commonAlloc: "equal", pensionRights: false, childrenShare: 0, roadScope: "municipal", history: false, spouseShare: 0 }, input.options);
     opt.history = !!(opt.history && root.NC_HISTORY); // 過去の制度の表がない環境では、現在の制度を当てはめる
+    // 扶養していた配偶者の分を本人に足す割合(0、0.5、1)。数でない値と負の値は0、1より大きい値は1
+    opt.spouseShare = Math.min(1, Math.max(0, Number(opt.spouseShare) || 0));
     const W = D.allocation.work_income_per_capita, PB = P.pension_benefit;
     const allShare = D.allocation.common_all_share; // 個人に切り分けられない支出のうち、全員のための支出の割合
     const commonEqual = { total: 0, latest: 0 }, commonScaled = { total: 0, latest: 0 };
@@ -273,6 +295,31 @@
       if (a === age) item.latest += amount;
       const row = byAge[a][ledger][side];
       row[label] = (row[label] || 0) + amount;
+    }
+
+    // 年金の年額のうち、保険料を納めた年ごとに増えた分の合計(docs/method.md の 7.3 と同じ式)。
+    // earnings は報酬比例の分、basic は基礎年金の分、spouseBasic は扶養していた配偶者の基礎年金の分(第3号被保険者の期間の分)。
+    // これからの年の年金の額を出すのに使う(3.9)。年金の受給権を受け取りに入れるかどうかによらず、足し上げる。
+    const accrual = { earnings: 0, basic: 0, spouseBasic: 0 };
+
+    // --- 扶養していた配偶者(docs/method.md の 3.10) ---
+    // input.spouse = { dependent: true, fromAge, toAge }。本人が fromAge 歳の年から toAge 歳の年まで、収入のない配偶者を扶養していたとする。
+    // toAge の指定がなければ現在まで。fromAge が数でなければ、配偶者の入力を使わない。配偶者の年齢は、本人と同じとみなす。
+    // items は、配偶者の分として計算した項目(割合をかける前の額)。deduction は、配偶者控除で減った税の額(控除の額の表がなければ null)。
+    const ageOr = (v) => (v != null && v !== "" && Number.isFinite(Number(v)) ? Math.round(Number(v)) : null);
+    const spIn = input.spouse && typeof input.spouse === "object" && input.spouse.dependent ? input.spouse : null;
+    const spFrom = spIn ? ageOr(spIn.fromAge) : null, spTo = spIn ? ageOr(spIn.toAge) : null;
+    const spouse = spFrom == null ? null : {
+      fromAge: Math.max(0, spFrom), toAge: Math.min(age, spTo != null ? spTo : age), toAgeGiven: spTo, share: opt.spouseShare, years: 0,
+      items: {}, pensionMonths: 0,
+      deduction: P.spouse_deduction ? { incomeTax: { total: 0, latest: 0 }, residentTax: { total: 0, latest: 0 }, years: 0 } : null,
+    };
+    function addSpouse(ledger, side, label, amount, a) {
+      if (!amount) return;
+      const it = spouse.items[label] || (spouse.items[label] = { ledger, side, total: 0, latest: 0 });
+      it.total += amount;
+      if (a === age) it.latest += amount;
+      if (opt.spouseShare) add(ledger, side, `配偶者の分: ${label}`, amount * opt.spouseShare, a);
     }
 
     // その年齢での基準額(年収、または自営業の付加価値)。現在の額を賃金統計の比で過去に延ばす。
@@ -409,6 +456,9 @@
       const now = a === age;
       byAge[a] = { age: a, year: input.birthYear + a, base: 0 };
       for (const k of LEDGERS) byAge[a][k] = sides();
+      if (internal.latestOnly && !now) continue;
+      // この年に、配偶者を扶養していたか
+      const spOn = !!spouse && a >= spouse.fromAge && a <= spouse.toAge;
 
       // その年齢での年収(自営業は付加価値)
       // 数でない入力と負の入力は0として扱う(負のままだと、所得に比例させて配る受け取りが負になる)
@@ -717,6 +767,34 @@
         }
       }
 
+      accrual.earnings += rightEarnings; accrual.basic += rightBasic;
+
+      // --- 扶養していた配偶者の分(docs/method.md の 3.10) ---
+      if (spOn) {
+        spouse.years++;
+        // 個人に切り分けられない支出の1人分。配偶者の仕事の所得は0なので、所得に比例させて配る分は0になる
+        const spFactor = opt.commonAlloc === "income" ? 0 : opt.commonAlloc === "mixed" ? 1 - allShare : 1;
+        addSpouse("national", "received", "国の個人に切り分けられない支出", centralPC * spFactor, a);
+        addSpouse("local", "received", "自治体の個人に切り分けられない支出", lc * spFactor, a);
+        // 医療の給付: 本人と同じ年齢の平均額。本人の医療費の割合(medRatio)は使わない
+        addSpouse("social", "received", "医療の給付", medAverage, a);
+        // 第3号被保険者の期間: 配偶者が20〜59歳で、本人が厚生年金に入っている年(会社員と公務員で、所得を申告していて、年収がある年)
+        if (inRange(a, PB.basic_ages) && input.filed && !selfYear && base > 0) {
+          const spBasic = PB.basic_full_monthly_yen * 12 * 12 / PB.basic_full_months;
+          spouse.pensionMonths += 12;
+          accrual.spouseBasic += spBasic;
+          if (rightsOn && a < PB.start_age) addSpouse("social", "received", "年金の受給権(基礎年金の分)", spBasic * PB.receiving_years, a);
+        }
+      }
+      // これからの年の計算で渡された、配偶者が受け取る年金(第3号被保険者の期間の分の基礎年金)と、その消費にかかる消費税。
+      // 消費税は、本人と同じ規則(手取り × 消費の割合)を、配偶者の年金の額に当てる
+      if (spouse && now && internal.spousePension > 0) {
+        addSpouse("social", "received", "年金", internal.spousePension, a);
+        const sct = consumptionTax(internal.spousePension, P);
+        addSpouse("national", "paid", "消費税(国の分)", sct.national, a);
+        addSpouse("local", "paid", "消費税(地方の分)", sct.local, a);
+      }
+
       if (rightsOn && a < PB.start_age) {
         const years = PB.receiving_years;
         add("social", "received", "年金の受給権(報酬比例の分)", rightEarnings * years, a);
@@ -728,16 +806,26 @@
       }
 
       if (input.filed && totalIncome > 0) {
-        taxes = incomeTaxes(totalIncome, insurance, R);
+        // 配偶者を扶養していた年は、配偶者控除を引く(控除の額の表がある場合。過去の年にも現在の表を当てる)
+        const sd = spOn ? spouseDeduction(totalIncome) : null;
+        taxes = incomeTaxes(totalIncome, insurance, R, sd);
+        if (sd) {
+          const plain = incomeTaxes(totalIncome, insurance, R), sv = spouse.deduction;
+          const savedIncome = (plain.incomeTax - taxes.incomeTax) * rf, savedResident = (plain.residentTax - taxes.residentTax) * rf;
+          sv.years++;
+          sv.incomeTax.total += savedIncome; sv.residentTax.total += savedResident;
+          if (now) { sv.incomeTax.latest += savedIncome; sv.residentTax.latest += savedResident; sv.latest = sd; }
+        }
+        const sdIncome = sd && sd.incomeTax ? ` − 配偶者控除${yen(sd.incomeTax)}` : "", sdResident = sd && sd.residentTax ? ` − 配偶者控除${yen(sd.residentTax)}` : "";
         if (now) {
           step("national", "paid", "課税所得(計算の前提)",
-            `所得${yen(totalIncome)}${incomeNote} − 社会保険料${yen(insurance)} − 基礎控除${yen(taxes.basic)}。千円未満を切り捨て`, taxes.taxable);
+            `所得${yen(totalIncome)}${incomeNote} − 社会保険料${yen(insurance)} − 基礎控除${yen(taxes.basic)}${sdIncome}。千円未満を切り捨て`, taxes.taxable);
           step("national", "paid", "所得税",
             `(課税所得${yen(taxes.taxable)} × ${pc(taxes.rate)} − ${yen(taxes.subtract)}) × ${1 + P.income_tax.reconstruction_surtax_rate}(復興特別所得税を含む)`, taxes.incomeTax);
           if (taxes.forestTax) step("national", "paid", "森林環境税", "定額", taxes.forestTax);
           step("local", "paid", "住民税",
             taxes.residentBase > 0
-              ? `(所得${yen(totalIncome)}${incomeNote} − 社会保険料${yen(insurance)} − 基礎控除${yen(P.resident_tax.basic_deduction)}) × ${pc(P.resident_tax.income_rate)} + 均等割${yen(P.resident_tax.per_capita_yen)}`
+              ? `(所得${yen(totalIncome)}${incomeNote} − 社会保険料${yen(insurance)} − 基礎控除${yen(P.resident_tax.basic_deduction)}${sdResident}) × ${pc(P.resident_tax.income_rate)} + 均等割${yen(P.resident_tax.per_capita_yen)}`
               : `所得${yen(totalIncome)}${incomeNote} − 社会保険料${yen(insurance)} − 基礎控除${yen(P.resident_tax.basic_deduction)} が0円以下なので、0円`, taxes.residentTax);
         }
       }
@@ -912,7 +1000,7 @@
         .map((p) => ({ fromAge: Math.max(0, p.fromAge - born), pref: p.pref, muni: p.muni, road: p.road }));
       const child = compute({ birthYear: by, education: "高校", school: { elementary: "public", junior_high: "public", high: "public" },
         university: "private", work: "none", places: childPlaces, filed: true,
-        options: { commonAlloc: opt.commonAlloc, roadScope: opt.roadScope, history: opt.history } });
+        options: { commonAlloc: opt.commonAlloc, roadScope: opt.roadScope, history: opt.history } }, { noLifetime: true, latestOnly: internal.latestOnly });
       for (const r of child.byAge) {
         const pa = by - input.birthYear + r.age; // その年の本人の年齢
         if (pa > age || r.age > CHILD_UNTIL_AGE) break;
@@ -1041,7 +1129,7 @@
       for (const r of byAge) {
         let got = 0, rights = 0;
         for (const k of ["national", "local", "social"]) {
-          for (const [label, v] of Object.entries(r[k].received)) { if (label.startsWith("年金の受給権")) rights += v; else got += v; }
+          for (const [label, v] of Object.entries(r[k].received)) { if (label.includes("年金の受給権")) rights += v; else got += v; }
         }
         const sh = sharesOf(r.year), last = r.age === age;
         if (r.year < BY.first) yearsBefore++;
@@ -1071,6 +1159,135 @@
         individual, borrowed: part(["borrowing"]), otherPayers: part(["corporate", "other_tax", "other_revenue"]),
         individualOnly: { received: counted,
           balance: { total: publicPaid.total - counted.total, latest: publicPaid.latest - counted.latest } },
+      };
+    }
+
+    // --- これからの年の見込みと、生涯の収支(docs/method.md の 3.9) ---
+    // 現在の年齢の次の年から、生命表の最後の年齢(105歳)の年までを、現在の制度と現在の物価で計算する。
+    // 各年は、「その年齢になった本人」を、この関数で1年分だけ計算して出す(生まれ年を前にずらした入力を作り、現在の年齢の年の行を読む)。
+    // 各年の額に、現在の年齢の人がその年齢に生きている割合(lx[その年齢] ÷ lx[現在の年齢])をかけて足す。
+    // 現在までの値(books、totals、byAge)は、この計算で変わらない。生命表(NC_LIFE)がない環境では null。
+    let lifetime = null;
+    const LT = root.NC_LIFE;
+    if (LT && !internal.noLifetime) {
+      const CA = PB.claim_age, WP = PB.working_pension;
+      const sex = input.sex === "male" || input.sex === "female" ? input.sex : "both";
+      const lx = LT.lx[sex], lastAge = LT.last;
+      const retireGiven = ageOr(input.retireAge), claimGiven = ageOr(input.pensionAge);
+      const retireAge = retireGiven != null ? Math.max(0, retireGiven) : DEFAULT_RETIRE_AGE;
+      // 年金を受け取り始める年齢(60〜75歳)。受給額を入力した人は、入力した年齢と額が続く。
+      // 入力していない人は、式で年額を出す。現在の年齢が受け取り始める年齢以上の人は、次の年から受け取るとする。
+      const pensionInput = input.pension || null;
+      const pensionAge = Math.min(CA.max, Math.max(CA.min, claimGiven != null ? claimGiven : CA.standard));
+      const startEff = pensionInput ? pensionInput.startAge : Math.max(pensionAge, age + 1);
+      const claimAge = Math.min(CA.max, startEff);
+      // 繰上げは1か月につき減額、繰下げは1か月につき増額(65歳との差の月数)
+      const factor = claimAge < CA.standard ? 1 - CA.early_reduction_per_month * 12 * (CA.standard - claimAge)
+        : 1 + CA.deferral_increase_per_month * Math.min(CA.deferral_max_months, 12 * (claimAge - CA.standard));
+      const part = () => ({ paid: 0, received: 0, balance: 0 });
+      const sum = (o) => Object.values(o).reduce((t, v) => t + v, 0);
+      // 現在まで。年金の受給権を受け取りに入れている場合は、受給権を除く(これからの年の年金として計算するので、足すと二重になる)
+      const present = part(), future = part(), total = part(), workplace = part();
+      let rightsExcluded = 0;
+      for (const k of PUBLIC_LEDGERS) {
+        const rights = Object.entries(books[k].received).reduce((s, [label, v]) => s + (label.includes("年金の受給権") ? v.total : 0), 0);
+        present[k] = { paid: totals[k].paid.total, received: totals[k].received.total - rights };
+        present[k].balance = present[k].paid - present[k].received;
+        rightsExcluded += rights;
+        future[k] = part();
+        for (const s of ["paid", "received", "balance"]) present[s] += present[k][s];
+      }
+      // これからの年の、その年齢での年収(自営業は付加価値)。現在の年収に、賃金統計の年齢別の比を当てる。働いている人だけ、やめる年齢の前の年まで
+      const refBase = averageIncome(input.education, refAge);
+      const baseAt = (a) => (works && a < retireAge && a >= startAge && anchorLevel > 0 ? anchorLevel * averageIncome(input.education, a) / refBase : 0);
+      // 住んだ場所は、現在までの期間の一覧のまま(現在の場所が続く)
+      const futurePlaces = periods.filter((p) => p.fromAge <= age).map((p) => ({ fromAge: p.fromAge, pref: p.pref, muni: p.muni, road: p.road }));
+      const siblingAge = Math.max(CHILD_UNTIL_AGE, CH.allowance.count_siblings_until_age);
+      const items = {}, childFuture = {}, spouseFuture = {}, rows = [];
+      for (const k of LEDGERS) items[k] = sides();
+      // 年金の年額のもとになる額。現在までに納めた分から始め、これからの年に納める分を、年ごとに足す
+      let E = accrual.earnings, B = accrual.basic, SB = accrual.spouseBasic;
+      const spouseStart = Math.max(PB.start_age, age + 1); // 配偶者が年金を受け取り始める年齢(本人と同じ年齢とみなす)
+      let cumulative = present.balance, firstYear = null, stoppedYears = 0, stoppedTotal = 0;
+      if (lx[age] > 0) for (let a = age + 1; a <= lastAge; a++) {
+        const shift = a - age, survival = lx[a] / lx[age];
+        const working = works && a < retireAge, fb = baseAt(a);
+        let pension = pensionInput, parts = null;
+        if (!pensionInput && a >= startEff) {
+          // その年の年金 = (前の年までに増えた報酬比例の分 + 基礎年金の分)× 繰上げ、繰下げの率 − 在職老齢年金による支給停止
+          const earnings = factor * E, basic = factor * B;
+          let stopped = 0;
+          if (working && input.filed && input.work !== "self" && fb > 0 && a <= WP.max_insured_age) {
+            const pensionBase = employeeInsurance(fb, a).pensionBase;
+            stopped = Math.min(earnings, Math.max(0, (earnings / 12 + pensionBase / 12 - WP.threshold_monthly_yen) * WP.stop_share_of_excess) * 12);
+          }
+          parts = { earnings, basic, stopped, annual: earnings + basic - stopped };
+          if (stopped > 0) { stoppedYears++; stoppedTotal += stopped; }
+          if (!firstYear) firstYear = Object.assign({ age: a }, parts);
+          if (parts.annual > 0) pension = { annual: parts.annual, startAge: a };
+        }
+        const fin = {
+          birthYear: input.birthYear - shift, education: input.education, school: input.school, university: input.university,
+          startAge, filed: input.filed, places: futurePlaces, medicalRatio: input.medicalRatio,
+          welfare: input.welfare, financialIncome: input.financialIncome, propertyTax: input.propertyTax, excise: input.excise,
+          // 現在いる子どもだけ。きょうだいの順位を数える年齢までの子を渡す
+          children: kids.filter((y) => D.year - y + shift <= siblingAge).map((y) => y - shift), childcareFromAge: input.childcareFromAge,
+          spouse: input.spouse, pension,
+          options: { commonAlloc: opt.commonAlloc, roadScope: opt.roadScope, childrenShare: opt.childrenShare, spouseShare: opt.spouseShare },
+        };
+        if (working) Object.assign(fin, { work: input.work, income: fb, valueAdded: fb, industry: input.industry, size: input.size });
+        else if (works) Object.assign(fin, { work: "none", stopAge: Math.min(a, Math.max(retireAge, age + 1)), lastIncome: 0 });
+        else Object.assign(fin, { work: "none", stopAge: input.stopAge, lastIncome: input.lastIncome, premiums: input.premiums });
+        const sub = compute(fin, { noLifetime: true, latestOnly: true, spousePension: spouse && a >= spouseStart ? SB : 0 });
+        const r = sub.byAge[a];
+        const row = { age: a, year: D.year + shift, survival, base: r.base, pension: pension && a >= pension.startAge ? pension.annual : 0,
+          pensionParts: parts, paid: 0, received: 0 };
+        for (const k of LEDGERS) {
+          row[k] = { paid: r[k].paid, received: r[k].received };
+          for (const s of ["paid", "received"]) {
+            for (const [label, v] of Object.entries(r[k][s])) items[k][s][label] = (items[k][s][label] || 0) + v * survival;
+            const amount = sum(r[k][s]);
+            if (k === "work") workplace[s] += amount * survival;
+            else { row[s] += amount; future[k][s] += amount * survival; }
+          }
+        }
+        row.balance = row.paid - row.received;          // その年の公的部門の収支(生存の割合をかけない額)
+        row.workBalance = r.balance.work;
+        cumulative += row.balance;
+        row.cumulative = cumulative;                    // 0歳の年からその年までの累計(その年齢まで生きた場合の額)
+        if (sub.children) for (const [label, v] of Object.entries(sub.children.items)) childFuture[label] = (childFuture[label] || 0) + v.latest * survival;
+        if (sub.spouse) for (const [label, v] of Object.entries(sub.spouse.items)) {
+          const it = spouseFuture[label] || (spouseFuture[label] = { ledger: v.ledger, side: v.side, amount: 0 });
+          it.amount += v.latest * survival;
+        }
+        rows.push(row);
+        E += sub.accrual.earnings; B += sub.accrual.basic; SB += sub.accrual.spouseBasic;
+      }
+      for (const k of PUBLIC_LEDGERS) {
+        future[k].balance = future[k].paid - future[k].received;
+        total[k] = { paid: present[k].paid + future[k].paid, received: present[k].received + future[k].received };
+        total[k].balance = total[k].paid - total[k].received;
+        for (const s of ["paid", "received", "balance"]) { future[s] += future[k][s]; total[s] += total[k][s]; }
+      }
+      workplace.balance = workplace.paid - workplace.received;
+      const fullBasic = PB.basic_full_monthly_yen * 12;
+      lifetime = {
+        sex, table: LT.table, tableYear: LT.year, lastAge, fromAge: age + 1, years: rows.length,
+        expectedYears: LT.ex[sex][age] != null ? LT.ex[sex][age] : null,   // 現在の年齢の平均余命
+        retireAge, lastWorkAge: works && rows.some((x) => x.age < retireAge) ? retireAge - 1 : null, // これからの年に働く最後の年齢
+        pensionAge: startEff,
+        // 年金。source は "input"(入力した受給額)か "formula"(式)。annual は、保険料を納め終えた後の年額(支給停止を引く前)。
+        // first は、受け取り始めた年の額(その年までに納めた分。在職老齢年金による支給停止 stopped を引いた額が annual)。
+        pension: pensionInput ? { source: "input", annual: pensionInput.annual, startAge: pensionInput.startAge }
+          : { source: "formula", startAge: startEff, claimAge, factor, annual: factor * (E + B), earnings: factor * E, basic: factor * B,
+            basicMonths: Math.round(B / fullBasic * PB.basic_full_months), first: firstYear, stoppedYears, stoppedTotal },
+        // present: 現在まで(年金の受給権を除く)。future: これから(生存の割合をかけた額)。total: 生涯(現在まで + これから)。
+        // それぞれ、公的部門の合計と、国、自治体、社会保険ごとの、渡した額、受け取った額、収支。
+        present, future, total, rightsExcluded,
+        // items: これからの年の項目ごとの額(生存の割合をかけた額)。byAge: これからの各年(生存の割合をかけない額)。workplace: 勤め先の台帳の、これからの分。
+        items, byAge: rows, workplace,
+        children: kids.length ? { items: childFuture, share: opt.childrenShare } : null,
+        spouse: spouse ? { items: spouseFuture, share: opt.spouseShare, pension: { annual: SB, startAge: spouseStart, months: Math.round(SB / fullBasic * PB.basic_full_months) } } : null,
       };
     }
     return {
@@ -1113,6 +1330,15 @@
       funding,
       // 過去の年収の入力。入力がなければ null。used は計算に使った点、ignored は使わなかった点と理由
       incomeHistory,
+      // 年金の年額のうち、現在までに保険料を納めた年に増えた分の合計(報酬比例の分、基礎年金の分、扶養していた配偶者の基礎年金の分)
+      accrual,
+      // 扶養していた配偶者(docs/method.md の 3.10)。入力がなければ null。items は、配偶者の分として計算した項目(割合をかける前の額)。
+      // deduction は、配偶者控除で減った所得税と住民税(控除の額の表がなければ null)。pension は、第3号被保険者の期間の月数と、その分の基礎年金の年額。
+      spouse: spouse ? { fromAge: spouse.fromAge, toAge: spouse.toAge, continues: spouse.toAgeGiven == null || spouse.toAgeGiven > age, share: spouse.share,
+        years: spouse.years, items: spouse.items, deduction: spouse.deduction,
+        pension: { months: spouse.pensionMonths, annual: accrual.spouseBasic } } : null,
+      // これからの年の見込みと、生涯の収支(docs/method.md の 3.9)。生命表がない環境では null
+      lifetime,
     };
   }
 
@@ -1123,17 +1349,19 @@
   function peerInput(input) {
     const age = D.year - input.birthYear;
     const start = EDUCATION[input.education].start;
+    // 性別(これからの年の生存の割合に使う)は、本人と同じにする。仕事をやめる年齢と、年金を受け取り始める年齢は、初めの値(65歳)のままにする。
     const base = { birthYear: input.birthYear, education: input.education, school: input.school, university: input.university,
-      pref: null, filed: true, options: input.options };
+      pref: null, filed: true, options: input.options, sex: input.sex };
     const AP = P.average_pension;
     if (age >= AP.start_age) {
       return Object.assign(base, { work: "none", stopAge: AP.start_age, lastIncome: averageIncome(input.education, AP.start_age - 1),
         pension: { annual: AP.employees_pension_monthly_yen * AP.months_per_year, startAge: AP.start_age } });
     }
-    return Object.assign(base, { work: "employee", income: age >= start ? averageIncome(input.education, age) : 0,
+    // 働き始める前の年齢の人は、働き始める年齢の平均年収を入れる(現在までの年収は0のままで、これからの年の年収のもとになる)
+    return Object.assign(base, { work: "employee", income: averageIncome(input.education, Math.max(age, start)),
       industry: "104", size: "26" });
   }
 
-  root.NC = { compute, peerInput, averageIncome, employeeInsurance, selfInsurance, incomeTaxes, employmentIncome,
+  root.NC = { compute, peerInput, averageIncome, employeeInsurance, selfInsurance, incomeTaxes, employmentIncome, spouseDeduction,
     pensionIncome, carePremium, lateElderlyPremium, careBenefit, consumptionTax, laborShare, EDUCATION, LEDGERS };
 })(typeof window !== "undefined" ? window : globalThis);

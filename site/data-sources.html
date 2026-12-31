@@ -79,6 +79,7 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <li><a href="#sec-16">16. 保育所の公定価格、高校の就学支援金、配電線、電話(2026-12-31)</a></li>
 <li><a href="#sec-17">17. 年金にかかる税、高齢の年の保険料、介護の給付、平均の年金額(2026-12-31)</a></li>
 <li><a href="#sec-18">18. 受け取りの各年度の額と、年度ごとの財源の割合(2027-01-01)</a></li>
+<li><a href="#sec-19">19. 生命表と、年金の受け取り方の規則(2027-01-01)</a></li>
 </ul>
 </div>
 </nav>
@@ -167,6 +168,10 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <tr>
 <td>18. 受け取りの各年度の額と、年度ごとの財源の割合(2027-01-01)</td>
 <td>国と自治体の1人当たりの額、都道府県の指数、学校の経費、医療の給付の水準の比の、系列と出典。作れなかった系列。消費者物価指数と、年度ごとの財源の割合の渡し方</td>
+</tr>
+<tr>
+<td>19. 生命表と、年金の受け取り方の規則(2027-01-01)</td>
+<td>簡易生命表の生存数と平均余命のファイルと出典。年金の繰上げと繰下げの率、在職老齢年金の基準額、財政検証の所得代替率の見通しの出典。確認できなかった値(配偶者控除の額)</td>
 </tr>
 </tbody>
 </table></div>
@@ -1164,6 +1169,76 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <li>消費者物価指数は、統計ダッシュボードの系列 <code>0703010601010090000</code>(総合、2025年基準、年平均)で、1970年からの値しかない。国と自治体の1人当たりの額は1955年度からあるが、1955〜1969年度の額は、現在の物価に直せないので、計算に使っていない。1969年以前の年には、1970年度の額を1970年の物価の比で直した額を使う(計算方法の15章の117番)。1969年以前の年の消費者物価指数を取得すれば、1955〜1969年度の額を使える。</li>
 <li>過去の制度の表(<code>site/history.js</code>)には、1984年からの物価の比しか入っていない。1970〜1983年の物価の比は、<code>NC_DATA.cpi</code> から出す。</li>
 <li>年度ごとの財源の割合は、11節の検算と同じ表(一般政府の部門別勘定)から、年度ごとに出す。割合は、5つの区分の額の合計で割って出す。区分の合計と支出の合計の差は、どの年度でも0.2以下(単位10億円)である。借入の割合は、最も大きい1998年度が26.2%、最も小さい2025年度が1.0%、1994〜2025年度の額を足した場合が13.8%である。</li>
+</ul>
+<h2 id="sec-19">19. 生命表と、年金の受け取り方の規則(2027-01-01)</h2>
+<p>計算方法の 3.9(これからの年の見込みと、生涯の収支)と 3.10(扶養していた配偶者)で使う。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>内容</th>
+<th>作り方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/raw/life_table.json</code></td>
+<td>令和7年簡易生命表の、男と女の表の写し。年単位の行(0歳から105歳。105歳は「105歳以上」)の、死亡率、生存数、定常人口、平均余命</td>
+<td>厚生労働省の統計表(Excel)から読み取った(2026-12-31)</td>
+</tr>
+<tr>
+<td><code>data/lifetime.json</code></td>
+<td>年齢ごとの生存数と平均余命。男、女、男と女の平均の3つ。出典(<code>source</code>)</td>
+<td><code>scripts/build_lifetime.py</code></td>
+</tr>
+<tr>
+<td><code>site/lifetime.js</code></td>
+<td>計算ツールが読む形(<code>NC_LIFE</code>)。表の年、表の名前、最後の年齢、生存数、平均余命</td>
+<td>同じスクリプト</td>
+</tr>
+<tr>
+<td><code>data/params/2026.json</code> の <code>pension_benefit</code> の <code>claim_age</code></td>
+<td>年金を受け取り始める年齢の範囲(60〜75歳)と、繰上げの率(1か月0.4%)、繰下げの率(1か月0.7%)</td>
+<td>調べた結果から写した</td>
+</tr>
+<tr>
+<td>同 <code>working_pension</code></td>
+<td>在職老齢年金の基準額(2026年度、月額65万円)と、計算の式</td>
+<td>調べた結果から写した</td>
+</tr>
+<tr>
+<td>同 <code>financial_projection</code></td>
+<td>令和6年財政検証の、所得代替率の見通し(2024年度61.2%、過去30年投影ケース50.4%、成長型経済移行・継続ケース57.6%)。計算には使わず、注記に表示する</td>
+<td>調べた結果から写した</td>
+</tr>
+</tbody>
+</table></div>
+<p>生命表の出典(<code>data/lifetime.json</code> の <code>source</code> の記載):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>厚生労働省 令和7(2025)年簡易生命表の概況 統計表 令和7年簡易生命表(男)(女)(life25-12.xlsx)</td>
+<td>https://www.mhlw.go.jp/toukei/saikin/hw/life/life25/xls/life25-12.xlsx</td>
+</tr>
+<tr>
+<td>厚生労働省 令和7(2025)年簡易生命表の概況(目次)</td>
+<td>https://www.mhlw.go.jp/toukei/saikin/hw/life/life25/index.html</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>男と女を合わせた表は、簡易生命表では公表されていない。性別を指定しない場合の生存数は、男と女の生存数の単純平均である(生まれる子の男女の比は使っていない)。平均余命は、男と女の平均余命の平均で、表示にだけ使う。</li>
+<li><code>scripts/build_lifetime.py</code> は、0歳、40歳、65歳、90歳の平均余命が、定常人口 ÷ 生存数と一致することを確かめてから、ファイルを書く。</li>
+<li>年金の繰上げと繰下げ、在職老齢年金の出典は、日本年金機構「年金の繰上げ受給」「年金の繰下げ受給」「在職老齢年金制度が改正されました」である。財政検証の出典は、厚生労働省「令和6(2024)年財政検証結果の概要」(第16回社会保障審議会年金部会 資料2-1、2024年7月3日)と「令和6(2024)年財政検証関連資料」(同 資料4-1)である。URL は <code>data/params/2026.json</code> の各項目の <code>source</code> にある。</li>
+<li>計算に使っていない値: 特別支給の老齢厚生年金の対象(男は1961年4月1日以前、女は1966年4月1日以前に生まれた人)、1962年4月1日以前に生まれた人の繰上げの率(1か月0.5%)、財政検証のほかのケース。</li>
+<li>確認できなかった値: 配偶者控除の、本人の所得の段階ごとの額(所得税の分と住民税の分)。<code>data/params/2026.json</code> に入れていない。計算方法の15章の144番にある。</li>
+<li><code>tests/check_calc.py</code>(check_lifetime)は、生存の割合を <code>data/raw/life_table.json</code> から別に計算して、計算ツールの値と突き合わせる。</li>
 </ul>
 <p class="foot">このページは、リポジトリの docs/data-sources.md から scripts/build_docs.py で作った。</p>
 </article>
