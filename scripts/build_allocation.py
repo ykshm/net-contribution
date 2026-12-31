@@ -16,7 +16,8 @@ RAW = ROOT / "data" / "raw"
 
 COFOG_YEAR = 2024    # 機能別支出の年度
 INCOME_YEAR = 2025   # 所得の発生勘定と人口の年度
-FUNDING_YEAR = 2025  # 財源の内訳の年度。部門別勘定(GFS)の最新年度。build_public.py の SNA_YEAR と同じにする
+FUNDING_YEAR = 2025  # 財源の内訳の最新年度。部門別勘定(GFS)の最新年度。build_public.py の SNA_YEAR と同じにする
+OKU = 100_000_000    # 年度ごとの区分の額は、表の値(10億円、小数1桁)と同じ精度の1億円の単位で持つ
 BILLION = 1_000_000_000
 
 # 列の番号(0 は最終消費支出の計で、1 と 2 の和)
@@ -109,14 +110,18 @@ def funding(gfs, population):
         f["share"] = round(f["yen"] / total_yen, 6)
         f["per_capita_yen"] = round(f["yen"] / population)
 
-    # 参考: 部門別勘定にあるすべての年度の割合と、全年度の額を足した場合の割合。計算には使わない。
-    by_year, sums, sum_total = [], [0.0] * len(FUNDING), 0.0
+    # 年度ごとの区分の額と割合。受け取った額を、その年の年度の割合で分けるのに使う(docs/method.md の 11.5)。
+    # 割合は、区分の額 ÷ 5つの区分の額の合計。表の値の丸めのため、区分の合計は支出の合計と0.2(10億円)まで違う年度がある。
+    by_year, sums = [], [0] * len(FUNDING)
     for year in gfs["years"]:
         t, ps = split(year)
+        oku = [round(x * BILLION / OKU) for x in ps]
         by_year.append({"fiscal_year": year, "total_yen": round(t * BILLION),
-                        "shares": {key: round(x / t, 6) for (key, _, _), x in zip(FUNDING, ps)}})
-        sums = [a + b for a, b in zip(sums, ps)]
-        sum_total += t
+                        "oku_yen": {key: v for (key, _, _), v in zip(FUNDING, oku)},
+                        "shares": {key: round(v / sum(oku), 6) for (key, _, _), v in zip(FUNDING, oku)}})
+        sums = [a + b for a, b in zip(sums, oku)]
+    if [f["yen"] for f in items] != [v * OKU for v in by_year[-1]["oku_yen"].values()]:
+        raise RuntimeError("最新年度の区分の額が、年度ごとの表の最後の年度と一致しない")
     return {
         "fiscal_year": FUNDING_YEAR,
         "definition": "一般政府(中央政府、地方政府、社会保障基金の合計)の支出の合計と、その財源。支出の合計は、部門別勘定(GFS)の"
@@ -127,11 +132,16 @@ def funding(gfs, population):
         "total_yen": total_yen, "revenue_yen": round(value(FUNDING_REVENUE_CODE, FUNDING_YEAR) * BILLION),
         "population": round(population), "per_capita_yen": round(total_yen / population),
         "items": items,
-        "reference": {
-            "note": "参考の値。計算には使わない。by_year は年度ごとの割合。all_years は、すべての年度の額を足してから出した割合。",
+        "by_year": {
+            "note": "年度ごとの区分の額(oku_yen、1億円の単位)と割合(shares = 区分の額 ÷ 5つの区分の額の合計)。"
+                    "受け取った額を、その年の年度の割合で分けるのに使う。items は、このうち最新年度の値(円)。",
             "first_fiscal_year": gfs["years"][0], "last_fiscal_year": gfs["years"][-1],
-            "all_years": {key: round(x / sum_total, 6) for (key, _, _), x in zip(FUNDING, sums)},
-            "by_year": by_year,
+            "keys": [key for key, _, _ in FUNDING],
+            "years": by_year,
+        },
+        "all_years": {
+            "note": "参考の値。計算には使わない。すべての年度の区分の額を足してから出した割合。",
+            "shares": {key: round(x / sum(sums), 6) for (key, _, _), x in zip(FUNDING, sums)},
         },
     }
 

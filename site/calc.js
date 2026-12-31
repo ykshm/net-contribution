@@ -322,6 +322,15 @@
       .map(([p]) => Object.assign(p, { place: place(p.pref, p.muni), road: roadOf(p.road) }));
     periods[0].fromAge = 0;
     periods.forEach((p, i) => { p.toAge = Math.min(age, i + 1 < periods.length ? periods[i + 1].fromAge - 1 : age); });
+    // 受け取った額を各年の値にする場合(docs/method.md の 8.8)に使う、期間ごとの値。
+    // prefCode: その場所の都道府県のコード(市区町村を選んだ場合は、その市区町村がある都道府県)。
+    // muniRatio: 現在の市区町村の指数 ÷ 現在の都道府県の指数(市区町村を選んでいなければ1)。年ごとの都道府県の指数にかける。
+    for (const p of periods) {
+      const muniPref = p.place && p.place.muni ? p.place.muni.code.slice(0, 2) + "000" : null;
+      p.prefCode = muniPref || (p.place ? p.pref : null);
+      const prefNow = muniPref && D.public.pref[muniPref] ? D.public.pref[muniPref].index : null;
+      p.muniRatio = prefNow ? p.place.index / prefNow : 1;
+    }
     const periodAt = (a) => { let k = 0; for (let i = 1; i < periods.length && periods[i].fromAge <= a; i++) k = i; return periods[k]; };
     // 現在の場所は最後の要素、育った場所は最初の要素(要素が2つ以上ある場合)
     const current = periods[periods.length - 1], first = periods.length > 1 ? periods[0] : null;
@@ -335,6 +344,24 @@
       prefectural: r.prefectural || 0, national: r.national || 0,
       ownPrefectural: (r.prefectural || 0) * D.place.pref_unit, ownNational: (r.national || 0) * D.place.national_unit } : null);
     const E = P.education, S = P.employee_social_insurance, C = P.consumption_tax;
+    // --- 受け取った額を各年の値にする(「その年の制度で計算する」を選び、年ごとの系列 NC_RECEIPTS がある場合。docs/method.md の 8.8) ---
+    // 系列の値は名目の額なので、消費者物価指数(D.cpi)で現在の物価に直す。
+    const RH = opt.history && root.NC_RECEIPTS && D.cpi ? root.NC_RECEIPTS : null;
+    // y 年の名目の額を現在の物価に直す係数 = 消費者物価指数(最新年) ÷ 消費者物価指数(y)。指数がない年は、端の年の指数を使う
+    const priceFactor = (y) => D.cpi.values[D.cpi.last - D.cpi.first] / D.cpi.values[Math.min(D.cpi.last, Math.max(D.cpi.first, y)) - D.cpi.first];
+    // 系列(first の年度から1年ずつの配列)の y 年の値を、現在の物価に直した額。
+    // 系列か物価の指数がない前の年は、両方がある最初の年度の額を、その年度の物価で直した額(実質の額を固定)。
+    // 系列の最後の年度より後の年は、最後の年度の名目の額を、その年の物価で直した額。
+    const seriesAt = (values, first, last, y) => {
+      const lo = Math.max(first, D.cpi.first);
+      return y < lo ? values[lo - first] * priceFactor(lo) : values[Math.min(y, last) - first] * priceFactor(y);
+    };
+    // y 年の、その場所の指数。都道府県の指数は年ごとの値(範囲の外の年は端の年度の値)。市区町村は、現在の比(muniRatio)をかける
+    const placeIndexAt = (period, y) => {
+      const k = period.prefCode ? RH.pref.codes.indexOf(period.prefCode) : -1;
+      if (k < 0) return period.place ? period.place.index : 1;
+      return RH.pref.index[Math.min(RH.pref.last, Math.max(RH.pref.first, y)) - RH.pref.first][k] * period.muniRatio;
+    };
     const kind = works ? input.work : "employee"; // 働いていない人の過去の勤めは会社員として扱う
     const industry = works && input.work === "employee" ? input.industry : "104";
     const size = works && input.work === "employee" ? input.size : "26";
@@ -408,12 +435,21 @@
         : opt.commonAlloc === "mixed" ? ` × (全員のための支出の割合${pc(allShare)} × ${incomeText} + それ以外の割合${pc(1 - allShare)})` : "";
       // その年に住んでいた場所と、その住所から割り出した道路
       const period = periodAt(a), pf = period.place, rd = period.road;
-      const lc = pf ? pf.common : D.public.local_common_per_capita_national;
-      const perCapita = D.public.central_common_per_capita + lc;
+      // 受け取った額を各年の値にする年(西暦)。現在の水準を使う年は null
+      const recvYear = RH && hist ? byAge[a].year : null;
+      if (recvYear) byAge[a].receiptsYear = recvYear;
+      // 国の分と、自治体の分(全国平均)の、人口1人当たりの額。各年の値にする年は、その年度の額を現在の物価に直した額
+      const centralPC = recvYear ? seriesAt(RH.central.per_capita, RH.central.first, RH.central.last, recvYear) : D.public.central_common_per_capita;
+      const localNational = recvYear ? seriesAt(RH.local.per_capita, RH.local.first, RH.local.last, recvYear) : D.public.local_common_per_capita_national;
+      const lc = recvYear ? localNational * placeIndexAt(period, recvYear) : pf ? pf.common : D.public.local_common_per_capita_national;
+      // 道路の費用にかける比: その年の1人当たりの額(現在の物価)÷ 現在の額。道路の単価の年ごとの値がないので、この比で縮める
+      const localScale = recvYear ? localNational / D.public.local_common_per_capita_national : 1;
+      const centralScale = recvYear ? centralPC / D.public.central_common_per_capita : 1;
+      const perCapita = centralPC + lc;
       commonEqual.total += perCapita; commonScaled.total += perCapita * ratio;
       if (now) { commonEqual.latest += perCapita; commonScaled.latest += perCapita * ratio; }
       if (rd) {
-        const rdOwn = rd.metersPerPerson * D.place.road_unit, rdAvg = roadAverageOf(pf);
+        const rdOwn = rd.metersPerPerson * D.place.road_unit * localScale, rdAvg = roadAverageOf(pf) * localScale;
         // 個人に切り分けられない支出に入っている平均の道路の費用を引き、本人の分を足す
         const included = rdAvg * (opt.commonAlloc === "income" ? ratio : 1);
         add("local", "received", "住所から割り出した道路の費用", rdOwn, a);
@@ -428,11 +464,11 @@
         if (opt.roadScope === "all") {
           // 国道と都道府県道も同じ規則で割り当てる。国道は国、都道府県道は自治体の受け取りに入れる。
           const f = opt.commonAlloc === "income" ? ratio : 1, RD = D.place;
-          const ownP = (rd.prefectural || 0) * RD.pref_unit, ownN = (rd.national || 0) * RD.national_unit;
+          const ownP = (rd.prefectural || 0) * RD.pref_unit * localScale, ownN = (rd.national || 0) * RD.national_unit * centralScale;
           add("local", "received", "住所から割り出した都道府県道の費用", ownP, a);
-          add("local", "received", "平均の都道府県道の費用(差し引き)", -RD.pref_avg * f, a);
+          add("local", "received", "平均の都道府県道の費用(差し引き)", -RD.pref_avg * localScale * f, a);
           add("national", "received", "住所から割り出した国道の費用", ownN, a);
-          add("national", "received", "平均の国道の費用(差し引き)", -RD.national_avg * f, a);
+          add("national", "received", "平均の国道の費用(差し引き)", -RD.national_avg * centralScale * f, a);
           if (now) {
             step("local", "received", "住所から割り出した都道府県道の費用",
               `本人に割り当たる都道府県道${(rd.prefectural || 0).toFixed(1)}m × 1m当たりの事業費${yen(RD.pref_unit)}`, ownP);
@@ -443,7 +479,7 @@
           }
         }
       }
-      add("national", "received", "個人に切り分けられない支出", D.public.central_common_per_capita * factor, a);
+      add("national", "received", "個人に切り分けられない支出", centralPC * factor, a);
       add("local", "received", "個人に切り分けられない支出", lc * factor, a);
       if (now) {
         step("national", "received", "個人に切り分けられない支出",
@@ -462,7 +498,10 @@
         let amount;
         // 公立の小学校と中学校は、その年に住んでいた市区町村の1人当たりの経費を使う(市区町村を選んだ場合)
         const local = stage !== "high" && pf && pf.muni && root.NC_SCHOOL && root.NC_SCHOOL.muni[pf.muni.code];
-        const publicCost = local ? local[stage === "elementary" ? 0 : 1] : D.public.school[stage];
+        // 各年の値にする年は、その年度の全国平均(現在の物価)に、「現在の市区町村の額 ÷ 現在の全国平均」の比をかける
+        const localCost = local ? local[stage === "elementary" ? 0 : 1] : D.public.school[stage];
+        const publicCost = recvYear
+          ? seriesAt(RH.school[stage], RH.school.first, RH.school.last, recvYear) * (localCost / D.public.school[stage]) : localCost;
         if (type === "public") amount = publicCost;
         else if (stage === "high") amount = E.private_high_school_subsidy_per_student_yen + E.high_school_tuition_support_cap_yen;
         else amount = E.private_junior_high_subsidy_per_student_yen;
@@ -480,10 +519,12 @@
 
       // --- 受け取り: 医療、年金、生活保護 ---
       const med = D.medical.by_age[group(MEDICAL_GROUPS, a)];
-      const medOwn = med.benefit * medRatio;
+      // 各年の値にする年は、年齢階級別の額に、その年度の保険の給付の水準の比(年齢構成の変化を除いた比)をかけ、現在の物価に直す
+      const medAverage = med.benefit * (recvYear ? seriesAt(RH.medical.benefit_ratio_adj, RH.medical.first, RH.medical.last, recvYear) : 1);
+      const medOwn = medAverage * medRatio;
       add("social", "received", "医療の給付", medOwn, a);
-      medical.average.total += med.benefit; medical.own.total += medOwn;
-      if (now) { medical.average.latest += med.benefit; medical.own.latest += medOwn; }
+      medical.average.total += medAverage; medical.own.total += medOwn;
+      if (now) { medical.average.latest += medAverage; medical.own.latest += medOwn; }
       const pension = input.pension && a >= input.pension.startAge ? input.pension.annual : 0;
       const welfare = input.welfare && a >= input.welfare.startAge ? input.welfare.annual : 0;
       add("social", "received", "年金", pension, a);
@@ -871,7 +912,7 @@
         .map((p) => ({ fromAge: Math.max(0, p.fromAge - born), pref: p.pref, muni: p.muni, road: p.road }));
       const child = compute({ birthYear: by, education: "高校", school: { elementary: "public", junior_high: "public", high: "public" },
         university: "private", work: "none", places: childPlaces, filed: true,
-        options: { commonAlloc: opt.commonAlloc, roadScope: opt.roadScope } });
+        options: { commonAlloc: opt.commonAlloc, roadScope: opt.roadScope, history: opt.history } });
       for (const r of child.byAge) {
         const pa = by - input.birthYear + r.age; // その年の本人の年齢
         if (pa > age || r.age > CHILD_UNTIL_AGE) break;
@@ -983,24 +1024,36 @@
     for (const x of commonBreakdown) x.share = common.total ? x.total / common.total : 0;
 
     // --- 受け取った額の財源(docs/method.md の 11.5) ---
-    // 公的部門(国、自治体、社会保険)から受け取った額を、公的部門の支出の財源の割合(最新年度)で分ける。全期間に同じ割合を使う。
+    // 公的部門(国、自治体、社会保険)から受け取った額を、年ごとに、その年の年度の公的部門の支出の財源の割合で分けて、足し上げる。
+    // 割合の表(by_year)より前の年は最初の年度の割合、後の年(直近1年を含む)は最後の年度の割合を使う。
     // 年金の受給権は、公的部門がまだ支払っていない額なので、分ける対象から除き(notSplit)、全額を受け取った額に残す。
+    // 子どもの分を受け取りに入れた場合は、その支出が生じた年(本人のその年齢の年)の行に入っているので、その年の割合で分ける。
     let funding = null;
     const FD = D.allocation.funding;
     if (FD) {
-      const fundTotal = FD.items.reduce((t, f) => t + f.yen, 0);
-      const received = { total: 0, latest: 0 }, notSplit = { total: 0, latest: 0 };
-      for (const k of ["national", "local", "social"]) {
-        received.total += totals[k].received.total;
-        received.latest += totals[k].received.latest;
+      const BY = FD.by_year, fundTotal = FD.items.reduce((t, f) => t + f.yen, 0);
+      // 年度ごとの割合 = 区分の額 ÷ 5つの区分の額の合計
+      const shareRows = BY.oku_yen.map((row) => { const t = row.reduce((x, v) => x + v, 0); return row.map((v) => v / t); });
+      const sharesOf = (year) => shareRows[Math.min(BY.last, Math.max(BY.first, year)) - BY.first];
+      const received = { total: 0, latest: 0 }, notSplit = { total: 0, latest: 0 }, split = { total: 0, latest: 0 };
+      const sums = BY.keys.map(() => ({ total: 0, latest: 0 }));
+      let yearsBefore = 0; // 割合の表より前の年の数
+      for (const r of byAge) {
+        let got = 0, rights = 0;
+        for (const k of ["national", "local", "social"]) {
+          for (const [label, v] of Object.entries(r[k].received)) { if (label.startsWith("年金の受給権")) rights += v; else got += v; }
+        }
+        const sh = sharesOf(r.year), last = r.age === age;
+        if (r.year < BY.first) yearsBefore++;
+        received.total += got + rights; notSplit.total += rights; split.total += got;
+        if (last) { received.latest += got + rights; notSplit.latest += rights; split.latest += got; }
+        sh.forEach((x, i) => { sums[i].total += got * x; if (last) sums[i].latest += got * x; });
       }
-      for (const [label, v] of Object.entries(books.social.received)) {
-        if (label.startsWith("年金の受給権")) { notSplit.total += v.total; notSplit.latest += v.latest; }
-      }
-      const split = { total: received.total - notSplit.total, latest: received.latest - notSplit.latest };
+      // share: 最新年度の割合。totalShare: 累計に占める割合(年ごとの割合で分けた額 ÷ 分けた額の合計)
       const items = FD.items.map((f) => {
-        const sh = f.yen / fundTotal;
-        return { key: f.key, label: f.label, yen: f.yen, share: sh, perCapita: f.yen / FD.population, total: split.total * sh, latest: split.latest * sh };
+        const v = sums[BY.keys.indexOf(f.key)];
+        return { key: f.key, label: f.label, yen: f.yen, share: f.yen / fundTotal, perCapita: f.yen / FD.population,
+          total: v.total, latest: v.latest, totalShare: split.total ? v.total / split.total : 0 };
       });
       const part = (keys) => items.filter((f) => keys.includes(f.key))
         .reduce((t, f) => ({ total: t.total + f.total, latest: t.latest + f.latest }), { total: 0, latest: 0 });
@@ -1010,6 +1063,8 @@
       funding = {
         year: FD.year, totalYen: fundTotal, population: FD.population, perCapita: fundTotal / FD.population,
         items, individualShare: items.find((f) => f.key === "individual").share,
+        // 割合の表の最初と最後の年度と、最初の年度より前の年の数(その年には最初の年度の割合を使った)
+        sharesFirst: BY.first, sharesLast: BY.last, yearsBefore,
         // received: 公的部門から受け取った額の合計。split: そのうち財源で分けた額。notSplit: 分けなかった額(年金の受給権)
         received, split, notSplit, paid: { total: publicPaid.total, latest: publicPaid.latest },
         // borrowed: 借入で賄われた分。otherPayers: 会社が払う税、資産にかかる税とその他の税、税と保険料以外の収入で賄われた分の合計
@@ -1047,7 +1102,12 @@
         lostToIncomeLimit: lost, allowanceCurrentRule: currentRule, byRegime: !!HA, lostSchoolSupport: lostSchool,
         untilAge: CHILD_UNTIL_AGE, childcareFromAge: ccFrom } : null,
       options: opt, rightsSkipped: opt.pensionRights && !rightsOn,
-      history: opt.history ? { first: root.NC_HISTORY.first, wageLatest: root.NC_HISTORY.wage_latest, cpiLatest: root.NC_HISTORY.cpi_latest } : null,
+      // receipts: 受け取った額も各年の値にした場合の、系列の範囲(年度)。していなければ null。
+      // from は、国と自治体の額を各年の値にした最初の年(系列と消費者物価指数の両方がある最初の年)
+      history: opt.history ? { first: root.NC_HISTORY.first, wageLatest: root.NC_HISTORY.wage_latest, cpiLatest: root.NC_HISTORY.cpi_latest,
+        receipts: RH ? { central: [Math.max(RH.central.first, D.cpi.first), RH.central.last], pref: [RH.pref.first, RH.pref.last],
+          school: [RH.school.first, RH.school.last], medical: [Math.max(RH.medical.first, D.cpi.first), RH.medical.last],
+          medicalBase: RH.medical.base, cpiFirst: D.cpi.first, seriesFirst: RH.central.first } : null } : null,
       publicPaid, common, destinations, commonBreakdown,
       // 受け取った額を、公的部門の支出の財源の割合で分けた額と、個人が払う税と保険料で賄われた分だけを受け取りとした場合の収支
       funding,

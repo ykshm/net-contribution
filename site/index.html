@@ -10,10 +10,11 @@
 <style>
 /* 配色と書体。帳簿の体裁: 白い紙面、濃い墨色の文字、数字は等幅。1列の入力の下に結果の表を並べる。 */
 /* --paid と --recv は図の2つの系列(渡した額、受け取った額)の色。明るい画面と暗い画面で別の値を使う。 */
-:root{--bg:#f4f6f4;--surface:#fff;--ink:#1b2422;--muted:#5a6663;--line:#d3dad7;--accent:#0b5d57;--pos:#1d6b3c;--neg:#a5322b;--paid:#008f80;--recv:#d2701f;
+/* 図3(財源の割合)の5つの区分は、下から --paid(個人が払う税と保険料)、--fund-corp、--fund-tax、--fund-rev、--recv(借入)。隣り合う色の見分けやすさを、明るい画面と暗い画面で確かめた並び。 */
+:root{--bg:#f4f6f4;--surface:#fff;--ink:#1b2422;--muted:#5a6663;--line:#d3dad7;--accent:#0b5d57;--pos:#1d6b3c;--neg:#a5322b;--paid:#008f80;--recv:#d2701f;--fund-corp:#257de0;--fund-tax:#ee7fac;--fund-rev:#6a4ce2;
  --display:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--body:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111615;--surface:#1a211f;--ink:#e5ebe9;--muted:#9aa7a3;--line:#2d3936;--accent:#5cc3b6;--pos:#72cf98;--neg:#f08d83;--paid:#2fa598;--recv:#d67f3a}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#111615;--surface:#1a211f;--ink:#e5ebe9;--muted:#9aa7a3;--line:#2d3936;--accent:#5cc3b6;--pos:#72cf98;--neg:#f08d83;--paid:#2fa598;--recv:#d67f3a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111615;--surface:#1a211f;--ink:#e5ebe9;--muted:#9aa7a3;--line:#2d3936;--accent:#5cc3b6;--pos:#72cf98;--neg:#f08d83;--paid:#2fa598;--recv:#d67f3a;--fund-corp:#338ced;--fund-tax:#e24d8b;--fund-rev:#9887ef}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111615;--surface:#1a211f;--ink:#e5ebe9;--muted:#9aa7a3;--line:#2d3936;--accent:#5cc3b6;--pos:#72cf98;--neg:#f08d83;--paid:#2fa598;--recv:#d67f3a;--fund-corp:#338ced;--fund-tax:#e24d8b;--fund-rev:#9887ef}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:12px}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 var(--body);font-variant-numeric:tabular-nums}
@@ -280,8 +281,8 @@ form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none
         <p class="hint fx" id="fx-pensionRights"></p>
       </div>
       <div class="opt">
-        <label>過去の年の税と保険料、児童手当、高校の就学支援金<select id="history"><option value="no">現在の制度を当てはめる</option><option value="yes">その年の制度で計算する</option></select></label>
-        <p class="hint">「現在の制度を当てはめる」は、過去の年にも現在の税率と保険料率を使う。「その年の制度で計算する」は、各年の税率、保険料率、児童手当の制度を使い、出た額を現在の物価に直す。受け取った額は、児童手当と、1999年までの介護の給付(「その年の制度で計算する」では計上しない)を除いて、どちらを選んでも現在の水準のままである。収支が動く向きは、生まれ年と年収で変わる。</p>
+        <label>過去の年の制度と金額(税と保険料、公的部門の支出、児童手当、高校の就学支援金)<select id="history"><option value="no">現在の制度を当てはめる</option><option value="yes">その年の制度で計算する</option></select></label>
+        <p class="hint">「現在の制度を当てはめる」は、過去の年にも、現在の税率、保険料率、公的部門の支出の額を使う。「その年の制度で計算する」は、渡した額には、各年の税率と保険料率を使う。受け取った額には、国と自治体の個人に切り分けられない支出、公立の小学校と中学校と高校の経費、医療の給付の各年度の額と、各年の児童手当の制度を使う。出た額は、現在の物価に直す。大学への支出、2000年からの介護の給付、年金の受給権は、どちらを選んでも現在の水準のままである。1999年までの介護の給付は、「その年の制度で計算する」では計上しない。収支が動く向きは、生まれ年と年収で変わる。</p>
         <p class="hint fx" id="fx-history"></p>
       </div>
     </fieldset>
@@ -370,6 +371,11 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
 .legend i{width:12px;height:12px;border-radius:2px;flex:none}
 .legend .paid{background:var(--paid)}.legend .recv{background:var(--recv)}
 .legend .line{height:2px;width:16px;border-radius:0;background:var(--ink)}
+/* 図3: 財源の区分の色 */
+.fig .f-individual{fill:var(--paid)}.fig .f-corporate{fill:var(--fund-corp)}.fig .f-other_tax{fill:var(--fund-tax)}.fig .f-other_revenue{fill:var(--fund-rev)}.fig .f-borrowing{fill:var(--recv)}
+.legend .f-individual{background:var(--paid)}.legend .f-corporate{background:var(--fund-corp)}.legend .f-other_tax{background:var(--fund-tax)}.legend .f-other_revenue{background:var(--fund-rev)}.legend .f-borrowing{background:var(--recv)}
+.fig .mark{fill:var(--ink)}
+.fig[data-fig="funding"]{max-width:640px}
 .readout{font-size:.88rem;font-weight:500;min-height:1.75em}
 </style>
 <section id="resultSection" aria-live="polite">
@@ -393,7 +399,7 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
 <section id="about">
   <h2>読み方と限界</h2>
   <h3>累計の意味</h3>
-  <p>過去の各年も、現在の税率、保険料率、給付の水準、物価で計算している。累計は「現在の制度のもとで、同じ経歴の人が、生まれてから現在の年齢までに受け取る額と渡す額」である。実際に過去に受け取った額、払った額とは一致しない。</p>
+  <p>初めの設定では、過去の各年も、現在の税率、保険料率、給付の水準、物価で計算している。累計は「現在の制度のもとで、同じ経歴の人が、生まれてから現在の年齢までに受け取る額と渡す額」である。実際に過去に受け取った額、払った額とは一致しない。「選べる仮定」で「その年の制度で計算する」を選ぶと、税と保険料、公的部門の支出の主な項目を、各年の制度と金額で計算する。</p>
   <h3>収支の符号</h3>
   <p>収支は「渡した額 − 受け取った額」である。+は渡した額のほうが多く、−は受け取った額のほうが多い。国、自治体、社会保険の収支は足し合わせられる。足した数字を「公的部門の合計」と呼ぶ。勤め先の数字は、この合計に足せない。</p>
   <h3>受け取った額のほうが多くなる人が多い理由</h3>
@@ -418,10 +424,10 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
     </ul>
   </details>
   <details>
-    <summary>計算に置いた仮定(19項目)</summary>
+    <summary>計算に置いた仮定(20項目)</summary>
     <ul>
       <li>過去の年収は、現在の年収に、賃金統計の年齢別の平均年収の比をかけて推計している。過去の年収を入力した場合は、入力した額を賃金の指数の比で今の賃金の水準に直し、入力した年と年の間を直線で補う。</li>
-      <li>受け取った額の財源は、公的部門の支出の財源の割合(2025年度)で分けている。過去の年の受け取った額にも、同じ割合を使う。借入の割合は、年度によって違う。</li>
+      <li>受け取った額の財源は、各年に受け取った額を、その年の年度の公的部門の支出の財源の割合で分けて、足している。割合は1994〜2025年度の値があり、1993年以前の年には1994年度の割合を使う。</li>
       <li>国と自治体の支出のうち、防衛、警察、道路など個人に切り分けられない分は、配り方を3つから選べる(人口で均等に割る、全員のための支出だけ仕事の所得に比例させる、すべて仕事の所得に比例させる)。結果の欄に、それぞれの場合の収支を並べている。</li>
       <li>年金の受給権(将来受け取る年金)を、受け取りに入れるかどうかを選べる。入れない場合、年金の保険料は渡した額にだけ出てくる。</li>
       <li>渡した額の行き先は、公的部門全体の支出の構成比で分けている。税と保険料の種類ごとの使い道は区別していない。</li>
@@ -429,7 +435,8 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
       <li>金融所得と固定資産税は、直近1年にだけ計上している。</li>
       <li>たばこ、酒、ガソリン、自動車にかかる税は、入力した現在の使い方が、始めた年齢から続いていたとして、2026年の税額で計算している。自動車重量税は、排気量の区分ごとに車両重量を仮定している。同い年の平均的な会社員と、子どもの分には入れていない。</li>
       <li>医療の給付は、同じ年齢の1人当たりの平均額である。本人の医療費が平均の何%かを入力すると、全期間にその割合をかける。</li>
-      <li>過去の年の税と保険料を「その年の制度で計算する」にすると、児童手当も各年の制度(額、対象の年齢、所得制限)で計算する。所得制限は本人の年収だけで判定する。高校の就学支援金に所得制限があった年度(2014〜2024年度)に、子どもが高校生で、本人の年収が年収の目安以上の場合は、公立高校の授業料を自治体に渡した額に入れる。</li>
+      <li>「その年の制度で計算する」にすると、税と保険料は各年の制度で計算する。国と自治体の個人に切り分けられない支出、公立の小学校と中学校と高校の経費、医療の給付は、各年度の額を現在の物価に直して使う。値がない古い年は、値がある最初の年の額を物価で直して使う。</li>
+      <li>「その年の制度で計算する」にすると、児童手当も各年の制度(額、対象の年齢、所得制限)で計算する。所得制限は本人の年収だけで判定する。高校の就学支援金に所得制限があった年度(2014〜2024年度)に、子どもが高校生で、本人の年収が年収の目安以上の場合は、公立高校の授業料を自治体に渡した額に入れる。</li>
       <li>子どもの分は、子どもが18歳の年までを出している。19歳以上の年は、子ども自身の収支である。</li>
       <li>子どもが保育所に通った場合の公費は、国が決めた公定価格の基本分(定員81〜90人の保育所、2026年度の単価)で計算している。加算を含まないので、実際の給付額より少ない。0〜2歳の保育料は引いていない。</li>
       <li>所得を申告していない会社員と公務員は、社会保険に加入していないとみなし、本人分と会社分の社会保険料を0としている。</li>
@@ -484,6 +491,7 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
 <script src="school.js"></script>
 <script src="place.js"></script>
 <script src="history.js"></script>
+<script src="receipts_history.js"></script>
 <script src="calc.js"></script>
 <script src="app.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

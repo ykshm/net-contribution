@@ -19,6 +19,8 @@ check_elderly では、年金にかかる所得税と住民税(公的年金等�
 働いていない年の国民健康保険、介護の給付、65歳以上の人の比較の相手を確かめる。速算表、段階、料率は、調べた表
 (data/raw/elderly_research.json)から、data/params/2026.json と site/data.js を通さずに読んで計算し直す。
 介護の給付は、data/care.json の額と、調べた表の保険給付額 ÷ 人口の両方と突き合わせる。
+check_receipts_history では、「その年の制度で計算する」場合に受け取った額を各年の値にする計算(8.8)を確かめる。年ごとの額は
+data/receipts_history.json から、消費者物価指数は統計ダッシュボードの系列から、site/receipts_history.js と site/data.js を通さずに読む。
 check_funding では、受け取った額の財源(11.5)を確かめる。財源の区分の額は、data/raw/sna_gfs.json から、data/allocation.json と
 site/data.js を通さずに計算し直す。check_income_history では、過去の年収の入力(3.3)を確かめる。賃金の指数は、
 統計ダッシュボードの系列(data/raw/dashboard_history_wage_*.json)から、build_history.py と site/history.js を通さずに読む。
@@ -42,6 +44,15 @@ failures = []
 def run(inp):
     out = subprocess.run(["node", str(ROOT / "tests/run_calc.js")], input=json.dumps(inp),
                          capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+def run_without_receipts(inp):
+    """受け取った額の年ごとの系列(site/receipts_history.js)を読み込まない環境で計算する。"""
+    script = ("for (const f of ['data', 'muni', 'school', 'history', 'calc']) require(process.argv[1] + '/site/' + f + '.js');"
+              "let t = ''; process.stdin.on('data', (c) => (t += c)); process.stdin.on('end', () => "
+              "process.stdout.write(JSON.stringify(globalThis.NC.compute(JSON.parse(t)))));")
+    out = subprocess.run(["node", "-e", script, str(ROOT)], input=json.dumps(inp), capture_output=True, text=True, check=True).stdout
     return json.loads(out)
 
 
@@ -468,11 +479,15 @@ def check_history():
           sum(1 for k in ("work", "national", "local", "social") if res["byAge"][age][k] != plain["byAge"][age][k]), 0, tol=0)
     close("2026年: 公的部門の収支(直近1年)", res["publicBalance"]["latest"], plain["publicBalance"]["latest"], tol=0)
     close("2026年: 公的部門に渡した額(直近1年)", res["publicPaid"]["latest"], plain["publicPaid"]["latest"], tol=0)
+    # 受け取った額の年ごとの系列を読み込まない環境では、受け取りは変わらない。読み込んだ場合の額は check_receipts_history で確かめる
+    bare = run_without_receipts(dict(base, options=dict(history=True)))
     for k, name in (("national", "国"), ("local", "自治体"), ("social", "社会保険")):
-        close(f"受け取りは変わらない({name}、累計)", res["totals"][k]["received"]["total"], plain["totals"][k]["received"]["total"], tol=0)
+        close(f"年ごとの系列がない環境: 受け取りは変わらない({name}、累計)", bare["totals"][k]["received"]["total"], plain["totals"][k]["received"]["total"], tol=0)
+        close(f"年ごとの系列がない環境: 渡した額は、系列がある場合と同じ({name}、累計)", bare["totals"][k]["paid"]["total"], res["totals"][k]["paid"]["total"], tol=0)
     rights = run(dict(base, options=dict(history=True, pensionRights=True)))
     rights_plain = run(dict(base, options=dict(pensionRights=True)))
-    close("年金の受給権は変わらない(累計)", rights["totals"]["social"]["received"]["total"], rights_plain["totals"]["social"]["received"]["total"], tol=0)
+    rights_of = lambda r: sum(v["total"] for k, v in r["books"]["social"]["received"].items() if k.startswith("年金の受給権"))
+    close("年金の受給権は変わらない(累計)", rights_of(rights), rights_of(rights_plain), tol=0)
     for k, name in (("work", "勤め先"), ("national", "国"), ("local", "自治体"), ("social", "社会保険")):
         close(f"年ごとの収支の合計({name})", sum(r["balance"][k] for r in res["byAge"]), res["totals"][k]["balance"]["total"])
     # 1983年以前の年は、1984年の制度と指数で計算する(1965年生まれは22歳の1987年から働くので、1960年生まれの高校卒で確かめる)
@@ -653,8 +668,12 @@ def check_children_history():
     res, lost = compare("年収2,000万円", rich, 1980, "大学", 22, 20000000, kids)
     if lost <= 0:
         failures.append("年収2,000万円: 受けられなかった額が正にならない")
+    # 受け取った額の年ごとの系列を読み込まない環境では、子どもへの支出は変わらない。読み込んだ場合の額は check_receipts_history で確かめる
+    bare = run_without_receipts(dict(rich, options=dict(history=True)))
     for k in ("国から子どもへの支出", "自治体から子どもへの支出(学校を含む)", "子どもの医療の給付", "出産育児一時金"):
-        close(f"選んだ場合: {k}は変わらない", res["children"]["items"][k]["total"], plain["children"]["items"][k]["total"], tol=0)
+        close(f"選んだ場合(年ごとの系列がない環境): {k}は変わらない", bare["children"]["items"][k]["total"], plain["children"]["items"][k]["total"], tol=0)
+    close("選んだ場合: 出産育児一時金は変わらない", res["children"]["items"]["出産育児一時金"]["total"], plain["children"]["items"]["出産育児一時金"]["total"], tol=0)
+    close("選んだ場合: 児童手当は、年ごとの系列がない環境と同じ", res["children"]["items"]["児童手当"]["total"], bare["children"]["items"]["児童手当"]["total"], tol=0)
     low = person(1980, "大学", 4000000, kids)
     res, lost = compare("年収400万円", low, 1980, "大学", 22, 4000000, kids)
     close("年収400万円: 検算でも受けられなかった額は0", lost, 0, tol=0)
@@ -1866,101 +1885,402 @@ def check_elderly():
         close(f"(g) {age}歳の相手: 年収は、その年齢の平均年収", pr["income"], wh[g], tol=0)
 
 
+def check_receipts_history():
+    """「その年の制度で計算する」場合に、受け取った額を各年の値にする(docs/method.md の 8.8)。
+    年ごとの額は data/receipts_history.json、消費者物価指数は統計ダッシュボードの系列から、別に読んで計算し直す。"""
+    print("例13: 受け取った額を各年の値にする(その年の制度で計算する。1985年生まれと1950年生まれ、東京都)")
+    RH = json.loads((ROOT / "data/receipts_history.json").read_text())
+    cpi = {int(x["time"][:4]): x["value"] for x in json.loads((ROOT / "data/raw/dashboard_history_cpi_total.json").read_text())["values"]}
+    c_first, c_last = min(cpi), max(cpi)
+
+    def price(y):  # y 年の名目の額を現在の物価に直す係数
+        return cpi[c_last] / cpi[min(c_last, max(c_first, y))]
+
+    def at(series, y):
+        """系列(年度 → 名目の額)の y 年の値を、現在の物価に直した額。系列か物価の指数がない前の年は、両方がある最初の年度の額を
+        その年度の物価で直す。系列の最後の年度より後の年は、最後の年度の名目の額をその年の物価で直す。"""
+        lo = max(min(series), c_first)
+        return series[lo] * price(lo) if y < lo else series[min(y, max(series))] * price(y)
+    central = {int(y): v["per_capita_yen"] for y, v in RH["central"]["years"].items()}
+    local = {int(y): v["per_capita_yen"] for y, v in RH["local"]["years"].items()}
+    school = {st: {int(y): v[st]["per_pupil_yen"] for y, v in RH["school"]["years"].items()} for st in ("elementary", "junior_high", "high")}
+    med_ratio = {int(y): v["benefit_ratio_age_adjusted"] for y, v in RH["medical"]["years"].items()}
+    idx_years = {int(y): v for y, v in RH["pref_index"]["years"].items()}
+
+    def pref_index(code, y):  # その年度の都道府県の指数。範囲の外の年は、端の年度の指数
+        return idx_years[min(max(idx_years), max(min(idx_years), y))][RH["pref_index"]["codes"].index(code)]
+
+    def benefit(a):  # 年齢階級別の、保険から給付された額(2023年度)
+        for name, v in MED["by_age"].items():
+            lo = int(name.split("～")[0].replace("歳以上", ""))
+            hi = 999 if name.endswith("以上") else int(name.split("～")[1].replace("歳", ""))
+            if lo <= a <= hi:
+                return v["benefit_per_capita_yen"]
+    stage_of = lambda a: "elementary" if 6 <= a <= 11 else "junior_high" if 12 <= a <= 14 else "high" if 15 <= a <= 17 else None
+    stage_label = dict(elementary="公立小学校", junior_high="公立中学校", high="公立高校")
+    COMMON = "個人に切り分けられない支出"
+    school_in = dict(elementary="public", junior_high="public", high="public")
+
+    close("範囲: 国と自治体の額は1955〜2025年度、都道府県の指数と学校の経費は1975〜2022年度、医療の比は1970〜2025年度、消費者物価指数は1970〜2025年",
+          sum(1 for got, want in ((min(central), 1955), (max(central), 2025), (min(local), 1955), (max(local), 2025), (min(idx_years), 1975),
+                                  (max(idx_years), 2022), (min(school["high"]), 1975), (max(school["high"]), 2022), (min(med_ratio), 1970),
+                                  (max(med_ratio), 2025), (c_first, 1970), (c_last, 2025)) if got != want), 0, tol=0)
+    close("最新年度(2025年度)の国の額は、現在の額と同じ", central[2025], PUB["central"]["common_cost_per_capita_yen"], tol=0)
+    close("最新年度(2025年度)の自治体の額(全国平均)は、現在の額と同じ", local[2025], PUB["local"]["common_cost_per_capita_national_yen"], tol=0)
+    close("最後の年度(2022年度)の小学校の経費は、現在の額と同じ", school["elementary"][2022], PUB["school"]["elementary"]["per_pupil_yen"], tol=0)
+    close("医療の比は、2023年度が1", med_ratio[2023], 1, tol=0)
+
+    def expected_rows(birth, pref, age_now):
+        """各年齢の、国と自治体の個人に切り分けられない支出、公立学校の経費、医療の給付(平均)。現在の年は現在の額。"""
+        out = []
+        for a in range(age_now + 1):
+            y = birth + a
+            st = stage_of(a)
+            if a == age_now:
+                out.append(dict(national=PUB["central"]["common_cost_per_capita_yen"], local=PUB["local"]["by_pref"][pref]["common_cost_per_capita_yen"],
+                                school=PUB["school"][st]["per_pupil_yen"] if st else 0, medical=benefit(a)))
+            else:
+                out.append(dict(national=at(central, y), local=at(local, y) * pref_index(pref, y),
+                                school=at(school[st], y) if st else 0, medical=benefit(a) * at(med_ratio, y)))
+        return out
+
+    def compare(tag, res, want, ratio=1):
+        rows = res["byAge"]
+        bad = dict(national=0, local=0, school=0, medical=0)
+        for r, w in zip(rows, want):
+            st = stage_of(r["age"])
+            got = dict(national=r["national"]["received"].get(COMMON, 0), local=r["local"]["received"].get(COMMON, 0),
+                       school=r["local"]["received"].get(stage_label[st], 0) if st else 0, medical=r["social"]["received"]["医療の給付"])
+            for k in bad:
+                bad[k] += 1 if abs(got[k] - w[k] * (ratio if k == "medical" else 1)) > 0.01 else 0
+        for k, name in (("national", "国の個人に切り分けられない支出"), ("local", "自治体の個人に切り分けられない支出"),
+                        ("school", "公立の学校の経費"), ("medical", "医療の給付")):
+            close(f"{tag}: 各年の{name}が、別に計算した額と一致する(違う年の数)", bad[k], 0, tol=0)
+
+    # (a) 1985年生まれ、大学卒、会社員、年収600万円、東京都
+    base = dict(birthYear=1985, education="大学", school=school_in, university="private", work="employee", income=6000000,
+                industry="104", size="26", pref="13000", filed=True)
+    plain, res = run(base), run(dict(base, options=dict(history=True)))
+    want = expected_rows(1985, "13000", 41)
+    compare("(a) 1985年生まれ", res, want)
+    row = lambda r, a: r["byAge"][a]
+    close("(a) 1998年(13歳): 国の額 = 1998年度の額 × 物価の比", row(res, 13)["national"]["received"][COMMON], central[1998] * cpi[2025] / cpi[1998], tol=0.01)
+    close("(a) 1998年(13歳): 自治体の額 = 1998年度の全国平均 × 1998年度の東京都の指数 × 物価の比", row(res, 13)["local"]["received"][COMMON],
+          local[1998] * idx_years[1998][RH["pref_index"]["codes"].index("13000")] * cpi[2025] / cpi[1998], tol=0.01)
+    close("(a) 1995年(10歳): 公立小学校 = 1995年度の経費 × 物価の比", row(res, 10)["local"]["received"]["公立小学校"], school["elementary"][1995] * cpi[2025] / cpi[1995], tol=0.01)
+    close("(a) 2010年(25歳): 医療の給付 = 25〜29歳の額 × 2010年度の比 × 物価の比", row(res, 25)["social"]["received"]["医療の給付"],
+          benefit(25) * med_ratio[2010] * cpi[2025] / cpi[2010], tol=0.01)
+    close("(a) 2024年(39歳): 自治体の額は、2022年度の指数を使う", row(res, 39)["local"]["received"][COMMON],
+          local[2024] * idx_years[2022][RH["pref_index"]["codes"].index("13000")] * cpi[2025] / cpi[2024], tol=0.01)
+    close("(a) 2026年(41歳)の受け取りは、選ばない場合と同じ(違う所属先の数)",
+          sum(1 for k in ("national", "local", "social") if row(res, 41)[k]["received"] != row(plain, 41)[k]["received"]), 0, tol=0)
+    close("(a) 直近1年の公的部門の収支は、選ばない場合と同じ", res["publicBalance"]["latest"], plain["publicBalance"]["latest"], tol=0)
+    uni = PUB["university"]["private"]["per_student_yen"]
+    close("(a) 国の受け取り(累計)= 各年の額の合計 + 私立大学への補助4年分(現在の額)", res["totals"]["national"]["received"]["total"],
+          sum(w["national"] for w in want) + 4 * uni)
+    close("(a) 自治体の受け取り(累計)= 各年の額と学校の経費の合計", res["totals"]["local"]["received"]["total"], sum(w["local"] + w["school"] for w in want))
+    care = sum(r["social"]["received"].get("介護の給付(年齢別の平均)", 0) for r in res["byAge"])
+    close("(a) 社会保険の受け取り(累計)= 各年の医療の給付の合計 + 介護の給付(現在の額)", res["totals"]["social"]["received"]["total"], sum(w["medical"] for w in want) + care)
+    close("(a) 介護の給付は、選ばない場合と同じ", care, plain["books"]["social"]["received"]["介護の給付(年齢別の平均)"]["total"], tol=0)
+    close("(a) 私立大学への補助は、選ばない場合と同じ", res["books"]["national"]["received"]["私立大学への補助"]["total"],
+          plain["books"]["national"]["received"]["私立大学への補助"]["total"], tol=0)
+    bare = run_without_receipts(dict(base, options=dict(history=True)))
+    for k, name in (("national", "国"), ("local", "自治体"), ("social", "社会保険"), ("work", "勤め先")):
+        close(f"(a) {name}に渡した額(累計)は、受け取った額を現在の水準のままにした場合と同じ", res["totals"][k]["paid"]["total"], bare["totals"][k]["paid"]["total"], tol=0)
+    close("(a) 公的部門の収支(累計)= 渡した額 − 各年の値にした受け取り", res["publicBalance"]["total"],
+          sum(res["totals"][k]["paid"]["total"] for k in ("national", "local", "social")) - sum(w["national"] + w["local"] + w["school"] + w["medical"] for w in want) - 4 * uni - care)
+    for k, name in (("national", "国"), ("local", "自治体"), ("social", "社会保険")):
+        close(f"(a) 年ごとの収支の合計({name})", sum(r["balance"][k] for r in res["byAge"]), res["totals"][k]["balance"]["total"])
+    rc = res["history"]["receipts"]
+    ok = rc["central"] == [1970, 2025] and rc["pref"] == [1975, 2022] and rc["school"] == [1975, 2022] and rc["medical"] == [1970, 2025] and plain["history"] is None
+    print(f"  {'一致' if ok else '不一致'} (a) 返す値: 各年の値にした系列の範囲: {rc}")
+    if not ok:
+        failures.append("(a) 返す値: 系列の範囲")
+
+    # (b) 選ばない場合は、年ごとの系列を読み込まない場合と同じ結果になる
+    keys = ("books", "totals", "byAge", "steps", "publicBalance", "children", "medical", "elderly", "destinations", "commonBreakdown", "funding", "history")
+    kids = dict(base, birthYear=1960, children=[1988, 1991], childcareFromAge=1)
+    for name, inp in (("1985年生まれ", base), ("子どもがいる人、配り方と受給権を変えた場合", dict(kids, options=dict(commonAlloc="mixed", pensionRights=True, childrenShare=0.5))),
+                      ("history に false を指定", dict(base, options=dict(history=False)))):
+        x, y = run(inp), run_without_receipts(inp)
+        close(f"(b) 選ばない場合({name}): 年ごとの系列を読み込まない場合と同じ(違う項目の数)", sum(1 for k in keys if x[k] != y[k]), 0, tol=0)
+
+    # (c) 範囲の外の年: 1950年生まれ、高校卒、65歳まで会社員、年金を受けている人
+    old_in = dict(birthYear=1950, education="高校", school=school_in, university="private", work="none", stopAge=65, lastIncome=5000000,
+                  pension=dict(annual=1800000, startAge=65), pref="13000", filed=True)
+    old_plain, old = run(old_in), run(dict(old_in, options=dict(history=True)))
+    want_old = expected_rows(1950, "13000", 76)
+    compare("(c) 1950年生まれ", old, want_old)
+    tokyo = RH["pref_index"]["codes"].index("13000")
+    close("(c) 1955年(5歳): 国の額は、1970年度の額を1970年の物価で直した額(消費者物価指数が1970年からのため)",
+          row(old, 5)["national"]["received"][COMMON], central[1970] * cpi[2025] / cpi[1970], tol=0.01)
+    close("(c) 1955年(5歳): 自治体の額は、1970年度の全国平均 × 1975年度の指数 × 1970年の物価の比",
+          row(old, 5)["local"]["received"][COMMON], local[1970] * idx_years[1975][tokyo] * cpi[2025] / cpi[1970], tol=0.01)
+    close("(c) 1972年(22歳): 自治体の額は、1972年度の全国平均 × 1975年度の指数 × 1972年の物価の比",
+          row(old, 22)["local"]["received"][COMMON], local[1972] * idx_years[1975][tokyo] * cpi[2025] / cpi[1972], tol=0.01)
+    close("(c) 1960年(10歳): 公立小学校は、1975年度の経費を1975年の物価で直した額", row(old, 10)["local"]["received"]["公立小学校"],
+          school["elementary"][1975] * cpi[2025] / cpi[1975], tol=0.01)
+    close("(c) 1965年(15歳): 公立高校は、1975年度の経費を1975年の物価で直した額", row(old, 15)["local"]["received"]["公立高校"],
+          school["high"][1975] * cpi[2025] / cpi[1975], tol=0.01)
+    close("(c) 1955年(5歳): 医療の給付は、1970年度の比と1970年の物価の比を使う", row(old, 5)["social"]["received"]["医療の給付"],
+          benefit(5) * med_ratio[1970] * cpi[2025] / cpi[1970], tol=0.01)
+    close("(c) 2025年(75歳): 医療の給付 = 75〜79歳の額 × 2025年度の比", row(old, 75)["social"]["received"]["医療の給付"], benefit(75) * med_ratio[2025], tol=0.01)
+    close("(c) 年金(入力値)は変わらない", old["books"]["social"]["received"]["年金"]["total"], old_plain["books"]["social"]["received"]["年金"]["total"], tol=0)
+    close("(c) 直近1年の公的部門の収支は、選ばない場合と同じ", old["publicBalance"]["latest"], old_plain["publicBalance"]["latest"], tol=0)
+    young = run(dict(base, birthYear=2000, education="高校", options=dict(history=True)))
+    close("(c) 2000年生まれ: 2017年(17歳)の公立高校 = 2017年度の経費 × 物価の比", row(young, 17)["local"]["received"]["公立高校"],
+          school["high"][2017] * cpi[2025] / cpi[2017], tol=0.01)
+    late = run(dict(base, birthYear=2008, education="高校", work="none", options=dict(history=True)))
+    close("(c) 2008年生まれ: 2024年(16歳)の公立高校は、2022年度の経費(名目)を2024年の物価で直した額", row(late, 16)["local"]["received"]["公立高校"],
+          school["high"][2022] * cpi[2025] / cpi[2024], tol=0.01)
+    close("(c) 2008年生まれ: 2026年(18歳)は現在の額(国の個人に切り分けられない支出)", row(late, 18)["national"]["received"][COMMON],
+          PUB["central"]["common_cost_per_capita_yen"], tol=0)
+
+    # (d) 医療費の割合、配り方
+    half = run(dict(base, medicalRatio=0.5, options=dict(history=True)))
+    compare("(d) 医療費の割合50%", half, want, ratio=0.5)
+    close("(d) 医療費の割合50%: 返す値の平均の場合の額(累計)", half["medical"]["average"]["total"], sum(w["medical"] for w in want), tol=0.01)
+    W = json.loads((ROOT / "data/allocation.json").read_text())["work_income"]["per_capita_yen"]
+    inc = run(dict(base, options=dict(history=True, commonAlloc="income")))
+    close("(d) すべて仕事の所得に比例させる: 2010年(25歳)の国の額 = 2010年度の額(現在の物価)× 今の水準の年収 ÷ 人口1人当たりの仕事の所得",
+          row(inc, 25)["national"]["received"][COMMON], at(central, 2010) * row(inc, 25)["base"] / W, tol=0.01)
+    close("(d) すべて仕事の所得に比例させる: 1995年(10歳)の国の額は0", row(inc, 10)["national"]["received"].get(COMMON, 0), 0, tol=0)
+    share_all = json.loads((ROOT / "data/allocation.json").read_text())["functions"]["items"]
+    all_share = sum(f["shared_share"] for f in share_all if f["target"] == "全員")
+    mixed = run(dict(base, options=dict(history=True, commonAlloc="mixed")))
+    close("(d) 全員のための支出だけ所得に比例させる: 2010年(25歳)の自治体の額", row(mixed, 25)["local"]["received"][COMMON],
+          at(local, 2010) * pref_index("13000", 2010) * (all_share * row(mixed, 25)["base"] / W + 1 - all_share), tol=0.01)
+    close("(d) 個人に切り分けられない支出の内訳の合計 = 国と自治体の各年の額の合計", sum(x["total"] for x in res["commonBreakdown"]),
+          sum(w["national"] + w["local"] for w in want), tol=sum(w["national"] + w["local"] for w in want) * 3e-6)  # 構成比は小数6桁に丸めた値
+    close("(d) 渡した額の行き先の合計 = 公的部門に渡した額(累計)", sum(x["total"] for x in res["destinations"]), res["publicPaid"]["total"],
+          tol=res["publicPaid"]["total"] * 3e-6)
+
+    # (e) 市区町村を選んだ場合: 現在の市区町村の指数 ÷ 現在の都道府県の指数、現在の市区町村の学校の経費 ÷ 現在の全国平均 を、その年度の値にかける
+    muni = json.loads((ROOT / "data/municipal.json").read_text())["regions"]["13112"]
+    sm = json.loads((ROOT / "data/school_municipal.json").read_text())["regions"]["13112"]
+    ward = run(dict(base, birthYear=1990, muni="13112", options=dict(history=True)))
+    ratio = muni["index"] / PUB["local"]["by_pref"]["13000"]["index"]
+    close("(e) 世田谷区: 2005年(15歳)の自治体の額 = 2005年度の全国平均 × 2005年度の東京都の指数 × (世田谷区の指数 ÷ 東京都の指数)",
+          row(ward, 15)["local"]["received"][COMMON], at(local, 2005) * pref_index("13000", 2005) * ratio, tol=0.01)
+    close("(e) 世田谷区: 2000年(10歳)の公立小学校 = 2000年度の全国平均 × (世田谷区の経費 ÷ 現在の全国平均)", row(ward, 10)["local"]["received"]["公立小学校"],
+          at(school["elementary"], 2000) * sm["elementary"]["per_pupil_yen"] / PUB["school"]["elementary"]["per_pupil_yen"], tol=0.01)
+    close("(e) 世田谷区: 2003年(13歳)の公立中学校 = 2003年度の全国平均 × (世田谷区の経費 ÷ 現在の全国平均)", row(ward, 13)["local"]["received"]["公立中学校"],
+          at(school["junior_high"], 2003) * sm["junior_high"]["per_pupil_yen"] / PUB["school"]["junior_high"]["per_pupil_yen"], tol=0.01)
+    close("(e) 世田谷区: 2006年(16歳)の公立高校は、全国平均の額", row(ward, 16)["local"]["received"]["公立高校"], at(school["high"], 2006), tol=0.01)
+    none_place = run(dict(base, pref=None, options=dict(history=True)))
+    close("(e) 場所を選ばない場合: 2005年(20歳)の自治体の額は、2005年度の全国平均", row(none_place, 20)["local"]["received"][COMMON], at(local, 2005), tol=0.01)
+
+    # (f) 住所から割り出した道路: 本人の分と、差し引く平均の分の両方に、その年度の1人当たりの額(現在の物価)÷ 現在の額 の比をかける
+    road_in = dict(base, birthYear=1990, road=dict(metersPerPerson=20.0, prefectural=3.0, national=1.0))
+    road = run(dict(road_in, options=dict(history=True, roadScope="all")))
+    scale_l = at(local, 2005) / PUB["local"]["common_cost_per_capita_national_yen"]
+    scale_c = at(central, 2005) / PUB["central"]["common_cost_per_capita_yen"]
+    for ledger, label, scale in (("local", "住所から割り出した道路の費用", scale_l), ("local", "平均の道路の費用(差し引き)", scale_l),
+                                 ("local", "住所から割り出した都道府県道の費用", scale_l), ("local", "平均の都道府県道の費用(差し引き)", scale_l),
+                                 ("national", "住所から割り出した国道の費用", scale_c), ("national", "平均の国道の費用(差し引き)", scale_c)):
+        close(f"(f) 2005年(15歳)の「{label}」= 現在の年の額 × その年度の比", row(road, 15)[ledger]["received"][label],
+              row(road, 36)[ledger]["received"][label] * scale, tol=0.01)
+    road_plain = run(dict(road_in, options=dict(roadScope="all")))
+    close("(f) 現在の年(2026年)の道路の費用は、選ばない場合と同じ(違う所属先の数)",
+          sum(1 for k in ("national", "local") if row(road, 36)[k]["received"] != row(road_plain, 36)[k]["received"]), 0, tol=0)
+
+    # (g) 子どもの分と、比較の相手にも、同じ計算が効く
+    parent = dict(base, birthYear=1960, children=[1990])
+    fam = run(dict(parent, options=dict(history=True)))
+    items = fam["children"]["items"]
+    child_rows = [(a, 1990 + a) for a in range(19)]
+    close("(g) 国から子どもへの支出 = 1990〜2008年度の国の額(現在の物価)の合計", items["国から子どもへの支出"]["total"], sum(at(central, y) for _, y in child_rows), tol=0.01)
+    close("(g) 自治体から子どもへの支出 = 各年度の自治体の額と公立学校の経費(現在の物価)の合計", items["自治体から子どもへの支出(学校を含む)"]["total"],
+          sum(at(local, y) * pref_index("13000", y) + (at(school[stage_of(a)], y) if stage_of(a) else 0) for a, y in child_rows), tol=0.01)
+    close("(g) 子どもの医療の給付 = 年齢別の額 × 各年度の比(現在の物価)の合計", items["子どもの医療の給付"]["total"],
+          sum(benefit(a) * at(med_ratio, y) for a, y in child_rows), tol=0.01)
+    fam_plain = run(parent)
+    close("(g) 選ばない場合の国から子どもへの支出は、現在の額の19年分", fam_plain["children"]["items"]["国から子どもへの支出"]["total"],
+          19 * PUB["central"]["common_cost_per_capita_yen"], tol=0)
+    full = run(dict(parent, options=dict(history=True, childrenShare=1)))
+    close("(g) 子どもの分を全部入れた場合: 国の受け取りの差 = 国から子どもへの支出", full["totals"]["national"]["received"]["total"] - fam["totals"]["national"]["received"]["total"],
+          items["国から子どもへの支出"]["total"], tol=0.01)
+    script = """
+      for (const f of ["data", "muni", "school", "history", "receipts_history", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
+      const NC = globalThis.NC, input = JSON.parse(process.argv[2]);
+      const peer = NC.compute(NC.peerInput(input));
+      console.log(JSON.stringify({ history: !!(peer.history && peer.history.receipts), rows: peer.byAge.map((r) => [r.year, r.national.received["個人に切り分けられない支出"], r.local.received["個人に切り分けられない支出"]]) }));
+    """
+    out = json.loads(subprocess.run(["node", "-e", script, str(ROOT), json.dumps(dict(base, options=dict(history=True)))], capture_output=True, text=True, check=True).stdout)
+    close("(g) 比較の相手: 各年の国と自治体(全国平均)の額が、別に計算した額と一致する(違う年の数)",
+          sum(1 for y, n, l in out["rows"][:-1] if abs(n - at(central, y)) > 0.01 or abs(l - at(local, y)) > 0.01) + (0 if out["history"] else 1), 0, tol=0)
+
+    # (h) 画面: 計算の前提の文と、年ごとの明細の列
+    script = """
+      for (const f of ["data", "muni", "school", "history", "receipts_history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      const A = globalThis.NCApp, NC = globalThis.NC;
+      const show = (input) => { const res = NC.compute(input); return A.render(res, A.peerOf(input, res), input, []); };
+      const base = JSON.parse(process.argv[2]);
+      const html = show(Object.assign({}, base, { options: { history: true } })), plain = show(Object.assign({}, base, { options: {} }));
+      const yearly = html.slice(html.indexOf('data-k="yearly/national"'));
+      console.log(JSON.stringify({ bad: /NaN|undefined|Infinity/.test(html),
+        note: html.includes("各年度の額を、消費者物価指数で現在の物価に直した額にした"), old: html.includes("現在の給付の水準のままである"),
+        plain: [plain.includes("各年度の額を、消費者物価指数で現在の物価に直した額にした"), plain.includes("過去の各年も、現在の税率、保険料率、給付の水準で計算した。")],
+        column: yearly.slice(0, 2000).includes("受:個人に切り分けられない支出"), cell: yearly.includes("<td>56.5</td>") }));
+    """
+    out = json.loads(subprocess.run(["node", "-e", script, str(ROOT), json.dumps(base)], capture_output=True, text=True, check=True).stdout)
+    want_h = dict(bad=False, note=True, old=False, plain=[False, True], column=True, cell=True)
+    ok = out == want_h and round(row(res, 13)["national"]["received"][COMMON] / 10000, 1) == 56.5
+    print(f"  {'一致' if ok else '不一致'} (h) 画面: 計算の前提に各年の値にしたことの文があり、年ごとの明細で1998年の国の個人に切り分けられない支出(56.5万円)が読める: {out}")
+    if not ok:
+        failures.append("(h) 画面: 受け取った額を各年の値にする")
+
+
 def check_funding():
     """受け取った額の財源(docs/method.md の 11.5)。区分の額は、部門別勘定(GFS)の表から、data/allocation.json を通さずに計算し直す。"""
-    print("例13: 受け取った額の財源(1985年生まれ、大学卒、会社員、年収600万円、全産業・全規模、東京都)")
+    print("例14: 受け取った額の財源(1985年生まれ、大学卒、会社員、年収600万円、全産業・全規模、東京都)")
     gfs = json.loads((ROOT / "data/raw/sna_gfs.json").read_text())
     alloc = json.loads((ROOT / "data/allocation.json").read_text())["funding"]
-    yi = len(gfs["years"]) - 1  # 最新年度
+    years = gfs["years"]
     rows = {i["code"]: i["values"] for i in gfs["items"] if i["code"]}
+    keys = ["individual", "corporate", "other_tax", "other_revenue", "borrowing"]
 
-    def v(code):  # 一般政府の最新年度の値(10億円)。値がない行は0
-        return (rows[code]["一般政府"][yi] or 0) if rows[code] else 0
-    total = v("2") + v("31")                      # 支出 + 非金融資産の純取得
-    want = [("individual", v("1111") + v("12") + v("114")),          # 個人の所得にかかる税、社会負担、財貨・サービスに課される税
-            ("corporate", v("1112")),                                 # 法人の所得にかかる税
-            ("other_tax", v("11") - v("1111") - v("1112") - v("114")),  # 税の残り(資産に課される税、その他の税など)
-            ("other_revenue", v("13") + v("14")),                     # 交付金(外国政府と国際機関から)、その他の収入
-            ("borrowing", total - v("1"))]                            # 支出の合計 − 収入
-    close("財源の区分の合計 = 支出の合計(10億円)", sum(x for _, x in want), total, tol=0.05)
+    def parts(year):
+        """その年度の一般政府の、支出の合計と、財源の5つの区分の額(10億円)。値がない行は0。"""
+        yi = years.index(year)
+        v = lambda code: (rows[code]["一般政府"][yi] or 0) if rows[code] else 0
+        total = v("2") + v("31")                                      # 支出 + 非金融資産の純取得
+        return total, [v("1111") + v("12") + v("114"),               # 個人の所得にかかる税、社会負担、財貨・サービスに課される税
+                       v("1112"),                                     # 法人の所得にかかる税
+                       v("112") + v("113") + v("1113") + v("115") + v("116"),  # 労働力、資産、その他の所得、国際貿易に課される税と、その他の税
+                       v("13") + v("14"),                             # 交付金(外国政府と国際機関から)、その他の収入
+                       total - v("1")]                                # 支出の合計 − 収入
+    first, last = years[0], years[-1]
+    total, want = parts(last)
+    close("財源の区分の合計 = 支出の合計(10億円)", sum(want), total, tol=0.05)
+    yi = len(years) - 1
+    close("税の5つの区分の合計 = 税(コード11)(10億円)", want[0] - rows["12"]["一般政府"][yi] + want[1] + want[2], rows["11"]["一般政府"][yi], tol=0.05)
     close("借入 = 表の「純貸出(+)/純借入(-)」の符号を変えた額(10億円)",
-          dict(want)["borrowing"], -next(i for i in gfs["items"] if i["label"].startswith("純貸出"))["values"]["一般政府"][yi], tol=0.05)
+          want[4], -next(i for i in gfs["items"] if i["label"].startswith("純貸出"))["values"]["一般政府"][-1], tol=0.05)
     close("支出の合計は、3.5 の一般政府の合計と同じ(円)", alloc["total_yen"], PUB["direct_spending"]["general_government_yen"], tol=0)
-    close("data/allocation.json: 年度は部門別勘定の最新年度", alloc["fiscal_year"], gfs["years"][yi], tol=0)
+    close("data/allocation.json: 年度は部門別勘定の最新年度", alloc["fiscal_year"], last, tol=0)
     close("data/allocation.json: 支出の合計(円)", alloc["total_yen"], total * 1e9, tol=1)
     close("data/allocation.json: 区分の額の合計 = 支出の合計(円)", sum(f["yen"] for f in alloc["items"]), alloc["total_yen"], tol=0)
-    for (key, amount), f in zip(want, alloc["items"]):
+    for key, amount, f in zip(keys, want, alloc["items"]):
         close(f"data/allocation.json: {f['label']}の額(円)", f["yen"] if f["key"] == key else -1, amount * 1e9, tol=1)
         close(f"data/allocation.json: {f['label']}の割合(100万分の1の単位)", f["share"] * 1e6, amount / total * 1e6, tol=0.5)
+    # 年度ごとの割合 = 区分の額 ÷ 5つの区分の額の合計
+    shares = {y: [x / sum(parts(y)[1]) for x in parts(y)[1]] for y in years}
+    by = alloc["by_year"]
+    close("data/allocation.json: 年度ごとの表の最初と最後の年度", by["first_fiscal_year"] * 10000 + by["last_fiscal_year"], first * 10000 + last, tol=0)
+    close("data/allocation.json: 年度ごとの表の年度の数", len(by["years"]), len(years), tol=0)
+    close("どの年度でも、区分の合計と支出の合計の差は0.2以下(10億円。表の値の丸めによる。差が大きい年度の数)",
+          sum(1 for y in years if abs(sum(parts(y)[1]) - parts(y)[0]) > 0.2001), 0, tol=0)
+    close("data/allocation.json: 年度ごとの区分の額が、表の値と一致する(違う値の数)",
+          sum(1 for row in by["years"] for k, x in zip(keys, parts(row["fiscal_year"])[1]) if abs(row["oku_yen"][k] - x * 10) > 1e-6), 0, tol=0)
+    close("data/allocation.json: 年度ごとの割合が、別に計算した値と一致する(違う値の数)",
+          sum(1 for row in by["years"] for k, x in zip(keys, shares[row["fiscal_year"]]) if abs(row["shares"][k] - x) > 5e-7), 0, tol=0)
+    close("年度ごとの割合の合計は1(合計が1でない年度の数)", sum(1 for y in years if abs(sum(shares[y]) - 1) > 1e-12), 0, tol=0)
+    close("借入の割合が最も大きい年度", max(years, key=lambda y: shares[y][4]), 1998, tol=0)
+    close("借入の割合が最も小さい年度", min(years, key=lambda y: shares[y][4]), last, tol=0)
     population = PUB["population"]["national"]
-    shares = {key: amount / total for key, amount in want}
+    latest_share = dict(zip(keys, shares[last]))
 
     base = dict(birthYear=1985, education="大学", school=dict(elementary="public", junior_high="public", high="public"),
                 university="private", work="employee", income=6000000, industry="104", size="26", pref="13000", filed=True)
 
-    def check(tag, res, rights_expected):
+    def check(tag, res, rights_expected=False, before_expected=None):
+        """各年に受け取った額を、その年の年度の割合で分けて足した額を、年ごとの明細から別に計算して突き合わせる。"""
         f = res["funding"]
         t = res["totals"]
+        age = res["age"]
         recv = {k: sum(t[x]["received"][k] for x in ("national", "local", "social")) for k in ("total", "latest")}
         paid = {k: sum(t[x]["paid"][k] for x in ("national", "local", "social")) for k in ("total", "latest")}
-        rights = {k: sum(val[k] for name, val in res["books"]["social"]["received"].items() if name.startswith("年金の受給権")) for k in ("total", "latest")}
+        want_items = {k: dict(total=0, latest=0) for k in keys}
+        split, rights = dict(total=0, latest=0), dict(total=0, latest=0)
+        before = 0
+        for r in res["byAge"]:
+            got = sum(v for x in ("national", "local", "social") for name, v in r[x]["received"].items() if not name.startswith("年金の受給権"))
+            right = sum(v for name, v in r["social"]["received"].items() if name.startswith("年金の受給権"))
+            sh = shares[min(last, max(first, r["year"]))]  # 表より前の年は最初の年度、後の年は最後の年度の割合
+            before += 1 if r["year"] < first else 0
+            for scope in ("total", "latest") if r["age"] == age else ("total",):
+                split[scope] += got
+                rights[scope] += right
+                for k, x in zip(keys, sh):
+                    want_items[k][scope] += got * x
         if rights_expected:
             close(f"{tag}: 年金の受給権がある(1 = ある)", 1 if rights["total"] > 0 else 0, 1, tol=0)
+        close(f"{tag}: 割合の表より前の年の数", f["yearsBefore"], before if before_expected is None else before_expected, tol=0)
         for k, kn in (("total", "累計"), ("latest", "直近1年")):
             close(f"{tag}: 公的部門から受け取った額({kn})", f["received"][k], recv[k], tol=0.01)
+            close(f"{tag}: 年ごとの明細の受け取りの合計 = 公的部門から受け取った額({kn})", split[k] + rights[k], recv[k], tol=0.01)
             close(f"{tag}: 財源で分けない額(年金の受給権)({kn})", f["notSplit"][k], rights[k], tol=0.01)
+            close(f"{tag}: 財源で分けた額({kn})", f["split"][k], split[k], tol=0.01)
             for x in f["items"]:
-                close(f"{tag}: {x['label']}で賄われた分({kn})", x[k], (recv[k] - rights[k]) * shares[x["key"]], tol=0.01)
-            close(f"{tag}: 区分の合計 = 財源で分けた額({kn})", sum(x[k] for x in f["items"]), recv[k] - rights[k], tol=0.01)
-            close(f"{tag}: 借入で賄われた分({kn})", f["borrowed"][k], (recv[k] - rights[k]) * shares["borrowing"], tol=0.01)
+                close(f"{tag}: {x['label']}で賄われた分({kn})", x[k], want_items[x["key"]][k], tol=0.01)
+            close(f"{tag}: 区分の合計 = 財源で分けた額({kn})", sum(x[k] for x in f["items"]), split[k], tol=0.01)
+            close(f"{tag}: 借入で賄われた分({kn})", f["borrowed"][k], want_items["borrowing"][k], tol=0.01)
             close(f"{tag}: 会社が払う税、資産にかかる税とその他の税、税と保険料以外の収入で賄われた分({kn})", f["otherPayers"][k],
-                  (recv[k] - rights[k]) * (shares["corporate"] + shares["other_tax"] + shares["other_revenue"]), tol=0.01)
-            counted = (recv[k] - rights[k]) * shares["individual"] + rights[k]
+                  sum(want_items[x][k] for x in ("corporate", "other_tax", "other_revenue")), tol=0.01)
+            counted = want_items["individual"][k] + rights[k]
             close(f"{tag}: 個人が払う分だけを受け取りとした場合の収支({kn})", f["individualOnly"]["balance"][k], paid[k] - counted, tol=0.01)
+        for x in f["items"]:
+            close(f"{tag}: {x['label']}の、累計に占める割合(100万分の1の単位)", x["totalShare"] * 1e6, want_items[x["key"]]["total"] / split["total"] * 1e6, tol=1e-3)
         return f
 
     res = run(base)
-    f = check("初めの設定", res, False)
+    f = check("初めの設定", res, before_expected=9)
     close("人口1人当たりの年額(支出の合計 ÷ 総人口)", f["perCapita"], total * 1e9 / population, tol=0.01)
-    for x in f["items"]:
-        close(f"人口1人当たりの年額: {x['label']}", x["perCapita"], dict(want)[x["key"]] * 1e9 / population, tol=0.01)
-        close(f"割合: {x['label']}(100万分の1の単位)", x["share"] * 1e6, shares[x["key"]] * 1e6, tol=1e-3)
-    close("個人が払う分の割合(100万分の1の単位)", f["individualShare"] * 1e6, shares["individual"] * 1e6, tol=1e-3)
-    close("初めの設定: 個人が払う分だけを受け取りとした場合の収支 = 渡した額 − 受け取った額 × 割合(累計)",
-          f["individualOnly"]["balance"]["total"], f["paid"]["total"] - f["received"]["total"] * shares["individual"], tol=0.01)
-    close("初めの設定: 公的部門の収支との差 = 受け取った額 × (1 − 割合)(累計)",
-          f["individualOnly"]["balance"]["total"] - res["publicBalance"]["total"], f["received"]["total"] * (1 - shares["individual"]), tol=0.01)
-    check("年金の受給権を入れる", run(dict(base, options=dict(pensionRights=True))), True)
-    hist = run(dict(base, options=dict(history=True)))
-    fh = check("その年の制度で計算する", hist, False)
-    close("その年の制度で計算する: 割合は同じ(違う区分の数)", sum(1 for a, b in zip(f["items"], fh["items"]) if a["share"] != b["share"]), 0, tol=0)
+    for x, amount in zip(f["items"], want):
+        close(f"人口1人当たりの年額: {x['label']}", x["perCapita"], amount * 1e9 / population, tol=0.01)
+        close(f"最新年度の割合: {x['label']}(100万分の1の単位)", x["share"] * 1e6, latest_share[x["key"]] * 1e6, tol=1e-3)
+    close("個人が払う分の割合(最新年度。100万分の1の単位)", f["individualShare"] * 1e6, latest_share["individual"] * 1e6, tol=1e-3)
+    close("割合の表の最初と最後の年度", f["sharesFirst"] * 10000 + f["sharesLast"], first * 10000 + last, tol=0)
+    close("初めの設定: 直近1年は、最新年度の割合で分ける(個人が払う税と保険料)", f["individual"]["latest"], f["received"]["latest"] * latest_share["individual"], tol=0.01)
+    close("初めの設定: 直近1年の、個人が払う分だけを受け取りとした場合の収支 = 渡した額 − 受け取った額 × 最新年度の割合",
+          f["individualOnly"]["balance"]["latest"], f["paid"]["latest"] - f["received"]["latest"] * latest_share["individual"], tol=0.01)
+    # 表より前の年(1985〜1993年)は1994年度、表の年は各年度、2026年は2025年度の借入の割合を使う
+    got = {r["year"]: sum(v for x in ("national", "local", "social") for v in r[x]["received"].values()) for r in res["byAge"]}
+    borrowed = (sum(got[y] for y in range(1985, 1994)) * shares[1994][4] + sum(got[y] * shares[y][4] for y in range(1994, 2026))
+                + got[2026] * shares[2025][4])
+    close("初めの設定: 借入で賄われた分(累計)= 1993年以前の年 × 1994年度の割合 + 各年 × その年度の割合 + 2026年 × 2025年度の割合",
+          f["borrowed"]["total"], borrowed, tol=0.01)
+    close("初めの設定: 最新年度の割合を全期間に使った場合の額とは違う(差が1万円より大きい = 1)",
+          1 if abs(f["borrowed"]["total"] - f["received"]["total"] * latest_share["borrowing"]) > 10000 else 0, 1, tol=0)
+    check("年金の受給権を入れる", run(dict(base, options=dict(pensionRights=True))), rights_expected=True)
+    fh = check("その年の制度で計算する", run(dict(base, options=dict(history=True))))
+    close("その年の制度で計算する: 最新年度の割合は同じ(違う区分の数)", sum(1 for a, b in zip(f["items"], fh["items"]) if a["share"] != b["share"]), 0, tol=0)
     check("子どもの分を全部入れる、すべて仕事の所得に比例させる",
-          run(dict(base, children=[2015, 2018], options=dict(childrenShare=1, commonAlloc="income"))), False)
-    check("年金を受けている人(1950年生まれ)", run(dict(birthYear=1950, education="高校", school=base["school"], university="private", work="none",
-                                              stopAge=65, lastIncome=5000000, pension=dict(annual=1800000, startAge=65), pref="13000", filed=True,
-                                              options=dict(pensionRights=True))), False)
+          run(dict(base, children=[2015, 2018], options=dict(childrenShare=1, commonAlloc="income"))))
+    check("子どもの分を半分入れる、その年の制度で計算する(1960年生まれ、子どもが1988年と1991年生まれ)",
+          run(dict(base, birthYear=1960, children=[1988, 1991], options=dict(childrenShare=0.5, history=True))), before_expected=34)
+    old = check("年金を受けている人(1950年生まれ)", run(dict(birthYear=1950, education="高校", school=base["school"], university="private", work="none",
+                                                    stopAge=65, lastIncome=5000000, pension=dict(annual=1800000, startAge=65), pref="13000", filed=True,
+                                                    options=dict(pensionRights=True))), before_expected=44)
+    close("年金を受けている人: 受給権は計上しない(分けない額は0)", old["notSplit"]["total"], 0, tol=0)
 
-    # 画面: 要約の行と、「受け取った額の財源」の欄が出る
+    # 画面: 要約の行と、「受け取った額の財源」の欄(表が4つ、図3)が出る
     script = """
-      for (const f of ["data", "muni", "school", "history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      for (const f of ["data", "muni", "school", "history", "receipts_history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
       const A = globalThis.NCApp, NC = globalThis.NC;
       const input = JSON.parse(process.argv[2]), res = NC.compute(input), html = A.render(res, A.peerOf(input, res), input, []);
       const card = html.slice(html.indexOf('id="sec-funding"'), html.indexOf('id="sec-common"'));
+      const Y = A.fundingByYear(), svg = A.figureFunding(340);
       console.log(JSON.stringify({ bad: /NaN|undefined|Infinity/.test(html), card: html.includes('id="sec-funding"'), toc: html.includes('href="#sec-funding"'),
         summary: ["受け取った額のうち、借入で賄われた分", "同、会社が払った税、資産にかかる税、税と保険料以外の収入で賄われた分"].map((t) => html.includes(t)),
         tables: card.split("<table").length - 1, borrowed: card.includes(A.man(res.funding.borrowed.total)),
-        balance: card.includes(A.man(res.funding.individualOnly.balance.total, true)) }));
+        balance: card.includes(A.man(res.funding.individualOnly.balance.total, true)),
+        figure: card.includes('data-chart="funding"'), rects: svg.split("<rect class=\\"f-").length - 1, years: [Y.first, Y.last, Y.rows.length],
+        labels: [svg.includes("1998年度 借入26.2%"), svg.includes("2025年度 借入1.0%")], yearTable: card.includes("年度ごとの割合の表"),
+        legend: card.split('<li><i class="f-').length - 1, oldNote: card.includes("同じ割合を使った。「その年の制度") }));
     """
     out = json.loads(subprocess.run(["node", "-e", script, str(ROOT), json.dumps(dict(base, options={}))], capture_output=True, text=True, check=True).stdout)
-    ok = out == dict(bad=False, card=True, toc=True, summary=[True, True], tables=3, borrowed=True, balance=True)
-    print(f"  {'一致' if ok else '不一致'} 画面: 要約の2行、財源の欄(表が3つ)、目次のリンクがあり、数でない値がない: {out}")
+    ok = out == dict(bad=False, card=True, toc=True, summary=[True, True], tables=4, borrowed=True, balance=True, figure=True, rects=160,
+                     years=[first, last, len(years)], labels=[True, True], yearTable=True, legend=5, oldNote=False)
+    print(f"  {'一致' if ok else '不一致'} 画面: 要約の2行、財源の欄(表が4つ)、図3(棒が32年度分で区分が5つ、凡例、数字)、年度ごとの表、目次のリンクがあり、数でない値がない: {out}")
     if not ok:
         failures.append("画面: 受け取った額の財源")
 
 
 def check_income_history():
     """過去の年収の入力(docs/method.md の 3.3)。賃金の指数は、統計ダッシュボードの系列から別に読む。"""
-    print("例14: 過去の年収の入力(1985年生まれ、大学卒、会社員、年収600万円。25歳300万円、30歳450万円、35歳700万円)")
+    print("例15: 過去の年収の入力(1985年生まれ、大学卒、会社員、年収600万円。25歳300万円、30歳450万円、35歳700万円)")
     raw = ROOT / "data/raw"
 
     def idx(name):
@@ -2151,6 +2471,7 @@ if __name__ == "__main__":
     check_inspection()
     check_additions()
     check_elderly()
+    check_receipts_history()
     check_funding()
     check_income_history()
     t = r["totals"]

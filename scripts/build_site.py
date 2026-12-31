@@ -23,7 +23,8 @@ def main():
         raise RuntimeError("財源の内訳の年度か人口が、data/public.json と違う")
     if fund["total_yen"] != public["direct_spending"]["general_government_yen"]:
         raise RuntimeError("財源の内訳の支出の合計が、data/public.json の一般政府の合計と違う")
-    borrowing_max = max(fund["reference"]["by_year"], key=lambda y: y["shares"]["borrowing"])
+    cpi = load("history.json")["index"]["cpi"]
+    cpi_years = list(range(cpi["first"], cpi["latest"] + 1))
     data = {
         "year": 2026,
         "params": params,
@@ -77,19 +78,20 @@ def main():
             "common_all_share": round(sum(f["shared_share"] for f in alloc["functions"]["items"] if f["target"] == "全員"), 6),
             "work_income_per_capita": alloc["work_income"]["per_capita_yen"],
             "work_income_year": alloc["work_income"]["fiscal_year"],
-            # 公的部門の支出の財源(docs/method.md の 11.5)。items は区分ごとの額(円)。割合は calc.js が額から出す。
-            # reference は参考の値(計算には使わない): 部門別勘定にあるすべての年度の額を足した場合の借入の割合と、借入の割合が最も大きい年度
+            # 公的部門の支出の財源(docs/method.md の 11.5)。items は最新年度の区分ごとの額(円)。
+            # by_year は年度ごとの区分の額(1億円の単位。keys の順)。受け取った額を、その年の年度の割合で分けるのに使う。割合は calc.js が額から出す。
             "funding": {
                 "year": fund["fiscal_year"], "total_yen": fund["total_yen"], "population": fund["population"],
                 "items": [{k: f[k] for k in ("key", "label", "yen")} for f in fund["items"]],
-                "reference": {
-                    "first_year": fund["reference"]["first_fiscal_year"], "last_year": fund["reference"]["last_fiscal_year"],
-                    "borrowing_all_years": fund["reference"]["all_years"]["borrowing"],
-                    "individual_all_years": fund["reference"]["all_years"]["individual"],
-                    "borrowing_max": borrowing_max["shares"]["borrowing"], "borrowing_max_year": borrowing_max["fiscal_year"],
+                "by_year": {
+                    "first": fund["by_year"]["first_fiscal_year"], "last": fund["by_year"]["last_fiscal_year"], "keys": fund["by_year"]["keys"],
+                    "oku_yen": [[y["oku_yen"][k] for k in fund["by_year"]["keys"]] for y in fund["by_year"]["years"]],
                 },
             },
         },
+        # 消費者物価指数(年平均)。values は first の年から1年ずつ。「その年の制度で計算する」場合に、
+        # 受け取った額の各年の名目の額を、現在の物価に直すのに使う(docs/method.md の 8.7)。過去の制度の表(site/history.js)には1984年からの比しかない。
+        "cpi": {"first": cpi["first"], "last": cpi["latest"], "name": cpi["name"], "values": [cpi["values"][str(y)] for y in cpi_years]},
         "medical": {"year": medical["fiscal_year"],
                     "by_age": {a: {"per_capita": v["per_capita_yen"], "share": v["insurance_share"],
                                    "benefit": v["benefit_per_capita_yen"]} for a, v in medical["by_age"].items()}},
