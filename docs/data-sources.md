@@ -113,7 +113,7 @@ e-Stat API が必要なのは、労働分配率、年齢別の年収、年齢別
 | `scripts/build_municipal.py` | 上から計算した市区町村ごとの指数と目的別の1人当たり歳出 | `data/municipal.json`、`site/muni.js` |
 | `scripts/fetch_school_municipal.py` | 統計ダッシュボード API。市区町村と都道府県の小学校費と中学校費、児童生徒数、教員数(2018〜2022年度) | `data/raw/dashboard_school_municipal.json` |
 | `scripts/build_school_municipal.py` | 上から計算した、市区町村ごとの公立小中学校の1人当たり経費 | `data/school_municipal.json`、`site/school.js` |
-| `scripts/build_allocation.py` | 上の表と、GFS の利子、国民医療費、人口から計算 | `data/allocation.json` |
+| `scripts/build_allocation.py` | 上の表と、GFS の利子と収入の項目、国民医療費、人口から計算 | `data/allocation.json` |
 | `scripts/build_history.py` | 統計ダッシュボード API(消費者物価指数と賃金の5系列。全国、暦年)と、過去の制度の表 `data/raw/history_research.json`、児童手当の表 `data/raw/children_research.json`、高校の就学支援金の表 `data/raw/childcare_school_research.json`(16章) | `data/raw/dashboard_history_*.json`、`data/history.json`、`site/history.js` |
 
 `data/public.json` の主な値:
@@ -203,6 +203,8 @@ e-Stat API が必要なのは、労働分配率、年齢別の年収、年齢別
 - この表は一般政府の合計だけで、中央政府、地方政府、社会保障基金の別はない。小分類(2桁)まである。利子の支払いは含まれない。
 - 検算: 小分類の和は大分類と一致し、大分類の和は合計と一致した(差は0.1以下、単位10億円)。2024年度の合計は251.5兆円、GFS の利子9.4兆円を加えて260.8兆円。
 - 人口1人当たりの仕事の所得: 2025年度の賃金・俸給278.0兆円と混合所得(純)11.1兆円の和を、総人口122,972,528人で割って2,350,908円。
+- 支出の財源(計算方法の11.5): 「一般政府の部門別勘定(GFS)」の「経常・資本取引」の表には、収入の項目(コード1で始まる行)も入っている。`scripts/fetch_sna.py` は表の全部の行を保存しているので、取得し直していない。`scripts/build_allocation.py` が、一般政府の2025年度の値から、財源の5つの区分の額を出す。
+- 検算: 2025年度の一般政府の収入(コード1)250兆8,786億円は、税(11)、社会負担(12)、交付金(13)、その他の収入(14)の和と一致した。支出(2)249兆6,175億円と非金融資産の純取得(31)3兆8,607億円の和253兆4,782億円から収入を引いた2兆5,996億円は、表の「純貸出(+)/純借入(-)」の行(−2兆5,996億円)と一致した。1994〜2025年度のどの年度でも、区分の合計と支出の合計の差は0.1以下(単位10億円)である。
 - 年金額と平均余命は `data/params/2026.json` の `pension_benefit` に手で記入した。出典で確認した値:
 
 | 項目 | 値 | 出典 |

@@ -6,6 +6,7 @@
   - 公的部門(一般政府)の支出の、機能別の額と構成比。「渡した額の行き先」に使う。
   - そのうち個人への給付を除いた分の構成比。「個人に切り分けられない支出」の内訳の目安に使う。
   - 仕事の所得の、人口1人当たりの額。所得に比例して配る場合の分母に使う。
+  - 公的部門(一般政府)の支出の合計と、その財源の区分ごとの額。「受け取った額の財源」に使う(docs/method.md の 11.5)。
 """
 import json
 import pathlib
@@ -15,6 +16,7 @@ RAW = ROOT / "data" / "raw"
 
 COFOG_YEAR = 2024    # 機能別支出の年度
 INCOME_YEAR = 2025   # 所得の発生勘定と人口の年度
+FUNDING_YEAR = 2025  # 財源の内訳の年度。部門別勘定(GFS)の最新年度。build_public.py の SNA_YEAR と同じにする
 BILLION = 1_000_000_000
 
 # 列の番号(0 は最終消費支出の計で、1 と 2 の和)
@@ -55,6 +57,83 @@ CATEGORIES = [
     ("aid", "対外経済援助", ["1.2"], ALL, "国外", "分けられない"),
     ("administration", "一般行政など", ["1.1", "1.3", "1.6", "1.7", "1.8"], ALL, "全員", "分けられない"),
 ]
+
+
+# 支出の財源の区分。codes は部門別勘定(GFS)の分類コードで、区分の額はコードの値の和。
+# 借入だけは「支出(2) + 非金融資産の純取得(31) − 収入(1)」で出す(GFS の純借入)。
+FUNDING = [
+    ("individual", "個人が払う税と保険料", ["1111", "12", "114"]),
+    ("corporate", "会社が払う税", ["1112"]),
+    ("other_tax", "資産にかかる税、その他の税", ["112", "113", "1113", "115", "116"]),
+    ("other_revenue", "税と保険料以外の収入", ["13", "14"]),
+    ("borrowing", "借入", []),
+]
+FUNDING_TOTAL_CODES = ["2", "31"]  # 支出の合計 = 支出 + 非金融資産の純取得
+FUNDING_REVENUE_CODE = "1"         # 収入
+
+
+def funding(gfs, population):
+    """一般政府の支出の合計と、その財源の区分ごとの額(円)。"""
+    names = {i["code"]: i["label"] for i in gfs["items"] if i["code"]}
+    values = {i["code"]: i["values"] for i in gfs["items"] if i["code"]}
+
+    def value(code, year):
+        # 値がない行(その取引がない)は0とする
+        v = values[code] and values[code]["一般政府"][gfs["years"].index(year)]
+        return v or 0
+
+    def split(year):
+        total = sum(value(c, year) for c in FUNDING_TOTAL_CODES)
+        revenue = value(FUNDING_REVENUE_CODE, year)
+        parts = [sum(value(c, year) for c in codes) for _, _, codes in FUNDING[:-1]]
+        # 検算: 収入の区分の合計が、収入(コード1)と一致する(差は表の丸めの範囲)
+        if abs(sum(parts) - revenue) > 0.5:
+            raise RuntimeError(f"{year}年度: 収入の区分の合計が、収入と一致しない")
+        parts.append(total - revenue)
+        # 検算: 区分の合計が、支出の合計と一致する
+        if abs(sum(parts) - total) > 0.5:
+            raise RuntimeError(f"{year}年度: 財源の区分の合計が、支出の合計と一致しない")
+        return total, parts
+
+    if FUNDING_YEAR != max(gfs["years"]):
+        raise RuntimeError("FUNDING_YEAR が、部門別勘定の最新年度と違う")
+    total, parts = split(FUNDING_YEAR)
+    items = []
+    for (key, label, codes), amount in zip(FUNDING, parts):
+        items.append({"key": key, "label": label, "gfs": codes, "yen": round(amount * BILLION),
+                      "components": [{"gfs": c, "label": names[c], "yen": round(value(c, FUNDING_YEAR) * BILLION)} for c in codes]})
+    total_yen = round(total * BILLION)
+    if sum(f["yen"] for f in items) != total_yen:
+        raise RuntimeError("財源の区分の合計(円)が、支出の合計と一致しない")
+    for f in items:
+        f["share"] = round(f["yen"] / total_yen, 6)
+        f["per_capita_yen"] = round(f["yen"] / population)
+
+    # 参考: 部門別勘定にあるすべての年度の割合と、全年度の額を足した場合の割合。計算には使わない。
+    by_year, sums, sum_total = [], [0.0] * len(FUNDING), 0.0
+    for year in gfs["years"]:
+        t, ps = split(year)
+        by_year.append({"fiscal_year": year, "total_yen": round(t * BILLION),
+                        "shares": {key: round(x / t, 6) for (key, _, _), x in zip(FUNDING, ps)}})
+        sums = [a + b for a, b in zip(sums, ps)]
+        sum_total += t
+    return {
+        "fiscal_year": FUNDING_YEAR,
+        "definition": "一般政府(中央政府、地方政府、社会保障基金の合計)の支出の合計と、その財源。支出の合計は、部門別勘定(GFS)の"
+                      "「支出(2) + 非金融資産の純取得(31)」。財源は、収入(1)を gfs のコードで区分に分けた額と、借入"
+                      "(支出の合計 − 収入。GFS の純借入)。個人が払う税と保険料は、所得・利益・資本利得に課される税のうち個人からのもの(1111)、"
+                      "社会負担(12。雇用者負担、雇主負担、帰属負担)、財貨・サービスに課される税(114)の和。",
+        "total_codes": FUNDING_TOTAL_CODES, "revenue_code": FUNDING_REVENUE_CODE,
+        "total_yen": total_yen, "revenue_yen": round(value(FUNDING_REVENUE_CODE, FUNDING_YEAR) * BILLION),
+        "population": round(population), "per_capita_yen": round(total_yen / population),
+        "items": items,
+        "reference": {
+            "note": "参考の値。計算には使わない。by_year は年度ごとの割合。all_years は、すべての年度の額を足してから出した割合。",
+            "first_fiscal_year": gfs["years"][0], "last_fiscal_year": gfs["years"][-1],
+            "all_years": {key: round(x / sum_total, 6) for (key, _, _), x in zip(FUNDING, sums)},
+            "by_year": by_year,
+        },
+    }
 
 
 def load(name):
@@ -104,6 +183,10 @@ def main():
     pop = load("dashboard_population.json")
     population = next(v["value"] for v in pop["values"] if v["region"] == "00000" and v["time"] == f"{INCOME_YEAR}CY00")
 
+    if FUNDING_YEAR != INCOME_YEAR:
+        raise RuntimeError("財源の内訳の年度と、人口の年度が違う")
+    fund = funding(gfs, population)
+
     out = {
         "note": "scripts/build_allocation.py が data/raw/ から作る。手で編集しない。",
         "functions": {
@@ -123,6 +206,7 @@ def main():
             "population": population,
             "per_capita_yen": round((wages + mixed) * BILLION / population),
         },
+        "funding": fund,
         "source": [cofog["source"], gfs["source"], income["source"], pop["source"]],
     }
     path = ROOT / "data" / "allocation.json"
@@ -131,6 +215,9 @@ def main():
     for f in sorted(functions, key=lambda f: -f["total_yen"]):
         print(f"  {f['label']:<16} {f['total_yen']/1e12:6.1f}兆円 {f['share']*100:5.1f}%  除く給付 {f['shared_share']*100:5.1f}%  {f['target']} / {f['future']}")
     print(f"仕事の所得の1人当たり: {out['work_income']['per_capita_yen']:,}円({INCOME_YEAR}年度)")
+    print(f"支出の合計 {fund['total_yen']/1e12:.1f}兆円({FUNDING_YEAR}年度)、人口1人当たり {fund['per_capita_yen']:,}円")
+    for f in fund["items"]:
+        print(f"  {f['label']:<14} {f['yen']/1e12:6.1f}兆円 {f['share']*100:5.1f}%  1人当たり {f['per_capita_yen']:,}円")
 
 
 if __name__ == "__main__":

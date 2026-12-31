@@ -18,6 +18,12 @@ def load(name):
 def main():
     public, labor, wage, medical, params, alloc, place, care = (load(n) for n in
         ("public.json", "labor_share.json", "wage_profile.json", "medical.json", "params/2026.json", "allocation.json", "place.json", "care.json"))
+    fund = alloc["funding"]
+    if fund["population"] != public["population"]["national"] or fund["fiscal_year"] != public["years"]["sna_fiscal_year"]:
+        raise RuntimeError("財源の内訳の年度か人口が、data/public.json と違う")
+    if fund["total_yen"] != public["direct_spending"]["general_government_yen"]:
+        raise RuntimeError("財源の内訳の支出の合計が、data/public.json の一般政府の合計と違う")
+    borrowing_max = max(fund["reference"]["by_year"], key=lambda y: y["shares"]["borrowing"])
     data = {
         "year": 2026,
         "params": params,
@@ -71,6 +77,18 @@ def main():
             "common_all_share": round(sum(f["shared_share"] for f in alloc["functions"]["items"] if f["target"] == "全員"), 6),
             "work_income_per_capita": alloc["work_income"]["per_capita_yen"],
             "work_income_year": alloc["work_income"]["fiscal_year"],
+            # 公的部門の支出の財源(docs/method.md の 11.5)。items は区分ごとの額(円)。割合は calc.js が額から出す。
+            # reference は参考の値(計算には使わない): 部門別勘定にあるすべての年度の額を足した場合の借入の割合と、借入の割合が最も大きい年度
+            "funding": {
+                "year": fund["fiscal_year"], "total_yen": fund["total_yen"], "population": fund["population"],
+                "items": [{k: f[k] for k in ("key", "label", "yen")} for f in fund["items"]],
+                "reference": {
+                    "first_year": fund["reference"]["first_fiscal_year"], "last_year": fund["reference"]["last_fiscal_year"],
+                    "borrowing_all_years": fund["reference"]["all_years"]["borrowing"],
+                    "individual_all_years": fund["reference"]["all_years"]["individual"],
+                    "borrowing_max": borrowing_max["shares"]["borrowing"], "borrowing_max_year": borrowing_max["fiscal_year"],
+                },
+            },
         },
         "medical": {"year": medical["fiscal_year"],
                     "by_age": {a: {"per_capita": v["per_capita_yen"], "share": v["insurance_share"],

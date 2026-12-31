@@ -19,6 +19,9 @@ check_elderly では、年金にかかる所得税と住民税(公的年金等�
 働いていない年の国民健康保険、介護の給付、65歳以上の人の比較の相手を確かめる。速算表、段階、料率は、調べた表
 (data/raw/elderly_research.json)から、data/params/2026.json と site/data.js を通さずに読んで計算し直す。
 介護の給付は、data/care.json の額と、調べた表の保険給付額 ÷ 人口の両方と突き合わせる。
+check_funding では、受け取った額の財源(11.5)を確かめる。財源の区分の額は、data/raw/sna_gfs.json から、data/allocation.json と
+site/data.js を通さずに計算し直す。check_income_history では、過去の年収の入力(3.3)を確かめる。賃金の指数は、
+統計ダッシュボードの系列(data/raw/dashboard_history_wage_*.json)から、build_history.py と site/history.js を通さずに読む。
 """
 import json
 import math
@@ -1863,6 +1866,278 @@ def check_elderly():
         close(f"(g) {age}歳の相手: 年収は、その年齢の平均年収", pr["income"], wh[g], tol=0)
 
 
+def check_funding():
+    """受け取った額の財源(docs/method.md の 11.5)。区分の額は、部門別勘定(GFS)の表から、data/allocation.json を通さずに計算し直す。"""
+    print("例13: 受け取った額の財源(1985年生まれ、大学卒、会社員、年収600万円、全産業・全規模、東京都)")
+    gfs = json.loads((ROOT / "data/raw/sna_gfs.json").read_text())
+    alloc = json.loads((ROOT / "data/allocation.json").read_text())["funding"]
+    yi = len(gfs["years"]) - 1  # 最新年度
+    rows = {i["code"]: i["values"] for i in gfs["items"] if i["code"]}
+
+    def v(code):  # 一般政府の最新年度の値(10億円)。値がない行は0
+        return (rows[code]["一般政府"][yi] or 0) if rows[code] else 0
+    total = v("2") + v("31")                      # 支出 + 非金融資産の純取得
+    want = [("individual", v("1111") + v("12") + v("114")),          # 個人の所得にかかる税、社会負担、財貨・サービスに課される税
+            ("corporate", v("1112")),                                 # 法人の所得にかかる税
+            ("other_tax", v("11") - v("1111") - v("1112") - v("114")),  # 税の残り(資産に課される税、その他の税など)
+            ("other_revenue", v("13") + v("14")),                     # 交付金(外国政府と国際機関から)、その他の収入
+            ("borrowing", total - v("1"))]                            # 支出の合計 − 収入
+    close("財源の区分の合計 = 支出の合計(10億円)", sum(x for _, x in want), total, tol=0.05)
+    close("借入 = 表の「純貸出(+)/純借入(-)」の符号を変えた額(10億円)",
+          dict(want)["borrowing"], -next(i for i in gfs["items"] if i["label"].startswith("純貸出"))["values"]["一般政府"][yi], tol=0.05)
+    close("支出の合計は、3.5 の一般政府の合計と同じ(円)", alloc["total_yen"], PUB["direct_spending"]["general_government_yen"], tol=0)
+    close("data/allocation.json: 年度は部門別勘定の最新年度", alloc["fiscal_year"], gfs["years"][yi], tol=0)
+    close("data/allocation.json: 支出の合計(円)", alloc["total_yen"], total * 1e9, tol=1)
+    close("data/allocation.json: 区分の額の合計 = 支出の合計(円)", sum(f["yen"] for f in alloc["items"]), alloc["total_yen"], tol=0)
+    for (key, amount), f in zip(want, alloc["items"]):
+        close(f"data/allocation.json: {f['label']}の額(円)", f["yen"] if f["key"] == key else -1, amount * 1e9, tol=1)
+        close(f"data/allocation.json: {f['label']}の割合(100万分の1の単位)", f["share"] * 1e6, amount / total * 1e6, tol=0.5)
+    population = PUB["population"]["national"]
+    shares = {key: amount / total for key, amount in want}
+
+    base = dict(birthYear=1985, education="大学", school=dict(elementary="public", junior_high="public", high="public"),
+                university="private", work="employee", income=6000000, industry="104", size="26", pref="13000", filed=True)
+
+    def check(tag, res, rights_expected):
+        f = res["funding"]
+        t = res["totals"]
+        recv = {k: sum(t[x]["received"][k] for x in ("national", "local", "social")) for k in ("total", "latest")}
+        paid = {k: sum(t[x]["paid"][k] for x in ("national", "local", "social")) for k in ("total", "latest")}
+        rights = {k: sum(val[k] for name, val in res["books"]["social"]["received"].items() if name.startswith("年金の受給権")) for k in ("total", "latest")}
+        if rights_expected:
+            close(f"{tag}: 年金の受給権がある(1 = ある)", 1 if rights["total"] > 0 else 0, 1, tol=0)
+        for k, kn in (("total", "累計"), ("latest", "直近1年")):
+            close(f"{tag}: 公的部門から受け取った額({kn})", f["received"][k], recv[k], tol=0.01)
+            close(f"{tag}: 財源で分けない額(年金の受給権)({kn})", f["notSplit"][k], rights[k], tol=0.01)
+            for x in f["items"]:
+                close(f"{tag}: {x['label']}で賄われた分({kn})", x[k], (recv[k] - rights[k]) * shares[x["key"]], tol=0.01)
+            close(f"{tag}: 区分の合計 = 財源で分けた額({kn})", sum(x[k] for x in f["items"]), recv[k] - rights[k], tol=0.01)
+            close(f"{tag}: 借入で賄われた分({kn})", f["borrowed"][k], (recv[k] - rights[k]) * shares["borrowing"], tol=0.01)
+            close(f"{tag}: 会社が払う税、資産にかかる税とその他の税、税と保険料以外の収入で賄われた分({kn})", f["otherPayers"][k],
+                  (recv[k] - rights[k]) * (shares["corporate"] + shares["other_tax"] + shares["other_revenue"]), tol=0.01)
+            counted = (recv[k] - rights[k]) * shares["individual"] + rights[k]
+            close(f"{tag}: 個人が払う分だけを受け取りとした場合の収支({kn})", f["individualOnly"]["balance"][k], paid[k] - counted, tol=0.01)
+        return f
+
+    res = run(base)
+    f = check("初めの設定", res, False)
+    close("人口1人当たりの年額(支出の合計 ÷ 総人口)", f["perCapita"], total * 1e9 / population, tol=0.01)
+    for x in f["items"]:
+        close(f"人口1人当たりの年額: {x['label']}", x["perCapita"], dict(want)[x["key"]] * 1e9 / population, tol=0.01)
+        close(f"割合: {x['label']}(100万分の1の単位)", x["share"] * 1e6, shares[x["key"]] * 1e6, tol=1e-3)
+    close("個人が払う分の割合(100万分の1の単位)", f["individualShare"] * 1e6, shares["individual"] * 1e6, tol=1e-3)
+    close("初めの設定: 個人が払う分だけを受け取りとした場合の収支 = 渡した額 − 受け取った額 × 割合(累計)",
+          f["individualOnly"]["balance"]["total"], f["paid"]["total"] - f["received"]["total"] * shares["individual"], tol=0.01)
+    close("初めの設定: 公的部門の収支との差 = 受け取った額 × (1 − 割合)(累計)",
+          f["individualOnly"]["balance"]["total"] - res["publicBalance"]["total"], f["received"]["total"] * (1 - shares["individual"]), tol=0.01)
+    check("年金の受給権を入れる", run(dict(base, options=dict(pensionRights=True))), True)
+    hist = run(dict(base, options=dict(history=True)))
+    fh = check("その年の制度で計算する", hist, False)
+    close("その年の制度で計算する: 割合は同じ(違う区分の数)", sum(1 for a, b in zip(f["items"], fh["items"]) if a["share"] != b["share"]), 0, tol=0)
+    check("子どもの分を全部入れる、すべて仕事の所得に比例させる",
+          run(dict(base, children=[2015, 2018], options=dict(childrenShare=1, commonAlloc="income"))), False)
+    check("年金を受けている人(1950年生まれ)", run(dict(birthYear=1950, education="高校", school=base["school"], university="private", work="none",
+                                              stopAge=65, lastIncome=5000000, pension=dict(annual=1800000, startAge=65), pref="13000", filed=True,
+                                              options=dict(pensionRights=True))), False)
+
+    # 画面: 要約の行と、「受け取った額の財源」の欄が出る
+    script = """
+      for (const f of ["data", "muni", "school", "history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      const A = globalThis.NCApp, NC = globalThis.NC;
+      const input = JSON.parse(process.argv[2]), res = NC.compute(input), html = A.render(res, A.peerOf(input, res), input, []);
+      const card = html.slice(html.indexOf('id="sec-funding"'), html.indexOf('id="sec-common"'));
+      console.log(JSON.stringify({ bad: /NaN|undefined|Infinity/.test(html), card: html.includes('id="sec-funding"'), toc: html.includes('href="#sec-funding"'),
+        summary: ["受け取った額のうち、借入で賄われた分", "同、会社が払った税、資産にかかる税、税と保険料以外の収入で賄われた分"].map((t) => html.includes(t)),
+        tables: card.split("<table").length - 1, borrowed: card.includes(A.man(res.funding.borrowed.total)),
+        balance: card.includes(A.man(res.funding.individualOnly.balance.total, true)) }));
+    """
+    out = json.loads(subprocess.run(["node", "-e", script, str(ROOT), json.dumps(dict(base, options={}))], capture_output=True, text=True, check=True).stdout)
+    ok = out == dict(bad=False, card=True, toc=True, summary=[True, True], tables=3, borrowed=True, balance=True)
+    print(f"  {'一致' if ok else '不一致'} 画面: 要約の2行、財源の欄(表が3つ)、目次のリンクがあり、数でない値がない: {out}")
+    if not ok:
+        failures.append("画面: 受け取った額の財源")
+
+
+def check_income_history():
+    """過去の年収の入力(docs/method.md の 3.3)。賃金の指数は、統計ダッシュボードの系列から別に読む。"""
+    print("例14: 過去の年収の入力(1985年生まれ、大学卒、会社員、年収600万円。25歳300万円、30歳450万円、35歳700万円)")
+    raw = ROOT / "data/raw"
+
+    def idx(name):
+        return {int(x["time"][:4]): x["value"] for x in json.loads((raw / f"dashboard_history_{name}.json").read_text())["values"]}
+    male = {**idx("wage_male_to2019"), **idx("wage_male")}
+    female = {**idx("wage_female_to2019"), **idx("wage_female")}
+    wage = {y: (male[y] + female[y]) / 2 for y in male}
+    w_last = max(wage)
+
+    def factor(year):  # その年の賃金の指数 ÷ 最新年の指数。1983年以前は1984年、最新年より後は最新年の値
+        return wage[min(max(year, 1984), w_last)] / wage[w_last]
+
+    def average(edu, a):  # 賃金統計の、その学歴と年齢の平均年収
+        for name, val in WAGE["annual_income_yen"][edu].items():
+            lo = 0 if name.startswith("～") else int(name[:2])
+            hi = 19 if name.startswith("～") else 999 if name.endswith("歳～") else int(name[3:5])
+            if lo <= a <= hi:
+                return val if val is not None else WAGE["annual_income_yen"]["学歴計"][name]
+
+    def profile(edu, birth, start, points, anchor_age, anchor, last_age, adjust=True):
+        """各年齢の、今の水準の年収。points は [(年齢, 当時の額)]。anchor は現在の年収(anchor_age 歳の年の額)。"""
+        pts = sorted([(a, v / (factor(birth + a) if adjust else 1)) for a, v in points] + [(anchor_age, anchor)])
+        out = {}
+        for a in range(0, 2026 - birth + 1):
+            if a < start or a > last_age:
+                out[a] = 0
+            elif a <= pts[0][0]:
+                out[a] = pts[0][1] * average(edu, a) / average(edu, pts[0][0])
+            else:
+                (a0, v0), (a1, v1) = next((lo, hi) for lo, hi in zip(pts, pts[1:]) if lo[0] < a <= hi[0])
+                out[a] = v0 + (v1 - v0) * (a - a0) / (a1 - a0)
+        return out
+
+    school = dict(elementary="public", junior_high="public", high="public")
+    base = dict(birthYear=1985, education="大学", school=school, university="private", work="employee", income=6000000,
+                industry="104", size="26", pref="13000", filed=True)
+    keys = ("books", "totals", "byAge", "steps", "publicBalance", "funding")
+
+    def differ(x, y):
+        return sum(1 for k in keys if x[k] != y[k])
+
+    # (a) 入力がない場合は、結果が変わらない
+    plain = run(base)
+    for a, name in ((22, "22歳"), (30, "30歳"), (41, "41歳")):
+        close(f"(a) 入力なし: {name}の年収 = 現在の年収 × 年齢別の平均年収の比", plain["byAge"][a]["base"],
+              6000000 * average("大学", a) / average("大学", 41), tol=0.01)
+    close("(a) 入力なし: 21歳の年収は0", plain["byAge"][21]["base"], 0, tol=0)
+    close("(a) 入力なし: 返す値は null(1 = null)", 1 if plain["incomeHistory"] is None else 0, 1, tol=0)
+    close("(a) 空の一覧: 入力なしと同じ(違う項目の数)", differ(plain, run(dict(base, incomeHistory=[]))), 0, tol=0)
+    unused = [dict(age=10, income=1000000), dict(age=41, income=9000000), dict(age=50, income=9000000), dict(age="x", income=5), dict(age=30, income=-1), None]
+    res = run(dict(base, incomeHistory=unused))
+    close("(a) 使わない点だけ(働き始める前、現在の年齢、現在より後、数でない値、負の値): 入力なしと同じ(違う項目の数)", differ(plain, res), 0, tol=0)
+    reasons = [x["reason"] for x in res["incomeHistory"]["ignored"]]
+    ok = reasons == ["beforeStart", "current", "afterLast", "invalid", "invalid", "invalid"] and res["incomeHistory"]["used"] == []
+    print(f"  {'一致' if ok else '不一致'} (a) 使わない点の理由: {reasons}")
+    if not ok:
+        failures.append("(a) 使わない点の理由")
+    for o, name in ((dict(history=True), "その年の制度で計算する"), (dict(commonAlloc="income", pensionRights=True), "配り方と受給権を変えた場合")):
+        close(f"(a) {name}: 空の一覧は入力なしと同じ(違う項目の数)", differ(run(dict(base, options=o)), run(dict(base, options=o, incomeHistory=[]))), 0, tol=0)
+
+    # (b) 3点を入れた場合: 点の間は直線、最も若い点より前は年齢別の平均年収の比
+    points = [(25, 3000000), (30, 4500000), (35, 7000000)]
+    given = [dict(age=a, income=v) for a, v in points]
+    want = profile("大学", 1985, 22, points, 41, 6000000, 41)
+    res = run(dict(base, incomeHistory=given))
+    close("(b) 各年齢の年収が、別に計算した額と一致する(違う年の数)", sum(1 for a in range(42) if abs(res["byAge"][a]["base"] - want[a]) > 1), 0, tol=0)
+    for a in (22, 24, 25, 27, 30, 33, 35, 38, 41):
+        close(f"(b) {a}歳の年収(今の水準)", res["byAge"][a]["base"], want[a])
+    close("(b) 25歳の年収(今の水準) = 入力した額 ÷ (2010年の賃金の指数 ÷ 最新年の指数)", res["byAge"][25]["base"], 3000000 / (wage[2010] / wage[w_last]))
+    close("(b) 27歳の年収 = 25歳と30歳の額を直線で補った額", res["byAge"][27]["base"],
+          res["byAge"][25]["base"] + (res["byAge"][30]["base"] - res["byAge"][25]["base"]) * 2 / 5, tol=0.01)
+    close("(b) 22歳の年収 = 25歳の額 × 20～24歳の平均年収 ÷ 25～29歳の平均年収", res["byAge"][22]["base"],
+          res["byAge"][25]["base"] * WAGE["annual_income_yen"]["大学"]["20～24歳"] / WAGE["annual_income_yen"]["大学"]["25～29歳"], tol=0.01)
+    close("(b) 21歳の年収は0", res["byAge"][21]["base"], 0, tol=0)
+    close("(b) 41歳の年収は、現在の年収", res["byAge"][41]["base"], 6000000, tol=0)
+    close("(b) 直近1年の公的部門の収支は、入力なしと同じ", res["publicBalance"]["latest"], plain["publicBalance"]["latest"], tol=0)
+    close("(b) 受け取りの累計は、入力なしと同じ", sum(res["totals"][k]["received"]["total"] for k in ("national", "local", "social")),
+          sum(plain["totals"][k]["received"]["total"] for k in ("national", "local", "social")), tol=0)
+    close("(b) 給与(額面)の累計 = 各年齢の年収の合計", res["books"]["work"]["received"]["給与(額面)"]["total"], sum(want.values()))
+    close("(b) 30歳の年の社会保険料(本人分)は、その年収で会社員の式を計算した額",
+          sum(val for name, val in res["byAge"][30]["social"]["paid"].items() if "(本人分)" in name),
+          employee_expected(want[30], 30, LAB["industries"]["104"]["by_size"]["26"]["share"])["employee"])
+    used = res["incomeHistory"]["used"]
+    ok = [(x["age"], x["year"], x["income"]) for x in used] == [(25, 2010, 3000000), (30, 2015, 4500000), (35, 2020, 7000000)] \
+        and [res["byAge"][a].get("entered") for a in (24, 25, 30, 35, 41)] == [None, 3000000, 4500000, 7000000, None]
+    print(f"  {'一致' if ok else '不一致'} (b) 返す値: 使った点(年齢、西暦、入力した額)と、年ごとの明細の入力した額")
+    if not ok:
+        failures.append("(b) 返す値")
+    close("(b) 入力の順を変えても同じ(違う項目の数)", differ(res, run(dict(base, incomeHistory=given[::-1]))), 0, tol=0)
+
+    # (c) その年の制度で計算する場合: 入力した年の名目の年収が、入力した額に戻る
+    hist = run(dict(base, incomeHistory=given, options=dict(history=True)))
+    for a, val in points:
+        close(f"(c) その年の制度: {a}歳の年の名目の年収 = 入力した額", hist["byAge"][a]["nominal"], val, tol=0.01)
+    close("(c) その年の制度: 27歳の年の名目の年収 = 今の水準の年収 × (2012年の賃金の指数 ÷ 最新年の指数)", hist["byAge"][27]["nominal"], want[27] * factor(2012))
+    close("(c) その年の制度: 今の水準の年収は、選ばない場合と同じ(違う年の数)",
+          sum(1 for x, y in zip(hist["byAge"], res["byAge"]) if x["base"] != y["base"]), 0, tol=0)
+
+    # (d) 同じ年齢の行は、後の行を使う
+    dup = run(dict(base, incomeHistory=[dict(age=30, income=1000000), dict(age=30, income=4500000)]))
+    close("(d) 同じ年齢の行: 後の行の額を使う", dup["byAge"][30]["base"], 4500000 / factor(2015))
+    ok = [(x["source"], x["reason"]) for x in dup["incomeHistory"]["ignored"]] == [(0, "duplicate")]
+    print(f"  {'一致' if ok else '不一致'} (d) 同じ年齢の行: 前の行は使わない")
+    if not ok:
+        failures.append("(d) 同じ年齢の行")
+
+    # (e) 働いていない人: やめる直前の年収を、最後に働いた年の点とする。やめた年齢からの点は使わない
+    none = dict(birthYear=1950, education="高校", school=school, university="private", work="none", stopAge=60, lastIncome=5000000, pref="13000", filed=True)
+    pts = [(30, 2500000), (45, 6000000)]
+    res_n = run(dict(none, incomeHistory=[dict(age=a, income=val) for a, val in pts] + [dict(age=59, income=1), dict(age=60, income=1), dict(age=16, income=1)]))
+    want_n = profile("高校", 1950, 18, pts, 59, 5000000, 59)
+    close("(e) 働いていない人: 各年齢の年収が、別に計算した額と一致する(違う年の数)",
+          sum(1 for a in range(77) if abs(res_n["byAge"][a]["base"] - want_n[a]) > 1), 0, tol=0)
+    close("(e) 働いていない人: 30歳(1980年)の年収 = 入力した額 ÷ (1984年の賃金の指数 ÷ 最新年の指数)", res_n["byAge"][30]["base"], 2500000 / (wage[1984] / wage[w_last]))
+    close("(e) 働いていない人: 59歳の年収は、やめる直前の年収", res_n["byAge"][59]["base"], 5000000, tol=0)
+    close("(e) 働いていない人: 60歳の年収は0", res_n["byAge"][60]["base"], 0, tol=0)
+    reasons = [(x["age"], x["reason"]) for x in res_n["incomeHistory"]["ignored"]]
+    ok = reasons == [(59, "current"), (60, "afterLast"), (16, "beforeStart")]
+    print(f"  {'一致' if ok else '不一致'} (e) 働いていない人: 使わない点の理由: {reasons}")
+    if not ok:
+        failures.append("(e) 使わない点の理由")
+    hist_n = run(dict(none, incomeHistory=[dict(age=a, income=val) for a, val in pts], options=dict(history=True)))
+    close("(e) その年の制度: 30歳(1980年)の名目の年収 = 入力した額", hist_n["byAge"][30]["nominal"], 2500000, tol=0.01)
+    close("(e) その年の制度: 45歳(1995年)の名目の年収 = 入力した額", hist_n["byAge"][45]["nominal"], 6000000, tol=0.01)
+    never = run(dict(birthYear=1990, education="高校", school=school, university="private", work="none", pref="13000", filed=True,
+                     incomeHistory=[dict(age=25, income=3000000)]))
+    ok = [x["reason"] for x in never["incomeHistory"]["ignored"]] == ["noWork"] and all(r["base"] == 0 for r in never["byAge"])
+    print(f"  {'一致' if ok else '不一致'} (e) 働いた期間がない人: 点を使わず、年収は全部0")
+    if not ok:
+        failures.append("(e) 働いた期間がない人")
+
+    # (f) 自営業: 入力した額を付加価値とみなす
+    self_in = dict(birthYear=1975, education="高校", school=school, university="private", work="self", valueAdded=4200000, pref="27000", filed=True)
+    res_s = run(dict(self_in, incomeHistory=[dict(age=35, income=2000000)]))
+    want_s = profile("高校", 1975, 18, [(35, 2000000)], 51, 4200000, 51)
+    close("(f) 自営業: 各年齢の付加価値が、別に計算した額と一致する(違う年の数)",
+          sum(1 for a in range(52) if abs(res_s["byAge"][a]["base"] - want_s[a]) > 1), 0, tol=0)
+    close("(f) 自営業: 付加価値の累計 = 各年齢の額の合計", res_s["books"]["work"]["paid"]["付加価値"]["total"], sum(want_s.values()))
+
+    # (g) 賃金の指数の表がない環境では、入力した額をそのまま使う
+    script = """
+      for (const f of ["data", "muni", "school", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
+      const res = globalThis.NC.compute(JSON.parse(process.argv[2]));
+      console.log(JSON.stringify({ base: res.byAge.map((r) => r.base), adjusted: res.incomeHistory.adjusted }));
+    """
+    out = json.loads(subprocess.run(["node", "-e", script, str(ROOT), json.dumps(dict(base, incomeHistory=given))], capture_output=True, text=True, check=True).stdout)
+    want_g = profile("大学", 1985, 22, points, 41, 6000000, 41, adjust=False)
+    close("(g) 賃金の指数の表がない環境: 入力した額をそのまま使う(違う年の数)", sum(1 for a in range(42) if abs(out["base"][a] - want_g[a]) > 0.01), 0, tol=0)
+    close("(g) 賃金の指数の表がない環境: 25歳の年収は入力した額", out["base"][25], 3000000, tol=0)
+    close("(g) 賃金の指数の表がない環境: 直したことにしない(0 = 直していない)", 1 if out["adjusted"] else 0, 0, tol=0)
+
+    # (h) 画面: 行の読み方、計算の前提の文、勤め先の欄の文、年ごとの一覧の列
+    script = """
+      for (const f of ["data", "muni", "school", "history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      const A = globalThis.NCApp, NC = globalThis.NC;
+      const show = (input) => { const res = NC.compute(input); return A.render(res, A.peerOf(input, res), input, []); };
+      const base = JSON.parse(process.argv[2]), given = JSON.parse(process.argv[3]);
+      const html = show(Object.assign({}, base, { incomeHistory: given })), plain = show(base);
+      console.log(JSON.stringify({
+        points: [A.incomePointOf("25", "300"), A.incomePointOf("", "300"), A.incomePointOf("25", ""), A.incomePointOf("abc", "300"), A.incomePointOf("25", "-5"), A.incomePointOf("30.4", "450.5"), A.incomePointOf("30", "0")],
+        bad: /NaN|undefined|Infinity/.test(html),
+        premise: html.includes("過去の年収は、入力した3点(25歳の年に300万円、30歳の年に450万円、35歳の年に700万円)と、現在の年収(41歳の年に600万円)から出した。"),
+        work: html.includes("過去の年収は、入力した3点(25歳、30歳、35歳の年)と現在の年収から出した。"),
+        column: html.includes('<th scope="col">入力した年収</th>'), cell: html.includes("<td>300.0</td>"),
+        plain: [plain.includes("入力した年収"), plain.includes("過去の年収は、入力した"), plain.includes("過去の年収は、現在の額に賃金統計")],
+      }));
+    """
+    out = json.loads(subprocess.run(["node", "-e", script, str(ROOT), json.dumps(dict(base, options={})), json.dumps(given)],
+                                    capture_output=True, text=True, check=True).stdout)
+    want_h = dict(points=[dict(age=25, income=3000000), None, None, None, None, dict(age=30, income=4505000), dict(age=30, income=0)],
+                  bad=False, premise=True, work=True, column=True, cell=True, plain=[False, False, True])
+    ok = out == want_h
+    print(f"  {'一致' if ok else '不一致'} (h) 画面: 行の読み方、計算の前提の文、勤め先の欄の文、年ごとの一覧の「入力した年収」の列: {out}")
+    if not ok:
+        failures.append("(h) 画面: 過去の年収")
+
+
 if __name__ == "__main__":
     r = check_employee()
     check_self()
@@ -1876,6 +2151,8 @@ if __name__ == "__main__":
     check_inspection()
     check_additions()
     check_elderly()
+    check_funding()
+    check_income_history()
     t = r["totals"]
     print("例1の収支(万円): " + "、".join(
         f"{name} 累計{t[k]['balance']['total']/1e4:,.0f} 直近{t[k]['balance']['latest']/1e4:,.0f}"

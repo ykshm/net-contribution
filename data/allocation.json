@@ -414,6 +414,506 @@
   "population": 122972528.0,
   "per_capita_yen": 2350908
  },
+ "funding": {
+  "fiscal_year": 2025,
+  "definition": "一般政府(中央政府、地方政府、社会保障基金の合計)の支出の合計と、その財源。支出の合計は、部門別勘定(GFS)の「支出(2) + 非金融資産の純取得(31)」。財源は、収入(1)を gfs のコードで区分に分けた額と、借入(支出の合計 − 収入。GFS の純借入)。個人が払う税と保険料は、所得・利益・資本利得に課される税のうち個人からのもの(1111)、社会負担(12。雇用者負担、雇主負担、帰属負担)、財貨・サービスに課される税(114)の和。",
+  "total_codes": [
+   "2",
+   "31"
+  ],
+  "revenue_code": "1",
+  "total_yen": 253478200000000,
+  "revenue_yen": 250878600000000,
+  "population": 122972528,
+  "per_capita_yen": 2061259,
+  "items": [
+   {
+    "key": "individual",
+    "label": "個人が払う税と保険料",
+    "gfs": [
+     "1111",
+     "12",
+     "114"
+    ],
+    "yen": 170228800000000,
+    "components": [
+     {
+      "gfs": "1111",
+      "label": "個人からのもの",
+      "yen": 38810800000000
+     },
+     {
+      "gfs": "12",
+      "label": "社会負担",
+      "yen": 85464700000000
+     },
+     {
+      "gfs": "114",
+      "label": "財貨・サービスに課される税",
+      "yen": 45953300000000
+     }
+    ],
+    "share": 0.671572,
+    "per_capita_yen": 1384283
+   },
+   {
+    "key": "corporate",
+    "label": "会社が払う税",
+    "gfs": [
+     "1112"
+    ],
+    "yen": 39362800000000,
+    "components": [
+     {
+      "gfs": "1112",
+      "label": "法人等からのもの",
+      "yen": 39362800000000
+     }
+    ],
+    "share": 0.155291,
+    "per_capita_yen": 320094
+   },
+   {
+    "key": "other_tax",
+    "label": "資産にかかる税、その他の税",
+    "gfs": [
+     "112",
+     "113",
+     "1113",
+     "115",
+     "116"
+    ],
+    "yen": 17637000000000,
+    "components": [
+     {
+      "gfs": "112",
+      "label": "給与支払及び労働力に課される税",
+      "yen": 0
+     },
+     {
+      "gfs": "113",
+      "label": "資産に課される税",
+      "yen": 15622200000000
+     },
+     {
+      "gfs": "1113",
+      "label": "その他の所得・利益・資本利得に課される税",
+      "yen": 94600000000
+     },
+     {
+      "gfs": "115",
+      "label": "国際貿易及び取引に課される税",
+      "yen": 924800000000
+     },
+     {
+      "gfs": "116",
+      "label": "その他の税",
+      "yen": 995400000000
+     }
+    ],
+    "share": 0.06958,
+    "per_capita_yen": 143422
+   },
+   {
+    "key": "other_revenue",
+    "label": "税と保険料以外の収入",
+    "gfs": [
+     "13",
+     "14"
+    ],
+    "yen": 23650000000000,
+    "components": [
+     {
+      "gfs": "13",
+      "label": "交付金",
+      "yen": 3100000000
+     },
+     {
+      "gfs": "14",
+      "label": "その他の収入",
+      "yen": 23646900000000
+     }
+    ],
+    "share": 0.093302,
+    "per_capita_yen": 192319
+   },
+   {
+    "key": "borrowing",
+    "label": "借入",
+    "gfs": [],
+    "yen": 2599600000000,
+    "components": [],
+    "share": 0.010256,
+    "per_capita_yen": 21140
+   }
+  ],
+  "reference": {
+   "note": "参考の値。計算には使わない。by_year は年度ごとの割合。all_years は、すべての年度の額を足してから出した割合。",
+   "first_fiscal_year": 1994,
+   "last_fiscal_year": 2025,
+   "all_years": {
+    "individual": 0.586254,
+    "corporate": 0.113404,
+    "other_tax": 0.07083,
+    "other_revenue": 0.091139,
+    "borrowing": 0.138373
+   },
+   "by_year": [
+    {
+     "fiscal_year": 1994,
+     "total_yen": 173100900000000,
+     "shares": {
+      "individual": 0.552577,
+      "corporate": 0.123787,
+      "other_tax": 0.088377,
+      "other_revenue": 0.115801,
+      "borrowing": 0.119457
+     }
+    },
+    {
+     "fiscal_year": 1995,
+     "total_yen": 182740300000000,
+     "shares": {
+      "individual": 0.544095,
+      "corporate": 0.122775,
+      "other_tax": 0.085325,
+      "other_revenue": 0.113956,
+      "borrowing": 0.133848
+     }
+    },
+    {
+     "fiscal_year": 1996,
+     "total_yen": 185956900000000,
+     "shares": {
+      "individual": 0.542682,
+      "corporate": 0.133675,
+      "other_tax": 0.081727,
+      "other_revenue": 0.11279,
+      "borrowing": 0.129125
+     }
+    },
+    {
+     "fiscal_year": 1997,
+     "total_yen": 184779800000000,
+     "shares": {
+      "individual": 0.573118,
+      "corporate": 0.123994,
+      "other_tax": 0.080916,
+      "other_revenue": 0.11497,
+      "borrowing": 0.107001
+     }
+    },
+    {
+     "fiscal_year": 1998,
+     "total_yen": 216298600000000,
+     "shares": {
+      "individual": 0.48038,
+      "corporate": 0.095006,
+      "other_tax": 0.066542,
+      "other_revenue": 0.096029,
+      "borrowing": 0.262043
+     }
+    },
+    {
+     "fiscal_year": 1999,
+     "total_yen": 196000900000000,
+     "shares": {
+      "individual": 0.524937,
+      "corporate": 0.094657,
+      "other_tax": 0.074326,
+      "other_revenue": 0.105596,
+      "borrowing": 0.200483
+     }
+    },
+    {
+     "fiscal_year": 2000,
+     "total_yen": 195346100000000,
+     "shares": {
+      "individual": 0.543314,
+      "corporate": 0.103278,
+      "other_tax": 0.077049,
+      "other_revenue": 0.099176,
+      "borrowing": 0.177183
+     }
+    },
+    {
+     "fiscal_year": 2001,
+     "total_yen": 191838900000000,
+     "shares": {
+      "individual": 0.551775,
+      "corporate": 0.098929,
+      "other_tax": 0.077993,
+      "other_revenue": 0.098889,
+      "borrowing": 0.172414
+     }
+    },
+    {
+     "fiscal_year": 2002,
+     "total_yen": 190321200000000,
+     "shares": {
+      "individual": 0.537503,
+      "corporate": 0.085907,
+      "other_tax": 0.0729,
+      "other_revenue": 0.090416,
+      "borrowing": 0.213273
+     }
+    },
+    {
+     "fiscal_year": 2003,
+     "total_yen": 187550800000000,
+     "shares": {
+      "individual": 0.538829,
+      "corporate": 0.08956,
+      "other_tax": 0.07078,
+      "other_revenue": 0.103609,
+      "borrowing": 0.197221
+     }
+    },
+    {
+     "fiscal_year": 2004,
+     "total_yen": 182797500000000,
+     "shares": {
+      "individual": 0.560999,
+      "corporate": 0.104779,
+      "other_tax": 0.07315,
+      "other_revenue": 0.113743,
+      "borrowing": 0.147329
+     }
+    },
+    {
+     "fiscal_year": 2005,
+     "total_yen": 183873600000000,
+     "shares": {
+      "individual": 0.573252,
+      "corporate": 0.124155,
+      "other_tax": 0.073447,
+      "other_revenue": 0.11187,
+      "borrowing": 0.117276
+     }
+    },
+    {
+     "fiscal_year": 2006,
+     "total_yen": 182365900000000,
+     "shares": {
+      "individual": 0.59541,
+      "corporate": 0.141982,
+      "other_tax": 0.07205,
+      "other_revenue": 0.10079,
+      "borrowing": 0.08977
+     }
+    },
+    {
+     "fiscal_year": 2007,
+     "total_yen": 184449200000000,
+     "shares": {
+      "individual": 0.605282,
+      "corporate": 0.141332,
+      "other_tax": 0.07246,
+      "other_revenue": 0.095835,
+      "borrowing": 0.085091
+     }
+    },
+    {
+     "fiscal_year": 2008,
+     "total_yen": 188858900000000,
+     "shares": {
+      "individual": 0.58395,
+      "corporate": 0.10603,
+      "other_tax": 0.070841,
+      "other_revenue": 0.091601,
+      "borrowing": 0.147578
+     }
+    },
+    {
+     "fiscal_year": 2009,
+     "total_yen": 197063800000000,
+     "shares": {
+      "individual": 0.534608,
+      "corporate": 0.065377,
+      "other_tax": 0.066128,
+      "other_revenue": 0.078107,
+      "borrowing": 0.25578
+     }
+    },
+    {
+     "fiscal_year": 2010,
+     "total_yen": 195848200000000,
+     "shares": {
+      "individual": 0.546035,
+      "corporate": 0.081281,
+      "other_tax": 0.067278,
+      "other_revenue": 0.075302,
+      "borrowing": 0.230105
+     }
+    },
+    {
+     "fiscal_year": 2011,
+     "total_yen": 199102100000000,
+     "shares": {
+      "individual": 0.549247,
+      "corporate": 0.085196,
+      "other_tax": 0.067727,
+      "other_revenue": 0.072851,
+      "borrowing": 0.224978
+     }
+    },
+    {
+     "fiscal_year": 2012,
+     "total_yen": 199337600000000,
+     "shares": {
+      "individual": 0.562172,
+      "corporate": 0.093098,
+      "other_tax": 0.065634,
+      "other_revenue": 0.072444,
+      "borrowing": 0.206651
+     }
+    },
+    {
+     "fiscal_year": 2013,
+     "total_yen": 203356500000000,
+     "shares": {
+      "individual": 0.570546,
+      "corporate": 0.103092,
+      "other_tax": 0.065831,
+      "other_revenue": 0.075404,
+      "borrowing": 0.185127
+     }
+    },
+    {
+     "fiscal_year": 2014,
+     "total_yen": 204732500000000,
+     "shares": {
+      "individual": 0.603444,
+      "corporate": 0.114098,
+      "other_tax": 0.068059,
+      "other_revenue": 0.081772,
+      "borrowing": 0.132628
+     }
+    },
+    {
+     "fiscal_year": 2015,
+     "total_yen": 207274900000000,
+     "shares": {
+      "individual": 0.626205,
+      "corporate": 0.112407,
+      "other_tax": 0.067361,
+      "other_revenue": 0.099982,
+      "borrowing": 0.094046
+     }
+    },
+    {
+     "fiscal_year": 2016,
+     "total_yen": 207535800000000,
+     "shares": {
+      "individual": 0.635324,
+      "corporate": 0.108416,
+      "other_tax": 0.068215,
+      "other_revenue": 0.096696,
+      "borrowing": 0.09135
+     }
+    },
+    {
+     "fiscal_year": 2017,
+     "total_yen": 209215800000000,
+     "shares": {
+      "individual": 0.64526,
+      "corporate": 0.119061,
+      "other_tax": 0.069608,
+      "other_revenue": 0.08743,
+      "borrowing": 0.078641
+     }
+    },
+    {
+     "fiscal_year": 2018,
+     "total_yen": 210425600000000,
+     "shares": {
+      "individual": 0.656387,
+      "corporate": 0.124548,
+      "other_tax": 0.070085,
+      "other_revenue": 0.084845,
+      "borrowing": 0.064135
+     }
+    },
+    {
+     "fiscal_year": 2019,
+     "total_yen": 214295700000000,
+     "shares": {
+      "individual": 0.649657,
+      "corporate": 0.119026,
+      "other_tax": 0.069107,
+      "other_revenue": 0.080487,
+      "borrowing": 0.081723
+     }
+    },
+    {
+     "fiscal_year": 2020,
+     "total_yen": 252958400000000,
+     "shares": {
+      "individual": 0.559315,
+      "corporate": 0.098455,
+      "other_tax": 0.05841,
+      "other_revenue": 0.063963,
+      "borrowing": 0.219857
+     }
+    },
+    {
+     "fiscal_year": 2021,
+     "total_yen": 244375700000000,
+     "shares": {
+      "individual": 0.603691,
+      "corporate": 0.120044,
+      "other_tax": 0.062461,
+      "other_revenue": 0.067096,
+      "borrowing": 0.146709
+     }
+    },
+    {
+     "fiscal_year": 2022,
+     "total_yen": 239142800000000,
+     "shares": {
+      "individual": 0.63511,
+      "corporate": 0.137511,
+      "other_tax": 0.066814,
+      "other_revenue": 0.077106,
+      "borrowing": 0.08346
+     }
+    },
+    {
+     "fiscal_year": 2023,
+     "total_yen": 236689400000000,
+     "shares": {
+      "individual": 0.654921,
+      "corporate": 0.138219,
+      "other_tax": 0.070712,
+      "other_revenue": 0.085867,
+      "borrowing": 0.05028
+     }
+    },
+    {
+     "fiscal_year": 2024,
+     "total_yen": 244632900000000,
+     "shares": {
+      "individual": 0.660479,
+      "corporate": 0.143206,
+      "other_tax": 0.069422,
+      "other_revenue": 0.089844,
+      "borrowing": 0.037049
+     }
+    },
+    {
+     "fiscal_year": 2025,
+     "total_yen": 253478200000000,
+     "shares": {
+      "individual": 0.671572,
+      "corporate": 0.155291,
+      "other_tax": 0.06958,
+      "other_revenue": 0.093302,
+      "borrowing": 0.010256
+     }
+    }
+   ]
+  }
+ },
  "source": [
   {
    "provider": "内閣府 経済社会総合研究所",

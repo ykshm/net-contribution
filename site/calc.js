@@ -276,9 +276,19 @@
     }
 
     // その年齢での基準額(年収、または自営業の付加価値)。現在の額を賃金統計の比で過去に延ばす。
+    // 過去の年収の入力がある場合(profile)は、入力した点と現在の点の間を、年齢について直線で補う。
+    // 最も若い点より前は、その点の額に賃金統計の比をかけて延ばす(docs/method.md の 3.3)。
+    let profile = null;
     function scaled(base, a) {
       if (a < startAge || a > lastWorkAge) return 0;
-      return base * averageIncome(input.education, a) / averageIncome(input.education, refAge);
+      if (!profile) return base * averageIncome(input.education, a) / averageIncome(input.education, refAge);
+      const first = profile[0];
+      if (a <= first.age) return a === first.age ? first.level : first.level * averageIncome(input.education, a) / averageIncome(input.education, first.age);
+      for (let i = 1; i < profile.length; i++) {
+        const lo = profile[i - 1], hi = profile[i];
+        if (a <= hi.age) return a === hi.age ? hi.level : lo.level + (hi.level - lo.level) * (a - lo.age) / (hi.age - lo.age);
+      }
+      return profile[profile.length - 1].level;
     }
 
     // 住んでいる場所。市区町村を選んだ場合は市区町村の指数、選ばなければ都道府県の平均の指数を使う。
@@ -330,6 +340,44 @@
     const size = works && input.work === "employee" ? input.size : "26";
     const share = kind === "employee" ? laborShare(industry, size) : null;
 
+    // --- 過去の年収の入力(docs/method.md の 3.3) ---
+    // input.incomeHistory の各要素は { age, income }。income は、その年齢の年の、当時の額面の年収(自営業は付加価値)。
+    // 当時の額を、賃金の指数の比で今の賃金の水準の額に直す(level)。NC_HISTORY がない環境では、直さない。
+    // 使わない点: 数でない値と負の値(invalid)、働いた期間がない(noWork)、働き始めた年齢より前(beforeStart)、
+    // 最後に働いた年より後(afterLast)、現在の年収を入れた年と同じ年齢(current)、同じ年齢の行が後にある(duplicate)。
+    const anchorBase = kind === "self" ? input.valueAdded : (works ? input.income : input.lastIncome || 0);
+    const anchorLevel = Number.isFinite(anchorBase) && anchorBase > 0 ? anchorBase : 0;
+    const givenHistory = Array.isArray(input.incomeHistory) ? input.incomeHistory : [];
+    let incomeHistory = null;
+    if (givenHistory.length) {
+      const H = root.NC_HISTORY;
+      // その年の賃金の指数 ÷ 最新年の指数。表より前の年は表の最初の年、表より後の年は1(8.1 の名目の年収と同じ係数)
+      const wageFactor = (year) => (!H || year > H.last ? 1 : H.years[Math.max(H.first, year)].nf);
+      const numOf = (v) => (v == null || v === "" ? NaN : Number(v));
+      const byPointAge = new Map(), ignored = [];
+      givenHistory.forEach((pt, i) => {
+        const ok = pt && typeof pt === "object";
+        const rawAge = ok ? numOf(pt.age) : NaN, income = ok ? numOf(pt.income) : NaN;
+        const a = Math.round(rawAge);
+        const skip = (reason) => ignored.push({ source: i, age: Number.isFinite(rawAge) ? a : null, income: Number.isFinite(income) ? income : null, reason });
+        if (!Number.isFinite(rawAge) || !Number.isFinite(income) || income < 0) return skip("invalid");
+        if (startAge > lastWorkAge) return skip("noWork");
+        if (a < startAge) return skip("beforeStart");
+        if (a > Math.min(lastWorkAge, age)) return skip("afterLast");
+        if (a === refAge) return skip("current");
+        const before = byPointAge.get(a);
+        if (before) ignored.push({ source: before.source, age: a, income: before.income, reason: "duplicate" });
+        const year = input.birthYear + a, factor = wageFactor(year);
+        byPointAge.set(a, { source: i, age: a, year, income, factor, level: income / factor });
+      });
+      const used = Array.from(byPointAge.values()).sort((x, y) => x.age - y.age);
+      if (used.length) profile = used.concat([{ age: refAge, level: anchorLevel }]);
+      // used: 計算に使った点(年齢の順)。ignored: 使わなかった点と理由。source は入力の配列での位置。
+      // anchorAge と anchorIncome: 現在の年収(働いていない人は、やめる直前の年収)を当てた年齢と額。adjusted: 賃金の指数で直したか。
+      incomeHistory = { used, ignored: ignored.sort((x, y) => x.source - y.source), anchorAge: refAge, anchorIncome: anchorLevel,
+        adjusted: !!H, wageLatest: H ? H.wage_latest : null };
+    }
+
     for (let a = 0; a <= age; a++) {
       const now = a === age;
       byAge[a] = { age: a, year: input.birthYear + a, base: 0 };
@@ -337,9 +385,12 @@
 
       // その年齢での年収(自営業は付加価値)
       // 数でない入力と負の入力は0として扱う(負のままだと、所得に比例させて配る受け取りが負になる)
-      const rawBase = scaled(kind === "self" ? input.valueAdded : (works ? input.income : input.lastIncome || 0), a);
+      const rawBase = scaled(anchorBase, a);
       const base = Number.isFinite(rawBase) && rawBase > 0 ? rawBase : 0;
       byAge[a].base = base;
+      // 年収を入力した年には、入力した額(当時の額)も持たせる(年ごとの表に出す)
+      const entered = incomeHistory && incomeHistory.used.find((pt) => pt.age === a);
+      if (entered) byAge[a].entered = entered.income;
       // 渡した額をその年の制度で計算する場合(docs/method.md の 8.1): その年の制度 R、名目にする係数 nf、現在の物価に直す係数 rf。
       // 選んでいない場合と直近の年は、R = P、nf = rf = 1 で、これまでと同じ計算になる。
       const hist = opt.history && !now ? regime(byAge[a].year) : null;
@@ -930,6 +981,43 @@
         total: src.total * f.shared_share, latest: src.latest * f.shared_share };
     });
     for (const x of commonBreakdown) x.share = common.total ? x.total / common.total : 0;
+
+    // --- 受け取った額の財源(docs/method.md の 11.5) ---
+    // 公的部門(国、自治体、社会保険)から受け取った額を、公的部門の支出の財源の割合(最新年度)で分ける。全期間に同じ割合を使う。
+    // 年金の受給権は、公的部門がまだ支払っていない額なので、分ける対象から除き(notSplit)、全額を受け取った額に残す。
+    let funding = null;
+    const FD = D.allocation.funding;
+    if (FD) {
+      const fundTotal = FD.items.reduce((t, f) => t + f.yen, 0);
+      const received = { total: 0, latest: 0 }, notSplit = { total: 0, latest: 0 };
+      for (const k of ["national", "local", "social"]) {
+        received.total += totals[k].received.total;
+        received.latest += totals[k].received.latest;
+      }
+      for (const [label, v] of Object.entries(books.social.received)) {
+        if (label.startsWith("年金の受給権")) { notSplit.total += v.total; notSplit.latest += v.latest; }
+      }
+      const split = { total: received.total - notSplit.total, latest: received.latest - notSplit.latest };
+      const items = FD.items.map((f) => {
+        const sh = f.yen / fundTotal;
+        return { key: f.key, label: f.label, yen: f.yen, share: sh, perCapita: f.yen / FD.population, total: split.total * sh, latest: split.latest * sh };
+      });
+      const part = (keys) => items.filter((f) => keys.includes(f.key))
+        .reduce((t, f) => ({ total: t.total + f.total, latest: t.latest + f.latest }), { total: 0, latest: 0 });
+      const individual = part(["individual"]);
+      // 個人が払う税と保険料で賄われた分だけを受け取りとした場合の、受け取った額と収支
+      const counted = { total: individual.total + notSplit.total, latest: individual.latest + notSplit.latest };
+      funding = {
+        year: FD.year, totalYen: fundTotal, population: FD.population, perCapita: fundTotal / FD.population,
+        items, individualShare: items.find((f) => f.key === "individual").share,
+        // received: 公的部門から受け取った額の合計。split: そのうち財源で分けた額。notSplit: 分けなかった額(年金の受給権)
+        received, split, notSplit, paid: { total: publicPaid.total, latest: publicPaid.latest },
+        // borrowed: 借入で賄われた分。otherPayers: 会社が払う税、資産にかかる税とその他の税、税と保険料以外の収入で賄われた分の合計
+        individual, borrowed: part(["borrowing"]), otherPayers: part(["corporate", "other_tax", "other_revenue"]),
+        individualOnly: { received: counted,
+          balance: { total: publicPaid.total - counted.total, latest: publicPaid.latest - counted.latest } },
+      };
+    }
     return {
       age, startAge, kind: works ? input.work : "none", share, prefName: pref ? pref.name : "全国平均",
       // 互換のための値: 現在の場所(最後の期間)と、育った場所(最初の期間。現在の場所と違う場合)
@@ -961,6 +1049,10 @@
       options: opt, rightsSkipped: opt.pensionRights && !rightsOn,
       history: opt.history ? { first: root.NC_HISTORY.first, wageLatest: root.NC_HISTORY.wage_latest, cpiLatest: root.NC_HISTORY.cpi_latest } : null,
       publicPaid, common, destinations, commonBreakdown,
+      // 受け取った額を、公的部門の支出の財源の割合で分けた額と、個人が払う税と保険料で賄われた分だけを受け取りとした場合の収支
+      funding,
+      // 過去の年収の入力。入力がなければ null。used は計算に使った点、ignored は使わなかった点と理由
+      incomeHistory,
     };
   }
 

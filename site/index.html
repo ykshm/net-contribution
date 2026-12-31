@@ -103,6 +103,15 @@ form:not(.multi) #place0{grid-template-columns:repeat(auto-fit,minmax(min(100%,2
 form:not(.multi) #place0 .muni{grid-column:auto}
 form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none}
 .flag{font-size:.85rem;color:var(--muted);border-left:3px solid var(--accent);padding-left:10px}
+/* 過去の年収: 1行が1つの年。年齢、年収、消すボタンを横に並べ、その下に、その行を計算に使うかどうかを書く。 */
+.more .inner h3{font:600 .95rem var(--body)}
+#incomeRows{display:grid;gap:12px}
+#incomeRows:empty{display:none}
+.incomerow{display:grid;gap:6px 10px;grid-template-columns:6.5em minmax(0,1fr) auto;align-items:end;border-top:1px solid var(--line);padding-top:10px}
+.incomerow>*{min-width:0}
+.incomerow label{align-content:end}
+.incomerow button{padding:8px 10px}
+.incomerow .status{grid-column:1/-1}
 </style>
 <form autocomplete="off" id="inputForm">
   <p class="flag" id="exampleFlag">入力例(1985年生まれ、東京都、大学卒、会社員、年収600万円)を表示している。自分の値に書き換えると、下の結果が変わる。</p>
@@ -156,7 +165,7 @@ form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none
   <fieldset>
     <legend>仕事</legend>
     <label>働き方<select id="work"><option value="employee">会社員</option><option value="public">公務員</option><option value="self">自営業</option><option value="none">働いていない</option></select><span class="hint">現在の働き方。選んだ働き方に合わせて、右または下の欄が変わる。</span></label>
-    <label data-work="employee public">現在の年収(額面、万円)<input id="income" type="number" inputmode="decimal" min="0" value="600"><span class="hint">税と社会保険料が引かれる前の1年の額。源泉徴収票では「支払金額」の欄。過去の年収は、この額と賃金統計から推計する。</span></label>
+    <label data-work="employee public">現在の年収(額面、万円)<input id="income" type="number" inputmode="decimal" min="0" value="600"><span class="hint">税と社会保険料が引かれる前の1年の額。源泉徴収票では「支払金額」の欄。過去の年収は、この額と賃金統計から推計する。過去の年収が分かる年は、「仕事のくわしい入力」に入れられる。</span></label>
     <label data-work="self">売上(年、万円)<input id="sales" type="number" inputmode="decimal" min="0" value="1500"><span class="hint">1年の売上の合計。青色申告決算書と収支内訳書では「売上(収入)金額」。</span></label>
     <label data-work="self">仕入(年、万円)<input id="purchases" type="number" inputmode="decimal" min="0" value="800"><span class="hint">売るために買った商品や材料の、1年の代金。</span></label>
     <label data-work="self">外部に支払った経費(家賃など、年、万円)<input id="expenses" type="number" inputmode="decimal" min="0" value="250"><span class="hint">家賃、水道光熱費、外注費など、他の事業者に支払った代金。従業員の給与、借入の利息、税は入れない。</span></label>
@@ -182,13 +191,28 @@ form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none
   </details>
 
   <details class="more" data-group="work">
-    <summary><span class="s-title">仕事のくわしい入力</span><span class="s-desc">業種、資本金、働き始めた年齢、所得の申告を入れる。勤め先の寄与と、渡した額が変わる。</span></summary>
+    <summary><span class="s-title">仕事のくわしい入力</span><span class="s-desc">業種、資本金、働き始めた年齢、所得の申告、過去の年収を入れる。勤め先の寄与と、渡した額が変わる。</span></summary>
     <fieldset>
       <label data-work="employee">業種<select id="industry"></select><span class="hint">勤め先の主な事業。業種ごとの<a class="term" href="#t-bunpairitsu">労働分配率</a>を使って、寄与を計算する。分からなければ「全産業」のままにする。</span></label>
       <label data-work="employee" id="sizeField">勤め先の資本金<select id="size"></select><span class="hint">勤め先の会社の資本金。会社の案内や登記に書いてある。分からなければ「全規模」のままにする。</span></label>
       <label>働き始めた年齢(空欄なら最終学歴から決める)<input id="startAge" type="number" inputmode="numeric" min="15" max="100"><span class="hint">空欄の場合は、中学卒15歳、高校卒18歳、短大・専門学校卒20歳、大学卒22歳、大学院卒24歳とする。それより前の年の年収は0として計算する。</span></label>
       <label>所得を申告しているか<select id="filed"><option value="yes">申告している(会社の年末調整を含む)</option><option value="no">申告していない</option></select><span class="hint">会社が年末調整をしている場合と、確定申告をしている場合は「申告している」。「申告していない」を選ぶと、所得税、住民税、個人事業税、社会保険料を0として計算する。</span></label>
     </fieldset>
+    <div class="inner" id="incomeHistory">
+      <h3>過去の年収(分かる年だけ)</h3>
+      <p class="caption">過去の年の年収が分かる場合に、そのときの年齢と、当時の額面の年収を入れる。自営業は、その年の付加価値(売上 − 仕入 − 外部に支払った経費 − 減価償却費)を入れる。入れた年と年の間は、直線で補う。入れた中で最も若い年より前は、賃金統計の年齢別の比で延ばす。行がなければ、過去の年収は、現在の年収と賃金統計から推計する。</p>
+      <div id="incomeRows"></div>
+      <template id="incomeTemplate">
+        <div class="incomerow" role="group">
+          <label>何歳のとき<input data-part="age" type="number" inputmode="numeric" min="15" max="120" placeholder="例: 30"></label>
+          <label>年収(万円。当時の額)<input data-part="income" type="number" inputmode="decimal" min="0" placeholder="例: 400"></label>
+          <button type="button" class="quiet" data-part="remove" aria-label="この行を消す">消す</button>
+          <p class="hint status" data-part="status" role="status"></p>
+        </div>
+      </template>
+      <button type="button" class="quiet" id="addIncome">年収を追加</button>
+      <p class="hint">「年収を追加」を押すと、行が1つ増える。源泉徴収票が残っている年など、分かる年だけを入れる。現在の年齢の年収は、「現在の年収」の欄の額を使う。</p>
+    </div>
   </details>
 
   <details class="more" data-group="children">
@@ -372,6 +396,8 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
   <p>過去の各年も、現在の税率、保険料率、給付の水準、物価で計算している。累計は「現在の制度のもとで、同じ経歴の人が、生まれてから現在の年齢までに受け取る額と渡す額」である。実際に過去に受け取った額、払った額とは一致しない。</p>
   <h3>収支の符号</h3>
   <p>収支は「渡した額 − 受け取った額」である。+は渡した額のほうが多く、−は受け取った額のほうが多い。国、自治体、社会保険の収支は足し合わせられる。足した数字を「公的部門の合計」と呼ぶ。勤め先の数字は、この合計に足せない。</p>
+  <h3>受け取った額のほうが多くなる人が多い理由</h3>
+  <p>受け取った額には、公的部門の支出の全体を割り当てている。渡した額に入れているのは、個人が払う税と保険料である。公的部門の支出には、会社が払う税、資産にかかる税、税と保険料以外の収入、借入で賄われた分がある(<span id="fundingShare"></span>)。この分は、誰の渡した額にも入れていない。そのため、人口全体で合計すると、受け取った額のほうが多くなる。割合と額は、結果の「受け取った額の財源」の欄にある。</p>
   <details>
     <summary>計上していないもの(14項目)</summary>
     <ul>
@@ -392,8 +418,10 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
     </ul>
   </details>
   <details>
-    <summary>計算に置いた仮定(17項目)</summary>
+    <summary>計算に置いた仮定(19項目)</summary>
     <ul>
+      <li>過去の年収は、現在の年収に、賃金統計の年齢別の平均年収の比をかけて推計している。過去の年収を入力した場合は、入力した額を賃金の指数の比で今の賃金の水準に直し、入力した年と年の間を直線で補う。</li>
+      <li>受け取った額の財源は、公的部門の支出の財源の割合(2025年度)で分けている。過去の年の受け取った額にも、同じ割合を使う。借入の割合は、年度によって違う。</li>
       <li>国と自治体の支出のうち、防衛、警察、道路など個人に切り分けられない分は、配り方を3つから選べる(人口で均等に割る、全員のための支出だけ仕事の所得に比例させる、すべて仕事の所得に比例させる)。結果の欄に、それぞれの場合の収支を並べている。</li>
       <li>年金の受給権(将来受け取る年金)を、受け取りに入れるかどうかを選べる。入れない場合、年金の保険料は渡した額にだけ出てくる。</li>
       <li>渡した額の行き先は、公的部門全体の支出の構成比で分けている。税と保険料の種類ごとの使い道は区別していない。</li>
@@ -444,6 +472,7 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
     <div id="t-kaigohoken"><dt>介護保険料(65歳以上)</dt><dd>65歳以上の人が払う、介護保険の保険料。40〜64歳の人の介護保険の保険料は、健康保険や国民健康保険の保険料と一緒に払うので、別の行(介護保険、国民健康保険の介護分)に出る。(<a href="method.html#sec-7-1">7.1</a>)</dd></div>
     <div id="t-kouki"><dt>後期高齢者医療の保険料</dt><dd>75歳以上の人が入る医療保険(後期高齢者医療制度)の保険料。75歳の年から、勤め先の健康保険と国民健康保険の保険料の代わりに計上する。(<a href="method.html#sec-7-1">7.1</a>)</dd></div>
     <div id="t-kaigokyufu"><dt>介護の給付</dt><dd>介護保険が、介護のサービスの費用として支払った額。この計算では、年齢階級ごとの支払いの合計を、その年齢の人口で割った1人当たりの額を、40歳からの各年に計上する。介護を受けていない人にも、同じ額を計上する。(<a href="method.html#sec-7-2">7.2</a>)</dd></div>
+    <div id="t-zaigen"><dt>財源</dt><dd>公的部門の支出を賄った収入。この計算では、個人が払う税と保険料、会社が払う税、資産にかかる税とその他の税、税と保険料以外の収入、借入の5つに分ける。借入は、支出の合計から収入の合計を引いた額で、将来の税や保険料で返す分である。(<a href="method.html#sec-11-5">11.5</a>)</dd></div>
     <div id="t-kouseihi"><dt>構成比</dt><dd>全体に占める各部分の割合。「渡した額の行き先」では、公的部門全体の支出に占める、各分野の支出の割合を使う。(<a href="method.html#sec-11-1">11.1</a>)</dd></div>
     <div id="t-meimoku"><dt>名目の年収と、現在の物価に直した額</dt><dd>名目の年収は、その年の賃金の水準での年収。「その年の制度で計算する」を選ぶと、名目の年収にその年の税率と保険料率を当て、出た額を消費者物価指数の比で現在の物価に直す。(<a href="method.html#sec-8-1">8.1</a>)</dd></div>
   </dl>

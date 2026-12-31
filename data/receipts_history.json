@@ -1,0 +1,6042 @@
+{
+ "note": "scripts/build_receipts_history.py が data/raw/、data/public.json、data/medical.json、data/params/2026.json から作る。手で編集しない。",
+ "description": "受け取りの側の、年ごとの系列。額はすべて名目(その年度の額)で、物価の調整はしていない。年度の値を、同じ西暦の年の値として使う。",
+ "ranges": {
+  "central": [
+   1955,
+   2025
+  ],
+  "local": [
+   1955,
+   2025
+  ],
+  "gfs": [
+   1994,
+   2025
+  ],
+  "pref_index": [
+   1975,
+   2022
+  ],
+  "school": [
+   1975,
+   2022
+  ],
+  "medical": [
+   1970,
+   2025
+  ],
+  "university": null
+ },
+ "direct_spending_definition": {
+  "gfs": "支出(2) + 非金融資産の純取得(31) − その他の一般政府に対する交付金(263)。GFS の分類コード(data/public.json と同じ)。",
+  "sna2000": "補助金 + 財産所得(支払) + 現物社会移転以外の社会給付 + その他の経常移転(支払) − 一般政府内の経常移転 + 最終消費支出 − 固定資本減耗 + 総固定資本形成 + 在庫品増加 + 土地の購入(純) + 資本移転(支払) − 他の一般政府部門に対する資本移転",
+  "sna1968": "経常支払 − 他の一般政府部門への経常移転 − 固定資本減耗 + 総固定資本形成 + 土地の購入(純) − その他の資本移転(純)。資本移転は受取と支払の差額しかないので、差額を使う。",
+  "sna1968_total": "支払の合計 − 貯蓄 − 固定資本減耗 + 総固定資本形成 + 土地の購入(純) − 資本移転(純) − 社会保障給付。一般政府全体の勘定から社会保障給付を除いた額で、国と自治体の別はない(国と自治体に同じ比を当てる)。",
+  "link_years": {
+   "sna2000": 1994,
+   "sna1968": 1980,
+   "sna1968_total": 1970
+  }
+ },
+ "methods": {
+  "gfs": "一般政府の部門別勘定(GFS、2020年基準)の値",
+  "gfs+deduct2022": "GFS の値。学校の経費と生活保護費は2022年度の額を引いた",
+  "sna2000": "2000年基準・1993SNAの部門別勘定の比で、1994年度の額から延ばした",
+  "sna1968": "1968SNAの部門別の表の比で、1980年度の額から延ばした",
+  "sna1968+share1975": "1968SNAの部門別の表の比で延ばし、学校の経費と生活保護費は1975年度の割合で引いた",
+  "sna1968_total": "1968SNAの一般政府全体から社会保障給付を除いた額の比(国と自治体に同じ比)で、1970年度の額から延ばした",
+  "sna1968_total+share1975": "1968SNAの一般政府全体から社会保障給付を除いた額の比で延ばし、学校の経費と生活保護費は1975年度の割合で引いた"
+ },
+ "central": {
+  "definition": "(国が直接支払った額 − 大学の分)÷ 総人口。大学の分は、最新年度の割合を各年度に当てる。",
+  "university_share": 0.03084375,
+  "university_share_basis": "1395800000000 円(data/params/2026.json の運営費交付金と経常費補助の合計)÷ 2025年度の国が直接支払った額",
+  "years": {
+   "1955": {
+    "direct_spending_yen": 489976434995,
+    "university_deduction_yen": 15112710904,
+    "common_cost_total_yen": 474863724091,
+    "population": 90076594,
+    "per_capita_yen": 5272,
+    "method": "sna1968_total"
+   },
+   "1956": {
+    "direct_spending_yen": 512127508260,
+    "university_deduction_yen": 15795933080,
+    "common_cost_total_yen": 496331575180,
+    "population": 90172000,
+    "per_capita_yen": 5504,
+    "method": "sna1968_total"
+   },
+   "1957": {
+    "direct_spending_yen": 582725764223,
+    "university_deduction_yen": 17973448072,
+    "common_cost_total_yen": 564752316151,
+    "population": 90928000,
+    "per_capita_yen": 6211,
+    "method": "sna1968_total"
+   },
+   "1958": {
+    "direct_spending_yen": 643143811364,
+    "university_deduction_yen": 19836967243,
+    "common_cost_total_yen": 623306844122,
+    "population": 91767000,
+    "per_capita_yen": 6792,
+    "method": "sna1968_total"
+   },
+   "1959": {
+    "direct_spending_yen": 695139145018,
+    "university_deduction_yen": 21440698340,
+    "common_cost_total_yen": 673698446678,
+    "population": 92641000,
+    "per_capita_yen": 7272,
+    "method": "sna1968_total"
+   },
+   "1960": {
+    "direct_spending_yen": 814483026281,
+    "university_deduction_yen": 25121711236,
+    "common_cost_total_yen": 789361315046,
+    "population": 94301623,
+    "per_capita_yen": 8371,
+    "method": "sna1968_total"
+   },
+   "1961": {
+    "direct_spending_yen": 984064745865,
+    "university_deduction_yen": 30352247481,
+    "common_cost_total_yen": 953712498384,
+    "population": 94287000,
+    "per_capita_yen": 10115,
+    "method": "sna1968_total"
+   },
+   "1962": {
+    "direct_spending_yen": 1181368467320,
+    "university_deduction_yen": 36437834235,
+    "common_cost_total_yen": 1144930633085,
+    "population": 95181000,
+    "per_capita_yen": 12029,
+    "method": "sna1968_total"
+   },
+   "1963": {
+    "direct_spending_yen": 1360666151674,
+    "university_deduction_yen": 41968047273,
+    "common_cost_total_yen": 1318698104400,
+    "population": 96156000,
+    "per_capita_yen": 13714,
+    "method": "sna1968_total"
+   },
+   "1964": {
+    "direct_spending_yen": 1583138532722,
+    "university_deduction_yen": 48829929884,
+    "common_cost_total_yen": 1534308602839,
+    "population": 97182000,
+    "per_capita_yen": 15788,
+    "method": "sna1968_total"
+   },
+   "1965": {
+    "direct_spending_yen": 1780044330706,
+    "university_deduction_yen": 54903243186,
+    "common_cost_total_yen": 1725141087520,
+    "population": 99209137,
+    "per_capita_yen": 17389,
+    "method": "sna1968_total"
+   },
+   "1966": {
+    "direct_spending_yen": 2123153844301,
+    "university_deduction_yen": 65486027411,
+    "common_cost_total_yen": 2057667816890,
+    "population": 99036000,
+    "per_capita_yen": 20777,
+    "method": "sna1968_total"
+   },
+   "1967": {
+    "direct_spending_yen": 2387938754522,
+    "university_deduction_yen": 73652987114,
+    "common_cost_total_yen": 2314285767408,
+    "population": 100196000,
+    "per_capita_yen": 23098,
+    "method": "sna1968_total"
+   },
+   "1968": {
+    "direct_spending_yen": 2802575012182,
+    "university_deduction_yen": 86441924387,
+    "common_cost_total_yen": 2716133087795,
+    "population": 101331000,
+    "per_capita_yen": 26805,
+    "method": "sna1968_total"
+   },
+   "1969": {
+    "direct_spending_yen": 3279419972605,
+    "university_deduction_yen": 101149611365,
+    "common_cost_total_yen": 3178270361240,
+    "population": 102536000,
+    "per_capita_yen": 30997,
+    "method": "sna1968_total"
+   },
+   "1970": {
+    "direct_spending_yen": 3978538352342,
+    "university_deduction_yen": 122713044228,
+    "common_cost_total_yen": 3855825308114,
+    "population": 104665171,
+    "per_capita_yen": 36840,
+    "method": "sna1968"
+   },
+   "1971": {
+    "direct_spending_yen": 4522077620588,
+    "university_deduction_yen": 139477833796,
+    "common_cost_total_yen": 4382599786792,
+    "population": 105145000,
+    "per_capita_yen": 41681,
+    "method": "sna1968"
+   },
+   "1972": {
+    "direct_spending_yen": 5301232150836,
+    "university_deduction_yen": 163509881715,
+    "common_cost_total_yen": 5137722269121,
+    "population": 107595000,
+    "per_capita_yen": 47751,
+    "method": "sna1968"
+   },
+   "1973": {
+    "direct_spending_yen": 6439816762072,
+    "university_deduction_yen": 198628101368,
+    "common_cost_total_yen": 6241188660703,
+    "population": 109104000,
+    "per_capita_yen": 57204,
+    "method": "sna1968"
+   },
+   "1974": {
+    "direct_spending_yen": 8497389890494,
+    "university_deduction_yen": 262091373542,
+    "common_cost_total_yen": 8235298516952,
+    "population": 110573000,
+    "per_capita_yen": 74478,
+    "method": "sna1968"
+   },
+   "1975": {
+    "direct_spending_yen": 9895841004108,
+    "university_deduction_yen": 305224850754,
+    "common_cost_total_yen": 9590616153354,
+    "population": 111939643,
+    "per_capita_yen": 85677,
+    "method": "sna1968"
+   },
+   "1976": {
+    "direct_spending_yen": 11562835669410,
+    "university_deduction_yen": 356641218268,
+    "common_cost_total_yen": 11206194451142,
+    "population": 113094000,
+    "per_capita_yen": 99087,
+    "method": "sna1968"
+   },
+   "1977": {
+    "direct_spending_yen": 13494814071298,
+    "university_deduction_yen": 416230678035,
+    "common_cost_total_yen": 13078583393263,
+    "population": 114165000,
+    "per_capita_yen": 114559,
+    "method": "sna1968"
+   },
+   "1978": {
+    "direct_spending_yen": 15961654692123,
+    "university_deduction_yen": 492317294626,
+    "common_cost_total_yen": 15469337397497,
+    "population": 115190000,
+    "per_capita_yen": 134294,
+    "method": "sna1968"
+   },
+   "1979": {
+    "direct_spending_yen": 18425157986291,
+    "university_deduction_yen": 568300975546,
+    "common_cost_total_yen": 17856857010745,
+    "population": 116155000,
+    "per_capita_yen": 153733,
+    "method": "sna1968"
+   },
+   "1980": {
+    "direct_spending_yen": 21476586993246,
+    "university_deduction_yen": 662418490454,
+    "common_cost_total_yen": 20814168502791,
+    "population": 117060396,
+    "per_capita_yen": 177807,
+    "method": "sna2000"
+   },
+   "1981": {
+    "direct_spending_yen": 23378354256721,
+    "university_deduction_yen": 721076125406,
+    "common_cost_total_yen": 22657278131314,
+    "population": 117902000,
+    "per_capita_yen": 192170,
+    "method": "sna2000"
+   },
+   "1982": {
+    "direct_spending_yen": 24776036053273,
+    "university_deduction_yen": 764185873994,
+    "common_cost_total_yen": 24011850179278,
+    "population": 118728000,
+    "per_capita_yen": 202243,
+    "method": "sna2000"
+   },
+   "1983": {
+    "direct_spending_yen": 26419876733396,
+    "university_deduction_yen": 814888085767,
+    "common_cost_total_yen": 25604988647630,
+    "population": 119536000,
+    "per_capita_yen": 214203,
+    "method": "sna2000"
+   },
+   "1984": {
+    "direct_spending_yen": 27828684355194,
+    "university_deduction_yen": 858340996532,
+    "common_cost_total_yen": 26970343358662,
+    "population": 120305000,
+    "per_capita_yen": 224183,
+    "method": "sna2000"
+   },
+   "1985": {
+    "direct_spending_yen": 29038617850717,
+    "university_deduction_yen": 895659883370,
+    "common_cost_total_yen": 28142957967347,
+    "population": 121048923,
+    "per_capita_yen": 232492,
+    "method": "sna2000"
+   },
+   "1986": {
+    "direct_spending_yen": 29509539800079,
+    "university_deduction_yen": 910184882473,
+    "common_cost_total_yen": 28599354917606,
+    "population": 121660000,
+    "per_capita_yen": 235076,
+    "method": "sna2000"
+   },
+   "1987": {
+    "direct_spending_yen": 30698826331443,
+    "university_deduction_yen": 946866939500,
+    "common_cost_total_yen": 29751959391943,
+    "population": 122239000,
+    "per_capita_yen": 243392,
+    "method": "sna2000"
+   },
+   "1988": {
+    "direct_spending_yen": 30892458482362,
+    "university_deduction_yen": 952839281248,
+    "common_cost_total_yen": 29939619201114,
+    "population": 122745000,
+    "per_capita_yen": 243917,
+    "method": "sna2000"
+   },
+   "1989": {
+    "direct_spending_yen": 32900028064765,
+    "university_deduction_yen": 1014760256526,
+    "common_cost_total_yen": 31885267808239,
+    "population": 123205000,
+    "per_capita_yen": 258798,
+    "method": "sna2000"
+   },
+   "1990": {
+    "direct_spending_yen": 34441596735894,
+    "university_deduction_yen": 1062308015971,
+    "common_cost_total_yen": 33379288719923,
+    "population": 123611167,
+    "per_capita_yen": 270035,
+    "method": "sna2000"
+   },
+   "1991": {
+    "direct_spending_yen": 33925529611014,
+    "university_deduction_yen": 1046390570339,
+    "common_cost_total_yen": 32879139040675,
+    "population": 124101000,
+    "per_capita_yen": 264939,
+    "method": "sna2000"
+   },
+   "1992": {
+    "direct_spending_yen": 34945682202818,
+    "university_deduction_yen": 1077855902335,
+    "common_cost_total_yen": 33867826300482,
+    "population": 124567000,
+    "per_capita_yen": 271884,
+    "method": "sna2000"
+   },
+   "1993": {
+    "direct_spending_yen": 36417928424337,
+    "university_deduction_yen": 1123265497442,
+    "common_cost_total_yen": 35294662926895,
+    "population": 124938000,
+    "per_capita_yen": 282497,
+    "method": "sna2000"
+   },
+   "1994": {
+    "direct_spending_yen": 35969900000000,
+    "university_deduction_yen": 1109446620512,
+    "common_cost_total_yen": 34860453379488,
+    "population": 125265000,
+    "per_capita_yen": 278294,
+    "method": "gfs"
+   },
+   "1995": {
+    "direct_spending_yen": 37546900000000,
+    "university_deduction_yen": 1158087215025,
+    "common_cost_total_yen": 36388812784975,
+    "population": 125570246,
+    "per_capita_yen": 289788,
+    "method": "gfs"
+   },
+   "1996": {
+    "direct_spending_yen": 37984000000000,
+    "university_deduction_yen": 1171569018361,
+    "common_cost_total_yen": 36812430981639,
+    "population": 125859000,
+    "per_capita_yen": 292489,
+    "method": "gfs"
+   },
+   "1997": {
+    "direct_spending_yen": 36514200000000,
+    "university_deduction_yen": 1126234873900,
+    "common_cost_total_yen": 35387965126100,
+    "population": 126157000,
+    "per_capita_yen": 280507,
+    "method": "gfs"
+   },
+   "1998": {
+    "direct_spending_yen": 64743100000000,
+    "university_deduction_yen": 1996920021921,
+    "common_cost_total_yen": 62746179978079,
+    "population": 126472000,
+    "per_capita_yen": 496127,
+    "method": "gfs"
+   },
+   "1999": {
+    "direct_spending_yen": 42188400000000,
+    "university_deduction_yen": 1301248482893,
+    "common_cost_total_yen": 40887151517107,
+    "population": 126667000,
+    "per_capita_yen": 322792,
+    "method": "gfs"
+   },
+   "2000": {
+    "direct_spending_yen": 42038300000000,
+    "university_deduction_yen": 1296618835946,
+    "common_cost_total_yen": 40741681164054,
+    "population": 126925843,
+    "per_capita_yen": 320988,
+    "method": "gfs"
+   },
+   "2001": {
+    "direct_spending_yen": 37284100000000,
+    "university_deduction_yen": 1149981477398,
+    "common_cost_total_yen": 36134118522602,
+    "population": 127316000,
+    "per_capita_yen": 283814,
+    "method": "gfs"
+   },
+   "2002": {
+    "direct_spending_yen": 36583200000000,
+    "university_deduction_yen": 1128363092684,
+    "common_cost_total_yen": 35454836907316,
+    "population": 127486000,
+    "per_capita_yen": 278108,
+    "method": "gfs"
+   },
+   "2003": {
+    "direct_spending_yen": 35977500000000,
+    "university_deduction_yen": 1109681033016,
+    "common_cost_total_yen": 34867818966984,
+    "population": 127694000,
+    "per_capita_yen": 273058,
+    "method": "gfs"
+   },
+   "2004": {
+    "direct_spending_yen": 32490300000000,
+    "university_deduction_yen": 1002122706330,
+    "common_cost_total_yen": 31488177293670,
+    "population": 127787000,
+    "per_capita_yen": 246411,
+    "method": "gfs"
+   },
+   "2005": {
+    "direct_spending_yen": 32176200000000,
+    "university_deduction_yen": 992434684303,
+    "common_cost_total_yen": 31183765315697,
+    "population": 127767994,
+    "per_capita_yen": 244066,
+    "method": "gfs"
+   },
+   "2006": {
+    "direct_spending_yen": 32019300000000,
+    "university_deduction_yen": 987595299853,
+    "common_cost_total_yen": 31031704700147,
+    "population": 127901000,
+    "per_capita_yen": 242623,
+    "method": "gfs"
+   },
+   "2007": {
+    "direct_spending_yen": 31919300000000,
+    "university_deduction_yen": 984510924804,
+    "common_cost_total_yen": 30934789075196,
+    "population": 128033000,
+    "per_capita_yen": 241616,
+    "method": "gfs"
+   },
+   "2008": {
+    "direct_spending_yen": 35152200000000,
+    "university_deduction_yen": 1084225685742,
+    "common_cost_total_yen": 34067974314258,
+    "population": 128084000,
+    "per_capita_yen": 265981,
+    "method": "gfs"
+   },
+   "2009": {
+    "direct_spending_yen": 35020200000000,
+    "university_deduction_yen": 1080154310678,
+    "common_cost_total_yen": 33940045689322,
+    "population": 128032000,
+    "per_capita_yen": 265090,
+    "method": "gfs"
+   },
+   "2010": {
+    "direct_spending_yen": 32266200000000,
+    "university_deduction_yen": 995210621847,
+    "common_cost_total_yen": 31270989378153,
+    "population": 128057352,
+    "per_capita_yen": 244195,
+    "method": "gfs"
+   },
+   "2011": {
+    "direct_spending_yen": 33309300000000,
+    "university_deduction_yen": 1027383737976,
+    "common_cost_total_yen": 32281916262024,
+    "population": 127834000,
+    "per_capita_yen": 252530,
+    "method": "gfs"
+   },
+   "2012": {
+    "direct_spending_yen": 32290400000000,
+    "university_deduction_yen": 995957040609,
+    "common_cost_total_yen": 31294442959391,
+    "population": 127593000,
+    "per_capita_yen": 245268,
+    "method": "gfs"
+   },
+   "2013": {
+    "direct_spending_yen": 33362000000000,
+    "university_deduction_yen": 1029009203627,
+    "common_cost_total_yen": 32332990796373,
+    "population": 127414000,
+    "per_capita_yen": 253763,
+    "method": "gfs"
+   },
+   "2014": {
+    "direct_spending_yen": 32307700000000,
+    "university_deduction_yen": 996490637492,
+    "common_cost_total_yen": 31311209362508,
+    "population": 127237000,
+    "per_capita_yen": 246086,
+    "method": "gfs"
+   },
+   "2015": {
+    "direct_spending_yen": 32009900000000,
+    "university_deduction_yen": 987305368598,
+    "common_cost_total_yen": 31022594631402,
+    "population": 127094745,
+    "per_capita_yen": 244090,
+    "method": "gfs"
+   },
+   "2016": {
+    "direct_spending_yen": 31000200000000,
+    "university_deduction_yen": 956162433735,
+    "common_cost_total_yen": 30044037566265,
+    "population": 127042000,
+    "per_capita_yen": 236489,
+    "method": "gfs"
+   },
+   "2017": {
+    "direct_spending_yen": 30804300000000,
+    "university_deduction_yen": 950120143015,
+    "common_cost_total_yen": 29854179856985,
+    "population": 126919000,
+    "per_capita_yen": 235222,
+    "method": "gfs"
+   },
+   "2018": {
+    "direct_spending_yen": 30909500000000,
+    "university_deduction_yen": 953364905566,
+    "common_cost_total_yen": 29956135094434,
+    "population": 126749000,
+    "per_capita_yen": 236342,
+    "method": "gfs"
+   },
+   "2019": {
+    "direct_spending_yen": 31439800000000,
+    "university_deduction_yen": 969721346447,
+    "common_cost_total_yen": 30470078653553,
+    "population": 126555000,
+    "per_capita_yen": 240766,
+    "method": "gfs"
+   },
+   "2020": {
+    "direct_spending_yen": 46234800000000,
+    "university_deduction_yen": 1426054634849,
+    "common_cost_total_yen": 44808745365151,
+    "population": 126146099,
+    "per_capita_yen": 355213,
+    "method": "gfs"
+   },
+   "2021": {
+    "direct_spending_yen": 40918100000000,
+    "university_deduction_yen": 1262067666654,
+    "common_cost_total_yen": 39656032333346,
+    "population": 125502000,
+    "per_capita_yen": 315979,
+    "method": "gfs"
+   },
+   "2022": {
+    "direct_spending_yen": 41086800000000,
+    "university_deduction_yen": 1267271007361,
+    "common_cost_total_yen": 39819528992639,
+    "population": 124947000,
+    "per_capita_yen": 318691,
+    "method": "gfs"
+   },
+   "2023": {
+    "direct_spending_yen": 41866500000000,
+    "university_deduction_yen": 1291319879613,
+    "common_cost_total_yen": 40575180120387,
+    "population": 124352000,
+    "per_capita_yen": 326293,
+    "method": "gfs"
+   },
+   "2024": {
+    "direct_spending_yen": 42405900000000,
+    "university_deduction_yen": 1307956998623,
+    "common_cost_total_yen": 41097943001377,
+    "population": 123802000,
+    "per_capita_yen": 331965,
+    "method": "gfs"
+   },
+   "2025": {
+    "direct_spending_yen": 45253900000000,
+    "university_deduction_yen": 1395800000000,
+    "common_cost_total_yen": 43858100000000,
+    "population": 122972528,
+    "per_capita_yen": 356650,
+    "method": "gfs"
+   }
+  }
+ },
+ "local": {
+  "definition": "(自治体が直接支払った額 − 公立学校の経費の総額 − 生活保護費)÷ 総人口。全国平均。",
+  "school_total_definition": "小学校、中学校、高校(全日制)の在学者1人当たり学校教育費 × 公立の在学者数の合計",
+  "welfare_definition": "生活保護費(都道府県財政)+ 生活保護費(市町村財政)",
+  "years": {
+   "1955": {
+    "direct_spending_yen": 1090520048899,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 784822476561,
+    "population": 90076594,
+    "per_capita_yen": 8713,
+    "method": "sna1968_total+share1975"
+   },
+   "1956": {
+    "direct_spending_yen": 1139820765782,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 820303081213,
+    "population": 90172000,
+    "per_capita_yen": 9097,
+    "method": "sna1968_total+share1975"
+   },
+   "1957": {
+    "direct_spending_yen": 1296948349979,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 933384229873,
+    "population": 90928000,
+    "per_capita_yen": 10265,
+    "method": "sna1968_total+share1975"
+   },
+   "1958": {
+    "direct_spending_yen": 1431418269382,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 1030159172502,
+    "population": 91767000,
+    "per_capita_yen": 11226,
+    "method": "sna1968_total+share1975"
+   },
+   "1959": {
+    "direct_spending_yen": 1547142107814,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 1113442987015,
+    "population": 92641000,
+    "per_capita_yen": 12019,
+    "method": "sna1968_total+share1975"
+   },
+   "1960": {
+    "direct_spending_yen": 1812760790542,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 1304602711781,
+    "population": 94301623,
+    "per_capita_yen": 13834,
+    "method": "sna1968_total+share1975"
+   },
+   "1961": {
+    "direct_spending_yen": 2190191727877,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 1576231173146,
+    "population": 94287000,
+    "per_capita_yen": 16717,
+    "method": "sna1968_total+share1975"
+   },
+   "1962": {
+    "direct_spending_yen": 2629322364785,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 1892263505005,
+    "population": 95181000,
+    "per_capita_yen": 19881,
+    "method": "sna1968_total+share1975"
+   },
+   "1963": {
+    "direct_spending_yen": 3028377718358,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 2179454566913,
+    "population": 96156000,
+    "per_capita_yen": 22666,
+    "method": "sna1968_total+share1975"
+   },
+   "1964": {
+    "direct_spending_yen": 3523525187772,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 2535800939087,
+    "population": 97182000,
+    "per_capita_yen": 26093,
+    "method": "sna1968_total+share1975"
+   },
+   "1965": {
+    "direct_spending_yen": 3961770183059,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 2851195894814,
+    "population": 99209137,
+    "per_capita_yen": 28739,
+    "method": "sna1968_total+share1975"
+   },
+   "1966": {
+    "direct_spending_yen": 4725414670468,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 3400773464181,
+    "population": 99036000,
+    "per_capita_yen": 34339,
+    "method": "sna1968_total+share1975"
+   },
+   "1967": {
+    "direct_spending_yen": 5314735365545,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 3824894165003,
+    "population": 100196000,
+    "per_capita_yen": 38174,
+    "method": "sna1968_total+share1975"
+   },
+   "1968": {
+    "direct_spending_yen": 6237573934266,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 4489040094003,
+    "population": 101331000,
+    "per_capita_yen": 44301,
+    "method": "sna1968_total+share1975"
+   },
+   "1969": {
+    "direct_spending_yen": 7298867809683,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 5252829158225,
+    "population": 102536000,
+    "per_capita_yen": 51229,
+    "method": "sna1968_total+share1975"
+   },
+   "1970": {
+    "direct_spending_yen": 8854866333704,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 6372645906555,
+    "population": 104665171,
+    "per_capita_yen": 60886,
+    "method": "sna1968+share1975"
+   },
+   "1971": {
+    "direct_spending_yen": 10876818336463,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 7827798775954,
+    "population": 105145000,
+    "per_capita_yen": 74448,
+    "method": "sna1968+share1975"
+   },
+   "1972": {
+    "direct_spending_yen": 13339496210962,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 9600132031439,
+    "population": 107595000,
+    "per_capita_yen": 89225,
+    "method": "sna1968+share1975"
+   },
+   "1973": {
+    "direct_spending_yen": 16199760974868,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 11658599528570,
+    "population": 109104000,
+    "per_capita_yen": 106858,
+    "method": "sna1968+share1975"
+   },
+   "1974": {
+    "direct_spending_yen": 21282649127011,
+    "school_total_yen": null,
+    "welfare_total_yen": null,
+    "deduction_year": null,
+    "deduction_share": 0.280323,
+    "common_cost_total_yen": 15316638527188,
+    "population": 110573000,
+    "per_capita_yen": 138521,
+    "method": "sna1968+share1975"
+   },
+   "1975": {
+    "direct_spending_yen": 24038929627534,
+    "school_total_yen": 5979291734569,
+    "welfare_total_yen": 759366978000,
+    "deduction_year": 1975,
+    "common_cost_total_yen": 17300270914965,
+    "population": 111939643,
+    "per_capita_yen": 154550,
+    "method": "sna1968"
+   },
+   "1976": {
+    "direct_spending_yen": 26716873170091,
+    "school_total_yen": 6584498247348,
+    "welfare_total_yen": 877015221000,
+    "deduction_year": 1976,
+    "common_cost_total_yen": 19255359701743,
+    "population": 113094000,
+    "per_capita_yen": 170260,
+    "method": "sna1968"
+   },
+   "1977": {
+    "direct_spending_yen": 31129068188955,
+    "school_total_yen": 7402078330114,
+    "welfare_total_yen": 991628435000,
+    "deduction_year": 1977,
+    "common_cost_total_yen": 22735361423841,
+    "population": 114165000,
+    "per_capita_yen": 199145,
+    "method": "sna1968"
+   },
+   "1978": {
+    "direct_spending_yen": 35538258502581,
+    "school_total_yen": 8332058312261,
+    "welfare_total_yen": 1149681266000,
+    "deduction_year": 1978,
+    "common_cost_total_yen": 26056518924320,
+    "population": 115190000,
+    "per_capita_yen": 226205,
+    "method": "sna1968"
+   },
+   "1979": {
+    "direct_spending_yen": 38714339249086,
+    "school_total_yen": 8958589717428,
+    "welfare_total_yen": 1232153976000,
+    "deduction_year": 1979,
+    "common_cost_total_yen": 28523595555658,
+    "population": 116155000,
+    "per_capita_yen": 245565,
+    "method": "sna1968"
+   },
+   "1980": {
+    "direct_spending_yen": 42339301495833,
+    "school_total_yen": 9665754647561,
+    "welfare_total_yen": 1285427016000,
+    "deduction_year": 1980,
+    "common_cost_total_yen": 31388119832272,
+    "population": 117060396,
+    "per_capita_yen": 268136,
+    "method": "sna2000"
+   },
+   "1981": {
+    "direct_spending_yen": 45439091798352,
+    "school_total_yen": 10284711283400,
+    "welfare_total_yen": 1372690103000,
+    "deduction_year": 1981,
+    "common_cost_total_yen": 33781690411952,
+    "population": 117902000,
+    "per_capita_yen": 286523,
+    "method": "sna2000"
+   },
+   "1982": {
+    "direct_spending_yen": 46648980565735,
+    "school_total_yen": 10411017943526,
+    "welfare_total_yen": 1479132047000,
+    "deduction_year": 1982,
+    "common_cost_total_yen": 34758830575209,
+    "population": 118728000,
+    "per_capita_yen": 292760,
+    "method": "sna2000"
+   },
+   "1983": {
+    "direct_spending_yen": 47012386927069,
+    "school_total_yen": 10663661800250,
+    "welfare_total_yen": 1550569296000,
+    "deduction_year": 1983,
+    "common_cost_total_yen": 34798155830819,
+    "population": 119536000,
+    "per_capita_yen": 291110,
+    "method": "sna2000"
+   },
+   "1984": {
+    "direct_spending_yen": 47948386025408,
+    "school_total_yen": 10874956710296,
+    "welfare_total_yen": 1621405685000,
+    "deduction_year": 1984,
+    "common_cost_total_yen": 35452023630112,
+    "population": 120305000,
+    "per_capita_yen": 294685,
+    "method": "sna2000"
+   },
+   "1985": {
+    "direct_spending_yen": 49411329582577,
+    "school_total_yen": 11198358325197,
+    "welfare_total_yen": 1680013980000,
+    "deduction_year": 1985,
+    "common_cost_total_yen": 36532957277380,
+    "population": 121048923,
+    "per_capita_yen": 301803,
+    "method": "sna2000"
+   },
+   "1986": {
+    "direct_spending_yen": 51043569620956,
+    "school_total_yen": 11279366537892,
+    "welfare_total_yen": 1655640960000,
+    "deduction_year": 1986,
+    "common_cost_total_yen": 38108562123064,
+    "population": 121660000,
+    "per_capita_yen": 313238,
+    "method": "sna2000"
+   },
+   "1987": {
+    "direct_spending_yen": 54167963926619,
+    "school_total_yen": 11460562933051,
+    "welfare_total_yen": 1628504859000,
+    "deduction_year": 1987,
+    "common_cost_total_yen": 41078896134568,
+    "population": 122239000,
+    "per_capita_yen": 336054,
+    "method": "sna2000"
+   },
+   "1988": {
+    "direct_spending_yen": 56495397926179,
+    "school_total_yen": 11761917452971,
+    "welfare_total_yen": 1570708557000,
+    "deduction_year": 1988,
+    "common_cost_total_yen": 43162771916208,
+    "population": 122745000,
+    "per_capita_yen": 351646,
+    "method": "sna2000"
+   },
+   "1989": {
+    "direct_spending_yen": 60132288382443,
+    "school_total_yen": 12114195796667,
+    "welfare_total_yen": 1559626992000,
+    "deduction_year": 1989,
+    "common_cost_total_yen": 46458465593776,
+    "population": 123205000,
+    "per_capita_yen": 377083,
+    "method": "sna2000"
+   },
+   "1990": {
+    "direct_spending_yen": 65140407047985,
+    "school_total_yen": 12856510295367,
+    "welfare_total_yen": 1510974288000,
+    "deduction_year": 1990,
+    "common_cost_total_yen": 50772922464618,
+    "population": 123611167,
+    "per_capita_yen": 410747,
+    "method": "sna2000"
+   },
+   "1991": {
+    "direct_spending_yen": 70192080033986,
+    "school_total_yen": 13430562655433,
+    "welfare_total_yen": 1511163337000,
+    "deduction_year": 1991,
+    "common_cost_total_yen": 55250354041553,
+    "population": 124101000,
+    "per_capita_yen": 445205,
+    "method": "sna2000"
+   },
+   "1992": {
+    "direct_spending_yen": 76697483163212,
+    "school_total_yen": 13826183354553,
+    "welfare_total_yen": 1535408013000,
+    "deduction_year": 1992,
+    "common_cost_total_yen": 61335891795659,
+    "population": 124567000,
+    "per_capita_yen": 492393,
+    "method": "sna2000"
+   },
+   "1993": {
+    "direct_spending_yen": 81083277596033,
+    "school_total_yen": 13806728988135,
+    "welfare_total_yen": 1570801212000,
+    "deduction_year": 1993,
+    "common_cost_total_yen": 65705747395898,
+    "population": 124938000,
+    "per_capita_yen": 525907,
+    "method": "sna2000"
+   },
+   "1994": {
+    "direct_spending_yen": 81513900000000,
+    "school_total_yen": 13677452714167,
+    "welfare_total_yen": 1618872271000,
+    "deduction_year": 1994,
+    "common_cost_total_yen": 66217575014833,
+    "population": 125265000,
+    "per_capita_yen": 528620,
+    "method": "gfs"
+   },
+   "1995": {
+    "direct_spending_yen": 85446500000000,
+    "school_total_yen": 13913429495213,
+    "welfare_total_yen": 1729242781000,
+    "deduction_year": 1995,
+    "common_cost_total_yen": 69803827723787,
+    "population": 125570246,
+    "per_capita_yen": 555895,
+    "method": "gfs"
+   },
+   "1996": {
+    "direct_spending_yen": 85585100000000,
+    "school_total_yen": 14002779556627,
+    "welfare_total_yen": 1763917364000,
+    "deduction_year": 1996,
+    "common_cost_total_yen": 69818403079373,
+    "population": 125859000,
+    "per_capita_yen": 554735,
+    "method": "gfs"
+   },
+   "1997": {
+    "direct_spending_yen": 84416600000000,
+    "school_total_yen": 13958950603164,
+    "welfare_total_yen": 1849365824000,
+    "deduction_year": 1997,
+    "common_cost_total_yen": 68608283572836,
+    "population": 126157000,
+    "per_capita_yen": 543833,
+    "method": "gfs"
+   },
+   "1998": {
+    "direct_spending_yen": 85448000000000,
+    "school_total_yen": 13859151585306,
+    "welfare_total_yen": 1950719298000,
+    "deduction_year": 1998,
+    "common_cost_total_yen": 69638129116694,
+    "population": 126472000,
+    "per_capita_yen": 550621,
+    "method": "gfs"
+   },
+   "1999": {
+    "direct_spending_yen": 85579200000000,
+    "school_total_yen": 13637355475483,
+    "welfare_total_yen": 2080408949000,
+    "deduction_year": 1999,
+    "common_cost_total_yen": 69861435575517,
+    "population": 126667000,
+    "per_capita_yen": 551536,
+    "method": "gfs"
+   },
+   "2000": {
+    "direct_spending_yen": 80602700000000,
+    "school_total_yen": 13523590042102,
+    "welfare_total_yen": 2193250748000,
+    "deduction_year": 2000,
+    "common_cost_total_yen": 64885859209898,
+    "population": 126925843,
+    "per_capita_yen": 511211,
+    "method": "gfs"
+   },
+   "2001": {
+    "direct_spending_yen": 79123700000000,
+    "school_total_yen": 13575995315138,
+    "welfare_total_yen": 2347916350000,
+    "deduction_year": 2001,
+    "common_cost_total_yen": 63199788334862,
+    "population": 127316000,
+    "per_capita_yen": 496401,
+    "method": "gfs"
+   },
+   "2002": {
+    "direct_spending_yen": 76874900000000,
+    "school_total_yen": 13487816451512,
+    "welfare_total_yen": 2476934320000,
+    "deduction_year": 2002,
+    "common_cost_total_yen": 60910149228488,
+    "population": 127486000,
+    "per_capita_yen": 477779,
+    "method": "gfs"
+   },
+   "2003": {
+    "direct_spending_yen": 73993900000000,
+    "school_total_yen": 13108612626429,
+    "welfare_total_yen": 2646027161000,
+    "deduction_year": 2003,
+    "common_cost_total_yen": 58239260212571,
+    "population": 127694000,
+    "per_capita_yen": 456085,
+    "method": "gfs"
+   },
+   "2004": {
+    "direct_spending_yen": 70994200000000,
+    "school_total_yen": 12877101169608,
+    "welfare_total_yen": 2771984852000,
+    "deduction_year": 2004,
+    "common_cost_total_yen": 55345113978392,
+    "population": 127787000,
+    "per_capita_yen": 433104,
+    "method": "gfs"
+   },
+   "2005": {
+    "direct_spending_yen": 69223800000000,
+    "school_total_yen": 12711677417137,
+    "welfare_total_yen": 2869479125000,
+    "deduction_year": 2005,
+    "common_cost_total_yen": 53642643457863,
+    "population": 127767994,
+    "per_capita_yen": 419844,
+    "method": "gfs"
+   },
+   "2006": {
+    "direct_spending_yen": 67870800000000,
+    "school_total_yen": 12580367272547,
+    "welfare_total_yen": 2912603045000,
+    "deduction_year": 2006,
+    "common_cost_total_yen": 52377829682453,
+    "population": 127901000,
+    "per_capita_yen": 409519,
+    "method": "gfs"
+   },
+   "2007": {
+    "direct_spending_yen": 67637700000000,
+    "school_total_yen": 12543650631213,
+    "welfare_total_yen": 2902616771000,
+    "deduction_year": 2007,
+    "common_cost_total_yen": 52191432597787,
+    "population": 128033000,
+    "per_capita_yen": 407640,
+    "method": "gfs"
+   },
+   "2008": {
+    "direct_spending_yen": 66803300000000,
+    "school_total_yen": 12307644017713,
+    "welfare_total_yen": 2979977754000,
+    "deduction_year": 2008,
+    "common_cost_total_yen": 51515678228287,
+    "population": 128084000,
+    "per_capita_yen": 402202,
+    "method": "gfs"
+   },
+   "2009": {
+    "direct_spending_yen": 70234900000000,
+    "school_total_yen": 12466729612383,
+    "welfare_total_yen": 3294507613000,
+    "deduction_year": 2009,
+    "common_cost_total_yen": 54473662774617,
+    "population": 128032000,
+    "per_capita_yen": 425469,
+    "method": "gfs"
+   },
+   "2010": {
+    "direct_spending_yen": 68849900000000,
+    "school_total_yen": 12403456330462,
+    "welfare_total_yen": 3651137912000,
+    "deduction_year": 2010,
+    "common_cost_total_yen": 52795305757538,
+    "population": 128057352,
+    "per_capita_yen": 412279,
+    "method": "gfs"
+   },
+   "2011": {
+    "direct_spending_yen": 69485600000000,
+    "school_total_yen": 12095045112639,
+    "welfare_total_yen": 3818219351000,
+    "deduction_year": 2011,
+    "common_cost_total_yen": 53572335536361,
+    "population": 127834000,
+    "per_capita_yen": 419077,
+    "method": "gfs"
+   },
+   "2012": {
+    "direct_spending_yen": 69207800000000,
+    "school_total_yen": 12096401311064,
+    "welfare_total_yen": 3957045181000,
+    "deduction_year": 2012,
+    "common_cost_total_yen": 53154353507936,
+    "population": 127593000,
+    "per_capita_yen": 416593,
+    "method": "gfs"
+   },
+   "2013": {
+    "direct_spending_yen": 70571200000000,
+    "school_total_yen": 11889093383254,
+    "welfare_total_yen": 4016380482000,
+    "deduction_year": 2013,
+    "common_cost_total_yen": 54665726134746,
+    "population": 127414000,
+    "per_capita_yen": 429040,
+    "method": "gfs"
+   },
+   "2014": {
+    "direct_spending_yen": 72092000000000,
+    "school_total_yen": 12184931972935,
+    "welfare_total_yen": 4070845422000,
+    "deduction_year": 2014,
+    "common_cost_total_yen": 55836222605065,
+    "population": 127237000,
+    "per_capita_yen": 438836,
+    "method": "gfs"
+   },
+   "2015": {
+    "direct_spending_yen": 72300000000000,
+    "school_total_yen": 12256888627368,
+    "welfare_total_yen": 4069886797000,
+    "deduction_year": 2015,
+    "common_cost_total_yen": 55973224575632,
+    "population": 127094745,
+    "per_capita_yen": 440405,
+    "method": "gfs"
+   },
+   "2016": {
+    "direct_spending_yen": 72790700000000,
+    "school_total_yen": 12026338418047,
+    "welfare_total_yen": 4034355141000,
+    "deduction_year": 2016,
+    "common_cost_total_yen": 56730006440953,
+    "population": 127042000,
+    "per_capita_yen": 446545,
+    "method": "gfs"
+   },
+   "2017": {
+    "direct_spending_yen": 72768200000000,
+    "school_total_yen": 12093062240250,
+    "welfare_total_yen": 4033521063000,
+    "deduction_year": 2017,
+    "common_cost_total_yen": 56641616696750,
+    "population": 126919000,
+    "per_capita_yen": 446282,
+    "method": "gfs"
+   },
+   "2018": {
+    "direct_spending_yen": 72766900000000,
+    "school_total_yen": 11930276872493,
+    "welfare_total_yen": 3985466842000,
+    "deduction_year": 2018,
+    "common_cost_total_yen": 56851156285507,
+    "population": 126749000,
+    "per_capita_yen": 448533,
+    "method": "gfs"
+   },
+   "2019": {
+    "direct_spending_yen": 74380000000000,
+    "school_total_yen": 12256725406975,
+    "welfare_total_yen": 3967498929000,
+    "deduction_year": 2019,
+    "common_cost_total_yen": 58155775664025,
+    "population": 126555000,
+    "per_capita_yen": 459530,
+    "method": "gfs"
+   },
+   "2020": {
+    "direct_spending_yen": 92931000000000,
+    "school_total_yen": 12564517155109,
+    "welfare_total_yen": 3897709623000,
+    "deduction_year": 2020,
+    "common_cost_total_yen": 76468773221891,
+    "population": 126146099,
+    "per_capita_yen": 606192,
+    "method": "gfs"
+   },
+   "2021": {
+    "direct_spending_yen": 87987700000000,
+    "school_total_yen": 12030341179959,
+    "welfare_total_yen": 3921332914000,
+    "deduction_year": 2021,
+    "common_cost_total_yen": 72036025906041,
+    "population": 125502000,
+    "per_capita_yen": 573983,
+    "method": "gfs"
+   },
+   "2022": {
+    "direct_spending_yen": 83160800000000,
+    "school_total_yen": 12030890526844,
+    "welfare_total_yen": 3914669364000,
+    "deduction_year": 2022,
+    "common_cost_total_yen": 67215240109156,
+    "population": 124947000,
+    "per_capita_yen": 537950,
+    "method": "gfs"
+   },
+   "2023": {
+    "direct_spending_yen": 80311700000000,
+    "school_total_yen": 12030890526844,
+    "welfare_total_yen": 3914669364000,
+    "deduction_year": 2022,
+    "common_cost_total_yen": 64366140109156,
+    "population": 124352000,
+    "per_capita_yen": 517612,
+    "method": "gfs+deduct2022"
+   },
+   "2024": {
+    "direct_spending_yen": 85113100000000,
+    "school_total_yen": 12030890526844,
+    "welfare_total_yen": 3914669364000,
+    "deduction_year": 2022,
+    "common_cost_total_yen": 69167540109156,
+    "population": 123802000,
+    "per_capita_yen": 558695,
+    "method": "gfs+deduct2022"
+   },
+   "2025": {
+    "direct_spending_yen": 87830600000000,
+    "school_total_yen": 12030890526844,
+    "welfare_total_yen": 3914669364000,
+    "deduction_year": 2022,
+    "common_cost_total_yen": 71885040109156,
+    "population": 122972528,
+    "per_capita_yen": 584562,
+    "method": "gfs+deduct2022"
+   }
+  }
+ },
+ "pref_index": {
+  "definition": "人口1人当たり歳出決算総額(県・市町村財政合計)を、その年の人口で加重した全国平均で割った値(data/public.json と同じ)。",
+  "codes": [
+   "01000",
+   "02000",
+   "03000",
+   "04000",
+   "05000",
+   "06000",
+   "07000",
+   "08000",
+   "09000",
+   "10000",
+   "11000",
+   "12000",
+   "13000",
+   "14000",
+   "15000",
+   "16000",
+   "17000",
+   "18000",
+   "19000",
+   "20000",
+   "21000",
+   "22000",
+   "23000",
+   "24000",
+   "25000",
+   "26000",
+   "27000",
+   "28000",
+   "29000",
+   "30000",
+   "31000",
+   "32000",
+   "33000",
+   "34000",
+   "35000",
+   "36000",
+   "37000",
+   "38000",
+   "39000",
+   "40000",
+   "41000",
+   "42000",
+   "43000",
+   "44000",
+   "45000",
+   "46000",
+   "47000"
+  ],
+  "names": [
+   "北海道",
+   "青森県",
+   "岩手県",
+   "宮城県",
+   "秋田県",
+   "山形県",
+   "福島県",
+   "茨城県",
+   "栃木県",
+   "群馬県",
+   "埼玉県",
+   "千葉県",
+   "東京都",
+   "神奈川県",
+   "新潟県",
+   "富山県",
+   "石川県",
+   "福井県",
+   "山梨県",
+   "長野県",
+   "岐阜県",
+   "静岡県",
+   "愛知県",
+   "三重県",
+   "滋賀県",
+   "京都府",
+   "大阪府",
+   "兵庫県",
+   "奈良県",
+   "和歌山県",
+   "鳥取県",
+   "島根県",
+   "岡山県",
+   "広島県",
+   "山口県",
+   "徳島県",
+   "香川県",
+   "愛媛県",
+   "高知県",
+   "福岡県",
+   "佐賀県",
+   "長崎県",
+   "熊本県",
+   "大分県",
+   "宮崎県",
+   "鹿児島県",
+   "沖縄県"
+  ],
+  "years": {
+   "1975": [
+    1.2566,
+    1.1962,
+    1.1815,
+    0.909,
+    1.2192,
+    1.138,
+    1.0391,
+    0.9176,
+    0.8893,
+    0.9311,
+    0.6903,
+    0.758,
+    1.0177,
+    0.7374,
+    1.0707,
+    1.0686,
+    1.1129,
+    1.2828,
+    1.1655,
+    1.0543,
+    0.9517,
+    0.8088,
+    0.8441,
+    1.0243,
+    1.0879,
+    0.9336,
+    1.0062,
+    1.021,
+    0.9476,
+    1.1511,
+    1.3382,
+    1.5192,
+    1.0567,
+    0.9488,
+    1.0567,
+    1.3194,
+    1.0095,
+    1.0518,
+    1.6247,
+    1.0465,
+    1.1811,
+    1.0924,
+    1.0838,
+    1.1749,
+    1.1634,
+    1.138,
+    1.0588
+   ],
+   "1976": [
+    1.261,
+    1.2315,
+    1.195,
+    0.9117,
+    1.2673,
+    1.1637,
+    1.0377,
+    0.894,
+    0.891,
+    0.9636,
+    0.6847,
+    0.7403,
+    1.0108,
+    0.7399,
+    1.0856,
+    1.0742,
+    1.1154,
+    1.2732,
+    1.1818,
+    1.0668,
+    1.0307,
+    0.8155,
+    0.8534,
+    1.0193,
+    1.0687,
+    0.9058,
+    0.9522,
+    1.0005,
+    0.9456,
+    1.1416,
+    1.4114,
+    1.5558,
+    1.0609,
+    0.9437,
+    1.0668,
+    1.4298,
+    1.1143,
+    1.058,
+    1.7382,
+    1.0281,
+    1.2054,
+    1.118,
+    1.0668,
+    1.1862,
+    1.1475,
+    1.1984,
+    1.0462
+   ],
+   "1977": [
+    1.2682,
+    1.2113,
+    1.2252,
+    0.9004,
+    1.2885,
+    1.1528,
+    1.0605,
+    0.8952,
+    0.9113,
+    0.9756,
+    0.6853,
+    0.7518,
+    0.9994,
+    0.7242,
+    1.0943,
+    1.0862,
+    1.1506,
+    1.2785,
+    1.1907,
+    1.075,
+    0.9978,
+    0.8251,
+    0.8537,
+    1.0219,
+    1.1078,
+    0.8814,
+    0.9428,
+    0.9785,
+    0.965,
+    1.1528,
+    1.4994,
+    1.5322,
+    1.0882,
+    0.9512,
+    1.0686,
+    1.3914,
+    1.1107,
+    1.093,
+    1.6622,
+    1.0229,
+    1.2309,
+    1.1293,
+    1.0833,
+    1.1901,
+    1.1856,
+    1.2094,
+    1.0824
+   ],
+   "1978": [
+    1.3,
+    1.2071,
+    1.2653,
+    0.953,
+    1.2932,
+    1.1837,
+    1.0835,
+    0.9178,
+    0.9245,
+    0.9821,
+    0.7015,
+    0.7467,
+    0.9742,
+    0.7139,
+    1.1365,
+    1.0981,
+    1.171,
+    1.265,
+    1.1783,
+    1.0945,
+    0.9821,
+    0.8263,
+    0.8551,
+    1.0163,
+    1.1501,
+    0.8955,
+    0.8977,
+    0.9567,
+    0.972,
+    1.1744,
+    1.5058,
+    1.5188,
+    1.0631,
+    0.968,
+    1.0773,
+    1.3745,
+    1.0897,
+    1.084,
+    1.63,
+    1.0324,
+    1.2229,
+    1.1563,
+    1.1021,
+    1.1879,
+    1.2243,
+    1.2088,
+    1.112
+   ],
+   "1979": [
+    1.3273,
+    1.2151,
+    1.2926,
+    0.9529,
+    1.3192,
+    1.1672,
+    1.0879,
+    0.8975,
+    0.9223,
+    0.992,
+    0.705,
+    0.7578,
+    0.9521,
+    0.7226,
+    1.1703,
+    1.1213,
+    1.1584,
+    1.2882,
+    1.1832,
+    1.0949,
+    0.9817,
+    0.8495,
+    0.842,
+    1.0016,
+    1.0858,
+    0.9151,
+    0.8956,
+    0.9469,
+    0.9609,
+    1.1876,
+    1.4962,
+    1.5239,
+    1.0558,
+    0.9842,
+    1.1003,
+    1.3729,
+    1.0475,
+    1.064,
+    1.5783,
+    1.0311,
+    1.2166,
+    1.1555,
+    1.1138,
+    1.1775,
+    1.2016,
+    1.2267,
+    1.1591
+   ],
+   "1980": [
+    1.3039,
+    1.2179,
+    1.2778,
+    0.958,
+    1.303,
+    1.1661,
+    1.076,
+    0.8894,
+    0.9359,
+    0.9997,
+    0.7137,
+    0.7494,
+    0.9451,
+    0.7379,
+    1.1517,
+    1.1157,
+    1.1706,
+    1.2634,
+    1.2042,
+    1.0966,
+    0.9769,
+    0.847,
+    0.8552,
+    0.9923,
+    1.0779,
+    0.8976,
+    0.8849,
+    0.9654,
+    0.9618,
+    1.2361,
+    1.5233,
+    1.5473,
+    1.0839,
+    0.9817,
+    1.111,
+    1.3526,
+    1.0398,
+    1.0719,
+    1.5672,
+    1.039,
+    1.22,
+    1.1699,
+    1.1237,
+    1.2064,
+    1.2011,
+    1.2196,
+    1.1582
+   ],
+   "1981": [
+    1.3249,
+    1.2511,
+    1.2889,
+    0.9336,
+    1.2835,
+    1.2003,
+    1.0867,
+    0.885,
+    0.9334,
+    1.0173,
+    0.711,
+    0.7265,
+    0.9707,
+    0.7405,
+    1.1587,
+    1.151,
+    1.172,
+    1.3485,
+    1.2189,
+    1.1038,
+    0.9662,
+    0.8342,
+    0.8443,
+    0.9822,
+    1.0802,
+    0.9275,
+    0.8711,
+    0.9496,
+    1.0179,
+    1.2183,
+    1.502,
+    1.5814,
+    1.0503,
+    0.9813,
+    1.1097,
+    1.3435,
+    1.0249,
+    1.0575,
+    1.5605,
+    1.0386,
+    1.1848,
+    1.1787,
+    1.1027,
+    1.1681,
+    1.1652,
+    1.1989,
+    1.1944
+   ],
+   "1982": [
+    1.3317,
+    1.2283,
+    1.2648,
+    0.923,
+    1.2638,
+    1.1684,
+    1.0806,
+    0.901,
+    0.923,
+    1.0181,
+    0.7037,
+    0.7259,
+    0.9831,
+    0.7536,
+    1.1577,
+    1.1405,
+    1.156,
+    1.3238,
+    1.3019,
+    1.1409,
+    0.9402,
+    0.8548,
+    0.8548,
+    0.9981,
+    1.0665,
+    0.9282,
+    0.8808,
+    0.9337,
+    1.0647,
+    1.1958,
+    1.4451,
+    1.5142,
+    1.0556,
+    0.9744,
+    1.0793,
+    1.3269,
+    1.0373,
+    1.0401,
+    1.5549,
+    0.9994,
+    1.1843,
+    1.201,
+    1.1279,
+    1.1908,
+    1.1926,
+    1.2024,
+    1.1645
+   ],
+   "1983": [
+    1.32,
+    1.2313,
+    1.233,
+    0.918,
+    1.2998,
+    1.156,
+    1.0626,
+    0.8956,
+    0.9128,
+    0.9918,
+    0.7083,
+    0.7272,
+    1.0105,
+    0.763,
+    1.1689,
+    1.1236,
+    1.1753,
+    1.2848,
+    1.2742,
+    1.1875,
+    0.9482,
+    0.8424,
+    0.8594,
+    0.9839,
+    1.0609,
+    0.9208,
+    0.8808,
+    0.9399,
+    1.0738,
+    1.2004,
+    1.4344,
+    1.6104,
+    1.0285,
+    0.9699,
+    1.0678,
+    1.3262,
+    1.0328,
+    1.007,
+    1.5266,
+    0.9815,
+    1.1577,
+    1.244,
+    1.1,
+    1.1547,
+    1.1839,
+    1.2036,
+    1.1774
+   ],
+   "1984": [
+    1.3139,
+    1.2115,
+    1.2365,
+    0.9184,
+    1.2869,
+    1.1387,
+    1.0429,
+    0.9029,
+    0.9031,
+    0.9545,
+    0.6965,
+    0.7245,
+    1.0429,
+    0.7751,
+    1.1674,
+    1.1237,
+    1.1823,
+    1.289,
+    1.2629,
+    1.2071,
+    0.9396,
+    0.8286,
+    0.8712,
+    0.956,
+    1.0744,
+    0.9461,
+    0.8916,
+    0.93,
+    1.031,
+    1.163,
+    1.4504,
+    1.8247,
+    1.0158,
+    0.9879,
+    1.0452,
+    1.3316,
+    1.0219,
+    1.0089,
+    1.5348,
+    0.9734,
+    1.1374,
+    1.1844,
+    1.0692,
+    1.1112,
+    1.134,
+    1.2165,
+    1.1617
+   ],
+   "1985": [
+    1.3173,
+    1.1843,
+    1.2189,
+    0.9234,
+    1.2597,
+    1.1281,
+    1.0473,
+    0.8846,
+    0.9089,
+    0.9635,
+    0.6854,
+    0.7311,
+    1.0693,
+    0.7792,
+    1.1463,
+    1.1394,
+    1.1479,
+    1.3092,
+    1.2092,
+    1.1653,
+    0.9467,
+    0.8301,
+    0.8751,
+    0.9562,
+    1.0352,
+    0.9503,
+    0.8952,
+    0.9259,
+    1.0081,
+    1.1795,
+    1.4373,
+    1.6379,
+    1.0358,
+    1.001,
+    1.0679,
+    1.3215,
+    1.0348,
+    1.0218,
+    1.5391,
+    0.9742,
+    1.1542,
+    1.1831,
+    1.0776,
+    1.1298,
+    1.1443,
+    1.2049,
+    1.17
+   ],
+   "1986": [
+    1.3391,
+    1.1835,
+    1.2279,
+    0.9495,
+    1.2464,
+    1.1289,
+    1.0866,
+    0.8958,
+    0.9227,
+    0.9631,
+    0.6793,
+    0.7192,
+    1.0876,
+    0.7808,
+    1.1514,
+    1.1248,
+    1.1256,
+    1.2915,
+    1.1876,
+    1.1538,
+    0.9516,
+    0.8236,
+    0.875,
+    0.961,
+    1.0438,
+    0.9544,
+    0.8841,
+    0.9306,
+    1.0005,
+    1.1824,
+    1.351,
+    1.5718,
+    1.046,
+    1.0096,
+    1.0715,
+    1.2965,
+    1.0407,
+    1.0112,
+    1.549,
+    0.9717,
+    1.1545,
+    1.1695,
+    1.0742,
+    1.1199,
+    1.1335,
+    1.1882,
+    1.1485
+   ],
+   "1987": [
+    1.331,
+    1.1636,
+    1.2131,
+    0.9603,
+    1.2565,
+    1.1486,
+    1.051,
+    0.8597,
+    0.896,
+    0.9454,
+    0.6638,
+    0.7174,
+    1.2129,
+    0.7616,
+    1.1455,
+    1.1104,
+    1.1318,
+    1.3242,
+    1.1676,
+    1.1233,
+    0.9498,
+    0.8384,
+    0.8513,
+    0.9471,
+    1.021,
+    0.9044,
+    0.8748,
+    0.9264,
+    0.9656,
+    1.1631,
+    1.4113,
+    1.5154,
+    0.9978,
+    1.0034,
+    1.0523,
+    1.3317,
+    1.0479,
+    1.0165,
+    1.5123,
+    0.9405,
+    1.1658,
+    1.176,
+    1.0555,
+    1.126,
+    1.1297,
+    1.1911,
+    1.1502
+   ],
+   "1988": [
+    1.3253,
+    1.1383,
+    1.2138,
+    0.9388,
+    1.2294,
+    1.1329,
+    1.0237,
+    0.8574,
+    0.8917,
+    0.9274,
+    0.6626,
+    0.712,
+    1.2657,
+    0.7828,
+    1.1255,
+    1.0971,
+    1.0898,
+    1.2704,
+    1.1603,
+    1.1092,
+    0.9362,
+    0.8396,
+    0.8671,
+    0.9378,
+    1.0072,
+    0.8896,
+    0.8912,
+    0.929,
+    0.9295,
+    1.1298,
+    1.3869,
+    1.5017,
+    1.0015,
+    1.0138,
+    1.0372,
+    1.2964,
+    1.0685,
+    1.0183,
+    1.4926,
+    0.9341,
+    1.1308,
+    1.147,
+    1.0628,
+    1.0959,
+    1.1035,
+    1.1703,
+    1.1456
+   ],
+   "1989": [
+    1.3434,
+    1.158,
+    1.219,
+    0.9782,
+    1.2382,
+    1.15,
+    1.0365,
+    0.8632,
+    0.887,
+    0.9325,
+    0.654,
+    0.7175,
+    1.2681,
+    0.7555,
+    1.1113,
+    1.1219,
+    1.099,
+    1.2452,
+    1.1775,
+    1.1077,
+    0.9271,
+    0.8298,
+    0.8494,
+    0.9388,
+    0.9957,
+    0.8875,
+    0.9022,
+    0.9423,
+    0.9437,
+    1.1582,
+    1.3759,
+    1.5883,
+    0.992,
+    1.0161,
+    1.0451,
+    1.307,
+    1.0319,
+    1.0007,
+    1.5091,
+    0.9301,
+    1.1523,
+    1.1512,
+    1.0495,
+    1.1108,
+    1.1184,
+    1.1763,
+    1.1086
+   ],
+   "1990": [
+    1.2976,
+    1.1784,
+    1.2323,
+    0.9627,
+    1.2542,
+    1.134,
+    1.0342,
+    0.8558,
+    0.8995,
+    0.9408,
+    0.6675,
+    0.7223,
+    1.2658,
+    0.7495,
+    1.123,
+    1.1326,
+    1.107,
+    1.2814,
+    1.2021,
+    1.1268,
+    0.9326,
+    0.8667,
+    0.8514,
+    0.9592,
+    1.0047,
+    0.9152,
+    0.9035,
+    0.9371,
+    0.9555,
+    1.1522,
+    1.3637,
+    1.5199,
+    1.0087,
+    0.9952,
+    1.0397,
+    1.2967,
+    1.0456,
+    1.0173,
+    1.5173,
+    0.9002,
+    1.1881,
+    1.169,
+    1.0583,
+    1.1572,
+    1.1099,
+    1.1756,
+    1.081
+   ],
+   "1991": [
+    1.2884,
+    1.1909,
+    1.2581,
+    0.9596,
+    1.262,
+    1.1335,
+    1.035,
+    0.8596,
+    0.9074,
+    0.9493,
+    0.6512,
+    0.7246,
+    1.2333,
+    0.7511,
+    1.1448,
+    1.1548,
+    1.1185,
+    1.2877,
+    1.2221,
+    1.1496,
+    0.9179,
+    0.8379,
+    0.8395,
+    0.9576,
+    1.0377,
+    0.9341,
+    0.8825,
+    0.9487,
+    0.9604,
+    1.1564,
+    1.4036,
+    1.5779,
+    1.0193,
+    1.0264,
+    1.0687,
+    1.3032,
+    1.0614,
+    1.0196,
+    1.5502,
+    0.9114,
+    1.2039,
+    1.2634,
+    1.0758,
+    1.1759,
+    1.1319,
+    1.1823,
+    1.0653
+   ],
+   "1992": [
+    1.3155,
+    1.1825,
+    1.2438,
+    0.9645,
+    1.2665,
+    1.1763,
+    1.0455,
+    0.8554,
+    0.9058,
+    0.9598,
+    0.6615,
+    0.7118,
+    1.2078,
+    0.7555,
+    1.164,
+    1.1568,
+    1.13,
+    1.3054,
+    1.2484,
+    1.1769,
+    0.9324,
+    0.8455,
+    0.8426,
+    0.9524,
+    1.0227,
+    0.9384,
+    0.8851,
+    0.9446,
+    0.934,
+    1.181,
+    1.3926,
+    1.6115,
+    1.0281,
+    1.0302,
+    1.0809,
+    1.312,
+    1.0663,
+    1.0237,
+    1.5333,
+    0.9061,
+    1.1905,
+    1.2031,
+    1.0654,
+    1.1567,
+    1.1198,
+    1.1872,
+    1.095
+   ],
+   "1993": [
+    1.3173,
+    1.2104,
+    1.2586,
+    0.9796,
+    1.2749,
+    1.1527,
+    1.047,
+    0.8595,
+    0.9022,
+    0.9475,
+    0.653,
+    0.7065,
+    1.173,
+    0.7578,
+    1.1715,
+    1.1415,
+    1.1479,
+    1.3275,
+    1.1972,
+    1.2027,
+    0.9437,
+    0.8443,
+    0.853,
+    0.9565,
+    1.0295,
+    0.9278,
+    0.8892,
+    0.9469,
+    0.9214,
+    1.1934,
+    1.4295,
+    1.6185,
+    1.0379,
+    1.0305,
+    1.0851,
+    1.3468,
+    1.0391,
+    1.0351,
+    1.5364,
+    0.914,
+    1.1963,
+    1.1971,
+    1.0988,
+    1.1937,
+    1.1423,
+    1.2386,
+    1.0722
+   ],
+   "1994": [
+    1.2991,
+    1.2007,
+    1.2705,
+    0.9686,
+    1.2999,
+    1.157,
+    1.0485,
+    0.8598,
+    0.891,
+    0.9474,
+    0.6535,
+    0.705,
+    1.1255,
+    0.7473,
+    1.1698,
+    1.1429,
+    1.1631,
+    1.3481,
+    1.2053,
+    1.1943,
+    0.9502,
+    0.8523,
+    0.8526,
+    0.9516,
+    1.0526,
+    0.9265,
+    0.885,
+    1.0002,
+    0.9267,
+    1.1902,
+    1.4804,
+    1.6566,
+    1.0448,
+    1.0336,
+    1.0861,
+    1.3789,
+    1.0444,
+    1.0675,
+    1.5449,
+    0.9202,
+    1.2107,
+    1.1985,
+    1.1653,
+    1.2034,
+    1.1766,
+    1.2825,
+    1.075
+   ],
+   "1995": [
+    1.3063,
+    1.181,
+    1.2401,
+    0.9429,
+    1.3145,
+    1.1601,
+    1.036,
+    0.8331,
+    0.8836,
+    0.9373,
+    0.6284,
+    0.6902,
+    1.1125,
+    0.7241,
+    1.1761,
+    1.1487,
+    1.1669,
+    1.3013,
+    1.2237,
+    1.1952,
+    0.9442,
+    0.8298,
+    0.8313,
+    0.9185,
+    1.0216,
+    0.9211,
+    0.8862,
+    1.365,
+    0.9423,
+    1.163,
+    1.4603,
+    1.6212,
+    1.0057,
+    0.9933,
+    1.0935,
+    1.3303,
+    1.0641,
+    1.0505,
+    1.5278,
+    0.8897,
+    1.2105,
+    1.2056,
+    1.0826,
+    1.152,
+    1.1439,
+    1.2265,
+    1.0839
+   ],
+   "1996": [
+    1.3031,
+    1.2125,
+    1.3284,
+    0.9497,
+    1.3768,
+    1.1825,
+    1.0383,
+    0.8547,
+    0.8885,
+    0.9485,
+    0.6519,
+    0.6889,
+    1.1018,
+    0.7137,
+    1.2051,
+    1.1459,
+    1.1904,
+    1.318,
+    1.222,
+    1.2291,
+    0.9537,
+    0.8422,
+    0.8291,
+    0.9518,
+    1.0398,
+    0.9144,
+    0.8515,
+    1.2114,
+    0.9357,
+    1.1934,
+    1.4607,
+    1.6451,
+    1.0295,
+    0.9972,
+    1.0981,
+    1.3774,
+    1.1397,
+    1.0356,
+    1.5641,
+    0.8903,
+    1.1706,
+    1.335,
+    1.0779,
+    1.1672,
+    1.1705,
+    1.2682,
+    1.1166
+   ],
+   "1997": [
+    1.373,
+    1.2617,
+    1.3674,
+    0.9603,
+    1.3733,
+    1.2314,
+    1.0654,
+    0.8871,
+    0.9012,
+    0.968,
+    0.651,
+    0.6948,
+    1.0574,
+    0.6987,
+    1.1832,
+    1.1354,
+    1.2101,
+    1.3627,
+    1.2447,
+    1.1791,
+    0.9609,
+    0.8437,
+    0.8385,
+    0.9681,
+    1.0325,
+    0.9088,
+    0.8555,
+    1.0764,
+    0.9217,
+    1.1921,
+    1.4948,
+    1.7249,
+    1.0364,
+    1.0092,
+    1.1355,
+    1.3858,
+    1.1344,
+    1.0675,
+    1.5873,
+    0.9222,
+    1.1755,
+    1.2362,
+    1.1912,
+    1.1932,
+    1.2119,
+    1.2757,
+    1.1058
+   ],
+   "1998": [
+    1.4204,
+    1.2828,
+    1.3546,
+    0.9754,
+    1.3874,
+    1.2129,
+    1.097,
+    0.8897,
+    0.9245,
+    0.9559,
+    0.6645,
+    0.6804,
+    1.0339,
+    0.6797,
+    1.2059,
+    1.1823,
+    1.2753,
+    1.3647,
+    1.2475,
+    1.1644,
+    0.9729,
+    0.8628,
+    0.8325,
+    0.9655,
+    0.9944,
+    0.9449,
+    0.8662,
+    1.0147,
+    0.929,
+    1.2074,
+    1.5078,
+    1.8207,
+    1.013,
+    1.0243,
+    1.1499,
+    1.3917,
+    1.1329,
+    1.0751,
+    1.5812,
+    0.926,
+    1.2035,
+    1.2733,
+    1.0818,
+    1.2297,
+    1.218,
+    1.2722,
+    1.0967
+   ],
+   "1999": [
+    1.4179,
+    1.3203,
+    1.3489,
+    0.9418,
+    1.3868,
+    1.2308,
+    1.0862,
+    0.8695,
+    0.9397,
+    0.9707,
+    0.6537,
+    0.6771,
+    1.0244,
+    0.6773,
+    1.213,
+    1.1955,
+    1.2798,
+    1.3525,
+    1.2309,
+    1.1625,
+    0.9835,
+    0.8455,
+    0.8109,
+    0.9621,
+    1.0058,
+    0.9314,
+    0.8749,
+    1.0261,
+    0.9208,
+    1.2095,
+    1.5165,
+    1.8658,
+    1.0355,
+    1.0395,
+    1.171,
+    1.4214,
+    1.0979,
+    1.0829,
+    1.6491,
+    0.9327,
+    1.2275,
+    1.2881,
+    1.0878,
+    1.2419,
+    1.2269,
+    1.2834,
+    1.1459
+   ],
+   "2000": [
+    1.3857,
+    1.3568,
+    1.3764,
+    0.9192,
+    1.3719,
+    1.1994,
+    1.0749,
+    0.87,
+    0.9367,
+    0.9544,
+    0.6542,
+    0.6782,
+    1.0428,
+    0.6817,
+    1.1872,
+    1.1724,
+    1.2652,
+    1.3443,
+    1.2326,
+    1.1546,
+    0.9855,
+    0.8431,
+    0.8215,
+    0.9758,
+    0.9825,
+    0.9297,
+    0.8854,
+    1.0029,
+    0.9521,
+    1.1945,
+    1.5975,
+    1.829,
+    1.0463,
+    1.0355,
+    1.1949,
+    1.4577,
+    1.0976,
+    1.0828,
+    1.5919,
+    0.9432,
+    1.221,
+    1.3111,
+    1.0962,
+    1.2526,
+    1.2326,
+    1.2901,
+    1.1089
+   ],
+   "2001": [
+    1.3841,
+    1.3465,
+    1.3826,
+    0.9221,
+    1.3879,
+    1.2112,
+    1.0685,
+    0.8748,
+    0.9422,
+    0.9517,
+    0.6554,
+    0.6931,
+    1.027,
+    0.6765,
+    1.1978,
+    1.1683,
+    1.3044,
+    1.3347,
+    1.2733,
+    1.1535,
+    0.9989,
+    0.8472,
+    0.8307,
+    0.9654,
+    0.9994,
+    0.9228,
+    0.8969,
+    0.9861,
+    0.9456,
+    1.1852,
+    1.5744,
+    1.8545,
+    1.0425,
+    1.026,
+    1.1519,
+    1.4415,
+    1.0953,
+    1.103,
+    1.5908,
+    0.953,
+    1.1846,
+    1.3656,
+    1.0779,
+    1.2258,
+    1.2226,
+    1.2931,
+    1.1588
+   ],
+   "2002": [
+    1.3533,
+    1.3616,
+    1.4001,
+    0.9205,
+    1.4006,
+    1.1723,
+    1.0798,
+    0.883,
+    0.9565,
+    0.9652,
+    0.6607,
+    0.6976,
+    1.0182,
+    0.6791,
+    1.199,
+    1.1781,
+    1.2596,
+    1.3533,
+    1.2928,
+    1.1259,
+    1.0157,
+    0.8199,
+    0.8353,
+    0.9602,
+    0.9931,
+    0.9139,
+    0.9217,
+    1.0079,
+    0.9381,
+    1.2028,
+    1.5298,
+    1.8716,
+    1.0277,
+    1.0337,
+    1.1765,
+    1.4384,
+    1.1099,
+    1.1255,
+    1.54,
+    0.954,
+    1.1867,
+    1.2946,
+    1.078,
+    1.2462,
+    1.2478,
+    1.2813,
+    1.1553
+   ],
+   "2003": [
+    1.3426,
+    1.3028,
+    1.3335,
+    0.9439,
+    1.4088,
+    1.182,
+    1.0647,
+    0.885,
+    0.9617,
+    0.9673,
+    0.6559,
+    0.6942,
+    1.0422,
+    0.6966,
+    1.2028,
+    1.1622,
+    1.2144,
+    1.3516,
+    1.2974,
+    1.0811,
+    0.9995,
+    0.8301,
+    0.8416,
+    0.9582,
+    0.9863,
+    0.924,
+    0.9111,
+    1.0334,
+    0.9537,
+    1.2254,
+    1.53,
+    1.8346,
+    1.0343,
+    1.038,
+    1.1755,
+    1.4275,
+    1.1019,
+    1.1088,
+    1.4885,
+    0.9488,
+    1.1913,
+    1.2964,
+    1.0872,
+    1.2209,
+    1.2483,
+    1.2604,
+    1.1639
+   ],
+   "2004": [
+    1.2987,
+    1.2753,
+    1.249,
+    0.9549,
+    1.411,
+    1.1675,
+    1.032,
+    0.8736,
+    0.9643,
+    0.9622,
+    0.6596,
+    0.6992,
+    1.0554,
+    0.6962,
+    1.428,
+    1.1557,
+    1.1875,
+    1.3928,
+    1.2618,
+    1.0807,
+    0.9738,
+    0.8247,
+    0.8397,
+    0.9537,
+    0.974,
+    0.9443,
+    0.9219,
+    1.0464,
+    0.9142,
+    1.1959,
+    1.5048,
+    1.8178,
+    1.0851,
+    1.0187,
+    1.1856,
+    1.4256,
+    1.1012,
+    1.1161,
+    1.4569,
+    0.9591,
+    1.1659,
+    1.263,
+    1.0687,
+    1.1918,
+    1.2542,
+    1.236,
+    1.1101
+   ],
+   "2005": [
+    1.2973,
+    1.2828,
+    1.2543,
+    0.9511,
+    1.3863,
+    1.1519,
+    1.0404,
+    0.8763,
+    0.9584,
+    0.9521,
+    0.6485,
+    0.7026,
+    1.0757,
+    0.6907,
+    1.2627,
+    1.1614,
+    1.1554,
+    1.3814,
+    1.24,
+    1.0707,
+    0.962,
+    0.8117,
+    0.8294,
+    0.9476,
+    0.9479,
+    0.9714,
+    0.9188,
+    1.2434,
+    0.9046,
+    1.2003,
+    1.4333,
+    1.7361,
+    1.0545,
+    1.0028,
+    1.1709,
+    1.4207,
+    1.1107,
+    1.0902,
+    1.4228,
+    0.9523,
+    1.1596,
+    1.2276,
+    1.0499,
+    1.1728,
+    1.2671,
+    1.2121,
+    1.0969
+   ],
+   "2006": [
+    1.2988,
+    1.2776,
+    1.2904,
+    0.9537,
+    1.3581,
+    1.1303,
+    1.0309,
+    0.9116,
+    0.9713,
+    0.9631,
+    0.6646,
+    0.7025,
+    1.1256,
+    0.7001,
+    1.2613,
+    1.1534,
+    1.1237,
+    1.3436,
+    1.226,
+    1.0681,
+    0.9716,
+    0.8268,
+    0.8655,
+    0.9406,
+    0.9464,
+    0.967,
+    0.9493,
+    1.0453,
+    0.8908,
+    1.1952,
+    1.4358,
+    1.7257,
+    1.0223,
+    0.9945,
+    1.1571,
+    1.3903,
+    1.0395,
+    1.0633,
+    1.3729,
+    0.9588,
+    1.1492,
+    1.2103,
+    1.0669,
+    1.1784,
+    1.232,
+    1.2347,
+    1.1091
+   ],
+   "2007": [
+    1.2881,
+    1.2742,
+    1.2458,
+    0.9394,
+    1.3525,
+    1.1302,
+    1.0433,
+    0.8995,
+    0.9512,
+    0.9816,
+    0.6651,
+    0.7103,
+    1.1605,
+    0.7026,
+    1.3309,
+    1.1614,
+    1.2422,
+    1.3196,
+    1.2268,
+    1.0784,
+    0.9634,
+    0.8467,
+    0.87,
+    0.9357,
+    0.9291,
+    0.9629,
+    0.9402,
+    0.9929,
+    0.8879,
+    1.2131,
+    1.3721,
+    1.6859,
+    1.0157,
+    1.0048,
+    1.1469,
+    1.3383,
+    1.047,
+    1.0461,
+    1.3615,
+    0.944,
+    1.1705,
+    1.2275,
+    1.0695,
+    1.1611,
+    1.1772,
+    1.2067,
+    1.1218
+   ],
+   "2008": [
+    1.274,
+    1.2876,
+    1.2412,
+    0.965,
+    1.34,
+    1.1404,
+    1.0475,
+    0.9145,
+    0.9556,
+    1.0051,
+    0.6787,
+    0.7198,
+    1.1567,
+    0.7167,
+    1.2358,
+    1.1943,
+    1.1397,
+    1.3214,
+    1.2735,
+    1.0756,
+    0.9646,
+    0.8554,
+    0.877,
+    0.946,
+    0.9407,
+    0.9977,
+    0.9224,
+    0.993,
+    0.895,
+    1.2248,
+    1.3641,
+    1.6822,
+    0.9958,
+    0.9847,
+    1.1197,
+    1.3211,
+    1.0308,
+    1.0577,
+    1.3708,
+    0.9484,
+    1.1756,
+    1.2632,
+    1.0687,
+    1.1644,
+    1.2082,
+    1.187,
+    1.1217
+   ],
+   "2009": [
+    1.2971,
+    1.3019,
+    1.2755,
+    0.9751,
+    1.3856,
+    1.1836,
+    1.0572,
+    0.9423,
+    0.9623,
+    1.0191,
+    0.6738,
+    0.7168,
+    1.065,
+    0.7117,
+    1.2531,
+    1.1949,
+    1.1394,
+    1.3257,
+    1.2576,
+    1.0936,
+    0.9799,
+    0.8437,
+    0.8523,
+    0.9451,
+    0.9402,
+    1.0147,
+    0.9371,
+    1.025,
+    0.9045,
+    1.2672,
+    1.3789,
+    1.7671,
+    0.9864,
+    0.9808,
+    1.1517,
+    1.3237,
+    1.0502,
+    1.0696,
+    1.4901,
+    0.9805,
+    1.2427,
+    1.2795,
+    1.0984,
+    1.1799,
+    1.206,
+    1.2205,
+    1.1363
+   ],
+   "2010": [
+    1.2858,
+    1.3104,
+    1.2741,
+    0.946,
+    1.4121,
+    1.1919,
+    1.0422,
+    0.9195,
+    0.9632,
+    1.0022,
+    0.6751,
+    0.7219,
+    1.0134,
+    0.6992,
+    1.2081,
+    1.1809,
+    1.1514,
+    1.3703,
+    1.2766,
+    1.0962,
+    0.9531,
+    0.8275,
+    0.824,
+    0.9353,
+    0.9518,
+    1.0186,
+    1.0434,
+    1.0348,
+    0.9001,
+    1.2691,
+    1.4322,
+    1.7759,
+    0.9891,
+    1.0093,
+    1.1431,
+    1.3483,
+    1.0495,
+    1.0915,
+    1.4247,
+    0.9785,
+    1.2317,
+    1.2727,
+    1.1415,
+    1.164,
+    1.4019,
+    1.2222,
+    1.1607
+   ],
+   "2011": [
+    1.2229,
+    1.3403,
+    1.9466,
+    1.7553,
+    1.3995,
+    1.1788,
+    2.0236,
+    0.9642,
+    0.9491,
+    0.9567,
+    0.6556,
+    0.7284,
+    0.9934,
+    0.6774,
+    1.2069,
+    1.1566,
+    1.1606,
+    1.3096,
+    1.239,
+    1.0645,
+    0.9241,
+    0.8044,
+    0.7962,
+    0.9181,
+    0.8911,
+    0.9897,
+    0.9053,
+    0.9767,
+    0.8837,
+    1.2524,
+    1.3384,
+    1.6859,
+    0.9554,
+    0.957,
+    1.1208,
+    1.3026,
+    1.0049,
+    1.052,
+    1.3887,
+    0.9377,
+    1.1783,
+    1.2196,
+    1.0531,
+    1.1179,
+    1.1883,
+    1.1781,
+    1.0933
+   ],
+   "2012": [
+    1.2223,
+    1.2884,
+    2.156,
+    2.1048,
+    1.3615,
+    1.1677,
+    1.7488,
+    0.946,
+    0.9358,
+    0.9339,
+    0.6564,
+    0.7222,
+    0.9899,
+    0.6833,
+    1.2872,
+    1.1444,
+    1.133,
+    1.249,
+    1.2358,
+    1.0484,
+    0.9209,
+    0.8072,
+    0.7914,
+    0.9175,
+    0.8681,
+    0.9868,
+    0.9064,
+    0.9543,
+    0.8861,
+    1.2962,
+    1.3371,
+    1.6526,
+    0.9451,
+    0.9388,
+    1.0834,
+    1.29,
+    1.009,
+    1.0508,
+    1.3678,
+    0.9467,
+    1.1688,
+    1.2264,
+    1.0621,
+    1.1277,
+    1.1386,
+    1.1647,
+    1.1398
+   ],
+   "2013": [
+    1.2351,
+    1.3168,
+    1.9726,
+    1.7583,
+    1.3968,
+    1.1979,
+    1.904,
+    0.9222,
+    0.9367,
+    0.9442,
+    0.6625,
+    0.7162,
+    0.9889,
+    0.6952,
+    1.2194,
+    1.1625,
+    1.1301,
+    1.2799,
+    1.2623,
+    1.0577,
+    0.9323,
+    0.8099,
+    0.7935,
+    0.9282,
+    0.9176,
+    0.9726,
+    0.8995,
+    0.9614,
+    0.8933,
+    1.3295,
+    1.3781,
+    1.6508,
+    0.9698,
+    0.9344,
+    1.1173,
+    1.3285,
+    1.0086,
+    1.0595,
+    1.4413,
+    0.9473,
+    1.1825,
+    1.227,
+    1.1083,
+    1.1417,
+    1.2042,
+    1.1959,
+    1.2013
+   ],
+   "2014": [
+    1.2207,
+    1.2702,
+    1.8448,
+    1.5802,
+    1.4012,
+    1.1773,
+    2.1086,
+    0.9293,
+    0.9256,
+    0.9472,
+    0.6753,
+    0.7237,
+    1.0286,
+    0.6875,
+    1.3351,
+    1.1458,
+    1.105,
+    1.2541,
+    1.2515,
+    1.0687,
+    0.9223,
+    0.808,
+    0.8115,
+    0.9134,
+    0.8983,
+    0.9817,
+    0.895,
+    0.9286,
+    0.8857,
+    1.2709,
+    1.3664,
+    1.6496,
+    0.9651,
+    0.9306,
+    1.0907,
+    1.34,
+    1.0235,
+    1.0544,
+    1.4131,
+    0.9439,
+    1.1904,
+    1.2259,
+    1.084,
+    1.1062,
+    1.1842,
+    1.1815,
+    1.2201
+   ],
+   "2015": [
+    1.2199,
+    1.2523,
+    1.831,
+    1.5455,
+    1.3762,
+    1.1897,
+    2.049,
+    0.9387,
+    0.9438,
+    0.9606,
+    0.6711,
+    0.7335,
+    1.0497,
+    0.6953,
+    1.1456,
+    1.085,
+    1.0702,
+    1.2809,
+    1.2522,
+    1.058,
+    0.9386,
+    0.8129,
+    0.8059,
+    0.9313,
+    0.8993,
+    0.9727,
+    0.9006,
+    0.9285,
+    0.9125,
+    1.2796,
+    1.3649,
+    1.629,
+    0.9745,
+    0.9368,
+    1.0808,
+    1.3167,
+    1.0457,
+    1.0715,
+    1.4536,
+    0.9597,
+    1.2135,
+    1.2085,
+    1.0696,
+    1.1103,
+    1.301,
+    1.2014,
+    1.2234
+   ],
+   "2016": [
+    1.2516,
+    1.2735,
+    1.8334,
+    1.4343,
+    1.3731,
+    1.234,
+    2.0895,
+    0.9269,
+    0.9349,
+    0.9459,
+    0.6721,
+    0.7298,
+    1.0378,
+    0.7042,
+    1.1292,
+    1.0805,
+    1.128,
+    1.2704,
+    1.2356,
+    1.057,
+    0.9419,
+    0.8227,
+    0.806,
+    0.9374,
+    0.9092,
+    0.9452,
+    0.8843,
+    0.9257,
+    0.9177,
+    1.2598,
+    1.394,
+    1.5794,
+    0.9542,
+    0.9305,
+    1.0795,
+    1.3121,
+    1.0448,
+    1.083,
+    1.4747,
+    0.9514,
+    1.2247,
+    1.2333,
+    1.3333,
+    1.1226,
+    1.2057,
+    1.2091,
+    1.239
+   ],
+   "2017": [
+    1.2718,
+    1.2788,
+    1.781,
+    1.3439,
+    1.3761,
+    1.2394,
+    1.6808,
+    0.9077,
+    0.9205,
+    0.9406,
+    0.6851,
+    0.7376,
+    1.0347,
+    0.7295,
+    1.1501,
+    1.0645,
+    1.0924,
+    1.2826,
+    1.2208,
+    1.054,
+    0.9441,
+    0.8451,
+    0.8157,
+    0.9355,
+    0.912,
+    0.9695,
+    0.8998,
+    0.9379,
+    0.9152,
+    1.2529,
+    1.4369,
+    1.558,
+    0.9699,
+    0.9345,
+    1.0783,
+    1.3259,
+    1.0732,
+    1.0886,
+    1.5337,
+    0.9585,
+    1.2656,
+    1.2618,
+    1.3605,
+    1.1499,
+    1.2315,
+    1.2343,
+    1.2256
+   ],
+   "2018": [
+    1.2578,
+    1.2654,
+    1.7327,
+    1.2765,
+    1.3932,
+    1.2399,
+    1.5351,
+    0.9248,
+    0.9379,
+    0.9372,
+    0.6802,
+    0.7447,
+    1.0836,
+    0.7238,
+    1.14,
+    1.0715,
+    1.0794,
+    1.2608,
+    1.232,
+    1.0343,
+    0.9523,
+    0.8459,
+    0.8328,
+    0.9527,
+    0.9265,
+    0.9534,
+    0.9008,
+    0.9128,
+    0.9201,
+    1.2912,
+    1.3982,
+    1.5536,
+    0.9994,
+    0.9563,
+    1.0748,
+    1.3481,
+    1.0673,
+    1.1045,
+    1.483,
+    0.9543,
+    1.2922,
+    1.2502,
+    1.2978,
+    1.1712,
+    1.2283,
+    1.2258,
+    1.21
+   ],
+   "2019": [
+    1.2713,
+    1.2763,
+    1.6647,
+    1.2326,
+    1.3672,
+    1.2679,
+    1.5072,
+    0.919,
+    0.943,
+    0.9424,
+    0.6854,
+    0.7375,
+    1.0903,
+    0.7232,
+    1.158,
+    1.0705,
+    1.0774,
+    1.2498,
+    1.2295,
+    1.0824,
+    0.9636,
+    0.8597,
+    0.8268,
+    0.9412,
+    0.9277,
+    0.9557,
+    0.8819,
+    0.9193,
+    0.9346,
+    1.2965,
+    1.4181,
+    1.5642,
+    1.0023,
+    0.9754,
+    1.0807,
+    1.3392,
+    1.0446,
+    1.1109,
+    1.5221,
+    0.9561,
+    1.2698,
+    1.2803,
+    1.2529,
+    1.1784,
+    1.2305,
+    1.2547,
+    1.2132
+   ],
+   "2020": [
+    1.2855,
+    1.2217,
+    1.5104,
+    1.1424,
+    1.3357,
+    1.2521,
+    1.4386,
+    0.9507,
+    0.9911,
+    1.0094,
+    0.7049,
+    0.7833,
+    1.0435,
+    0.7502,
+    1.1083,
+    1.0777,
+    1.0564,
+    1.248,
+    1.2481,
+    1.1091,
+    0.9996,
+    0.8419,
+    0.8172,
+    0.9183,
+    0.9468,
+    1.0315,
+    0.9365,
+    0.9906,
+    0.9539,
+    1.2608,
+    1.33,
+    1.4658,
+    0.9575,
+    0.9491,
+    1.054,
+    1.2824,
+    1.0167,
+    1.0544,
+    1.3992,
+    0.9934,
+    1.3132,
+    1.2386,
+    1.1727,
+    1.1669,
+    1.2344,
+    1.1996,
+    1.1944
+   ],
+   "2021": [
+    1.2688,
+    1.2023,
+    1.3508,
+    1.0893,
+    1.2867,
+    1.2431,
+    1.3636,
+    0.8995,
+    0.9572,
+    0.9375,
+    0.6989,
+    0.7747,
+    1.0669,
+    0.7615,
+    1.0881,
+    1.0592,
+    1.064,
+    1.2475,
+    1.2182,
+    1.0953,
+    0.9462,
+    0.8124,
+    0.8244,
+    0.9096,
+    0.9354,
+    1.0644,
+    0.9966,
+    1.0404,
+    0.9086,
+    1.2305,
+    1.3379,
+    1.4787,
+    0.9499,
+    0.9545,
+    1.0176,
+    1.2751,
+    0.9924,
+    1.0462,
+    1.4206,
+    1.031,
+    1.3086,
+    1.2185,
+    1.1824,
+    1.1472,
+    1.2383,
+    1.2016,
+    1.2515
+   ],
+   "2022": [
+    1.313,
+    1.263,
+    1.3287,
+    1.0378,
+    1.3126,
+    1.2783,
+    1.3406,
+    0.9242,
+    0.9692,
+    0.9476,
+    0.6931,
+    0.7579,
+    1.0834,
+    0.7314,
+    1.1107,
+    1.0791,
+    1.0993,
+    1.2871,
+    1.2909,
+    1.1264,
+    0.9739,
+    0.8341,
+    0.8315,
+    0.9402,
+    0.9325,
+    1.0194,
+    0.9508,
+    0.9825,
+    0.9193,
+    1.2797,
+    1.3514,
+    1.5408,
+    0.9545,
+    0.9729,
+    1.0822,
+    1.2959,
+    1.0261,
+    1.053,
+    1.4027,
+    1.0083,
+    1.3665,
+    1.2325,
+    1.1876,
+    1.1698,
+    1.2626,
+    1.2245,
+    1.2192
+   ]
+  },
+  "municipal": "市区町村ごとの年ごとの値は作っていない。"
+ },
+ "school": {
+  "definition": "在学者1人当たり学校教育費(地方教育費調査)。全国の値。高校は全日制。public_pupils は公立の在学者数。",
+  "years": {
+   "1975": {
+    "elementary": {
+     "per_pupil_yen": 302288,
+     "public_pupils": 10259848
+    },
+    "junior_high": {
+     "per_pupil_yen": 354833,
+     "public_pupils": 4573225
+    },
+    "high": {
+     "per_pupil_yen": 416280,
+     "public_pupils": 3015114
+    }
+   },
+   "1976": {
+    "elementary": {
+     "per_pupil_yen": 326356,
+     "public_pupils": 10504577
+    },
+    "junior_high": {
+     "per_pupil_yen": 382916,
+     "public_pupils": 4643594
+    },
+    "high": {
+     "per_pupil_yen": 447807,
+     "public_pupils": 3077576
+    }
+   },
+   "1977": {
+    "elementary": {
+     "per_pupil_yen": 362200,
+     "public_pupils": 10714312
+    },
+    "junior_high": {
+     "per_pupil_yen": 416076,
+     "public_pupils": 4785410
+    },
+    "high": {
+     "per_pupil_yen": 492141,
+     "public_pupils": 3109394
+    }
+   },
+   "1978": {
+    "elementary": {
+     "per_pupil_yen": 397149,
+     "public_pupils": 11041244
+    },
+    "junior_high": {
+     "per_pupil_yen": 459995,
+     "public_pupils": 4857562
+    },
+    "high": {
+     "per_pupil_yen": 542523,
+     "public_pupils": 3156705
+    }
+   },
+   "1979": {
+    "elementary": {
+     "per_pupil_yen": 410257,
+     "public_pupils": 11522896
+    },
+    "junior_high": {
+     "per_pupil_yen": 500416,
+     "public_pupils": 4779920
+    },
+    "high": {
+     "per_pupil_yen": 572766,
+     "public_pupils": 3211246
+    }
+   },
+   "1980": {
+    "elementary": {
+     "per_pupil_yen": 433730,
+     "public_pupils": 11720694
+    },
+    "junior_high": {
+     "per_pupil_yen": 529696,
+     "public_pupils": 4908665
+    },
+    "high": {
+     "per_pupil_yen": 598563,
+     "public_pupils": 3311327
+    }
+   },
+   "1981": {
+    "elementary": {
+     "per_pupil_yen": 448380,
+     "public_pupils": 11819002
+    },
+    "junior_high": {
+     "per_pupil_yen": 549456,
+     "public_pupils": 5111854
+    },
+    "high": {
+     "per_pupil_yen": 648086,
+     "public_pupils": 3358456
+    }
+   },
+   "1982": {
+    "elementary": {
+     "per_pupil_yen": 445976,
+     "public_pupils": 11795275
+    },
+    "junior_high": {
+     "per_pupil_yen": 532966,
+     "public_pupils": 5429701
+    },
+    "high": {
+     "per_pupil_yen": 681332,
+     "public_pupils": 3312280
+    }
+   },
+   "1983": {
+    "elementary": {
+     "per_pupil_yen": 455853,
+     "public_pupils": 11632497
+    },
+    "junior_high": {
+     "per_pupil_yen": 551985,
+     "public_pupils": 5506783
+    },
+    "high": {
+     "per_pupil_yen": 684689,
+     "public_pupils": 3390286
+    }
+   },
+   "1984": {
+    "elementary": {
+     "per_pupil_yen": 459695,
+     "public_pupils": 11357064
+    },
+    "junior_high": {
+     "per_pupil_yen": 573800,
+     "public_pupils": 5622895
+    },
+    "high": {
+     "per_pupil_yen": 690932,
+     "public_pupils": 3513738
+    }
+   },
+   "1985": {
+    "elementary": {
+     "per_pupil_yen": 482781,
+     "public_pupils": 10988104
+    },
+    "junior_high": {
+     "per_pupil_yen": 579421,
+     "public_pupils": 5777753
+    },
+    "high": {
+     "per_pupil_yen": 686005,
+     "public_pupils": 3710992
+    }
+   },
+   "1986": {
+    "elementary": {
+     "per_pupil_yen": 509029,
+     "public_pupils": 10557749
+    },
+    "junior_high": {
+     "per_pupil_yen": 562394,
+     "public_pupils": 5885843
+    },
+    "high": {
+     "per_pupil_yen": 687411,
+     "public_pupils": 3775039
+    }
+   },
+   "1987": {
+    "elementary": {
+     "per_pupil_yen": 540192,
+     "public_pupils": 10118229
+    },
+    "junior_high": {
+     "per_pupil_yen": 572911,
+     "public_pupils": 5855407
+    },
+    "high": {
+     "per_pupil_yen": 684606,
+     "public_pupils": 3856451
+    }
+   },
+   "1988": {
+    "elementary": {
+     "per_pupil_yen": 578909,
+     "public_pupils": 9763547
+    },
+    "junior_high": {
+     "per_pupil_yen": 599117,
+     "public_pupils": 5665968
+    },
+    "high": {
+     "per_pupil_yen": 685451,
+     "public_pupils": 3961092
+    }
+   },
+   "1989": {
+    "elementary": {
+     "per_pupil_yen": 615501,
+     "public_pupils": 9496553
+    },
+    "junior_high": {
+     "per_pupil_yen": 641535,
+     "public_pupils": 5386134
+    },
+    "high": {
+     "per_pupil_yen": 698164,
+     "public_pupils": 4030091
+    }
+   },
+   "1990": {
+    "elementary": {
+     "per_pupil_yen": 668175,
+     "public_pupils": 9262201
+    },
+    "junior_high": {
+     "per_pupil_yen": 723824,
+     "public_pupils": 5130708
+    },
+    "high": {
+     "per_pupil_yen": 738275,
+     "public_pupils": 4001232
+    }
+   },
+   "1991": {
+    "elementary": {
+     "per_pupil_yen": 711338,
+     "public_pupils": 9045154
+    },
+    "junior_high": {
+     "per_pupil_yen": 792639,
+     "public_pupils": 4942223
+    },
+    "high": {
+     "per_pupil_yen": 795783,
+     "public_pupils": 3869148
+    }
+   },
+   "1992": {
+    "elementary": {
+     "per_pupil_yen": 752326,
+     "public_pupils": 8834049
+    },
+    "junior_high": {
+     "per_pupil_yen": 844369,
+     "public_pupils": 4782499
+    },
+    "high": {
+     "per_pupil_yen": 852704,
+     "public_pupils": 3684637
+    }
+   },
+   "1993": {
+    "elementary": {
+     "per_pupil_yen": 766907,
+     "public_pupils": 8654680
+    },
+    "junior_high": {
+     "per_pupil_yen": 857525,
+     "public_pupils": 4588523
+    },
+    "high": {
+     "per_pupil_yen": 919400,
+     "public_pupils": 3518187
+    }
+   },
+   "1994": {
+    "elementary": {
+     "per_pupil_yen": 776047,
+     "public_pupils": 8468014
+    },
+    "junior_high": {
+     "per_pupil_yen": 881029,
+     "public_pupils": 4415185
+    },
+    "high": {
+     "per_pupil_yen": 947312,
+     "public_pupils": 3394837
+    }
+   },
+   "1995": {
+    "elementary": {
+     "per_pupil_yen": 816383,
+     "public_pupils": 8254741
+    },
+    "junior_high": {
+     "per_pupil_yen": 906945,
+     "public_pupils": 4300507
+    },
+    "high": {
+     "per_pupil_yen": 995691,
+     "public_pupils": 3288245
+    }
+   },
+   "1996": {
+    "elementary": {
+     "per_pupil_yen": 843914,
+     "public_pupils": 7990020
+    },
+    "junior_high": {
+     "per_pupil_yen": 917920,
+     "public_pupils": 4255168
+    },
+    "high": {
+     "per_pupil_yen": 1059419,
+     "public_pupils": 3165873
+    }
+   },
+   "1997": {
+    "elementary": {
+     "per_pupil_yen": 860011,
+     "public_pupils": 7739957
+    },
+    "junior_high": {
+     "per_pupil_yen": 938057,
+     "public_pupils": 4207655
+    },
+    "high": {
+     "per_pupil_yen": 1100082,
+     "public_pupils": 3050211
+    }
+   },
+   "1998": {
+    "elementary": {
+     "per_pupil_yen": 879584,
+     "public_pupils": 7548163
+    },
+    "junior_high": {
+     "per_pupil_yen": 949072,
+     "public_pupils": 4107590
+    },
+    "high": {
+     "per_pupil_yen": 1115681,
+     "public_pupils": 2977114
+    }
+   },
+   "1999": {
+    "elementary": {
+     "per_pupil_yen": 892252,
+     "public_pupils": 7385068
+    },
+    "junior_high": {
+     "per_pupil_yen": 962423,
+     "public_pupils": 3972115
+    },
+    "high": {
+     "per_pupil_yen": 1091833,
+     "public_pupils": 2953894
+    }
+   },
+   "2000": {
+    "elementary": {
+     "per_pupil_yen": 904615,
+     "public_pupils": 7251265
+    },
+    "junior_high": {
+     "per_pupil_yen": 974324,
+     "public_pupils": 3835338
+    },
+    "high": {
+     "per_pupil_yen": 1101297,
+     "public_pupils": 2930295
+    }
+   },
+   "2001": {
+    "elementary": {
+     "per_pupil_yen": 919922,
+     "public_pupils": 7182433
+    },
+    "junior_high": {
+     "per_pupil_yen": 1002240,
+     "public_pupils": 3724711
+    },
+    "high": {
+     "per_pupil_yen": 1129336,
+     "public_pupils": 2865102
+    }
+   },
+   "2002": {
+    "elementary": {
+     "per_pupil_yen": 923566,
+     "public_pupils": 7124712
+    },
+    "junior_high": {
+     "per_pupil_yen": 1027678,
+     "public_pupils": 3597997
+    },
+    "high": {
+     "per_pupil_yen": 1157366,
+     "public_pupils": 2773619
+    }
+   },
+   "2003": {
+    "elementary": {
+     "per_pupil_yen": 909892,
+     "public_pupils": 7111695
+    },
+    "junior_high": {
+     "per_pupil_yen": 1028802,
+     "public_pupils": 3482087
+    },
+    "high": {
+     "per_pupil_yen": 1137605,
+     "public_pupils": 2685783
+    }
+   },
+   "2004": {
+    "elementary": {
+     "per_pupil_yen": 901573,
+     "public_pupils": 7084675
+    },
+    "junior_high": {
+     "per_pupil_yen": 1032028,
+     "public_pupils": 3394055
+    },
+    "high": {
+     "per_pupil_yen": 1143267,
+     "public_pupils": 2612679
+    }
+   },
+   "2005": {
+    "elementary": {
+     "per_pupil_yen": 894799,
+     "public_pupils": 7079788
+    },
+    "junior_high": {
+     "per_pupil_yen": 1036623,
+     "public_pupils": 3350507
+    },
+    "high": {
+     "per_pupil_yen": 1148772,
+     "public_pupils": 2527462
+    }
+   },
+   "2006": {
+    "elementary": {
+     "per_pupil_yen": 889404,
+     "public_pupils": 7067863
+    },
+    "junior_high": {
+     "per_pupil_yen": 1033857,
+     "public_pupils": 3320772
+    },
+    "high": {
+     "per_pupil_yen": 1168993,
+     "public_pupils": 2447387
+    }
+   },
+   "2007": {
+    "elementary": {
+     "per_pupil_yen": 892064,
+     "public_pupils": 7011876
+    },
+    "junior_high": {
+     "per_pupil_yen": 1036342,
+     "public_pupils": 3327531
+    },
+    "high": {
+     "per_pupil_yen": 1191183,
+     "public_pupils": 2384309
+    }
+   },
+   "2008": {
+    "elementary": {
+     "per_pupil_yen": 880948,
+     "public_pupils": 6999006
+    },
+    "junior_high": {
+     "per_pupil_yen": 1035473,
+     "public_pupils": 3302207
+    },
+    "high": {
+     "per_pupil_yen": 1156557,
+     "public_pupils": 2354002
+    }
+   },
+   "2009": {
+    "elementary": {
+     "per_pupil_yen": 905251,
+     "public_pupils": 6939922
+    },
+    "junior_high": {
+     "per_pupil_yen": 1056624,
+     "public_pupils": 3308105
+    },
+    "high": {
+     "per_pupil_yen": 1148797,
+     "public_pupils": 2340653
+    }
+   },
+   "2010": {
+    "elementary": {
+     "per_pupil_yen": 908184,
+     "public_pupils": 6869318
+    },
+    "junior_high": {
+     "per_pupil_yen": 1072875,
+     "public_pupils": 3270582
+    },
+    "high": {
+     "per_pupil_yen": 1126700,
+     "public_pupils": 2357261
+    }
+   },
+   "2011": {
+    "elementary": {
+     "per_pupil_yen": 898918,
+     "public_pupils": 6763713
+    },
+    "junior_high": {
+     "per_pupil_yen": 1045548,
+     "public_pupils": 3287437
+    },
+    "high": {
+     "per_pupil_yen": 1102713,
+     "public_pupils": 2337733
+    }
+   },
+   "2012": {
+    "elementary": {
+     "per_pupil_yen": 912818,
+     "public_pupils": 6642721
+    },
+    "junior_high": {
+     "per_pupil_yen": 1054908,
+     "public_pupils": 3269759
+    },
+    "high": {
+     "per_pupil_yen": 1109707,
+     "public_pupils": 2328102
+    }
+   },
+   "2013": {
+    "elementary": {
+     "per_pupil_yen": 912044,
+     "public_pupils": 6556527
+    },
+    "junior_high": {
+     "per_pupil_yen": 1043471,
+     "public_pupils": 3255326
+    },
+    "high": {
+     "per_pupil_yen": 1098240,
+     "public_pupils": 2287673
+    }
+   },
+   "2014": {
+    "elementary": {
+     "per_pupil_yen": 939593,
+     "public_pupils": 6481396
+    },
+    "junior_high": {
+     "per_pupil_yen": 1072523,
+     "public_pupils": 3227314
+    },
+    "high": {
+     "per_pupil_yen": 1151901,
+     "public_pupils": 2286385
+    }
+   },
+   "2015": {
+    "elementary": {
+     "per_pupil_yen": 947269,
+     "public_pupils": 6425754
+    },
+    "junior_high": {
+     "per_pupil_yen": 1086126,
+     "public_pupils": 3190799
+    },
+    "high": {
+     "per_pupil_yen": 1192314,
+     "public_pupils": 2268162
+    }
+   },
+   "2016": {
+    "elementary": {
+     "per_pupil_yen": 931435,
+     "public_pupils": 6366785
+    },
+    "junior_high": {
+     "per_pupil_yen": 1084063,
+     "public_pupils": 3133644
+    },
+    "high": {
+     "per_pupil_yen": 1198000,
+     "public_pupils": 2252942
+    }
+   },
+   "2017": {
+    "elementary": {
+     "per_pupil_yen": 943442,
+     "public_pupils": 6333289
+    },
+    "junior_high": {
+     "per_pupil_yen": 1117781,
+     "public_pupils": 3063833
+    },
+    "high": {
+     "per_pupil_yen": 1210559,
+     "public_pupils": 2224821
+    }
+   },
+   "2018": {
+    "elementary": {
+     "per_pupil_yen": 938528,
+     "public_pupils": 6312251
+    },
+    "junior_high": {
+     "per_pupil_yen": 1125909,
+     "public_pupils": 2983705
+    },
+    "high": {
+     "per_pupil_yen": 1211336,
+     "public_pupils": 2184920
+    }
+   },
+   "2019": {
+    "elementary": {
+     "per_pupil_yen": 989122,
+     "public_pupils": 6253022
+    },
+    "junior_high": {
+     "per_pupil_yen": 1168297,
+     "public_pupils": 2950331
+    },
+    "high": {
+     "per_pupil_yen": 1231128,
+     "public_pupils": 2132078
+    }
+   },
+   "2020": {
+    "elementary": {
+     "per_pupil_yen": 1036472,
+     "public_pupils": 6185145
+    },
+    "junior_high": {
+     "per_pupil_yen": 1197343,
+     "public_pupils": 2941423
+    },
+    "high": {
+     "per_pupil_yen": 1273921,
+     "public_pupils": 2065980
+    }
+   },
+   "2021": {
+    "elementary": {
+     "per_pupil_yen": 983670,
+     "public_pupils": 6107702
+    },
+    "junior_high": {
+     "per_pupil_yen": 1142506,
+     "public_pupils": 2957185
+    },
+    "high": {
+     "per_pupil_yen": 1329007,
+     "public_pupils": 1989287
+    }
+   },
+   "2022": {
+    "elementary": {
+     "per_pupil_yen": 1005551,
+     "public_pupils": 6035384
+    },
+    "junior_high": {
+     "per_pupil_yen": 1161618,
+     "public_pupils": 2931722
+    },
+    "high": {
+     "per_pupil_yen": 1322148,
+     "public_pupils": 1933568
+    }
+   }
+  }
+ },
+ "university": null,
+ "medical": {
+  "definition": "年齢階級別の1人当たり国民医療費(2023年度)に、年度ごとにかける比。2023年度 = 1。",
+  "series": {
+   "ratio": "その年度の人口1人当たり国民医療費 ÷ 2023年度の人口1人当たり国民医療費。国民医療費の値がない年度は、benefit_ratio に係数(値がある年度の ratio ÷ benefit_ratio。間は直線でつなぎ、外側は端の値)をかけて埋めた。",
+   "ratio_age_adjusted": "ratio を、年齢構成の変化の分だけ直した比。ratio × expected(2023) ÷ expected(その年)。expected は、その年の年齢階級別の人口に、2023年度の年齢階級別の1人当たり国民医療費を当てたときの人口1人当たりの額。年齢階級別の額(2023年度)にこの比をかけて、その年の人口で合計すると、その年の国民医療費の総額になる。",
+   "benefit_ratio": "医療保険の現物の給付(国民経済計算 付表9。健康保険、船員保険の疾病給付、国民健康保険、後期高齢者医療(老人保健)、共済組合の短期経理、組合管掌健康保険、全国健康保険協会)の人口1人当たりの額 ÷ 2023年度の同じ額。1980〜1993年度は2000年基準の表、1970〜1979年度は1968SNAの表(現物と現金の別がないので制度の給付の合計)の比でつないだ。",
+   "benefit_ratio_age_adjusted": "benefit_ratio を、同じ方法で年齢構成の変化の分だけ直した比。"
+  },
+  "caution": "ratio と benefit_ratio は、人口全体の1人当たりの額の比なので、高齢化による増加を含む。年齢階級別の額にかけるときは、年齢構成の分を除いた ratio_age_adjusted(または benefit_ratio_age_adjusted)が合う。ratio は患者負担と公費を含む国民医療費の水準、benefit_ratio は保険が給付した額の水準を表す(患者負担の割合が変わった年の前後で、2つの動きは違う)。",
+  "years": {
+   "1970": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 1700602249322,
+    "benefit_method": "sna1968",
+    "expected_per_capita_yen": 223835,
+    "expected_method": "census",
+    "ratio": 0.0519,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.08966,
+    "benefit_ratio": 0.05189,
+    "benefit_ratio_age_adjusted": 0.08965
+   },
+   "1971": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 1855297944976,
+    "benefit_method": "sna1968",
+    "expected_per_capita_yen": 225579,
+    "expected_method": "interpolated",
+    "ratio": 0.05636,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.09662,
+    "benefit_ratio": 0.05635,
+    "benefit_ratio_age_adjusted": 0.09661
+   },
+   "1972": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 2290642189720,
+    "benefit_method": "sna1968",
+    "expected_per_capita_yen": 227322,
+    "expected_method": "interpolated",
+    "ratio": 0.068,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.11568,
+    "benefit_ratio": 0.06799,
+    "benefit_ratio_age_adjusted": 0.11567
+   },
+   "1973": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 2712904144154,
+    "benefit_method": "sna1968",
+    "expected_per_capita_yen": 229066,
+    "expected_method": "interpolated",
+    "ratio": 0.07942,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.13409,
+    "benefit_ratio": 0.07941,
+    "benefit_ratio_age_adjusted": 0.13407
+   },
+   "1974": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 3857365818482,
+    "benefit_method": "sna1968",
+    "expected_per_capita_yen": 230810,
+    "expected_method": "interpolated",
+    "ratio": 0.11143,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.1867,
+    "benefit_ratio": 0.11141,
+    "benefit_ratio_age_adjusted": 0.18667
+   },
+   "1975": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 4715926929362,
+    "benefit_method": "sna1968",
+    "expected_per_capita_yen": 232553,
+    "expected_method": "census",
+    "ratio": 0.13456,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.22378,
+    "benefit_ratio": 0.13455,
+    "benefit_ratio_age_adjusted": 0.22374
+   },
+   "1976": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 5634838459780,
+    "benefit_method": "sna1968",
+    "expected_per_capita_yen": 234254,
+    "expected_method": "interpolated",
+    "ratio": 0.15914,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.26273,
+    "benefit_ratio": 0.15912,
+    "benefit_ratio_age_adjusted": 0.26269
+   },
+   "1977": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 6168825083297,
+    "benefit_method": "sna1968",
+    "expected_per_capita_yen": 235956,
+    "expected_method": "interpolated",
+    "ratio": 0.17259,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.28287,
+    "benefit_ratio": 0.17257,
+    "benefit_ratio_age_adjusted": 0.28283
+   },
+   "1978": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 7491186807628,
+    "benefit_method": "sna1968",
+    "expected_per_capita_yen": 237657,
+    "expected_method": "interpolated",
+    "ratio": 0.20772,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.33801,
+    "benefit_ratio": 0.20769,
+    "benefit_ratio_age_adjusted": 0.33797
+   },
+   "1979": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 8103762664183,
+    "benefit_method": "sna1968",
+    "expected_per_capita_yen": 239358,
+    "expected_method": "interpolated",
+    "ratio": 0.22284,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.36004,
+    "benefit_ratio": 0.22281,
+    "benefit_ratio_age_adjusted": 0.35999
+   },
+   "1980": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 8958886092937,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 241059,
+    "expected_method": "census",
+    "ratio": 0.24445,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.39217,
+    "benefit_ratio": 0.24442,
+    "benefit_ratio_age_adjusted": 0.39211
+   },
+   "1981": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 9685336335316,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 243032,
+    "expected_method": "split80",
+    "ratio": 0.26239,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.41752,
+    "benefit_ratio": 0.26235,
+    "benefit_ratio_age_adjusted": 0.41746
+   },
+   "1982": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 10568340506270,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 245225,
+    "expected_method": "split80",
+    "ratio": 0.28432,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.44837,
+    "benefit_ratio": 0.28427,
+    "benefit_ratio_age_adjusted": 0.44831
+   },
+   "1983": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 11582189749799,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 247425,
+    "expected_method": "split80",
+    "ratio": 0.30949,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.48373,
+    "benefit_ratio": 0.30944,
+    "benefit_ratio_age_adjusted": 0.48366
+   },
+   "1984": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 11884193781985,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 249605,
+    "expected_method": "split80",
+    "ratio": 0.31553,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.48886,
+    "benefit_ratio": 0.31548,
+    "benefit_ratio_age_adjusted": 0.48879
+   },
+   "1985": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 12634552260101,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 251692,
+    "expected_method": "census",
+    "ratio": 0.33339,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.51225,
+    "benefit_ratio": 0.33334,
+    "benefit_ratio_age_adjusted": 0.51217
+   },
+   "1986": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 13578577451140,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 253986,
+    "expected_method": "split80",
+    "ratio": 0.3565,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.54281,
+    "benefit_ratio": 0.35644,
+    "benefit_ratio_age_adjusted": 0.54273
+   },
+   "1987": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 14450877934965,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 256552,
+    "expected_method": "split80",
+    "ratio": 0.3776,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.56919,
+    "benefit_ratio": 0.37755,
+    "benefit_ratio_age_adjusted": 0.56911
+   },
+   "1988": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 15107704193772,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 258970,
+    "expected_method": "split80",
+    "ratio": 0.39314,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.58708,
+    "benefit_ratio": 0.39308,
+    "benefit_ratio_age_adjusted": 0.58699
+   },
+   "1989": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 16021218874769,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 261429,
+    "expected_method": "split80",
+    "ratio": 0.41535,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.61442,
+    "benefit_ratio": 0.41529,
+    "benefit_ratio_age_adjusted": 0.61433
+   },
+   "1990": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 16863909158684,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 264757,
+    "expected_method": "census",
+    "ratio": 0.43576,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.63651,
+    "benefit_ratio": 0.4357,
+    "benefit_ratio_age_adjusted": 0.63641
+   },
+   "1991": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 17985795618099,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 267867,
+    "expected_method": "split80",
+    "ratio": 0.46292,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.66832,
+    "benefit_ratio": 0.46285,
+    "benefit_ratio_age_adjusted": 0.66822
+   },
+   "1992": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 19474708508151,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 271304,
+    "expected_method": "split80",
+    "ratio": 0.49936,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.71181,
+    "benefit_ratio": 0.49929,
+    "benefit_ratio_age_adjusted": 0.7117
+   },
+   "1993": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 20283587144873,
+    "benefit_method": "sna2000",
+    "expected_per_capita_yen": 274738,
+    "expected_method": "split80",
+    "ratio": 0.51856,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.72993,
+    "benefit_ratio": 0.51848,
+    "benefit_ratio_age_adjusted": 0.72982
+   },
+   "1994": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 21482100000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 278308,
+    "expected_method": "split80",
+    "ratio": 0.54777,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.76115,
+    "benefit_ratio": 0.54769,
+    "benefit_ratio_age_adjusted": 0.76104
+   },
+   "1995": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 22490600000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 280313,
+    "expected_method": "census",
+    "ratio": 0.57209,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.78926,
+    "benefit_ratio": 0.572,
+    "benefit_ratio_age_adjusted": 0.78915
+   },
+   "1996": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 23776600000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 283779,
+    "expected_method": "split80",
+    "ratio": 0.60341,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.82231,
+    "benefit_ratio": 0.60332,
+    "benefit_ratio_age_adjusted": 0.82219
+   },
+   "1997": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 23659500000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 287600,
+    "expected_method": "split80",
+    "ratio": 0.59902,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.80548,
+    "benefit_ratio": 0.59893,
+    "benefit_ratio_age_adjusted": 0.80536
+   },
+   "1998": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 23971400000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 291436,
+    "expected_method": "split80",
+    "ratio": 0.60541,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 0.80335,
+    "benefit_ratio": 0.60532,
+    "benefit_ratio_age_adjusted": 0.80324
+   },
+   "1999": {
+    "nme_total_yen": 30701900000000,
+    "nme_per_capita_yen": 242383,
+    "medical_in_kind_benefit_yen": 24854300000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 295070,
+    "expected_method": "split80",
+    "ratio": 0.62674,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.82142,
+    "benefit_ratio": 0.62665,
+    "benefit_ratio_age_adjusted": 0.8213
+   },
+   "2000": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 24294000000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 299879,
+    "expected_method": "census",
+    "ratio": 0.61451,
+    "ratio_method": "benefit*factor",
+    "ratio_age_adjusted": 0.79247,
+    "benefit_ratio": 0.61127,
+    "benefit_ratio_age_adjusted": 0.7883
+   },
+   "2001": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 24958400000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 303925,
+    "expected_method": "split80",
+    "ratio": 0.63261,
+    "ratio_method": "benefit*factor",
+    "ratio_age_adjusted": 0.80495,
+    "benefit_ratio": 0.62606,
+    "benefit_ratio_age_adjusted": 0.79663
+   },
+   "2002": {
+    "nme_total_yen": 30950700000000,
+    "nme_per_capita_yen": 242777,
+    "medical_in_kind_benefit_yen": 24674300000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 308378,
+    "expected_method": "split80",
+    "ratio": 0.62776,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.78725,
+    "benefit_ratio": 0.61811,
+    "benefit_ratio_age_adjusted": 0.77515
+   },
+   "2003": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 24857000000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 312704,
+    "expected_method": "split80",
+    "ratio": 0.63281,
+    "ratio_method": "benefit*factor",
+    "ratio_age_adjusted": 0.78261,
+    "benefit_ratio": 0.62167,
+    "benefit_ratio_age_adjusted": 0.76883
+   },
+   "2004": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 25378700000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 317140,
+    "expected_method": "split80",
+    "ratio": 0.64709,
+    "ratio_method": "benefit*factor",
+    "ratio_age_adjusted": 0.78908,
+    "benefit_ratio": 0.63426,
+    "benefit_ratio_age_adjusted": 0.77343
+   },
+   "2005": {
+    "nme_total_yen": 33128900000000,
+    "nme_per_capita_yen": 259290,
+    "medical_in_kind_benefit_yen": 26231500000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 321761,
+    "expected_method": "census",
+    "ratio": 0.67045,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.80582,
+    "benefit_ratio": 0.65567,
+    "benefit_ratio_age_adjusted": 0.78805
+   },
+   "2006": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 26210800000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 326413,
+    "expected_method": "split80",
+    "ratio": 0.66997,
+    "ratio_method": "benefit*factor",
+    "ratio_age_adjusted": 0.79377,
+    "benefit_ratio": 0.65447,
+    "benefit_ratio_age_adjusted": 0.7754
+   },
+   "2007": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 27106100000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 331528,
+    "expected_method": "split80",
+    "ratio": 0.69292,
+    "ratio_method": "benefit*factor",
+    "ratio_age_adjusted": 0.80828,
+    "benefit_ratio": 0.67613,
+    "benefit_ratio_age_adjusted": 0.7887
+   },
+   "2008": {
+    "nme_total_yen": 34808400000000,
+    "nme_per_capita_yen": 271762,
+    "medical_in_kind_benefit_yen": 27469500000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 336477,
+    "expected_method": "split80",
+    "ratio": 0.70271,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.80765,
+    "benefit_ratio": 0.68492,
+    "benefit_ratio_age_adjusted": 0.78721
+   },
+   "2009": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 28447800000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 341485,
+    "expected_method": "split80",
+    "ratio": 0.72645,
+    "ratio_method": "benefit*factor",
+    "ratio_age_adjusted": 0.82269,
+    "benefit_ratio": 0.7096,
+    "benefit_ratio_age_adjusted": 0.80361
+   },
+   "2010": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 29630700000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 342096,
+    "expected_method": "census",
+    "ratio": 0.75486,
+    "ratio_method": "benefit*factor",
+    "ratio_age_adjusted": 0.85334,
+    "benefit_ratio": 0.73896,
+    "benefit_ratio_age_adjusted": 0.83537
+   },
+   "2011": {
+    "nme_total_yen": 38585000000000,
+    "nme_per_capita_yen": 301837,
+    "medical_in_kind_benefit_yen": 30649300000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 346039,
+    "expected_method": "split80",
+    "ratio": 0.78047,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.87224,
+    "benefit_ratio": 0.7657,
+    "benefit_ratio_age_adjusted": 0.85573
+   },
+   "2012": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 31269900000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 350600,
+    "expected_method": "split80",
+    "ratio": 0.79614,
+    "ratio_method": "benefit*factor",
+    "ratio_age_adjusted": 0.87817,
+    "benefit_ratio": 0.78268,
+    "benefit_ratio_age_adjusted": 0.86333
+   },
+   "2013": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 31967000000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 354857,
+    "expected_method": "split80",
+    "ratio": 0.81336,
+    "ratio_method": "benefit*factor",
+    "ratio_age_adjusted": 0.8864,
+    "benefit_ratio": 0.80125,
+    "benefit_ratio_age_adjusted": 0.87321
+   },
+   "2014": {
+    "nme_total_yen": 40807100000000,
+    "nme_per_capita_yen": 320717,
+    "medical_in_kind_benefit_yen": 32615000000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 358970,
+    "expected_method": "split80",
+    "ratio": 0.82929,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.89341,
+    "benefit_ratio": 0.81863,
+    "benefit_ratio_age_adjusted": 0.88193
+   },
+   "2015": {
+    "nme_total_yen": 42364400000000,
+    "nme_per_capita_yen": 333329,
+    "medical_in_kind_benefit_yen": 33917100000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 361188,
+    "expected_method": "census",
+    "ratio": 0.8619,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.92284,
+    "benefit_ratio": 0.85227,
+    "benefit_ratio_age_adjusted": 0.91253
+   },
+   "2016": {
+    "nme_total_yen": 42138100000000,
+    "nme_per_capita_yen": 331686,
+    "medical_in_kind_benefit_yen": 33882000000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 365059,
+    "expected_method": "split80",
+    "ratio": 0.85765,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.90856,
+    "benefit_ratio": 0.85174,
+    "benefit_ratio_age_adjusted": 0.90229
+   },
+   "2017": {
+    "nme_total_yen": 43071000000000,
+    "nme_per_capita_yen": 339358,
+    "medical_in_kind_benefit_yen": 34635100000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 369500,
+    "expected_method": "split80",
+    "ratio": 0.87749,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.9184,
+    "benefit_ratio": 0.87151,
+    "benefit_ratio_age_adjusted": 0.91214
+   },
+   "2018": {
+    "nme_total_yen": 43394900000000,
+    "nme_per_capita_yen": 342369,
+    "medical_in_kind_benefit_yen": 34902300000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 373680,
+    "expected_method": "split80",
+    "ratio": 0.88528,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.91618,
+    "benefit_ratio": 0.87942,
+    "benefit_ratio_age_adjusted": 0.91012
+   },
+   "2019": {
+    "nme_total_yen": 44389500000000,
+    "nme_per_capita_yen": 350753,
+    "medical_in_kind_benefit_yen": 35859400000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 377583,
+    "expected_method": "split80",
+    "ratio": 0.90695,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.92891,
+    "benefit_ratio": 0.90492,
+    "benefit_ratio_age_adjusted": 0.92683
+   },
+   "2020": {
+    "nme_total_yen": 42966500000000,
+    "nme_per_capita_yen": 340609,
+    "medical_in_kind_benefit_yen": 34808700000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 378595,
+    "expected_method": "census",
+    "ratio": 0.88073,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.89964,
+    "benefit_ratio": 0.88125,
+    "benefit_ratio_age_adjusted": 0.90017
+   },
+   "2021": {
+    "nme_total_yen": 45035900000000,
+    "nme_per_capita_yen": 358846,
+    "medical_in_kind_benefit_yen": 36463400000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 380654,
+    "expected_method": "split80",
+    "ratio": 0.92788,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.94268,
+    "benefit_ratio": 0.92788,
+    "benefit_ratio_age_adjusted": 0.94268
+   },
+   "2022": {
+    "nme_total_yen": 46696700000000,
+    "nme_per_capita_yen": 373732,
+    "medical_in_kind_benefit_yen": 37594600000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 383900,
+    "expected_method": "split80",
+    "ratio": 0.96637,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 0.97348,
+    "benefit_ratio": 0.96091,
+    "benefit_ratio_age_adjusted": 0.96798
+   },
+   "2023": {
+    "nme_total_yen": 48091500000000,
+    "nme_per_capita_yen": 386737,
+    "medical_in_kind_benefit_yen": 38937500000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 386725,
+    "expected_method": "split80",
+    "ratio": 1.0,
+    "ratio_method": "nme",
+    "ratio_age_adjusted": 1.0,
+    "benefit_ratio": 1.0,
+    "benefit_ratio_age_adjusted": 1.0
+   },
+   "2024": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 39768300000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 389426,
+    "expected_method": "split80",
+    "ratio": 1.02587,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 1.01876,
+    "benefit_ratio": 1.02587,
+    "benefit_ratio_age_adjusted": 1.01876
+   },
+   "2025": {
+    "nme_total_yen": null,
+    "nme_per_capita_yen": null,
+    "medical_in_kind_benefit_yen": 40622000000000,
+    "benefit_method": "sna2020",
+    "expected_per_capita_yen": 392325,
+    "expected_method": "census",
+    "ratio": 1.05496,
+    "ratio_method": "benefit*edge_factor",
+    "ratio_age_adjusted": 1.03991,
+    "benefit_ratio": 1.05496,
+    "benefit_ratio_age_adjusted": 1.03991
+   }
+  }
+ },
+ "missing": [
+  {
+   "series": "university",
+   "status": "作っていない",
+   "reason": "国立大学法人運営費交付金と私立大学等経常費補助の年ごとの予算額は、統計ダッシュボードにも内閣府の国民経済計算にもない。学生数の系列(大学学生数(国立)1201051000010010010、大学学生数(私立)1201051000030010010、短期大学学生数 1201050900000010000。1975年から)はあるが、額がないので学生1人当たりの公費は出せない。",
+   "fallback": "計算の側で、現在の額(data/public.json の university)を使い続ける。"
+  },
+  {
+   "series": "central、local",
+   "years": "1954年度以前",
+   "status": "取れなかった",
+   "reason": "一般政府の勘定は、内閣府が公開している最も古い版(1998年度確報、1968SNA)でも1955年度からしかない。統計ダッシュボードには、国の一般会計の歳出は2013年度から、地方の歳出決算総額は1975年度から、国内総生産は1980年度からしかない。",
+   "fallback": "計算の側で、1955年度の額を物価だけで直した額(実質で固定)を使う。"
+  },
+  {
+   "series": "すべて",
+   "years": "2026年度",
+   "status": "系列がない",
+   "reason": "国民経済計算の年次推計は2025年度が最新。",
+   "fallback": "計算の側で、現在の値(data/public.json。国と自治体の1人当たりの額は2025年度の値と同じ)を使う。"
+  },
+  {
+   "series": "central、local",
+   "years": "1955〜1993年度",
+   "status": "比で延ばした値(GFS の値ではない)",
+   "reason": "GFS(2020年基準)は1994年度から。1980〜1993年度は2000年基準・1993SNAの部門別勘定、1970〜1979年度は1968SNAの部門別の表、1955〜1969年度は1968SNAの一般政府全体から社会保障給付を除いた額(国と自治体に同じ比)から、直接支払った額に当たる額を組み立て、つなぐ年度(1994、1980、1970年度)の比で1994年度の額につないだ。"
+  },
+  {
+   "series": "central",
+   "years": "全年度",
+   "status": "近似",
+   "reason": "大学の分(国立大学法人運営費交付金 + 私立大学等経常費補助)の年ごとの額がないので、最新年度の割合(0.030844 = 大学の分 ÷ 2025年度の国が直接支払った額)を各年度に当てて引いた。"
+  },
+  {
+   "series": "local",
+   "years": "2023〜2025年度",
+   "status": "近似",
+   "reason": "学校の経費と生活保護費は2022年度が最新。2022年度の名目の額をそのまま引いた(data/public.json と同じ扱い)。"
+  },
+  {
+   "series": "local",
+   "years": "1955〜1974年度",
+   "status": "近似",
+   "reason": "学校の経費と生活保護費の系列は1975年度から。1975年度の割合((学校の経費 + 生活保護費)÷ 直接支払った額 = 0.280323)を当てて引いた。"
+  },
+  {
+   "series": "pref_index",
+   "years": "1974年度以前、2023年度以後",
+   "status": "取れなかった",
+   "reason": "人口1人当たり歳出決算総額(県・市町村財政合計)は1975〜2022年度だけ。",
+   "fallback": "計算の側で、1975年度より前は1975年度の指数、2022年度より後は2022年度の指数を使う。"
+  },
+  {
+   "series": "school",
+   "years": "1974年度以前、2023年度以後",
+   "status": "取れなかった",
+   "reason": "在学者1人当たり学校教育費は1975〜2022年度だけ。",
+   "fallback": "計算の側で、2022年度より後は2022年度の額(名目)を使う(data/public.json と同じ)。1975年度より前は、1975年度の額を物価だけで直した額を使う。"
+  },
+  {
+   "series": "medical",
+   "years": "1999〜2022年度のうち国民医療費の値がない年度、1998年度以前、2024〜2025年度",
+   "status": "保険の給付の系列で埋めた値",
+   "reason": "統計ダッシュボードの国民医療費(総額)は1999、2002、2005、2008、2011、2014〜2022年度だけ。ない年度は、国民経済計算の付表9の医療保険の現物の給付(人口1人当たり)の比で埋めた。"
+  },
+  {
+   "series": "medical",
+   "years": "1969年度以前",
+   "status": "取れなかった",
+   "reason": "付表9は1970年度からしかない。",
+   "fallback": "計算の側で、1970年度の比を使う(物価の調整は別)。国民皆保険は1961年度からなので、それより前の年には当てはまらない。"
+  }
+ ],
+ "checks": {
+  "overlap_ratio": {
+   "note": "過去の版から組み立てた額 ÷ つなぐ先の版の額。比が年によらず一定に近ければ、比でつなぐ方法が使える。",
+   "sna2000_over_gfs": {
+    "central": {
+     "1994": 0.9348,
+     "1995": 0.9383,
+     "1996": 0.9401,
+     "1997": 0.938,
+     "1998": 1.0049,
+     "1999": 0.9333,
+     "2000": 0.9374,
+     "2001": 0.9471,
+     "2002": 0.9425,
+     "2003": 0.9617,
+     "2004": 0.95,
+     "2005": 1.2586,
+     "2006": 0.9697,
+     "2007": 0.9965,
+     "2008": 0.9191,
+     "2009": 1.0116
+    },
+    "local": {
+     "1994": 0.9551,
+     "1995": 0.9541,
+     "1996": 0.9577,
+     "1997": 0.9563,
+     "1998": 0.9551,
+     "1999": 0.9556,
+     "2000": 0.9514,
+     "2001": 0.9507,
+     "2002": 0.9501,
+     "2003": 0.9481,
+     "2004": 0.9512,
+     "2005": 0.9515,
+     "2006": 0.952,
+     "2007": 0.9524,
+     "2008": 0.9535,
+     "2009": 0.9614
+    }
+   },
+   "sna1968_over_sna2000": {
+    "central": {
+     "1980": 0.9617,
+     "1981": 0.957,
+     "1982": 0.9503,
+     "1983": 0.9544,
+     "1984": 0.9527,
+     "1985": 0.9609,
+     "1986": 0.968,
+     "1987": 0.945,
+     "1988": 0.955,
+     "1989": 0.9601,
+     "1990": 0.9634,
+     "1991": 0.9512,
+     "1992": 0.9538,
+     "1993": 0.9579,
+     "1994": 0.9805,
+     "1995": 0.9828,
+     "1996": 0.9889,
+     "1997": 1.0017,
+     "1998": 0.9931
+    },
+    "local": {
+     "1980": 0.9757,
+     "1981": 0.9735,
+     "1982": 0.975,
+     "1983": 0.9751,
+     "1984": 0.9768,
+     "1985": 0.9798,
+     "1986": 0.9843,
+     "1987": 0.9839,
+     "1988": 0.9837,
+     "1989": 0.9845,
+     "1990": 0.9859,
+     "1991": 0.9886,
+     "1992": 0.9904,
+     "1993": 0.9916,
+     "1994": 0.9955,
+     "1995": 0.9966,
+     "1996": 0.9928,
+     "1997": 0.993,
+     "1998": 0.9952
+    }
+   },
+   "sna1968_total_minus_sector_sum_max_billion_yen": 0.5,
+   "sna1968_central_plus_local_over_total_excl_social_security": {
+    "1970": 0.9858,
+    "1971": 0.9868,
+    "1972": 0.9874,
+    "1973": 0.9875,
+    "1974": 0.9875,
+    "1975": 0.9876,
+    "1976": 0.9877,
+    "1977": 0.9882,
+    "1978": 0.989,
+    "1979": 0.9891,
+    "1980": 0.9896,
+    "1981": 0.9893,
+    "1982": 0.9886,
+    "1983": 0.9869,
+    "1984": 0.986,
+    "1985": 0.9854,
+    "1986": 0.9846,
+    "1987": 0.9839,
+    "1988": 0.9845,
+    "1989": 0.9845,
+    "1990": 0.9835,
+    "1991": 0.982,
+    "1992": 0.9826,
+    "1993": 0.9828,
+    "1994": 0.9833,
+    "1995": 0.9836,
+    "1996": 0.984,
+    "1997": 0.9831,
+    "1998": 0.9872
+   }
+  },
+  "local_extension_vs_settlement": {
+   "note": "1994年度 = 1 としたときの、延長した自治体の直接支払った額と、歳出決算総額(都道府県財政 + 市町村財政。両者の間の移転の重複を含む)の比較。",
+   "years": {
+    "1975": {
+     "extended": 0.2949,
+     "settlement": 0.2709
+    },
+    "1976": {
+     "extended": 0.3278,
+     "settlement": 0.3048
+    },
+    "1977": {
+     "extended": 0.3819,
+     "settlement": 0.3526
+    },
+    "1978": {
+     "extended": 0.436,
+     "settlement": 0.4052
+    },
+    "1979": {
+     "extended": 0.4749,
+     "settlement": 0.4452
+    },
+    "1980": {
+     "extended": 0.5194,
+     "settlement": 0.4849
+    },
+    "1981": {
+     "extended": 0.5574,
+     "settlement": 0.5207
+    },
+    "1982": {
+     "extended": 0.5723,
+     "settlement": 0.5415
+    },
+    "1983": {
+     "extended": 0.5767,
+     "settlement": 0.5531
+    },
+    "1984": {
+     "extended": 0.5882,
+     "settlement": 0.5691
+    },
+    "1985": {
+     "extended": 0.6062,
+     "settlement": 0.5949
+    },
+    "1986": {
+     "extended": 0.6262,
+     "settlement": 0.621
+    },
+    "1987": {
+     "extended": 0.6645,
+     "settlement": 0.6681
+    },
+    "1988": {
+     "extended": 0.6931,
+     "settlement": 0.7039
+    },
+    "1989": {
+     "extended": 0.7377,
+     "settlement": 0.7723
+    },
+    "1990": {
+     "extended": 0.7991,
+     "settlement": 0.8353
+    },
+    "1991": {
+     "extended": 0.8611,
+     "settlement": 0.8909
+    },
+    "1992": {
+     "extended": 0.9409,
+     "settlement": 0.9487
+    },
+    "1993": {
+     "extended": 0.9947,
+     "settlement": 0.9897
+    }
+   }
+  },
+  "nme_per_capita_vs_published": {
+   "note": "国民医療費(総額)÷ 総人口 − 統計ダッシュボードの「一人当たりの医療費」(千円)。ずれは人口の改定による。",
+   "max_relative_diff": 0.00455,
+   "diff_thousand_yen": {
+    "1999": 0.38,
+    "2002": -0.22,
+    "2005": 0.29,
+    "2008": -1.24,
+    "2011": -0.16,
+    "2014": -0.28,
+    "2015": 0.33,
+    "2016": -0.31,
+    "2017": -0.64,
+    "2018": -0.63,
+    "2019": -1.25,
+    "2020": -0.39,
+    "2021": -0.15,
+    "2022": -0.27
+   }
+  },
+  "medical": {
+   "nme_per_capita_2023_yen": 386737,
+   "expected_per_capita_2023_yen": 386725,
+   "expected_note": "年齢階級別の1人当たり国民医療費(2023年度)× 年齢階級別の人口 ÷ 人口。上の額とほぼ一致すれば、年齢構成の当て方が正しい。",
+   "sna_medical_in_kind_2023_yen": 38937500000000,
+   "nme_insurance_benefit_2023_yen": 38721900000000,
+   "factor_observed": {
+    "1999": 1.0001,
+    "2002": 1.0156,
+    "2005": 1.0225,
+    "2008": 1.026,
+    "2011": 1.0193,
+    "2014": 1.013,
+    "2015": 1.0113,
+    "2016": 1.0069,
+    "2017": 1.0069,
+    "2018": 1.0067,
+    "2019": 1.0023,
+    "2020": 0.9994,
+    "2021": 1.0,
+    "2022": 1.0057,
+    "2023": 1.0
+   }
+  },
+  "latest_vs_public_json": {
+   "result": "すべて一致",
+   "values": {
+    "central_per_capita_yen": {
+     "this": 356650,
+     "public_json": 356650
+    },
+    "central_common_cost_total_yen": {
+     "this": 43858100000000,
+     "public_json": 43858100000000
+    },
+    "local_per_capita_yen": {
+     "this": 584562,
+     "public_json": 584562
+    },
+    "local_common_cost_total_yen": {
+     "this": 71885040109156,
+     "public_json": 71885040109156
+    },
+    "school_total_yen": {
+     "this": 12030890526844,
+     "public_json": 12030890526844
+    },
+    "welfare_total_yen": {
+     "this": 3914669364000,
+     "public_json": 3914669364000
+    },
+    "school_elementary_per_pupil_yen": {
+     "this": 1005551,
+     "public_json": 1005551
+    },
+    "school_junior_high_per_pupil_yen": {
+     "this": 1161618,
+     "public_json": 1161618
+    },
+    "school_high_per_pupil_yen": {
+     "this": 1322148,
+     "public_json": 1322148
+    }
+   },
+   "pref_index": "2022年度の47都道府県の指数がすべて一致"
+  },
+  "year_on_year_over_30_percent": [
+   {
+    "series": "central.per_capita_yen",
+    "year": 1974,
+    "change": 0.302,
+    "cause": "消費者物価指数(総合)は1973年から1974年に23.2%上がった。名目の額なので、物価と賃金の上昇がそのまま出る。"
+   },
+   {
+    "series": "central.per_capita_yen",
+    "year": 1998,
+    "change": 0.7687,
+    "cause": "日本国有鉄道清算事業団と国有林野事業特別会計の債務を一般会計が承継した額(約27兆円)が、資本移転(支払)に入っている(2009年度確報 付表6の注5)。GFS の「2822 他に分類されない資本移転」(中央政府)は1997年度 1.7兆円、1998年度 28.4兆円、1999年度 5.8兆円。"
+   },
+   {
+    "series": "central.per_capita_yen",
+    "year": 1999,
+    "change": -0.3494,
+    "cause": "前年度(1998年度)の債務承継の反動。"
+   },
+   {
+    "series": "central.per_capita_yen",
+    "year": 2020,
+    "change": 0.4753,
+    "cause": "「2821 他に分類されない経常移転」(中央政府)が2019年度 2.3兆円から2020年度 12.3兆円に増えた。新型コロナウイルス感染症への対策の給付金の時期に当たる(内訳は確かめていない)。"
+   },
+   {
+    "series": "local.per_capita_yen",
+    "year": 2020,
+    "change": 0.3192,
+    "cause": "「2821 他に分類されない経常移転」(地方政府)が2019年度 5.8兆円から2020年度 22.0兆円に増えた。新型コロナウイルス感染症への対策の給付金の時期に当たる(内訳は確かめていない)。特別定額給付金(1人10万円)の実施主体は市区町村だった(この表での計上先は確かめていない)。"
+   },
+   {
+    "series": "medical.ratio",
+    "year": 1974,
+    "change": 0.403,
+    "cause": "消費者物価指数(総合)は1973年から1974年に23.2%上がった。名目の額なので、物価と賃金の上昇がそのまま出る。診療報酬の改定など、制度の側の原因は確かめていない。"
+   },
+   {
+    "series": "medical.ratio_age_adjusted",
+    "year": 1974,
+    "change": 0.3924,
+    "cause": "消費者物価指数(総合)は1973年から1974年に23.2%上がった。名目の額なので、物価と賃金の上昇がそのまま出る。診療報酬の改定など、制度の側の原因は確かめていない。"
+   },
+   {
+    "series": "pref_index.03000(岩手県)",
+    "year": 2011,
+    "change": 0.5278,
+    "cause": "東日本大震災(2011年3月)の後の年度に当たる。元の系列の値をそのまま使っている(原因は出典では確かめていない)。"
+   },
+   {
+    "series": "pref_index.04000(宮城県)",
+    "year": 2011,
+    "change": 0.8555,
+    "cause": "東日本大震災(2011年3月)の後の年度に当たる。元の系列の値をそのまま使っている(原因は出典では確かめていない)。"
+   },
+   {
+    "series": "pref_index.07000(福島県)",
+    "year": 2011,
+    "change": 0.9417,
+    "cause": "東日本大震災(2011年3月)の後の年度に当たる。元の系列の値をそのまま使っている(原因は出典では確かめていない)。"
+   },
+   {
+    "series": "pref_index.28000(兵庫県)",
+    "year": 1995,
+    "change": 0.3647,
+    "cause": "阪神・淡路大震災(1995年1月)の後の年度に当たる。元の系列の値をそのまま使っている(原因は出典では確かめていない)。"
+   }
+  ],
+  "examples_per_capita_yen_nominal": {
+   "1994": {
+    "central": 278294,
+    "local": 528620
+   },
+   "2000": {
+    "central": 320988,
+    "local": 511211
+   },
+   "2010": {
+    "central": 244195,
+    "local": 412279
+   },
+   "2020": {
+    "central": 355213,
+    "local": 606192
+   },
+   "2025": {
+    "central": 356650,
+    "local": 584562
+   }
+  }
+ },
+ "sources": [
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "0201010000000010000",
+   "indicator_name": "総人口（総数）",
+   "unit": [
+    "人"
+   ],
+   "stat_name": [
+    "World Population Prospects（世界推計人口）",
+    "国勢調査",
+    "国勢調査／人口推計"
+   ],
+   "definition": [
+    "\"本邦に常住する人口（当該住居に3か月以上にわたって住んでいるか、又は住むことになっている者）。人口推計は国勢調査による人口を基準人口とし、その後の人口動向を他の人口関連資料から得て、毎月１日現在の人口を算出したもの。\n各国のデータについては出典参照。\""
+   ],
+   "cycle": "暦年",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=0201010000000010000"
+  },
+  {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "2025年度国民経済計算(年次推計)",
+   "table": "６（２）．一般政府の部門別勘定（ＧＦＳ）",
+   "sheet": "経常・資本取引",
+   "unit": "（単位：１０億円）",
+   "fetched": "2026-12-25",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/2025/tables/2025s6_2_jp.xlsx",
+   "notes": [
+    "（注）１．IMF「政府財政統計マニュアル2014」に準拠した分類としている。",
+    "２．「部門間調整」については、把握可能な項目についてのみ計上している。",
+    "３．FISIMの計数は除いている。",
+    "４．「2721 現金による社会扶助給付」には、一部現物含む。"
+   ]
+  },
+  {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "2009(平成21)年度国民経済計算確報(2000年基準・1993SNA)",
+   "table": "付表6 一般政府の部門別勘定",
+   "title": "６．一般政府の部門別勘定",
+   "sheet": "経常・資本取引",
+   "unit": "10億円",
+   "fetched": "2026-12-31",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/h21/tables/21s6_jp.xls"
+  },
+  {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "1998(平成10)年度国民経済計算確報(1990年基準・1968SNA)",
+   "table": "付表6 一般政府の部門別経常取引および資本取引",
+   "title": "６．一般政府の部門別経常取引および資本取引",
+   "sheet": "経常・資本取引",
+   "unit": "10億円",
+   "fetched": "2026-12-31",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/h10/tables/70s6.xls"
+  },
+  {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "1998(平成10)年度国民経済計算確報(1990年基準・1968SNA)",
+   "table": "制度部門別所得支出勘定 3.一般政府",
+   "title": "3 ．一般政府",
+   "sheet": "年度",
+   "unit": "10億円",
+   "fetched": "2026-12-31",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/h10/tables/55i3.xls"
+  },
+  {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "1998(平成10)年度国民経済計算確報(1990年基準・1968SNA)",
+   "table": "制度部門別資本調達勘定 3.一般政府 (1)実物取引",
+   "title": "３．一般政府",
+   "sheet": "年度（１）実物",
+   "unit": "10億円",
+   "fetched": "2026-12-31",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/h10/tables/55c3.xls"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201400103000010010",
+   "indicator_name": "在学者１人当たり学校教育費（小学校）",
+   "unit": [
+    "円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "消費的支出、資本的支出、債務償還などの学校教育活動のために支出された、在学者１人当たりの公立学校の経費"
+   ],
+   "cycle": "年度",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201400103000010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201050300020010010",
+   "indicator_name": "小学校児童数（公立）",
+   "unit": [
+    "人"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "５月１日現在、当該学校の在学者（ただし、１年以上居所不明の者を除く。）として指導要録が作成されている者の数"
+   ],
+   "cycle": "暦年",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201050300020010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201400104000010010",
+   "indicator_name": "在学者１人当たり学校教育費（中学校）",
+   "unit": [
+    "円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "消費的支出、資本的支出、債務償還などの学校教育活動のために支出された、在学者１人当たりの公立学校の経費"
+   ],
+   "cycle": "年度",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201400104000010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201050400020010010",
+   "indicator_name": "中学校生徒数（公立）",
+   "unit": [
+    "人"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "５月１日現在、当該学校の在学者（ただし、１年以上居所不明の者を除く。）として指導要録が作成されている者の数"
+   ],
+   "cycle": "暦年",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201050400020010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201400105000010010",
+   "indicator_name": "在学者１人当たり学校教育費（高等学校・全日制）",
+   "unit": [
+    "円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "消費的支出、資本的支出、債務償還などの学校教育活動のために支出された、在学者１人当たりの公立学校の経費"
+   ],
+   "cycle": "年度",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201400105000010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1201050500020010010",
+   "indicator_name": "高等学校生徒数（公立）",
+   "unit": [
+    "人"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "５月１日現在、当該学校の在学者（ただし、１年以上居所不明の者を除く。）として指導要録が作成されている者の数"
+   ],
+   "cycle": "暦年",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1201050500020010010"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1302040202010010034",
+   "indicator_name": "生活保護費（都道府県財政）",
+   "unit": [
+    "千円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [],
+   "cycle": "年度",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1302040202010010034"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1302050202010010034",
+   "indicator_name": "生活保護費（市町村財政）",
+   "unit": [
+    "千円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [],
+   "cycle": "年度",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1302050202010010034"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1302040202000010000",
+   "indicator_name": "歳出決算総額（都道府県財政）",
+   "unit": [
+    "千円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "１会計年度における一切の支出の決算後の合算額"
+   ],
+   "cycle": "年度",
+   "region": "全国だけを保存",
+   "fetched": "2026-12-31",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1302040202000010000&RegionalRank=2"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1302050202000010000",
+   "indicator_name": "歳出決算総額（市町村財政）",
+   "unit": [
+    "千円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "１会計年度における一切の支出の決算後の合算額"
+   ],
+   "cycle": "年度",
+   "region": "全国だけを保存",
+   "fetched": "2026-12-31",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1302050202000010000&RegionalRank=2"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1302060202000110000",
+   "indicator_name": "人口1人当たり歳出決算総額（県・市町村財政合計）",
+   "unit": [
+    "千円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [],
+   "cycle": "年度",
+   "fetched": "2026-12-26",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1302060202000110000"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1505140000000010010",
+   "indicator_name": "国民医療費（総額）",
+   "unit": [
+    "億円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "一般診療医療費、歯科診療医療費、薬局調剤医療費、入院時食事・生活医療費、訪問看護医療費などの保険診療の対象となり得る治療費の合計"
+   ],
+   "cycle": "年度",
+   "region": "全国だけを保存",
+   "fetched": "2026-12-31",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1505140000000010010&RegionalRank=2"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_code": "1505140001000010010",
+   "indicator_name": "一人当たりの医療費",
+   "unit": [
+    "千円"
+   ],
+   "stat_name": [
+    "社会・人口統計体系"
+   ],
+   "definition": [
+    "国民医療費を当該年度の総人口で除した金額"
+   ],
+   "cycle": "年度",
+   "region": "全国だけを保存",
+   "fetched": "2026-12-31",
+   "url": "https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=1505140001000010010&RegionalRank=2"
+  },
+  {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "2025年度国民経済計算(年次推計)(2020年基準・2008SNA)",
+   "table": "付表9 一般政府から家計への移転の明細表(社会保障関係)",
+   "title": "９．一般政府から家計への移転の明細表（社会保障関係）",
+   "sheet": "明細表",
+   "unit": "10億円",
+   "fetched": "2026-12-31",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/2025/tables/2025s9_jp.xlsx"
+  },
+  {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "2009(平成21)年度国民経済計算確報(2000年基準・1993SNA)",
+   "table": "付表9 一般政府から家計への移転の明細表(社会保障関係)",
+   "title": "９．一般政府から家計への移転の明細表（社会保障関係）",
+   "sheet": "明細表",
+   "unit": "10億円",
+   "fetched": "2026-12-31",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/h21/tables/21s9_jp.xls"
+  },
+  {
+   "provider": "内閣府 経済社会総合研究所",
+   "statistic": "1998(平成10)年度国民経済計算確報(1990年基準・1968SNA)",
+   "table": "付表9 一般政府から家計への移転の明細表(社会保障関係)",
+   "title": "９．一般政府から家計への移転の明細表（社会保障関係）",
+   "sheet": "明細表",
+   "unit": "10億円",
+   "fetched": "2026-12-31",
+   "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/h10/tables/70s9.xls"
+  },
+  {
+   "provider": "統計ダッシュボード(総務省統計局)",
+   "indicator_name": "5歳階級別の人口(21系列)",
+   "indicator_code": [
+    "0201010020000010010",
+    "0201010020000010020",
+    "0201010020000010030",
+    "0201010020000010040",
+    "0201010020000010050",
+    "0201010020000010060",
+    "0201010020000010070",
+    "0201010020000010080",
+    "0201010020000010090",
+    "0201010020000010100",
+    "0201010020000010110",
+    "0201010020000010120",
+    "0201010020000010130",
+    "0201010020000010140",
+    "0201010020000010150",
+    "0201010020000010160",
+    "0201010020000010170",
+    "0201010020000010180",
+    "0201010020000010190",
+    "0201010020000010200",
+    "0201010030000011000"
+   ],
+   "unit": [
+    "人"
+   ],
+   "fetched": "2026-12-31"
+  }
+ ]
+}

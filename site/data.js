@@ -2338,7 +2338,47 @@
     ],
     "common_all_share": 0.420447,
     "work_income_per_capita": 2350908,
-    "work_income_year": 2025
+    "work_income_year": 2025,
+    "funding": {
+     "year": 2025,
+     "total_yen": 253478200000000,
+     "population": 122972528,
+     "items": [
+      {
+       "key": "individual",
+       "label": "個人が払う税と保険料",
+       "yen": 170228800000000
+      },
+      {
+       "key": "corporate",
+       "label": "会社が払う税",
+       "yen": 39362800000000
+      },
+      {
+       "key": "other_tax",
+       "label": "資産にかかる税、その他の税",
+       "yen": 17637000000000
+      },
+      {
+       "key": "other_revenue",
+       "label": "税と保険料以外の収入",
+       "yen": 23650000000000
+      },
+      {
+       "key": "borrowing",
+       "label": "借入",
+       "yen": 2599600000000
+      }
+     ],
+     "reference": {
+      "first_year": 1994,
+      "last_year": 2025,
+      "borrowing_all_years": 0.138373,
+      "individual_all_years": 0.586254,
+      "borrowing_max": 0.262043,
+      "borrowing_max_year": 1998
+     }
+    }
    },
    "medical": {
     "year": 2023,

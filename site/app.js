@@ -54,7 +54,7 @@
     [/^子どもの分: /, "公的部門が子どもに使った額のうち、本人の受け取りに入れた分。入れる割合は「選べる仮定」で選ぶ。項目ごとの額は「子ども」の欄にある。"],
     [/^住所から割り出した/, "入力した住所から割り出した、本人1人当たりの道路の長さに、1m当たりの事業費をかけた額。"],
     [/^平均の.*\(差し引き\)$/, "個人に切り分けられない支出に入っている、平均の道路の費用。住所から割り出した費用と入れ替えるために引く。"],
-    [/^給与\(額面\)$/, "税と社会保険料が引かれる前の給与。過去の年は、現在の年収に、賃金統計の年齢別の平均年収の比をかけて推計した。"],
+    [/^給与\(額面\)$/, "税と社会保険料が引かれる前の給与。過去の年は、現在の年収に、賃金統計の年齢別の平均年収の比をかけて推計した。過去の年収を入力した場合は、入力した額から出した。"],
     [/^会社負担の社会保険料$/, "勤め先が、本人を雇うために払う社会保険料。人件費に入れている。同じ額が、社会保険に渡した額の「会社分」にも出てくる。"],
     [/^寄与\(付加価値\)$/, "本人の仕事が生んだ付加価値として計算した額。会社員は「人件費 ÷ 労働分配率」、公務員は人件費と同額とする。"],
     [/^付加価値$/, "売上から、仕入、外部に支払った経費、減価償却費を引いた額。"],
@@ -165,16 +165,52 @@
   // 全体の年ごとの表: 年収と、所属先ごとの収支、公的部門の収支の累計
   function overallYearly(res) {
     const hist = !!res.history; // その年の制度で計算した場合は、名目の年収の列を足す
+    const given = historyUsed(res); // 過去の年収を入力した場合は、入力した年収(当時の額)の列を足す
     let cum = 0;
     const body = res.byAge.map((r) => {
       cum += r.balance.public;
       return `<tr><th scope="row">${r.age}</th><td>${r.year}</td><td>${man1(r.base)}</td>${hist ? `<td>${man1(r.nominal != null ? r.nominal : r.base)}</td>` : ""}`
+        + (given ? `<td>${r.entered != null ? man1(r.entered) : ""}</td>` : "")
         + ["work", "national", "local", "social", "public"].map((k) => `<td class="${tone(r.balance[k])}">${man1(r.balance[k])}</td>`).join("")
         + `<td class="${tone(cum)}">${man1(cum)}</td></tr>`;
     }).join("");
+    const incomeText = given
+      ? "年収は、入力した過去の年収と現在の額から出した、各年齢の額(自営業は付加価値)。今の賃金の水準の額である。「入力した年収」は、入力した年の、当時の額。"
+      : "年収は、現在の額から賃金統計の比で推計した各年齢の額(自営業は付加価値)。";
     return `<details data-k="yearly/all"><summary>年ごとの収支の一覧(万円)。図と同じ数字の表</summary>
-      <p class="caption">年収は、現在の額から賃金統計の比で推計した各年齢の額(自営業は付加価値)。${hist ? "名目の年収は、それにその年の賃金の指数の比をかけた額で、税と保険料の計算に使った。" : ""}「公的部門の累計」は、0歳の年からその年までの、公的部門の合計の収支を足した額。</p>
-      <div class="scroll tall"><table class="yearly"><thead><tr><th scope="col">年齢</th><th scope="col">西暦</th><th scope="col">年収</th>${hist ? '<th scope="col">名目の年収</th>' : ""}<th scope="col">勤め先</th><th scope="col">国</th><th scope="col">自治体</th><th scope="col">社会保険</th><th scope="col">公的部門の合計</th><th scope="col">公的部門の累計</th></tr></thead><tbody>${body}</tbody></table></div></details>`;
+      <p class="caption">${incomeText}${hist ? "名目の年収は、それにその年の賃金の指数の比をかけた額で、税と保険料の計算に使った。" : ""}「公的部門の累計」は、0歳の年からその年までの、公的部門の合計の収支を足した額。</p>
+      <div class="scroll tall"><table class="yearly"><thead><tr><th scope="col">年齢</th><th scope="col">西暦</th><th scope="col">年収</th>${hist ? '<th scope="col">名目の年収</th>' : ""}${given ? '<th scope="col">入力した年収</th>' : ""}<th scope="col">勤め先</th><th scope="col">国</th><th scope="col">自治体</th><th scope="col">社会保険</th><th scope="col">公的部門の合計</th><th scope="col">公的部門の累計</th></tr></thead><tbody>${body}</tbody></table></div></details>`;
+  }
+
+  // ---------- 過去の年収の入力(docs/method.md の 3.3) ----------
+  // 計算に使った点があれば、その結果(res.incomeHistory)を返す。なければ null。
+  const historyUsed = (res) => (res.incomeHistory && res.incomeHistory.used.length ? res.incomeHistory : null);
+  // 現在の年収に当たる入力の名前
+  const anchorName = (res) => (res.kind === "none" ? "やめる直前の年収" : res.kind === "self" ? "現在の付加価値" : "現在の年収");
+  // 計算に使った点の説明
+  function incomeUsedText(p, ih) {
+    const changed = ih.adjusted && Math.round(p.level / 10000) !== Math.round(p.income / 10000);
+    return `${p.year}年の年収として、計算に使う。` + (changed ? `今の賃金の水準に直した額は${manText(p.level)}。` : "");
+  }
+  // 計算に使わなかった点の理由
+  function incomeIgnoredText(reason, res) {
+    const ih = res.incomeHistory;
+    if (reason === "noWork") return "働いた期間がないので、計算に使わない。";
+    if (reason === "beforeStart") return `働き始めた年齢(${res.startAge}歳)より前なので、計算に使わない。`;
+    if (reason === "afterLast") return res.kind === "none" && ih.anchorAge < res.age
+      ? `最後に働いた年(${ih.anchorAge}歳)より後なので、計算に使わない。` : `現在の年齢(${res.age}歳)より後なので、計算に使わない。`;
+    if (reason === "current") return res.kind === "none"
+      ? `最後に働いた年(${ih.anchorAge}歳)の年収は、「やめる直前の年収」の欄の額を使う。この行は計算に使わない。`
+      : res.kind === "self" ? `現在の年齢(${res.age}歳)の付加価値は、売上などの欄から出した額を使う。この行は計算に使わない。`
+        : `現在の年齢(${res.age}歳)の年収は、「現在の年収」の欄の額を使う。この行は計算に使わない。`;
+    if (reason === "duplicate") return "同じ年齢の行が後にあるので、計算に使わない。";
+    return "年齢か年収が数でないので、計算に使わない。";
+  }
+  // 過去の年収を使ったことを書く1文(勤め先の欄に出す)
+  function incomeHistorySentence(res) {
+    const ih = historyUsed(res);
+    if (!ih) return "";
+    return `過去の年収は、入力した${ih.used.length}点(${ih.used.map((p) => `${p.age}歳`).join("、")}の年)と${anchorName(res)}から出した。点と点の間の年は、直線で補った。`;
   }
 
   // ---------- 図(SVG)。外部のライブラリは使わない。色は index.html の CSS 変数で決める。 ----------
@@ -393,7 +429,8 @@
         </dl>
         ${notes.map((n) => `<p class="note">${n}</p>`).join("")}`;
     }
-    return `<article class="card"><h3>勤め先</h3>${body}${apart}${breakdown(res, "work", used)}</article>`;
+    const history = res.everWorked && incomeHistorySentence(res) ? `<p class="note">${incomeHistorySentence(res)}</p>` : "";
+    return `<article class="card"><h3>勤め先</h3>${body}${history}${apart}${breakdown(res, "work", used)}</article>`;
   }
 
   const ALLOC_NAMES = { equal: "人口で均等に割る", mixed: "全員のための支出だけ所得に比例させる", income: "すべて仕事の所得に比例させる" };
@@ -412,6 +449,13 @@
       if (got("年金")) facts.push(fact("受け取った額のうち、年金(入力した受給額の合計)", man(got("年金"))));
       facts.push(fact("受け取った額のうち、医療の給付(同じ年齢の平均)", man(got("医療の給付"))));
       facts.push(fact(`受け取った額のうち、${term("kaigokyufu", "介護の給付")}(同じ年齢の平均)`, man(res.elderly.careBenefit.total)));
+    }
+    // 受け取った額のうち、個人が払う税と保険料のほかの財源で賄われた分(docs/method.md の 11.5)
+    const fd = res.funding;
+    if (fd && fd.received.total) {
+      facts.push(fact(`受け取った額のうち、借入で賄われた分`, man(fd.borrowed.total)));
+      facts.push(fact("同、会社が払った税、資産にかかる税、税と保険料以外の収入で賄われた分", man(fd.otherPayers.total)));
+      facts.push(fact(`個人が払う税と保険料で賄われた分だけを、受け取った額とした場合の差(累計。${side(fd.individualOnly.balance.total)})`, signed(fd.individualOnly.balance.total)));
     }
     if (peer) {
       const who = peerRetired(res.age) ? `${term("aite", "比較の相手")}(${peerRetiredText()})` : term("doitoshi", "同い年の平均的な会社員");
@@ -447,6 +491,7 @@
       <h4>勤め先</h4>
       ${work}
       <p class="caption">差は「渡した額 − 受け取った額」で書く。+は渡した額のほうが多く、−は受け取った額のほうが多い。</p>
+      ${fd && fd.received.total ? `<p class="caption">受け取った額には、借入や、会社が払った税などで賄われた支出の分も入っている。この分は、誰の渡した額にも入っていない。割合と額は、<a href="#sec-funding">受け取った額の財源</a>にある。</p>` : ""}
       <p class="caption">この数字は、個人に切り分けられない支出の配り方を「${ALLOC_NAMES[res.options.commonAlloc]}」、年金の受給権を「${rights}」とした場合のもの。ほかの場合の数字は、<a href="#sec-scenario">仮定を変えた場合</a>の表にある。使った前提は、<a href="#sec-notes">計算の前提</a>にある。</p>
     </article>`;
   }
@@ -505,6 +550,46 @@
       ${foldNotes("notes/dest", [
         `「将来の生産につながるか」と「誰のための支出か」は、このサイトで置いた仮の分類である。子ども、教育、研究開発を「つながる」、主に高齢者が受け取る給付を「つながらない」、それ以外を「分けられない」とした。`,
         `税と保険料の種類ごとの使い道は区別していない。渡した額が、公的部門の支出全体と同じ構成比で使われたと仮定している。支出の一部は借入で賄われている。`,
+      ])}
+    </article>`;
+  }
+
+  // 受け取った額の財源(docs/method.md の 11.5)。公的部門の支出の財源の割合と、本人の受け取った額をその割合で分けた額
+  function fundingCard(res) {
+    const f = res.funding;
+    if (!f) return "";
+    const R = D.allocation.funding.reference, only = f.individualOnly;
+    const cho = (yen) => (yen / 1e12).toFixed(1) + "兆円";
+    const signed = (bal) => `<span class="${tone(bal)}">${man(bal, true)}</span>`;
+    const rights = Math.round(f.notSplit.total) !== 0;
+    const sourceRows = f.items.map((x) => `<tr><th scope="row">${esc(x.label)}</th><td>${pct(x.share)}</td><td>${cho(x.yen)}</td><td>${yenText(x.perCapita)}</td></tr>`).join("");
+    const ownRows = f.items.map((x) => shareRow(x.label, x)).join("")
+      + (rights ? `<tr><th scope="row">年金の受給権(財源で分けていない)</th><td></td><td>${man(f.notSplit.total)}</td><td>${man(f.notSplit.latest)}</td></tr>` : "");
+    const counted = `受け取った額のうち、個人が払う税と保険料で賄われた分${rights ? "と、年金の受給権" : ""}`;
+    return `<article class="card total" id="sec-funding">
+      <h3>受け取った額の財源</h3>
+      <p class="caption">この欄は、公的部門の支出が、どの収入で賄われたかを示す。本人が公的部門から受け取った額を、その割合で分ける。${term("zaigen", "財源")}は、支出を賄った収入のこと。</p>
+      <h4>公的部門の支出の財源(${f.year}年度)</h4>
+      <div class="scroll"><table><thead><tr><th scope="col">財源</th><th scope="col">割合</th><th scope="col">額</th><th scope="col">人口1人当たり(年)</th></tr></thead><tbody>${sourceRows}</tbody>
+        <tfoot><tr><th scope="row">支出の合計</th><td>${pct(1)}</td><td>${cho(f.totalYen)}</td><td>${yenText(f.perCapita)}</td></tr></tfoot></table></div>
+      <p class="note">公的部門の支出のうち、個人が払う税と保険料で賄われた分は${pct(f.individualShare)}である。残りの${pct(1 - f.individualShare)}は、会社が払う税、資産にかかる税とその他の税、税と保険料以外の収入、借入で賄われた。借入の分は、将来の税や保険料で返す分である。</p>
+      <p class="note">この計算では、受け取った額に、公的部門の支出の全体を割り当てている。渡した額に入れているのは、個人が払う税と保険料である。人口1人当たりでは、支出は年${yenText(f.perCapita)}、個人が払う税と保険料は年${yenText(f.perCapita * f.individualShare)}で、支出のほうが年${yenText(f.perCapita * (1 - f.individualShare))}多い。そのため、人口全体で合計すると、受け取った額のほうが多くなる。</p>
+      <h4>本人が公的部門から受け取った額を、財源の割合で分けた額</h4>
+      <div class="scroll"><table>${shareHead("財源", "").replace("構成比", "割合")}<tbody>${ownRows}</tbody>
+        <tfoot><tr><th scope="row">計</th><td></td><td>${man(f.received.total)}</td><td>${man(f.received.latest)}</td></tr></tfoot></table></div>
+      <h4>個人が払う税と保険料で賄われた分だけを、受け取った額とした場合</h4>
+      <div class="scroll"><table><thead><tr><th scope="col"></th><th scope="col">累計</th><th scope="col">直近1年</th></tr></thead><tbody>
+        <tr><th scope="row">渡した額</th><td>${man(f.paid.total)}</td><td>${man(f.paid.latest)}</td></tr>
+        <tr><th scope="row">${counted}</th><td>${man(only.received.total)}</td><td>${man(only.received.latest)}</td></tr>
+        <tr><th scope="row">差(渡した額 − 上の行)</th><td>${signed(only.balance.total)}</td><td>${signed(only.balance.latest)}</td></tr>
+        <tr><th scope="row">受け取った額の全体を引いた場合の差(要約の数字)</th><td>${signed(res.publicBalance.total)}</td><td>${signed(res.publicBalance.latest)}</td></tr>
+      </tbody></table></div>
+      ${foldNotes("notes/funding", [
+        `財源の区分は、国民経済計算の「一般政府の部門別勘定」の収入の項目で決めた。個人が払う税と保険料は、個人の所得にかかる税、社会保険料(本人分と会社分)、物とサービスにかかる税(消費税など)の合計である。借入は、支出の合計から収入の合計を引いた額である。人口1人当たりの額は、総人口${f.population.toLocaleString("ja-JP")}人で割った。`,
+        `割合は${f.year}年度の値で、過去の年の受け取った額にも同じ割合を使った。「その年の制度で計算する」を選んだ場合も同じである。借入の割合は年度で違う。${R.first_year}〜${R.last_year}年度の額を足して出した割合は${pct(R.borrowing_all_years)}で、最も大きい年度は${R.borrowing_max_year}年度の${pct(R.borrowing_max)}である。`,
+        "どの財源がどの支出に使われたかは区別していない。国、自治体、社会保険から受け取った額の全体に、同じ割合を使った。",
+        "物とサービスにかかる税には、事業者が仕入れのときに払った分も入っているが、すべて個人が払う税とした。固定資産税は、会社が払う分と分けられないので、「資産にかかる税、その他の税」に入れた。入力した固定資産税は、渡した額に入っている。",
+        rights ? "年金の受給権は、公的部門がまだ支払っていない額なので、財源で分けていない。下の表では、全額を受け取った額に残した。" : "",
       ])}
     </article>`;
   }
@@ -632,7 +717,19 @@
     const P = D.params, CP = P.care_premium_65_plus, LE = P.late_elderly_medical, NH = P.national_health_insurance;
     const ey = res.elderly.years, el = res.elderly.latest, other = peerName(res.age);
     L.push(`年齢は${res.age}歳。${res.age + 1}年分(0歳の年から現在の年まで)を合計した。`);
-    L.push(`過去の年収は、現在の額に賃金統計(${D.wage.year}年)の年齢別平均年収の比をかけて推計した。${res.startAge}歳(${input.startAge != null ? "入力した、働き始めた年齢" : "最終学歴から決めた、働き始めた年齢"})より前は0とした。`);
+    const startText = `${res.startAge}歳(${input.startAge != null ? "入力した、働き始めた年齢" : "最終学歴から決めた、働き始めた年齢"})より前は0とした。`;
+    const ih = historyUsed(res);
+    if (ih) {
+      const first = ih.used[0];
+      L.push(`過去の年収は、入力した${ih.used.length}点(${ih.used.map((p) => `${p.age}歳の年に${manText(p.income)}`).join("、")})と、${anchorName(res)}(${ih.anchorAge}歳の年に${manText(ih.anchorIncome)})から出した。`
+        + (ih.adjusted ? `入力した額は、その年と最新年(${ih.wageLatest}年)の賃金の指数の比で、今の賃金の水準の額に直した。` : "入力した額は、そのまま使った。")
+        + `点と点の間の年は、年齢について直線で補った。${first.age}歳より前の年は、${first.age}歳の年の額に、賃金統計(${D.wage.year}年)の年齢別平均年収の比をかけた。${startText}`);
+    } else {
+      L.push(`過去の年収は、現在の額に賃金統計(${D.wage.year}年)の年齢別平均年収の比をかけて推計した。${startText}`);
+    }
+    if (res.incomeHistory && res.incomeHistory.ignored.length) {
+      L.push(`過去の年収の入力のうち、${res.incomeHistory.ignored.length}点は計算に使っていない(${res.incomeHistory.ignored.map((p) => `${p.age != null ? `${p.age}歳の行` : "年齢がない行"}: ${incomeIgnoredText(p.reason, res).replace(/。$/, "")}`).join("。")})。`);
+    }
     if (res.history) {
       const h = res.history;
       L.push(`渡した額(税と社会保険料)と、給与、会社負担の社会保険料、寄与は、その年の制度で計算した。各年の名目の年収(今の水準の年収 × その年の賃金の指数 ÷ 最新年の指数)にその年の税率と保険料率を当て、出た額を消費者物価指数で現在の物価に直した。賃金の指数は${h.wageLatest}年まで、消費者物価指数は${h.cpiLatest}年までの値があり、それより後の年は最新年の値を使った。`);
@@ -696,6 +793,9 @@
       // 20〜59歳に、働いていない年がある人にだけ出す
       L.push(`${NH.not_working_with_income_ages[0] - 1}歳以下の働いていない年には、国民年金と国民健康保険の保険料を計上していない。「支払っている社会保険料」に額を入れると、その額を計上する。`);
     }
+    if (res.funding) {
+      L.push(`受け取った額の財源は、${res.funding.year}年度の公的部門の支出の財源の割合で分けた。過去の年の受け取った額にも、同じ割合を使った。`);
+    }
     L.push(res.medical.ratio === 1
       ? `医療の給付は、各年齢の1人当たりの平均額(${D.medical.year}年度)。本人が実際に使った額ではない。`
       : `医療の給付は、各年齢の1人当たりの平均額(${D.medical.year}年度)の${ratioText(res.medical.ratio)}とした(入力値)。全期間に同じ割合を使った。${other}と、子どもの分には、平均額を使った。`);
@@ -734,7 +834,8 @@
     const rest = res.steps.filter((x) => !used.has(x)); // どの項目にも出なかった式(あれば、計算の前提の欄に出す)
     const L = notes(res, input), children = childrenCard(res), common = commonCard(res);
     const toc = [["sec-summary", "要約"], ["sec-figures", "図"], ["sec-ledgers", "所属先ごとの収支"], ["sec-scenario", "仮定を変えた場合"],
-      children && ["sec-children", "子ども"], ["sec-dest", "渡した額の行き先"], common && ["sec-common", "個人に切り分けられない支出の内訳"],
+      children && ["sec-children", "子ども"], ["sec-dest", "渡した額の行き先"], res.funding && ["sec-funding", "受け取った額の財源"],
+      common && ["sec-common", "個人に切り分けられない支出の内訳"],
       ["sec-notes", "計算の前提"]].filter(Boolean);
     return `
       <nav class="toc" aria-label="結果の中の移動">${toc.map(([id, name]) => `<a href="#${id}">${name}</a>`).join("")}</nav>
@@ -749,6 +850,7 @@
       ${children}
       ${usedPlaces(res).map((p) => placeCard(p.road, found && found[p.source], p.text)).join("")}
       ${destinationCard(res)}
+      ${fundingCard(res)}
       ${common}
       <article class="card total" id="sec-notes">
         <h3>計算の前提</h3>
@@ -772,7 +874,14 @@
   // 働き始めた年齢。空欄と数でない値は null(最終学歴から決める)。15歳から100歳までに丸める。
   const startAgeOf = (text) => { const v = parseFloat(text); return Number.isFinite(v) ? Math.min(100, Math.max(15, Math.round(v))) : null; };
 
-  root.NCApp = { render, man, amount, parseChildren, medicalRatioOf, startAgeOf, peerOf, MAX_MAN_YEN, MAX_QUANTITY, figureBars, figureAges };
+  // 過去の年収の1行(「何歳のとき」と「年収(万円)」の文字)を、計算に渡す点 { age, income(円) } にする。
+  // 年齢か年収が空欄、数でない値、年収が負の値の行は null(計算に渡さない)。
+  const incomePointOf = (ageText, incomeText) => {
+    const a = parseFloat(ageText), v = parseFloat(incomeText);
+    return Number.isFinite(a) && Number.isFinite(v) && v >= 0 ? { age: Math.round(a), income: Math.min(v, MAX_MAN_YEN) * 10000 } : null;
+  };
+
+  root.NCApp = { render, man, amount, parseChildren, medicalRatioOf, startAgeOf, incomePointOf, peerOf, MAX_MAN_YEN, MAX_QUANTITY, figureBars, figureAges };
   if (typeof document === "undefined") return;
 
   // ---------- ここから画面 ----------
@@ -799,6 +908,9 @@
       + car.class_order.map((k) => `<option value="${k}">${esc(car.classes[k].label)}</option>`).join("");
     $("perCapitaIncome").textContent = `${D.allocation.work_income_year}年度は${yenText(D.allocation.work_income_per_capita)}`;
     $("peerPension").textContent = peerPension();
+    // 公的部門の支出のうち、個人が払う税と保険料で賄われた割合
+    const fund = D.allocation.funding, fundTotal = fund.items.reduce((t, f) => t + f.yen, 0);
+    $("fundingShare").textContent = `${fund.year}年度は、支出の${pct(1 - fund.items.find((f) => f.key === "individual").yen / fundTotal)}`;
   }
 
   // ---------- 住んだ場所の行 ----------
@@ -835,6 +947,12 @@
         road: found ? roadOf(found) : null, found };
     }).filter((x) => x.fromAge != null && x.fromAge <= age).sort((x, y) => x.fromAge - y.fromAge || x.order - y.order);
   }
+
+  // ---------- 過去の年収の行 ----------
+  // 1行が1つの年(年齢と、その年の年収)。行の中の部品は data-part の名前で取り出す。
+  const incomeRows = () => Array.from($("incomeRows").querySelectorAll(".incomerow"));
+  const rowPart = (row, name) => row.querySelector(`[data-part="${name}"]`);
+  let incomeList = []; // 直近の readInput で計算に渡した行(input.incomeHistory と同じ並び)。各要素は { row, point }
 
   let placeList = []; // 直近の readInput で計算に渡した期間の一覧(input.places と同じ並び)
   function readInput() {
@@ -875,6 +993,9 @@
       input.lastIncome = yen("lastIncome");
       input.premiums = yen("premiums");
     }
+    // 過去の年収(分かる年だけ)。年齢と年収の両方が入っている行だけを渡す。行がなければ、入力に足さない
+    incomeList = incomeRows().map((row) => ({ row, point: incomePointOf(rowPart(row, "age").value, rowPart(row, "income").value) })).filter((x) => x.point);
+    if (incomeList.length) input.incomeHistory = incomeList.map((x) => x.point);
     if (yen("pensionAnnual") > 0) input.pension = { annual: yen("pensionAnnual"), startAge: num("pensionStart") || 65 };
     if (yen("welfareAnnual") > 0) input.welfare = { annual: yen("welfareAnnual"), startAge: num("welfareStart") || 0 };
     return input;
@@ -930,6 +1051,20 @@
         : same && st.error ? `割り出せなかった(${st.error})。この画面から地図のデータに届かない場合がある。`
         : st.result ? "住所を変えた。「割り出す」を押すまで、前の結果は計算に使わない。"
         : "「割り出す」を押すと、この住所から道路の長さを割り出す。");
+    });
+  }
+
+  // 過去の年収の行ごとに、その行を計算に使ったかどうかを書く
+  function showIncomeRows(res) {
+    const ih = res.incomeHistory;
+    incomeRows().forEach((row, i) => {
+      row.setAttribute("aria-label", `過去の年収 ${i + 1}件目`);
+      const k = incomeList.findIndex((x) => x.row === row);
+      const used = ih && k >= 0 ? ih.used.find((p) => p.source === k) : null;
+      const skipped = ih && k >= 0 ? ih.ignored.find((p) => p.source === k) : null;
+      const text = used ? incomeUsedText(used, ih) : skipped ? incomeIgnoredText(skipped.reason, res) : "年齢と年収を入れると、この行を計算に使う。";
+      const el = rowPart(row, "status");
+      if (el.textContent !== text) el.textContent = text;
     });
   }
 
@@ -999,7 +1134,8 @@
     for (const box of document.querySelectorAll("form details[data-group]")) {
       const changed = box.dataset.group === "places"
         ? placeRows().length > 1 || placeRows().some((row) => part(row, "address").value.trim() !== "")
-        : Array.from(box.querySelectorAll("input,select")).some((el) => initial.has(el) && initial.get(el) !== el.value);
+        : Array.from(box.querySelectorAll("input,select")).some((el) => initial.has(el) && initial.get(el) !== el.value)
+          || (box.dataset.group === "work" && incomeRows().length > 0);
       let mark = box.querySelector("summary .s-set");
       if (changed && !mark) {
         mark = document.createElement("span");
@@ -1017,6 +1153,7 @@
     const input = readInput();
     const res = NC.compute(input), peer = peerOf(input, res);
     showPlaces(res);
+    showIncomeRows(res);
     current = { res };
     // 結果が前と同じなら、描き直さない(欄から出るときの change で描き直すと、そのとき押した行や折りたたみが反応しなくなる)
     const key = JSON.stringify([input, placeList.map((x) => (x.found ? [x.found.code, x.found.title] : null))]);
@@ -1054,6 +1191,23 @@
     $("addPlace").focus();
   }
 
+  // 過去の年収の行を足す。年齢と年収は空欄で始める。
+  function addIncome() {
+    const row = $("incomeTemplate").content.firstElementChild.cloneNode(true);
+    $("incomeRows").appendChild(row);
+    touched = true;
+    update();
+    rowPart(row, "age").focus();
+  }
+
+  // 過去の年収の行を消す。
+  function removeIncome(row) {
+    row.remove();
+    touched = true;
+    update();
+    $("addIncome").focus();
+  }
+
   // 住所から道路の長さを割り出す。住所は国土地理院の住所検索に送られる。
   async function lookupPlace(row) {
     const address = part(row, "address").value.trim();
@@ -1086,6 +1240,11 @@
       if (!row) return;
       if (button.dataset.part === "lookup") lookupPlace(row);
       if (button.dataset.part === "remove") removePlace(row);
+    });
+    $("addIncome").addEventListener("click", addIncome);
+    $("incomeRows").addEventListener("click", (e) => {
+      const button = e.target.closest('button[data-part="remove"]');
+      if (button) removeIncome(button.closest(".incomerow"));
     });
     $("dataYears").textContent =
       `国と自治体の支出は${D.public.years.sna_fiscal_year}年度、学校の経費と都道府県別の差は${D.public.years.local_detail_fiscal_year}年度、`
