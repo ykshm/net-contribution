@@ -1439,6 +1439,16 @@
      }
     }
    },
+   "place": {
+    "road_unit": 1861.2,
+    "road_year": 2023,
+    "road_national_m_per_person": 8.23,
+    "pipe_unit": 1075.0,
+    "pipe_cost": 43000,
+    "pipe_years": 40,
+    "radius_m": 2000,
+    "step_m": 10
+   },
    "allocation": {
     "functions_year": 2024,
     "functions": [

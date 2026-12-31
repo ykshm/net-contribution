@@ -1,0 +1,23 @@
+{
+ "source": {
+  "provider": "国土交通省",
+  "statistic": "道路統計年報2025",
+  "tables": {
+   "表91 市町村道の事業費": "https://www.mlit.go.jp/road/ir/ir-data/tokei-nen/2025/xlsx/jigyouhi91.xlsx",
+   "表2 道路現況総括": "https://www.mlit.go.jp/road/ir/ir-data/tokei-nen/2025/xlsx/d_genkyou02.xlsx"
+  },
+  "fetched": "2026-12-31"
+ },
+ "municipal_road_spending": {
+  "title": "None",
+  "unit": "千円",
+  "by_payer": {
+   "国": 423260099,
+   "都道府県": 28888868,
+   "市町村": 1459737448,
+   "その他": 16534401,
+   "計": 1928420816
+  }
+ },
+ "municipal_road_length_m": 1036101778
+}

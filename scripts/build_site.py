@@ -16,8 +16,8 @@ def load(name):
 
 
 def main():
-    public, labor, wage, medical, params, alloc = (load(n) for n in
-        ("public.json", "labor_share.json", "wage_profile.json", "medical.json", "params/2026.json", "allocation.json"))
+    public, labor, wage, medical, params, alloc, place = (load(n) for n in
+        ("public.json", "labor_share.json", "wage_profile.json", "medical.json", "params/2026.json", "allocation.json", "place.json"))
     data = {
         "year": 2026,
         "params": params,
@@ -50,6 +50,13 @@ def main():
             "finance": labor["finance_insurance"]["share"],
         },
         "wage": {"year": wage["year"], "income": wage["annual_income_yen"]},
+        "place": {
+            "road_unit": place["road"]["unit_yen_per_m_year"], "road_year": place["road"]["spending_fiscal_year"],
+            "road_national_m_per_person": place["road"]["national_m_per_person"],
+            "pipe_unit": place["water_pipe"]["unit_yen_per_m_year"], "pipe_cost": place["water_pipe"]["renewal_yen_per_m"],
+            "pipe_years": place["water_pipe"]["service_life_years"],
+            "radius_m": place["rule"]["radius_m"], "step_m": place["rule"]["step_m"],
+        },
         "allocation": {
             "functions_year": alloc["functions"]["fiscal_year"],
             "functions": [{k: f[k] for k in ("key", "label", "target", "future", "share", "shared_share")}

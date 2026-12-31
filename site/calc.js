@@ -196,6 +196,11 @@
     // 17歳までを別の場所で過ごした場合は、その期間だけその場所の額を使う
     const prefGrown = input.prefGrown ? place(input.prefGrown, input.muniGrown) : null;
     const GROWN_UNTIL = 17;
+    // 住所から割り出した道路の長さ(1人当たり、m)。現在の場所に住んでいる年に、市区町村の平均の道路の費用と入れ替える。
+    const road = input.road && Number.isFinite(input.road.metersPerPerson) ? input.road : null;
+    const roadOwn = road ? road.metersPerPerson * D.place.road_unit : 0;
+    const roadAverage = pref && pref.muni ? pref.muni.perCapita.roads
+      : root.NC_MUNI ? root.NC_MUNI.national.roads : D.place.road_unit * D.place.road_national_m_per_person;
     const E = P.education, S = P.employee_social_insurance, C = P.consumption_tax;
     const kind = works ? input.work : "employee"; // 働いていない人の過去の勤めは会社員として扱う
     const industry = works && input.work === "employee" ? input.industry : "104";
@@ -224,6 +229,19 @@
       const perCapita = D.public.central_common_per_capita + lc;
       commonEqual.total += perCapita; commonScaled.total += perCapita * ratio;
       if (now) { commonEqual.latest += perCapita; commonScaled.latest += perCapita * ratio; }
+      if (road && pf === pref) {
+        // 個人に切り分けられない支出に入っている平均の道路の費用を引き、本人の分を足す
+        const included = roadAverage * (opt.commonAlloc === "income" ? ratio : 1);
+        add("local", "received", "住所から割り出した道路の費用", roadOwn, a);
+        add("local", "received", "平均の道路の費用(差し引き)", -included, a);
+        if (now) {
+          step("local", "received", "住所から割り出した道路の費用",
+            `本人に割り当たる市区町村道${road.metersPerPerson.toFixed(1)}m × 1m当たりの市町村道の事業費${yen(D.place.road_unit)}(${D.place.road_year}年度)`, roadOwn);
+          step("local", "received", "平均の道路の費用(差し引き)",
+            `${pref && pref.muni ? pref.muni.name : "全国の市区町村"}の1人当たり道路橋りょう費${yen(roadAverage)}`
+            + (opt.commonAlloc === "income" ? ` × (${incomeText})` : "") + "。個人に切り分けられない支出に入っている分", -included);
+        }
+      }
       add("national", "received", "個人に切り分けられない支出", D.public.central_common_per_capita * factor, a);
       add("local", "received", "個人に切り分けられない支出", lc * factor, a);
       if (now) {
@@ -453,6 +471,8 @@
       age, startAge, kind: works ? input.work : "none", share, prefName: pref ? pref.name : "全国平均",
       prefGrownName: prefGrown ? prefGrown.name : null, grownUntil: GROWN_UNTIL,
       muni: pref && pref.muni ? pref.muni : null, placeIndex: pref ? pref.index : 1,
+      road: road ? { metersPerPerson: road.metersPerPerson, own: roadOwn, average: roadAverage,
+        pipe: road.metersPerPerson * D.place.pipe_unit } : null,
       localCommon, books, totals, publicBalance: pub, byAge, steps,
       everWorked: startAge <= lastWorkAge,
       options: opt, rightsSkipped: opt.pensionRights && !rightsOn,

@@ -1,0 +1,46 @@
+{
+ "note": "scripts/build_place.py が作る。手で編集しない。",
+ "road": {
+  "spending_yen": 1928420816000,
+  "spending_fiscal_year": 2023,
+  "length_m": 1036101778,
+  "unit_yen_per_m_year": 1861.2,
+  "national_m_per_person": 8.23,
+  "population": 125927902,
+  "definition": "市町村道の事業費の合計(維持、修繕、改良、橋の整備などを含む。国と都道府県の負担分も含む) ÷ 市町村道の実延長"
+ },
+ "water_pipe": {
+  "renewal_yen_per_m": 43000,
+  "service_life_years": 40,
+  "unit_yen_per_m_year": 1075.0,
+  "definition": "ポリエチレン管(口径50mm、舗装のない場所、昼間の開削工事)の更新の工事費 ÷ 耐用年数",
+  "source": [
+   {
+    "title": "水道事業の再構築に関する施設更新費用算定の手引き(令和7年3月、国土交通省)。令和5年価格",
+    "url": "https://www.mlit.go.jp/common/830005748.pdf",
+    "status": "工事費は2026-12-31に出典で確認"
+   },
+   {
+    "title": "耐用年数40年(総務省が示す公共施設等の更新費用の試算で上水道管に使われている年数)",
+    "status": "この試算の単価表を載せた自治体の計画で確認"
+   }
+  ]
+ },
+ "rule": {
+  "radius_m": 2000,
+  "step_m": 10,
+  "mesh": "2020年国勢調査の4次メッシュ(約500m四方)",
+  "road_category": "国土地理院の道路中心線の「市区町村道等」"
+ },
+ "source": [
+  {
+   "provider": "国土交通省",
+   "statistic": "道路統計年報2025",
+   "tables": {
+    "表91 市町村道の事業費": "https://www.mlit.go.jp/road/ir/ir-data/tokei-nen/2025/xlsx/jigyouhi91.xlsx",
+    "表2 道路現況総括": "https://www.mlit.go.jp/road/ir/ir-data/tokei-nen/2025/xlsx/d_genkyou02.xlsx"
+   },
+   "fetched": "2026-12-31"
+  }
+ ]
+}

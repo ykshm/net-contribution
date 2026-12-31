@@ -249,6 +249,17 @@ def check_options():
     want = PUB["local"]["common_cost_per_capita_national_yen"] * muni_index("07364")
     close("市区町村(檜枝岐村): 自治体の個人に切り分けられない支出(直近1年)",
           latest(village, "local", "received", "個人に切り分けられない支出"), want, tol=want * 1e-4)
+    # 住所から割り出した道路の費用: 単価を道路統計年報の値から計算し直す
+    rs = json.loads((raw / "road_stats.json").read_text())
+    unit = rs["municipal_road_spending"]["by_payer"]["計"] * 1000 / rs["municipal_road_length_m"]
+    remote = run(dict(base, pref="36000", muni="36208", road=dict(metersPerPerson=673.0)))
+    close("道路: 本人の費用(直近1年)", latest(remote, "local", "received", "住所から割り出した道路の費用"), 673.0 * unit, tol=100)
+    close("道路: 平均の差し引き(直近1年)", latest(remote, "local", "received", "平均の道路の費用(差し引き)"),
+          -regs["36208"]["roads"] * 1000 / regs["36208"]["population"], tol=1)
+    without = run(dict(base, pref="36000", muni="36208"))
+    close("道路: 自治体の受け取りの差(累計)",
+          remote["totals"]["local"]["received"]["total"] - without["totals"]["local"]["received"]["total"],
+          (age + 1) * (673.0 * unit - regs["36208"]["roads"] * 1000 / regs["36208"]["population"]), tol=5000)
     # すでに年金を受けている人には受給権を計上しない
     res = run(dict(birthYear=1950, education="高校", school=base["school"], university="private", work="none", stopAge=65,
                    lastIncome=5000000, pension=dict(annual=1800000, startAge=65), pref="13000", filed=True,

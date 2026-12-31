@@ -1,0 +1,82 @@
+"""住所から割り出す道路と水道管の費用に使う単価を作る。
+
+使い方: python3 scripts/build_place.py
+出力: data/raw/road_stats.json(道路統計年報から読んだ値)、data/place.json(単価)
+
+道路の単価 = 市町村道の事業費の合計 ÷ 市町村道の実延長(国土交通省「道路統計年報」)
+水道管の単価 = 更新の工事費 ÷ 耐用年数(国土交通省「水道事業の再構築に関する施設更新費用算定の手引き」)
+"""
+import datetime
+import io
+import json
+import pathlib
+import urllib.request
+
+import openpyxl
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+EDITION = "2025"  # 道路統計年報の版。事業費は令和5年度
+BASE = f"https://www.mlit.go.jp/road/ir/ir-data/tokei-nen/{EDITION}/xlsx/"
+
+
+def sheet(name):
+    with urllib.request.urlopen(BASE + name, timeout=120) as r:
+        ws = openpyxl.load_workbook(io.BytesIO(r.read()), read_only=True, data_only=True).worksheets[0]
+    return list(ws.iter_rows(values_only=True))
+
+
+def main():
+    # 表91: 市町村道の事業費(千円)。「合計」の行の、負担区分の「計」の列
+    rows = sheet("jigyouhi91.xlsx")
+    title = str(rows[0][0])
+    header = [str(c).replace("\u3000", "").replace(" ", "") if c is not None else "" for c in rows[3]]
+    total_row = next(r for r in rows if r[0] is not None and str(r[0]).replace("\u3000", "").replace(" ", "") == "合計")
+    cells = [c for c in total_row if isinstance(c, (int, float))]
+    by_payer = dict(zip(["国", "都道府県", "市町村", "その他", "計"], cells[:5]))
+    if abs(sum(cells[:4]) - cells[4]) > 1:
+        raise RuntimeError("表91: 負担区分の和が計と一致しない")
+    # 表2: 道路の現況。市町村道の実延長(m)
+    rows2 = sheet("d_genkyou02.xlsx")
+    road_row = next(r for r in rows2 if r[0] is not None and str(r[0]).strip() == "市町村道")
+    length_m = road_row[9]
+    raw = {
+        "source": {"provider": "国土交通省", "statistic": f"道路統計年報{EDITION}",
+                   "tables": {"表91 市町村道の事業費": BASE + "jigyouhi91.xlsx", "表2 道路現況総括": BASE + "d_genkyou02.xlsx"},
+                   "fetched": datetime.date.today().isoformat()},
+        "municipal_road_spending": {"title": title, "unit": "千円", "by_payer": by_payer},
+        "municipal_road_length_m": length_m,
+    }
+    (ROOT / "data/raw/road_stats.json").write_text(json.dumps(raw, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    muni = json.loads((ROOT / "data/municipal.json").read_text(encoding="utf-8"))
+    population = sum(r["population"] for r in muni["regions"].values())
+    spending = by_payer["計"] * 1000
+    pipe_cost, pipe_years = 43000, 40
+    out = {
+        "note": "scripts/build_place.py が作る。手で編集しない。",
+        "road": {
+            "spending_yen": spending, "spending_fiscal_year": 2023, "length_m": length_m,
+            "unit_yen_per_m_year": round(spending / length_m, 1),
+            "national_m_per_person": round(length_m / population, 2), "population": population,
+            "definition": "市町村道の事業費の合計(維持、修繕、改良、橋の整備などを含む。国と都道府県の負担分も含む) ÷ 市町村道の実延長",
+        },
+        "water_pipe": {
+            "renewal_yen_per_m": pipe_cost, "service_life_years": pipe_years,
+            "unit_yen_per_m_year": round(pipe_cost / pipe_years, 1),
+            "definition": "ポリエチレン管(口径50mm、舗装のない場所、昼間の開削工事)の更新の工事費 ÷ 耐用年数",
+            "source": [{"title": "水道事業の再構築に関する施設更新費用算定の手引き(令和7年3月、国土交通省)。令和5年価格",
+                        "url": "https://www.mlit.go.jp/common/830005748.pdf", "status": "工事費は2026-12-31に出典で確認"},
+                       {"title": "耐用年数40年(総務省が示す公共施設等の更新費用の試算で上水道管に使われている年数)",
+                        "status": "この試算の単価表を載せた自治体の計画で確認"}],
+        },
+        "rule": {"radius_m": 2000, "step_m": 10, "mesh": "2020年国勢調査の4次メッシュ(約500m四方)",
+                 "road_category": "国土地理院の道路中心線の「市区町村道等」"},
+        "source": [raw["source"]],
+    }
+    (ROOT / "data/place.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"市町村道: 事業費 {spending/1e12:.3f}兆円、実延長 {length_m/1000:,.0f}km、1m当たり {out['road']['unit_yen_per_m_year']:,}円/年、"
+          f"1人当たり {out['road']['national_m_per_person']}m。水道管 {out['water_pipe']['unit_yen_per_m_year']:,}円/m/年")
+
+
+if __name__ == "__main__":
+    main()
