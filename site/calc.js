@@ -214,12 +214,14 @@
   }
 
   // 配偶者控除の額。本人の合計所得金額の段階ごとの額の表(P.spouse_deduction)から読む。
-  // 表は [合計所得金額の上限, 控除額] の並びで、所得税の分と住民税の分がある。表がなければ null(配偶者控除を計算しない)。
-  function spouseDeduction(totalIncome) {
+  // 表は [合計所得金額の上限, 控除額] の並びで、所得税の分と住民税の分がある。配偶者の年齢は本人と同じとみなすので、
+  // 本人が70歳以上の年(age)は、老人控除対象配偶者の表(elderly)を使う。表がなければ null(配偶者控除を計算しない)。
+  function spouseDeduction(totalIncome, age) {
     const t = P.spouse_deduction;
     if (!t) return null;
+    const table = age >= t.elderly_age ? t.elderly : t;
     const pick = (rows) => rows.find((r) => r[0] === null || totalIncome <= r[0])[1];
-    return { incomeTax: pick(t.income_tax), residentTax: pick(t.resident_tax) };
+    return { incomeTax: pick(table.income_tax), residentTax: pick(table.resident_tax), elderly: age >= t.elderly_age };
   }
 
   // 消費税。手取りに消費の割合をかけ、標準税率と軽減税率の支出に分ける。
@@ -806,8 +808,8 @@
       }
 
       if (input.filed && totalIncome > 0) {
-        // 配偶者を扶養していた年は、配偶者控除を引く(控除の額の表がある場合。過去の年にも現在の表を当てる)
-        const sd = spOn ? spouseDeduction(totalIncome) : null;
+        // 配偶者を扶養していた年は、配偶者控除を引く(入れる割合によらない。過去の年にも現在の表を当てる)
+        const sd = spOn ? spouseDeduction(totalIncome, a) : null;
         taxes = incomeTaxes(totalIncome, insurance, R, sd);
         if (sd) {
           const plain = incomeTaxes(totalIncome, insurance, R), sv = spouse.deduction;
@@ -1270,6 +1272,26 @@
         for (const s of ["paid", "received", "balance"]) { future[s] += future[k][s]; total[s] += total[k][s]; }
       }
       workplace.balance = workplace.paid - workplace.received;
+      // 受け取った額の財源(docs/method.md の 11.5)。これからの年の受け取った額は、最新年度の財源の割合で分ける
+      // (これからの年には現在の制度を当てる、という規則と同じ)。現在までの分は、年ごとの割合で分けた額(funding)を使う。
+      // 年金の受給権は、生涯の収支では現在までの受け取った額から除いているので、ここにも入れない。
+      // individualOnly は、個人が払う税と保険料で賄われた分だけを受け取った額とした場合の、受け取った額と収支。
+      let lifeFunding = null;
+      if (funding) {
+        const BY = FD.by_year, row = BY.oku_yen[BY.oku_yen.length - 1], rowTotal = row.reduce((s, v) => s + v, 0);
+        const shareOf = (keys) => keys.reduce((s, k) => s + row[BY.keys.indexOf(k)] / rowTotal, 0);
+        const GROUPS = { individual: ["individual"], borrowed: ["borrowing"], otherPayers: ["corporate", "other_tax", "other_revenue"] };
+        const shares = {}, now = {}, coming = {}, whole = {};
+        for (const [name, keys] of Object.entries(GROUPS)) {
+          shares[name] = shareOf(keys);
+          now[name] = funding[name].total;
+          coming[name] = future.received * shares[name];
+          whole[name] = now[name] + coming[name];
+        }
+        const only = (paid, received) => ({ received, balance: paid - received });
+        lifeFunding = { shareYear: BY.last, shares, present: now, future: coming, total: whole,
+          individualOnly: { present: only(present.paid, now.individual), future: only(future.paid, coming.individual), total: only(total.paid, whole.individual) } };
+      }
       const fullBasic = PB.basic_full_monthly_yen * 12;
       lifetime = {
         sex, table: LT.table, tableYear: LT.year, lastAge, fromAge: age + 1, years: rows.length,
@@ -1284,6 +1306,8 @@
         // present: 現在まで(年金の受給権を除く)。future: これから(生存の割合をかけた額)。total: 生涯(現在まで + これから)。
         // それぞれ、公的部門の合計と、国、自治体、社会保険ごとの、渡した額、受け取った額、収支。
         present, future, total, rightsExcluded,
+        // funding: 受け取った額を財源で分けた額(現在まで、これから、生涯)と、個人が払う税と保険料で賄われた分だけを受け取った額とした場合の収支
+        funding: lifeFunding,
         // items: これからの年の項目ごとの額(生存の割合をかけた額)。byAge: これからの各年(生存の割合をかけない額)。workplace: 勤め先の台帳の、これからの分。
         items, byAge: rows, workplace,
         children: kids.length ? { items: childFuture, share: opt.childrenShare } : null,

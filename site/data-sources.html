@@ -79,7 +79,8 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <li><a href="#sec-16">16. 保育所の公定価格、高校の就学支援金、配電線、電話(2026-12-31)</a></li>
 <li><a href="#sec-17">17. 年金にかかる税、高齢の年の保険料、介護の給付、平均の年金額(2026-12-31)</a></li>
 <li><a href="#sec-18">18. 受け取りの各年度の額と、年度ごとの財源の割合(2027-01-01)</a></li>
-<li><a href="#sec-19">19. 生命表と、年金の受け取り方の規則(2027-01-01)</a></li>
+<li><a href="#sec-19">19. 生命表と、年金の受け取り方の規則、配偶者控除(2027-01-01)</a></li>
+<li><a href="#sec-20">20. 過去の制度の表と、高齢の年の保険料の値の、出典での確認(2026-12-31)</a></li>
 </ul>
 </div>
 </nav>
@@ -170,8 +171,12 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <td>国と自治体の1人当たりの額、都道府県の指数、学校の経費、医療の給付の水準の比の、系列と出典。作れなかった系列。消費者物価指数と、年度ごとの財源の割合の渡し方</td>
 </tr>
 <tr>
-<td>19. 生命表と、年金の受け取り方の規則(2027-01-01)</td>
-<td>簡易生命表の生存数と平均余命のファイルと出典。年金の繰上げと繰下げの率、在職老齢年金の基準額、財政検証の所得代替率の見通しの出典。確認できなかった値(配偶者控除の額)</td>
+<td>19. 生命表と、年金の受け取り方の規則、配偶者控除(2027-01-01)</td>
+<td>簡易生命表の生存数と平均余命のファイルと出典。年金の繰上げと繰下げの率、在職老齢年金の基準額、財政検証の所得代替率の見通し、配偶者控除の額の出典</td>
+</tr>
+<tr>
+<td>20. 過去の制度の表と、高齢の年の保険料の値の、出典での確認(2026-12-31)</td>
+<td>未確認としていた値と、最も近い値で埋めていた値を、出典で確認した結果。値ごとの出典。未確認のまま残っている点</td>
 </tr>
 </tbody>
 </table></div>
@@ -798,8 +803,8 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <li>毎月勤労統計調査の現金給与総額と名目賃金指数は、統計ダッシュボードでは2012年からしかない。</li>
 <li>消費者物価指数は、基準年ごとに別の系列になっている。最新の2025年基準を使った。年平均の値は原数値だけである。</li>
 <li><code>scripts/build_history.py</code> は、調べた表の2026年12月の値が <code>data/params/2026.json</code> と一致することを確かめる。一致しなければ止まる。</li>
-<li>調べた表で未確認の行と、表に行がない期間は、最も近い確認済みの行の値で埋めた。埋め方は計算方法の 8.5、一覧は15章(53番から60番)にある。</li>
-<li>児童手当の表は、1986年の改正からである。1990年代の所得制限の限度額、一部の改正の月、1992〜1994年の経過措置は確認できていない。埋め方は計算方法の 9.6 と、15章(62番から68番)にある。<code>scripts/build_history.py</code> は、表の最後の期間の額と対象が <code>data/params/2026.json</code> の <code>children.allowance</code> と一致することを確かめる。</li>
+<li>調べた表で未確認の行と、表に行がない期間は、最も近い確認済みの行の値で埋めた。埋め方は計算方法の 8.5、一覧は15章(59番、60番)にある。15章の53番から58番の値(介護保険、雇用保険、児童手当拠出金の料率)は、出典で確認した(20節)。</li>
+<li>児童手当の表は、1986年の改正からである。1996年度以前の所得制限の限度額、一部の改正の月、1992〜1994年の経過措置は確認できていない。1997〜2000年度の限度額は確認した(20節)。埋め方は計算方法の 9.6 と、15章(62番から68番)にある。<code>scripts/build_history.py</code> は、表の最後の期間の額と対象が <code>data/params/2026.json</code> の <code>children.allowance</code> と一致することを確かめる。</li>
 </ul>
 <h2 id="sec-15">15. たばこ、酒、ガソリン、自動車にかかる税(2026-12-31)</h2>
 <p>計算方法の 5.5 で使う。</p>
@@ -920,7 +925,8 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <li>計算に使うのは、<code>public_pension_deduction</code>、<code>care_premium_65_plus</code>、<code>late_elderly_medical_premium</code>、<code>care_benefit_by_age</code>、<code>average_pension</code> である。この5項目の status は confirmed である。<code>medical_copay_elderly</code> は計算に使っていない。</li>
 <li>年齢階級別の、人口1人当たりの介護の給付額の表は、公表されていない。介護給付費等実態統計(政府統計コード <code>00450049</code>、2025年度、第11表と第12表)の年齢階級別の保険給付額を、人口推計(2025年10月1日現在、第1表)の総人口で割った。<code>scripts/build_care.py</code> は、割り算をやり直し、調べた結果の値と一致しなければ止まる。</li>
 <li>高額介護サービス費などを含む給付費の総額は、介護保険事業状況報告(令和6年度)の値である。保険給付額との比(約1.05)は <code>data/care.json</code> に入れてあるが、計算には使っていない。</li>
-<li>確認できなかった値: 後期高齢者医療の均等割の軽減の判定で、公的年金等の雑所得から引く15万円(資料の例からの逆算)。介護保険と後期高齢者医療の制度が始まった年(2000年、2008年)。住民税の非課税限度額。所得金額調整控除の額。過去の年の公的年金等控除の表。遺族年金と障害年金の課税の扱い。一覧は計算方法の15章(85番から109番)にある。</li>
+<li>後期高齢者医療の均等割の軽減の判定で、公的年金等の雑所得から引く15万円と、介護保険と後期高齢者医療の制度が始まった年(2000年、2008年)は、出典で確認した(20節)。</li>
+<li>確認できなかった値: 住民税の非課税限度額。所得金額調整控除の額。過去の年の公的年金等控除の表。遺族年金と障害年金の課税の扱い。一覧は計算方法の15章(85番から109番)にある。</li>
 <li><code>tests/check_calc.py</code>(check_elderly)は、<code>data/params/2026.json</code> の値と <code>data/care.json</code> の額が、調べた結果の値と一致することを確かめる。</li>
 </ul>
 <h2 id="sec-18">18. 受け取りの各年度の額と、年度ごとの財源の割合(2027-01-01)</h2>
@@ -1170,7 +1176,7 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <li>過去の制度の表(<code>site/history.js</code>)には、1984年からの物価の比しか入っていない。1970〜1983年の物価の比は、<code>NC_DATA.cpi</code> から出す。</li>
 <li>年度ごとの財源の割合は、11節の検算と同じ表(一般政府の部門別勘定)から、年度ごとに出す。割合は、5つの区分の額の合計で割って出す。区分の合計と支出の合計の差は、どの年度でも0.2以下(単位10億円)である。借入の割合は、最も大きい1998年度が26.2%、最も小さい2025年度が1.0%、1994〜2025年度の額を足した場合が13.8%である。</li>
 </ul>
-<h2 id="sec-19">19. 生命表と、年金の受け取り方の規則(2027-01-01)</h2>
+<h2 id="sec-19">19. 生命表と、年金の受け取り方の規則、配偶者控除(2027-01-01)</h2>
 <p>計算方法の 3.9(これからの年の見込みと、生涯の収支)と 3.10(扶養していた配偶者)で使う。</p>
 <div class="scroll"><table>
 <thead>
@@ -1207,7 +1213,12 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <td>調べた結果から写した</td>
 </tr>
 <tr>
-<td>同 <code>financial_projection</code></td>
+<td><code>data/params/2026.json</code> の <code>spouse_deduction</code></td>
+<td>配偶者控除の額。本人の所得の段階(900万円以下、950万円以下、1,000万円以下、1,000万円超)ごとの、所得税の分と住民税の分。70歳以上の配偶者の額</td>
+<td>出典のページで確認して、手で記入した(2027-01-01)</td>
+</tr>
+<tr>
+<td><code>data/params/2026.json</code> の <code>pension_benefit</code> の <code>financial_projection</code></td>
 <td>令和6年財政検証の、所得代替率の見通し(2024年度61.2%、過去30年投影ケース50.4%、成長型経済移行・継続ケース57.6%)。計算には使わず、注記に表示する</td>
 <td>調べた結果から写した</td>
 </tr>
@@ -1237,8 +1248,235 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <li><code>scripts/build_lifetime.py</code> は、0歳、40歳、65歳、90歳の平均余命が、定常人口 ÷ 生存数と一致することを確かめてから、ファイルを書く。</li>
 <li>年金の繰上げと繰下げ、在職老齢年金の出典は、日本年金機構「年金の繰上げ受給」「年金の繰下げ受給」「在職老齢年金制度が改正されました」である。財政検証の出典は、厚生労働省「令和6(2024)年財政検証結果の概要」(第16回社会保障審議会年金部会 資料2-1、2024年7月3日)と「令和6(2024)年財政検証関連資料」(同 資料4-1)である。URL は <code>data/params/2026.json</code> の各項目の <code>source</code> にある。</li>
 <li>計算に使っていない値: 特別支給の老齢厚生年金の対象(男は1961年4月1日以前、女は1966年4月1日以前に生まれた人)、1962年4月1日以前に生まれた人の繰上げの率(1か月0.5%)、財政検証のほかのケース。</li>
-<li>確認できなかった値: 配偶者控除の、本人の所得の段階ごとの額(所得税の分と住民税の分)。<code>data/params/2026.json</code> に入れていない。計算方法の15章の144番にある。</li>
+<li>配偶者控除の出典は、所得税の分が、国税庁「確定申告の手引き 配偶者(特別)控除」とタックスアンサー No.1191「配偶者控除」である。住民税の分は、広島市「平成31年度からの個人市民税・県民税の主な税制改正」と、和歌山県「個人県民税 所得控除(配偶者控除・配偶者特別控除)」である。URL は <code>data/params/2026.json</code> の <code>spouse_deduction</code> の <code>source</code> にある。</li>
+<li>調べていない値: 2017年分以前の所得税と、2018年度分以前の住民税の、配偶者控除の額の表(本人の所得によらず一律だったことだけを確認した)。過去の年にも、現在の表を当てている。計算方法の15章の144番にある。</li>
 <li><code>tests/check_calc.py</code>(check_lifetime)は、生存の割合を <code>data/raw/life_table.json</code> から別に計算して、計算ツールの値と突き合わせる。</li>
+</ul>
+<h2 id="sec-20">20. 過去の制度の表と、高齢の年の保険料の値の、出典での確認(2026-12-31)</h2>
+<p>計算方法の 7.1、8.2、8.4、9.6 で使う値のうち、未確認としていた値と、最も近い値で埋めていた値を、公的な出典で確認した。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>値</th>
+<th>結果</th>
+<th>写した先</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>雇用保険の料率(一般の事業。1984〜2008年度、2024年度)</td>
+<td>年度ごとの、労働者分と事業主分の率を確認した。2002年度は10月1日に改定</td>
+<td><code>data/raw/history_research.json</code> の <code>employment_insurance_rate</code></td>
+</tr>
+<tr>
+<td>介護保険の料率(政府管掌健康保険。2000〜2007年度)</td>
+<td>年度ごとの率を確認した。2000年度は2001年1月に改定。適用の月は、2000年4月、2001年1月、2007年3月だけを確認した</td>
+<td>同 <code>care_insurance_rate</code></td>
+</tr>
+<tr>
+<td>児童手当拠出金の率(1982〜2006年度)</td>
+<td>年度ごとの率を確認した</td>
+<td>同 <code>child_allowance_contribution_rate</code></td>
+</tr>
+<tr>
+<td>所得税の特別減税(1994〜1996年、1998年)</td>
+<td>1994年は税額の20%(上限200万円)、1995年と1996年は15%(上限5万円)、1998年は定額(本人38,000円、配偶者と扶養親族1人につき19,000円)。1997年は実施なし</td>
+<td>同 <code>income_tax_fixed_rate_reduction</code></td>
+</tr>
+<tr>
+<td>住民税の特別減税(1994〜1996年度、1998年度)</td>
+<td>総務省の資料で確認してあった値と一致した</td>
+<td>同 <code>resident_tax.tax_credit_reductions</code> の note</td>
+</tr>
+<tr>
+<td>児童手当の所得制限の限度額(1997〜2000年度)</td>
+<td>1997、1998、2000年度の、夫婦と児童2人の世帯の額を確認した。1999年度は、夫婦と児童3人の世帯の額だけを確認した。2001年の改正の後の額は、2001年6月分から</td>
+<td><code>data/raw/children_research.json</code> の <code>items.child_allowance_history.values.income_limit_model_household_by_fiscal_year_man_yen</code></td>
+</tr>
+<tr>
+<td>介護保険と後期高齢者医療の制度の開始(2000年4月、2008年4月)</td>
+<td>確認した</td>
+<td><code>data/params/2026.json</code> の <code>care_premium_65_plus</code> と <code>late_elderly_medical</code> の <code>since_year_note</code>、<code>status</code>、<code>source</code></td>
+</tr>
+<tr>
+<td>後期高齢者医療の均等割の軽減の判定で、公的年金等の雑所得から引く15万円</td>
+<td>高齢者の医療の確保に関する法律施行令の附則第3条で確認した。値は同じ</td>
+<td><code>data/raw/elderly_research.json</code> と <code>data/params/2026.json</code> の note と source</td>
+</tr>
+<tr>
+<td>65歳以上の介護保険料の段階の基準(826,500円)</td>
+<td>介護保険法施行令の現行の条文で確認した。値は同じ</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table></div>
+<p>出典(各ファイルの <code>source</code> の記載):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>値</th>
+<th>資料</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>雇用保険の料率</td>
+<td>厚生労働省「雇用保険率に関する参考資料」(参考資料 No.2-1)の「雇用保険料率及び国庫負担の推移」の表</td>
+<td>https://www.mhlw.go.jp/content/11601000/000462531.pdf</td>
+</tr>
+<tr>
+<td>雇用保険の料率</td>
+<td>厚生労働省「雇用保険制度の現状について」(職業安定分科会雇用保険部会 第203回 参考資料、令和7年1月16日)9〜10ページ(令和6年度の料率の内訳、失業等給付に係る保険料率の推移)</td>
+<td>https://www.mhlw.go.jp/content/11601000/001375531.pdf</td>
+</tr>
+<tr>
+<td>雇用保険の料率</td>
+<td>厚生労働省「10月1日から雇用保険料率が変わります。」(平成14年10月。15.5/1000 → 17.5/1000)</td>
+<td>https://www.mhlw.go.jp/topics/2002/09/tp0909-1.html</td>
+</tr>
+<tr>
+<td>雇用保険の料率</td>
+<td>香川労働局「平成21年度の雇用保険料率について」(平成20年度:15/1000、労働者6/1000、事業主9/1000)</td>
+<td>https://jsite.mhlw.go.jp/kagawa-hellowork/library/kagawa-hellowork/topics/9042201-1.pdf</td>
+</tr>
+<tr>
+<td>介護保険の料率(40〜64歳)</td>
+<td>厚生労働省「(参考)健康保険における介護保険料率の状況」(2004年3月9日の審議会資料。政府管掌健康保険の12〜16年度の介護保険料率)</td>
+<td>https://www.mhlw.go.jp/shingi/2004/03/s0309-6j.html</td>
+</tr>
+<tr>
+<td>介護保険の料率(40〜64歳)</td>
+<td>社会保険庁「政府管掌健康保険の財政運営 ― 平成19年度介護保険料率 ―」(2007年3月8日の会議資料。福祉医療機構 WAM NET に掲載。17年度 12.5‰、18年度 12.3‰、19年度 12.3‰)</td>
+<td>https://www.wam.go.jp/gyoseiShiryou-files/documents/2007/13232/20070308_6shiryou1.pdf</td>
+</tr>
+<tr>
+<td>介護保険の料率(40〜64歳)</td>
+<td>社会保険庁「政府管掌健康保険の財政運営 ― 平成18年度予算 ―」(WAM NET 掲載。平成18年度の介護保険料率 12.3‰)</td>
+<td>https://www.wam.go.jp/gyoseiShiryou-files/documents/2006/13236/20060808siryou1-2.pdf</td>
+</tr>
+<tr>
+<td>介護保険の料率(40〜64歳)</td>
+<td>全国健康保険協会「協会けんぽの介護保険料率について」(平成21年3月分以降の率)</td>
+<td>https://www.kyoukaikenpo.or.jp/g7/cat330/1995-298/</td>
+</tr>
+<tr>
+<td>児童手当拠出金の率</td>
+<td>衆議院議員西村智奈美君提出児童手当制度に関する質問に対する答弁書(内閣衆質169第459号、平成20年6月10日)九及び十について(事業主の費用負担額及び拠出金率、昭和46〜平成18年度)</td>
+<td>https://www.shugiin.go.jp/internet/itdb_shitsumon.nsf/html/shitsumon/b169459.htm</td>
+</tr>
+<tr>
+<td>児童手当拠出金の率</td>
+<td>厚生労働省「平成19年度年金特別会計児童手当予算案の概要」(拠出金率 0.9/1000 → 1.3/1000)</td>
+<td>https://www.mhlw.go.jp/shingi/2007/02/dl/s0223-2a-60.pdf</td>
+</tr>
+<tr>
+<td>児童手当拠出金の率</td>
+<td>厚生労働省「平成20年度予算(年金特別会計児童手当勘定)」(平成20年度の事業主拠出金率 0.13%)</td>
+<td>https://www.mhlw.go.jp/wp/yosan/kaiji/nenkin14.html</td>
+</tr>
+<tr>
+<td>児童手当拠出金の率</td>
+<td>厚生労働省 審議会資料(平成21年2月。拠出金率 平成21年度:1.3/1,000)</td>
+<td>https://www.mhlw.go.jp/shingi/2009/02/dl/s0227-7a_0180.pdf</td>
+</tr>
+<tr>
+<td>所得税と住民税の特別減税</td>
+<td>財務省財務総合政策研究所『平成財政史 平成元〜12年度』第4巻 租税 第1章 第7節 平成6年度の税制改正</td>
+<td>https://www.mof.go.jp/pri/publication/policy_history/series/h1-12/4_1_7.pdf</td>
+</tr>
+<tr>
+<td>所得税と住民税の特別減税</td>
+<td>同 第1章 第9節 平成8年度の税制改正</td>
+<td>https://www.mof.go.jp/pri/publication/policy_history/series/h1-12/4_1_9.pdf</td>
+</tr>
+<tr>
+<td>所得税と住民税の特別減税</td>
+<td>同 第1章 第10節 平成9年度の税制改正</td>
+<td>https://www.mof.go.jp/pri/publication/policy_history/series/h1-12/4_1_10.pdf</td>
+</tr>
+<tr>
+<td>所得税と住民税の特別減税</td>
+<td>同 第1章 第11節 平成10年度の税制改正</td>
+<td>https://www.mof.go.jp/pri/publication/policy_history/series/h1-12/4_1_11.pdf</td>
+</tr>
+<tr>
+<td>所得税と住民税の特別減税</td>
+<td>同 第3章 平成8年度から平成12年度の税制 第2節 所得税その1(表3-2-6 特別減税の額(世帯構成別))</td>
+<td>https://www.mof.go.jp/pri/publication/policy_history/series/h1-12/4_3_2.pdf</td>
+</tr>
+<tr>
+<td>児童手当の所得制限の限度額</td>
+<td>厚生省「全国厚生関係部局長会議資料(児童家庭局)」5 児童健全育成対策について(平成10年1月。平成9年度と平成10年度(案)の所得制限限度額、4人世帯)</td>
+<td>https://www.mhlw.go.jp/www1/topics/h10-kyoku/jidou/tp0120-6e.html</td>
+</tr>
+<tr>
+<td>児童手当の所得制限の限度額</td>
+<td>厚生省「全国厚生関係部局長会議資料(児童家庭局)」6 児童健全育成対策について(平成11年1月。平成10年度と平成11年度(案)、5人世帯)</td>
+<td>https://www.mhlw.go.jp/www1/topics/h11-kyoku_2/jidou/tp0120-1f.html</td>
+</tr>
+<tr>
+<td>児童手当の所得制限の限度額</td>
+<td>厚生省「平成12年全国厚生関係部局長会議資料(児童家庭局)」2 児童手当について(所得制限限度額は「現行どおり」)</td>
+<td>https://www.mhlw.go.jp/www1/topics/h12-kyoku_2/jidou/tp0119-1a.html</td>
+</tr>
+<tr>
+<td>児童手当の所得制限の限度額</td>
+<td>平成20年版厚生労働白書 資料編「児童手当制度の主な沿革」(平成13年改正の前後の年収ベース:432.5万円 → 596.3万円、サラリーマン世帯 670.0万円 → 780.0万円)</td>
+<td>https://www.mhlw.go.jp/wp/hakusyo/kousei/08-2/kousei-data/PDF/20010707.pdf</td>
+</tr>
+<tr>
+<td>児童手当の所得制限の限度額</td>
+<td>厚生労働省「児童手当の限度額の引き上げについて」(平成13年度の所得制限限度額の表)</td>
+<td>https://www.mhlw.go.jp/topics/0104/tp0425-1.html</td>
+</tr>
+<tr>
+<td>介護保険と後期高齢者医療の制度の開始</td>
+<td>厚生労働省老健局「介護保険制度の概要」(1ページ「1997年 介護保険法成立、2000年 介護保険法施行」、22ページ「平成12年4月 介護保険法施行」)</td>
+<td>https://www.mhlw.go.jp/content/001512842.pdf</td>
+</tr>
+<tr>
+<td>介護保険と後期高齢者医療の制度の開始</td>
+<td>厚生労働省「介護保険制度の概要」のページ</td>
+<td>https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/kaigo_koureisha/gaiyo/index.html</td>
+</tr>
+<tr>
+<td>介護保険と後期高齢者医療の制度の開始</td>
+<td>平成20年版厚生労働白書 資料編 ②保健医療(1)医療保険(「2 新たな高齢者医療制度の創設【平成20年4月〜】(1)75歳以上の高齢者を対象とした長寿医療制度(後期高齢者医療制度)の創設」)</td>
+<td>https://www.mhlw.go.jp/wp/hakusyo/kousei/08-2/kousei-data/PDF/20010201.pdf</td>
+</tr>
+<tr>
+<td>後期高齢者医療の均等割の軽減</td>
+<td>厚生労働省保険局「後期高齢者保険料について」(令和8年11月5日 第219回社会保障審議会医療保険部会 資料1)2ページ</td>
+<td>https://www.mhlw.go.jp/content/12401000/001765879.pdf</td>
+</tr>
+<tr>
+<td>後期高齢者医療の均等割の軽減</td>
+<td>高齢者の医療の確保に関する法律施行令(平成19年政令第318号)第18条第5項、附則第3条(e-Gov 法令API)</td>
+<td>https://laws.e-gov.go.jp/api/1/lawdata/419CO0000000318</td>
+</tr>
+<tr>
+<td>後期高齢者医療の均等割の軽減</td>
+<td>東京都保健医療局「4 保険料 (2)保険料の軽減策」</td>
+<td>https://www.hokeniryo.metro.tokyo.lg.jp/kenkou/kokuho/kouki/keigennsaku</td>
+</tr>
+<tr>
+<td>65歳以上の介護保険料の段階の基準</td>
+<td>厚生労働省老健局「介護保険料等における基準額の調整」(社会保障審議会介護保険部会 第126回 資料3、令和7年10月9日)</td>
+<td>https://www.mhlw.go.jp/content/12300000/001576452.pdf</td>
+</tr>
+<tr>
+<td>65歳以上の介護保険料の段階の基準</td>
+<td>介護保険法施行令(平成10年政令第412号)第38条第1項第1号ハ、第4号イ、第39条(現行条文。令和7年11月27日政令第394号で改正、令和8年4月1日施行)(e-Gov 法令API)</td>
+<td>https://laws.e-gov.go.jp/api/1/lawdata/410CO0000000412</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>scripts/build_history.py</code> は、確認した行の値を使う。埋めた箇所(<code>data/history.json</code> の <code>fills</code>)は、健康保険の賞与の上限、1984年と1985年の児童手当の額と対象、1997年5月以前の児童手当の所得制限の限度額、1999年度の児童手当の所得の限度額の4件である。</li>
+<li>未確認のまま残っている点: 介護保険の料率の、2001〜2006年度の適用の月(4月分からとして当てた)。雇用保険の料率の、1986年度と1988年度の改定の施行の月(4月からとして当てた)。児童手当の所得制限の限度額の、1996年度以前の額(1992〜1996年度は、額を載せた資料が見つかっていない)と、1999年度の夫婦と児童2人の世帯の所得の額。65歳以上の介護保険料に、制度の開始の時の特別対策があったかどうか。一覧は計算方法の15章にある。</li>
+<li>1998年の定額の特別減税は、計算では本人の分だけを引く(計算方法の15章の38番)。</li>
+<li><code>tests/check_calc.py</code>(check_history、check_children_history)は、1995年、1998年、2005年の雇用保険、児童手当拠出金、介護保険の料率と、減税、1997年度と1998年度の児童手当の限度額を、出典を読んで手で書いた値から計算して、計算ツールの値と突き合わせる。</li>
 </ul>
 <p class="foot">このページは、リポジトリの docs/data-sources.md から scripts/build_docs.py で作った。</p>
 </article>

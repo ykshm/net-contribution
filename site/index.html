@@ -233,7 +233,7 @@ form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none
       <label class="check wide"><input id="spouseDependent" type="checkbox">配偶者を扶養していた(している)</label>
       <label>本人が何歳から<input id="spouseFrom" type="number" inputmode="numeric" min="0" max="120" value="30"><span class="hint">扶養し始めたときの、本人の年齢。</span></label>
       <label>本人が何歳まで(空欄なら現在まで)<input id="spouseTo" type="number" inputmode="numeric" min="0" max="120"><span class="hint">現在も扶養している場合は、空欄にする。空欄の場合は、これからの年も扶養が続くとして計算する。</span></label>
-      <p class="hint wide">扶養されている配偶者は、自分では保険料を払わずに、医療の給付を受け、基礎年金の加入期間を得る。その費用は、制度の加入者の全体が負担している。配偶者の分を本人の欄に入れるかどうかは、「選べる仮定」で選ぶ。配偶者の年齢は、本人と同じとみなす。</p>
+      <p class="hint wide">扶養されている配偶者は、自分では保険料を払わずに、医療の給付を受け、基礎年金の加入期間を得る。その費用は、制度の加入者の全体が負担している。配偶者の分を本人の欄に入れるかどうかは、「選べる仮定」で選ぶ。扶養していた年の、本人の所得税と住民税からは、<a class="term" href="#t-haigushakojo">配偶者控除</a>を引く。配偶者の年齢は、本人と同じとみなす。</p>
       <p class="hint wide" id="spouseHint" role="status"></p>
     </fieldset>
   </details>
@@ -296,7 +296,7 @@ form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none
       </div>
       <div class="opt">
         <label>扶養していた配偶者の分を本人に入れる割合<select id="spouseShare"><option value="0">入れない(別に表示する)</option><option value="0.5">半分</option><option value="1">全部</option></select></label>
-        <p class="hint">扶養していた配偶者について計算した額(医療の給付、個人に切り分けられない支出の1人分、扶養されていた期間の分の基礎年金)を、本人の欄に入れる割合を決める。割合を大きくすると、受け取った額が増え、収支が下がる。「配偶者」の欄に入力した場合だけ、結果が変わる。</p>
+        <p class="hint">扶養していた配偶者について計算した額(医療の給付、個人に切り分けられない支出の1人分、扶養されていた期間の分の基礎年金)を、本人の欄に入れる割合を決める。割合を大きくすると、受け取った額が増え、収支が下がる。「配偶者」の欄に入力した場合だけ、結果が変わる。配偶者控除は、どの割合を選んでも引く。</p>
         <p class="hint fx" id="fx-spouseShare"></p>
       </div>
       <div class="opt">
@@ -365,9 +365,12 @@ tfoot th{text-align:left}
 .summary .sumtable td{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .summary dl{margin:12px 0}
 /* 要約の表の下: これからの見込みと、生涯の差 */
-.summary dl.lifesum{margin:0}
-.summary dl.lifesum dt{color:var(--ink);font-weight:500}
-.summary dl.lifesum dd{font-size:1.2rem;font-weight:700}
+.summary .sumtable.three{width:100%;table-layout:auto}
+.summary .sumtable.three caption{caption-side:top;text-align:right;font-size:.8rem;color:var(--muted,#666);padding-bottom:2px}
+.summary .sumtable.three th[scope=row]{font-weight:400;font-size:.86rem;line-height:1.45}
+.summary .sumtable.three th,.summary .sumtable.three td{padding-left:4px;padding-right:4px}
+.summary .sumtable.three td{font-size:1rem;text-align:right}
+.summary .sumtable.three tr.diff td{font-size:1.1rem;font-weight:700}
 .lifetable td{font-weight:600}
 .lifetable tfoot th,.lifetable thead th{white-space:normal}
 /* 項目の名前の下に、長い値を置く一覧(これからの年の見込みの仮定) */
@@ -468,7 +471,7 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
       <li>勤め先が原因の病気や離職によって生じた公的な費用を、勤め先の側に計上すること</li>
       <li>公立大学、短期大学、専門学校への公的な支出</li>
       <li>本人が保育所に通った場合の公費、育児休業給付、子どもの医療費の助成、無償化される前(2009年度以前)の公立高校の授業料</li>
-      <li>配偶者控除による所得税と住民税の軽減(控除の額を、出典で確認していない)。扶養していた配偶者の介護の給付、配偶者が65歳から払う介護保険料と75歳から払う後期高齢者医療の保険料、遺族年金</li>
+      <li>扶養していた配偶者の介護の給付、配偶者が65歳から払う介護保険料と75歳から払う後期高齢者医療の保険料、遺族年金</li>
       <li>これからの年の、制度の変更、賃金と物価の変化、年金の水準の低下の見通し、退職金、これから生まれる子ども</li>
     </ul>
   </details>
@@ -494,7 +497,7 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
       <li>65歳以上の介護保険料と、75歳以上の後期高齢者医療の保険料は、全国平均の料率で計算している。働いていない65〜74歳の年(60〜64歳は所得がある年)の国民健康保険は、横浜市の料率で計算している。実際の額は、住んでいる場所で変わる。</li>
       <li>介護の給付は、同じ年齢の人口1人当たりの平均額(2025年度)を、40歳からの各年に計上している。</li>
       <li>配電線(架空線)の建設費の目安は、住所から割り出した道路と同じ長さがあるとみなして表示するだけで、収支には入れていない。</li>
-      <li>住民税の調整控除、配偶者控除や扶養控除などの所得控除は入れていない。</li>
+      <li>配偶者控除は、配偶者を扶養していた期間を入力した場合に、その年の所得税と住民税の計算で引く。過去の年にも、現在の控除の額を使う。住民税の調整控除と、扶養控除などの、ほかの所得控除は入れていない。</li>
       <li>これからの年は、現在の働き方が、仕事をやめる年齢(初めの値は65歳)の前の年まで続くとしている。年収は、現在の年収に、賃金統計の年齢別の平均年収の比をかけた額である。住んでいる場所と、入力したほかの値は、現在のまま続くとしている。</li>
       <li>これからの年の年金は、受給額を入力していない場合、老齢厚生年金(厚生年金の対象になる額の合計 × 5.481/1000)と老齢基礎年金(満額 × 保険料を納めた月数 ÷ 480)の合計を、65歳(変えられる)から受け取るとしている。受給額を入力した場合は、その額が続くとしている。</li>
       <li>扶養していた配偶者の年齢は、本人と同じとみなしている。配偶者の分は、同じ年齢の平均の医療の給付と、個人に切り分けられない支出の1人分である。これからの年は、配偶者が本人と同じ割合で生きているとして計算している。</li>
@@ -527,6 +530,7 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
     <div id="t-shogai"><dt>生涯の収支</dt><dd>現在までの収支に、これからの年の見込みを足した額。これからの年は、現在の年齢の次の年から105歳の年までを、現在の制度と現在の物価で計算する。各年の額には、生存の割合をかける。(<a href="method.html#sec-3-9">3.9</a>)</dd></div>
     <div id="t-seizon"><dt>生存の割合</dt><dd>現在の年齢の人が、ある年齢に生きている割合。簡易生命表(厚生労働省)の生存数から、「その年齢の生存数 ÷ 現在の年齢の生存数」で出す。性別を指定しない場合は、男と女の生存数の平均を使う。(<a href="method.html#sec-3-9">3.9</a>)</dd></div>
     <div id="t-daisango"><dt>第3号被保険者</dt><dd>会社員か公務員に扶養されている、20〜59歳の配偶者。自分では保険料を払わずに、基礎年金の加入期間になる。(<a href="method.html#sec-3-10">3.10</a>)</dd></div>
+    <div id="t-haigushakojo"><dt>配偶者控除</dt><dd>配偶者を扶養している人の、所得税と住民税の計算で、所得から引く額。本人の所得が900万円以下の場合は、所得税で38万円、住民税で33万円(配偶者が70歳以上の場合は48万円、38万円)。本人の所得が900万円を超えると減り、1,000万円を超えると0になる。(<a href="method.html#sec-3-10">3.10</a>)</dd></div>
     <div id="t-doitoshi"><dt>同い年の平均的な会社員</dt><dd>本人が64歳までの場合に、比較のために計算する相手。本人と同じ生まれ年、同じ最終学歴で、年収が賃金統計の各年齢の平均額、業種と規模が全産業・全規模の平均、住んでいる場所が全国平均の会社員。働いていない人を含む、同い年全体の平均ではない。(<a href="method.html#sec-12">12章</a>)</dd></div>
     <div id="t-aite"><dt>比較の相手</dt><dd>本人の収支の横に並べて見せる人。本人が64歳までの場合は、同い年の平均的な会社員。本人が65歳以上の場合は、本人と同じ生まれ年、同じ最終学歴で、65歳まで平均的な会社員として働き、65歳から平均的な厚生年金(<span id="peerPension"></span>)を受けている人。住んでいる場所は全国平均とする。65歳以降も働いている人、自営業だった人は、この相手と条件が違う。(<a href="method.html#sec-12">12章</a>)</dd></div>
     <div id="t-nenkinkojo"><dt>公的年金等控除と、公的年金等の雑所得</dt><dd>公的年金等控除は、税の計算で、年金の受給額から引ける額。額は、65歳未満か65歳以上かと、受給額で決まる。受給額からこの控除を引いた額を、公的年金等の雑所得と呼ぶ。所得税、住民税、保険料の計算では、この額を所得に入れる。(<a href="method.html#sec-5-2">5.2</a>)</dd></div>

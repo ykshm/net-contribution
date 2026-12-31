@@ -59,11 +59,11 @@
     [/^会社負担の社会保険料$/, "勤め先が、本人を雇うために払う社会保険料。人件費に入れている。同じ額が、社会保険に渡した額の「会社分」にも出てくる。"],
     [/^寄与\(付加価値\)$/, "本人の仕事が生んだ付加価値として計算した額。会社員は「人件費 ÷ 労働分配率」、公務員は人件費と同額とする。"],
     [/^付加価値$/, "売上から、仕入、外部に支払った経費、減価償却費を引いた額。"],
-    [/^所得税$/, "復興特別所得税を含む。年金を受けている年は、受給額から公的年金等控除(年金の受給額から引ける額)を引いた額を、所得に入れる。配偶者控除や扶養控除などの所得控除は入れていない。"],
+    [/^所得税$/, "復興特別所得税を含む。年金を受けている年は、受給額から公的年金等控除(年金の受給額から引ける額)を引いた額を、所得に入れる。配偶者控除は、配偶者を扶養していた期間を入力した場合に、その年の所得から引く。扶養控除などの、ほかの所得控除は入れていない。"],
     [/^森林環境税$/, "年1,000円の国税。住民税と一緒に集められる。"],
     [/^消費税\(国の分\)$/, "手取りの所得に消費の割合をかけて消費額を推計し、税率をかけた額のうち、国に入る分。"],
     [/^消費税\(地方の分\)$/, "手取りの所得に消費の割合をかけて消費額を推計し、税率をかけた額のうち、自治体に入る分(地方消費税)。"],
-    [/^住民税$/, "所得に比例する分と、定額の均等割の合計。年金を受けている年は、受給額から公的年金等控除(年金の受給額から引ける額)を引いた額を、所得に入れる。調整控除、配偶者控除や扶養控除などの所得控除は入れていない。"],
+    [/^住民税$/, "所得に比例する分と、定額の均等割の合計。年金を受けている年は、受給額から公的年金等控除(年金の受給額から引ける額)を引いた額を、所得に入れる。配偶者控除は、配偶者を扶養していた期間を入力した場合に、その年の所得から引く。調整控除と、扶養控除などの、ほかの所得控除は入れていない。"],
     [/^個人事業税$/, "自営業の所得にかかる自治体の税。"],
     [/^固定資産税$/, "入力した額。直近1年にだけ計上する。"],
     [/^金融所得にかかる税/, "入力した金融所得(配当、利子、売却益)にかかる税。直近1年にだけ計上する。"],
@@ -581,24 +581,47 @@
       facts.push(fact(`受け取った額のうち、${term("kaigokyufu", "介護の給付")}(同じ年齢の平均)`, man(res.elderly.careBenefit.total)));
     }
     // 受け取った額のうち、個人が払う税と保険料のほかの財源で賄われた分(docs/method.md の 11.5)
-    const fd = res.funding;
-    if (fd && fd.received.total) {
+    const fd = res.funding, L = res.lifetime, lf = L && L.funding;
+    const hasFd = !!(fd && fd.received.total);
+    const who = !peer ? "" : peerRetired(res.age) ? `${term("aite", "比較の相手")}(${peerRetiredText()})` : term("doitoshi", "同い年の平均的な会社員");
+    if (hasFd) {
       facts.push(fact(`受け取った額のうち、借入で賄われた分`, man(fd.borrowed.total)));
       facts.push(fact("同、会社が払った税、資産にかかる税、税と保険料以外の収入で賄われた分", man(fd.otherPayers.total)));
-      facts.push(fact(`個人が払う税と保険料で賄われた分だけを、受け取った額とした場合の差(累計。${side(fd.individualOnly.balance.total)})`, signed(fd.individualOnly.balance.total)));
     }
-    if (peer) {
-      const who = peerRetired(res.age) ? `${term("aite", "比較の相手")}(${peerRetiredText()})` : term("doitoshi", "同い年の平均的な会社員");
-      facts.push(fact(`${who}の差(累計。${side(peer.publicBalance.total)})`, signed(peer.publicBalance.total)));
-      if (res.lifetime && peer.lifetime) facts.push(fact(`${peerName(res.age)}の、生涯の差(現在まで + これからの見込み。${side(peer.lifetime.total.balance)})`, signed(peer.lifetime.total.balance)));
+    // 表。これからの年の見込み(docs/method.md の 3.9)がある場合は、現在まで、これから、生涯の3列。ない場合は、累計と直近1年の2列。
+    const row = (name, cells, cls) => `<tr${cls ? ` class="${cls}"` : ""}><th scope="row">${name}</th>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
+    let table, life = "";
+    if (L) {
+      const P = L.present, F = L.future, T = L.total;
+      // この表は3列なので、数字に「万円」を付けず、表の上に単位を書く
+      const num = (yen, sg) => man(yen, sg).replace("万円", "");
+      const sn = (bal) => `<span class="${tone(bal)}">${num(bal, true)}</span>`;
+      const rows = [
+        row("渡した額", [num(P.paid), num(F.paid), num(T.paid)]),
+        row("受け取った額", [num(P.received), num(F.received), num(T.received)]),
+        row("差", [sn(P.balance), sn(F.balance), sn(T.balance)], "diff"),
+      ];
+      if (hasFd && lf) {
+        const o = lf.individualOnly;
+        rows.push(row("差(受け取った額を、個人の税と保険料で賄われた分に限った場合)", [sn(o.present.balance), sn(o.future.balance), sn(o.total.balance)]));
+      }
+      if (peer && peer.lifetime) {
+        const q = peer.lifetime;
+        rows.push(row(`${who}の差`, [sn(q.present.balance), sn(q.future.balance), sn(q.total.balance)]));
+      }
+      table = `<table class="sumtable three"><caption>単位は万円。差は「渡した額 − 受け取った額」</caption><thead><tr><th scope="col"></th><th scope="col">現在まで</th><th scope="col">これから</th><th scope="col">${term("shogai", "生涯")}</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+      facts.unshift(fact(`直近1年(${D.year}年)の差(渡した額 ${man(pt.paid.latest)}、受け取った額 ${man(pt.received.latest)})`, signed(pub.latest)));
+      life = `<p class="caption">「これから」は、${L.years ? `${L.fromAge}歳の年から${L.lastAge}歳の年まで` : "計算する年がない"}。現在の制度が続くと仮定し、各年の額に${term("seizon", "生存の割合")}(その年齢に生きている割合)をかけて足した見込みである。${L.rightsExcluded ? `表の「現在まで」は、受け取った額から年金の受給権(${man(L.rightsExcluded)})を除いた額。これからの年に受け取る年金として計算しているためである。` : ""}内訳は、<a href="#sec-lifetime">これからの年の見込み</a>にある。</p>`;
+    } else {
+      const rows = [
+        row("渡した額", [man(pt.paid.total), man(pt.paid.latest)]),
+        row("受け取った額", [man(pt.received.total), man(pt.received.latest)]),
+        row("差(渡した額 − 受け取った額)", [signed(pub.total), signed(pub.latest)], "diff"),
+      ];
+      table = `<div class="scroll"><table class="sumtable"><thead><tr><th scope="col"></th><th scope="col">累計</th><th scope="col">直近1年(${D.year}年)</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+      if (hasFd) facts.push(fact(`個人が払う税と保険料で賄われた分だけを、受け取った額とした場合の差(累計。${side(fd.individualOnly.balance.total)})`, signed(fd.individualOnly.balance.total)));
+      if (peer) facts.push(fact(`${who}の差(累計。${side(peer.publicBalance.total)})`, signed(peer.publicBalance.total)));
     }
-    // これからの年の見込みと、生涯の収支(docs/method.md の 3.9)。表のすぐ下に、項目と数字の行で出す
-    const L = res.lifetime;
-    const life = !L ? "" : `<dl class="lifesum">
-        ${fact(L.years ? `これからの見込みの差(${L.fromAge}歳の年から${L.lastAge}歳の年まで)` : `これからの見込みの差(計算する年がない)`, signed(L.future.balance))}
-        ${fact(`${term("shogai", "生涯")}の差(現在まで + これから)`, signed(L.total.balance))}
-      </dl>
-      <p class="caption">生涯の収支は、現在の制度が続くと仮定した見込みである。これからの見込みは、各年の差に、${term("seizon", "生存の割合")}(その年齢に生きている割合)をかけて足した額。${L.rightsExcluded ? `生涯の差では、現在までの受け取った額から年金の受給権(${man(L.rightsExcluded)})を除いた。これからの年に受け取る年金として計算しているためである。` : ""}内訳は、<a href="#sec-lifetime">これからの年の見込み</a>にある。</p>`;
     let work;
     if (!res.everWorked) {
       work = `<p class="caption">働いた期間がないので、勤め先には何も計上していない。</p>`;
@@ -620,11 +643,7 @@
       <p class="caption">${term("koteki", "公的部門")}(国、自治体、社会保険の合計)との${term("shushi", "収支")}。生まれてから現在(${res.age}歳)まで。</p>
       <p class="big ${tone(pub.total)}">${man(pub.total, true)}</p>
       <p class="sub">${tone(pub.total) === "zero" ? side(pub.total) : `${side(pub.total)}(差は${man(Math.abs(pub.total))})`}</p>
-      <div class="scroll"><table class="sumtable"><thead><tr><th scope="col"></th><th scope="col">累計</th><th scope="col">直近1年(${D.year}年)</th></tr></thead><tbody>
-        <tr><th scope="row">渡した額</th><td>${man(pt.paid.total)}</td><td>${man(pt.paid.latest)}</td></tr>
-        <tr><th scope="row">受け取った額</th><td>${man(pt.received.total)}</td><td>${man(pt.received.latest)}</td></tr>
-        <tr><th scope="row">差(渡した額 − 受け取った額)</th><td>${signed(pub.total)}</td><td>${signed(pub.latest)}</td></tr>
-      </tbody></table></div>
+      ${table}
       ${life}
       ${facts.length ? `<dl>${facts.join("")}</dl>` : ""}
       <h4>勤め先</h4>
@@ -859,6 +878,16 @@
     const cols = [L.present, L.future, L.total];
     const mainRows = [["渡した額", "paid"], ["受け取った額", "received"]].map(([name, s]) => `<tr><th scope="row">${name}</th>${cols.map((c) => `<td>${man(c[s])}</td>`).join("")}</tr>`).join("")
       + `<tr><th scope="row">差(渡した額 − 受け取った額)</th>${cols.map((c) => `<td>${signed(c.balance)}</td>`).join("")}</tr>`;
+    // 個人が払う税と保険料で賄われた分だけを、受け取った額とした場合(docs/method.md の 11.5)
+    const lf = L.funding, pf = peer && peer.lifetime ? peer.lifetime.funding : null;
+    const onlyCols = lf ? [lf.individualOnly.present, lf.individualOnly.future, lf.individualOnly.total] : [];
+    const fundingTable = !lf ? "" : `<h4>個人が払う税と保険料で賄われた分だけを、受け取った額とした場合</h4>
+      <div class="scroll"><table class="lifetable"><thead><tr><th scope="col"></th><th scope="col">現在まで</th><th scope="col">これから</th><th scope="col">生涯</th></tr></thead><tbody>
+        <tr><th scope="row">渡した額</th>${cols.map((c) => `<td>${man(c.paid)}</td>`).join("")}</tr>
+        <tr><th scope="row">受け取った額のうち、個人が払う税と保険料で賄われた分</th>${onlyCols.map((c) => `<td>${man(c.received)}</td>`).join("")}</tr>
+        <tr><th scope="row">差(渡した額 − 上の行)</th>${onlyCols.map((c) => `<td>${signed(c.balance)}</td>`).join("")}</tr>
+      </tbody></table></div>
+      <p class="caption">現在までの受け取った額は、受け取った年の${term("zaigen", "財源")}の割合で分けた。これからの年の受け取った額は、${lf.shareYear}年度の割合(個人が払う税と保険料は${pct(lf.shares.individual)})で分けた。生涯の受け取った額のうち、借入で賄われた分は${man(lf.total.borrowed)}、会社が払った税、資産にかかる税、税と保険料以外の収入で賄われた分は${man(lf.total.otherPayers)}である。${pf ? `${peerName(res.age)}の、この場合の差は、現在まで${manText(pf.individualOnly.present.balance, true)}、これから${manText(pf.individualOnly.future.balance, true)}、生涯${manText(pf.individualOnly.total.balance, true)}である。` : ""}</p>`;
     const ledgerRows = PUBLIC_KEYS.map((k) => `<tr><th scope="row">${LEDGER_NAMES[k]}</th>${cols.map((c) => `<td>${signed(c[k].balance)}</td>`).join("")}</tr>`).join("");
     // これからの年の内訳(生存の割合をかけた額)
     const sums = lifeGroupSums(L.items);
@@ -891,6 +920,7 @@
       <dl class="stack">${facts.join("")}</dl>
       <h4>生涯の収支(公的部門の合計)</h4>
       <div class="scroll"><table class="lifetable"><thead><tr><th scope="col"></th><th scope="col">現在まで</th><th scope="col">これから</th><th scope="col">生涯</th></tr></thead><tbody>${mainRows}</tbody></table></div>
+      ${fundingTable}
       <h4>所属先ごとの差</h4>
       <div class="scroll"><table class="lifetable"><thead><tr><th scope="col"></th><th scope="col">現在まで</th><th scope="col">これから</th><th scope="col">生涯</th></tr></thead><tbody>${ledgerRows}</tbody>
         <tfoot><tr><th scope="row">公的部門の合計</th>${cols.map((c) => `<td>${signed(c.balance)}</td>`).join("")}</tr></tfoot></table></div>
@@ -933,7 +963,7 @@
     const foot = (side, name) => (labels.some((l) => sideOf(l) === side) ? `<tr><th scope="row">${name}</th><td>${man(total(side, (l) => (s.items[l] ? s.items[l].total : 0)))}</td><td>${man(total(side, (l) => (s.items[l] ? s.items[l].latest : 0)))}</td>${L ? `<td>${man(total(side, (l) => (L.items[l] ? L.items[l].amount : 0)))}</td>` : ""}</tr>` : "");
     const shareText = s.share === 1 ? "全額を本人の欄に入れている。" : s.share > 0 ? `${ratioText(s.share)}を本人の欄に入れている。` : "本人の欄には入れていない。";
     const period = s.years ? `本人が${s.fromAge}歳の年から${s.toAge}歳の年${s.toAge === res.age ? "(現在)" : ""}まで(${s.years}年分)` : `本人が${s.fromAge}歳の年から(現在までに当たる年はない)`;
-    const d = s.deduction;
+    const d = s.deduction, SD = D.params.spouse_deduction;
     const deduction = d ? `<div><dt>配偶者控除で減った所得税(累計)</dt><dd>${man(d.incomeTax.total)}</dd></div><div><dt>同(直近1年)</dt><dd>${yenText(d.incomeTax.latest)}</dd></div>
         <div><dt>配偶者控除で減った住民税(累計)</dt><dd>${man(d.residentTax.total)}</dd></div><div><dt>同(直近1年)</dt><dd>${yenText(d.residentTax.latest)}</dd></div>` : "";
     return `<article class="card total" id="sec-spouse">
@@ -946,8 +976,9 @@
         <div><dt>${term("daisango", "第3号被保険者")}の期間(現在まで)</dt><dd>${s.pension.months}か月</dd></div>
         <div><dt>その期間の分の基礎年金(年額)</dt><dd>${manOne(s.pension.annual)}</dd></div>
         ${L ? `<div><dt>これからの期間を足した基礎年金(年額。${L.pension.startAge}歳から受け取るとする)</dt><dd>${manOne(L.pension.annual)}</dd></div>` : ""}</dl>
-      ${d ? "" : `<p class="note">配偶者控除(配偶者を扶養している人の所得税と住民税を減らす控除)による税の軽減は、計算に入れていない。控除の額を、出典で確認していないためである。入れた場合は、本人が国と自治体に渡した額が減る。</p>`}
+      ${d ? `<p class="note">${term("haigushakojo", "配偶者控除")}は、配偶者を扶養していた年のうち、本人に所得がある年(${d.years}年分)の、所得税と住民税の計算で、所得から引いた。入れる割合によらずに引く。減った税の分は、本人が国と自治体に渡した額から減っている。</p>` : ""}
       ${foldNotes("notes/spouse", [
+        d ? `配偶者控除の額は、本人の所得で決まる(所得が${man(SD.income_tax[0][0])}以下の年は、所得税${man(SD.income_tax[0][1])}、住民税${man(SD.resident_tax[0][1])}。所得が${man(SD.income_tax[2][0])}を超える年は0円)。${SD.elderly_age}歳以上の年は、配偶者も同じ年齢とみなして、${SD.elderly_age}歳以上の配偶者の額(所得税${man(SD.elderly.income_tax[0][1])}、住民税${man(SD.elderly.resident_tax[0][1])})を使った。過去の年にも、現在の額を当てた。${res.lifetime && res.lifetime.years && s.continues ? "これからの年にも、扶養が続く年に引いている。" : ""}` : "",
         "配偶者の分として計算したのは、国と自治体の個人に切り分けられない支出の1人分と、本人と同じ年齢の平均の医療の給付である。本人の医療費の割合の入力は使っていない。個人に切り分けられない支出を仕事の所得に比例させて配る場合は、配偶者の仕事の所得が0なので、比例させる分は0になる。",
         `第3号被保険者は、会社員か公務員に扶養されている、20〜59歳の配偶者である。自分では保険料を払わずに、基礎年金の加入期間になる。この計算では、配偶者を扶養していた年のうち、本人が厚生年金に入っていた20〜59歳の年を、その期間とした。この期間の分の基礎年金は、年金の受給権を受け取りに入れた場合と、これからの年の見込みで計上する。`,
         "配偶者が払う消費税は、現在までの年には計上していない。消費の額は手取りの所得から出していて、配偶者には所得がないためである。世帯の消費にかかる消費税は、本人の手取りから計算した額に入っている。これからの年は、配偶者が受け取る年金の額に、本人と同じ消費の割合をかけて計算した。",
@@ -1146,7 +1177,7 @@
     }
     if (res.spouse) {
       const s = res.spouse;
-      L.push(`配偶者を扶養していた年(本人が${s.fromAge}歳の年から${s.toAge}歳の年まで、${s.years}年分)について、配偶者の分(国と自治体の個人に切り分けられない支出の1人分、同じ年齢の平均の医療の給付)を計算した。${s.share ? `このうち${ratioText(s.share)}を、本人の受け取った額に入れた。` : "本人の受け取った額には入れていない。"}${s.deduction ? "扶養していた年の所得税と住民税は、配偶者控除を引いて計算した。" : "配偶者控除による税の軽減は、計算に入れていない。"}`);
+      L.push(`配偶者を扶養していた年(本人が${s.fromAge}歳の年から${s.toAge}歳の年まで、${s.years}年分)について、配偶者の分(国と自治体の個人に切り分けられない支出の1人分、同じ年齢の平均の医療の給付)を計算した。${s.share ? `このうち${ratioText(s.share)}を、本人の受け取った額に入れた。` : "本人の受け取った額には入れていない。"}${s.deduction ? `扶養していた年の所得税と住民税は、配偶者控除を引いて計算した(減った税は、累計${man(s.deduction.incomeTax.total + s.deduction.residentTax.total)})。` : ""}`);
     }
     if (res.lifetime && res.lifetime.years) {
       const lf = res.lifetime;

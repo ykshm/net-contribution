@@ -4,8 +4,9 @@
 
 直近1年の値を、docs/method.md の式に従って Python で計算し直し、一致を確かめる。
 累計については、合計の整合(受け取りと渡した額の内訳の和、公的部門の合計)を確かめる。
-「渡した額をその年の制度で計算する」場合(docs/method.md の8章)は、1995年、2005年、2015年の税と保険料を、
-調べた表(data/raw/history_research.json)から別に計算して突き合わせる。
+「渡した額をその年の制度で計算する」場合(docs/method.md の8章)は、1995年、1998年、2005年、2015年の税と保険料を、
+調べた表(data/raw/history_research.json)と、出典を読んで手で書いた値(雇用保険、児童手当拠出金、介護保険の料率、減税)から
+別に計算して突き合わせる。
 医療費の割合(7.2)と、児童手当をその年の制度で計算する場合(9.6)は、check_medical_ratio と check_children_history で確かめる。
 住んだ場所を期間ごとに入れる場合(6.1、6.4、6.5、6.6、9.3)は、check_places で確かめる。
 たばこ、酒、ガソリン、自動車にかかる税(5.5)は、check_excise で、data/params/2026.json の値から別に計算した額と突き合わせる。
@@ -26,8 +27,8 @@ site/data.js を通さずに計算し直す。check_income_history では、過�
 統計ダッシュボードの系列(data/raw/dashboard_history_wage_*.json)から、build_history.py と site/history.js を通さずに読む。
 check_lifetime では、これからの年の見込みと生涯の収支(3.9)を確かめる。生存数は、生命表の写し(data/raw/life_table.json)から、
 build_lifetime.py と site/lifetime.js を通さずに読む。これからの各年の額は、会社員の年と、年金を受けて働いていない年を、Python で別に計算する。
-check_spouse では、扶養していた配偶者(3.10)を確かめる。配偶者控除の額の表は data/params/2026.json に入っていないので、
-配偶者控除の計算は、検算のための仮の表を渡して確かめる(tests/run_calc.js の NC_PARAMS_PATCH)。
+check_spouse では、扶養していた配偶者(3.10)を確かめる。配偶者控除の額は、出典の額(docs/method.md の 3.10 の表)を検算の中に書き、
+data/params/2026.json の表と突き合わせてから、所得税と住民税を別に計算する。
 """
 import json
 import math
@@ -340,7 +341,7 @@ def check_options():
 
 
 def check_history():
-    """渡した額をその年の制度で計算する場合。build_history.py と site/history.js を通さずに、調べた表から計算し直す。"""
+    """渡した額をその年の制度で計算する場合。build_history.py と site/history.js を通さずに、調べた表と、出典を読んで手で書いた値から計算し直す。"""
     print("例5: 渡した額をその年の制度で計算する(1965年生まれ、大学卒、会社員、年収900万円、全産業・全規模、東京都)")
     raw = ROOT / "data/raw"
     HR = json.loads((raw / "history_research.json").read_text())
@@ -379,13 +380,33 @@ def check_history():
 
     pen = HR["employees_pension_rate"]
     hl = HR["health_insurance_rate"]
-    # 埋めた値と、年ごとに手で読んだ値。[雇用保険(労働者, 事業主), 児童手当拠出金, 介護保険の率(月ごと), 給与所得控除の上限, 健康保険の標準報酬月額の上限]
+    # 年ごとに、出典を読んで手で書いた値(1995、1998、2005年は、data/history.json と調べた表を通さない)。
+    #   emp: 雇用保険の料率(労働者, 事業主)。厚生労働省「雇用保険料率及び国庫負担の推移」の表。1993〜2000年度は 4/1000 と 7.5/1000、
+    #        2002年10月〜2004年度は 7/1000 と 10.5/1000、2005・2006年度は 8/1000 と 11.5/1000。年度は4月から翌年3月
+    #   child: 児童手当拠出金の率。政府の答弁書(内閣衆質169第459号)。1993〜2002年度は 1.1/1000、2003〜2006年度は 0.9/1000
+    #   care: 介護保険の料率(月ごと)。制度は2000年4月から。2004年度は 11.1/1000、2005年度は 12.5/1000(適用の月は未確認で、4月分からとして当てる)
+    #   cut: 所得税の減税。財務省『平成財政史』。1995年分は特別減税(税額の15%、上限5万円)、1998年分は定額の特別減税(本人38,000円。税額まで)。
+    #        2005年分は定率減税(税額の20%、上限25万円)
+    #   rcut: 住民税の減税。1995年度は所得割額の15%(上限2万円)、1998年度は定額(本人17,000円)、2005年度は15%(上限4万円)
+    #   ded_cap: 給与所得控除の上限。health_cap: 健康保険の標準報酬月額の上限。per_capita: 住民税の均等割(道府県民税 + 人口5万人以上50万人未満の市)
     care_rows = HR["care_insurance_rate"]["table"]
     HAND = {
-        1995: dict(emp=(0.006, 0.0095), child=0.0009, care=lambda ym: 0, ded_cap=None, health_cap=980000),      # 雇用保険は2001年4月の行、拠出金は2007年3月の率で埋める
-        2005: dict(emp=(0.007, 0.0105), child=0.0009, care=lambda ym: 0.0113, ded_cap=None, health_cap=980000),  # 介護保険は2008年3月の行で埋める
-        2015: dict(emp=(0.005, 0.0085), child=0.0015, care=lambda ym: row_at(care_rows, ym)["rate"], ded_cap=2450000, health_cap=1210000),
+        1995: dict(emp=lambda ym: (0.004, 0.0075), child=0.0011, care=lambda ym: 0, cut=("rate", 0.15, 50000), rcut=("rate", 0.15, 20000),
+                   ded_cap=None, health_cap=980000, per_capita=700 + 2000),
+        1998: dict(emp=lambda ym: (0.004, 0.0075), child=0.0011, care=lambda ym: 0, cut=("amount", 38000), rcut=("amount", 17000),
+                   ded_cap=None, health_cap=980000, per_capita=1000 + 2500),
+        2005: dict(emp=lambda ym: (0.007, 0.0105) if ym <= "2005-03" else (0.008, 0.0115), child=0.0009,
+                   care=lambda ym: 0.0111 if ym <= "2005-03" else 0.0125, cut=("rate", 0.2, 250000), rcut=("rate", 0.15, 40000),
+                   ded_cap=None, health_cap=980000, per_capita=1000 + 3000),
+        2015: dict(emp=lambda ym: (0.005, 0.0085), child=0.0015, care=lambda ym: row_at(care_rows, ym)["rate"], cut=None, rcut=None,
+                   ded_cap=2450000, health_cap=1210000, per_capita=1500 + 3500),
     }
+
+    def reduce(tax, cut):
+        """税額から引く減税の後の税額。cut は ("rate", 率, 上限)、("amount", 定額)、None のどれか。定額は税額まで。"""
+        if not cut:
+            return tax
+        return tax - (min(tax * cut[1], cut[2]) if cut[0] == "rate" else min(tax, cut[1]))
 
     def expected(y, salary, age):
         h = HAND[y]
@@ -405,8 +426,8 @@ def check_history():
         care = mean(h["care"], y) * (hm + hb) if 40 <= age <= 64 else 0
         child = h["child"] * (pm + (pb if y >= 2003 else 0))
         split = pension + health + care
-        employee = split / 2 + h["emp"][0] * salary
-        employer = split / 2 + h["emp"][1] * salary + child + 0.0044 * salary
+        employee = split / 2 + mean(lambda ym: h["emp"](ym)[0], y) * salary
+        employer = split / 2 + mean(lambda ym: h["emp"](ym)[1], y) * salary + child + 0.0044 * salary
         # 給与所得控除(1995〜2019年分の算式)
         if salary <= 1800000: ded = max(650000, salary * 0.4)
         elif salary <= 3600000: ded = salary * 0.3 + 180000
@@ -415,23 +436,17 @@ def check_history():
         else: ded = salary * 0.05 + 1700000
         if h["ded_cap"]: ded = min(ded, h["ded_cap"])
         income = salary - ded
-        # 所得税: その年の税率表、基礎控除38万円、定率減税、復興特別所得税
+        # 所得税: その年の税率表、基礎控除38万円、特別減税か定率減税、復興特別所得税
         taxable = math.floor(max(0, income - employee - 380000) / 1000) * 1000
-        base_tax = steps_tax(taxable, year_row(HR["income_tax_brackets"]["table"], y)["brackets"])
-        cut = next((r for r in HR["income_tax_fixed_rate_reduction"]["table"]
-                    if r["status"] == "confirmed" and r["rate"] and int(r["from"]) <= y <= int(r["to"])), None)
-        if cut: base_tax -= min(base_tax * cut["rate"], cut["cap"])
+        base_tax = reduce(steps_tax(taxable, year_row(HR["income_tax_brackets"]["table"], y)["brackets"]), h["cut"])
         income_tax = base_tax * (1.021 if y >= 2013 else 1)
         # 住民税: y年度分の税率表、基礎控除33万円、減税、均等割
         rt = HR["resident_tax"]
         res_base = max(0, income - employee - 330000)
-        levy = steps_tax(res_base, year_row(rt["income_levy_rate"]["table"], y)["combined"])
-        rcut = year_row(rt["tax_credit_reductions"]["table"], y)
-        if rcut and rcut.get("rate"): levy -= min(levy * rcut["rate"], rcut["cap"])
-        per_capita = {1995: 700 + 2000, 2005: 1000 + 3000, 2015: 1500 + 3500}[y]
-        resident = levy + (per_capita if res_base > 0 else 0)
+        levy = reduce(steps_tax(res_base, year_row(rt["income_levy_rate"]["table"], y)["combined"]), h["rcut"])
+        resident = levy + (h["per_capita"] if res_base > 0 else 0)
         # 消費税
-        ct = row_at(HR["consumption_tax"]["table"], f"{y}-06")  # この3つの年は、年の途中に率の変更がない
+        ct = row_at(HR["consumption_tax"]["table"], f"{y}-06")  # この4つの年は、年の途中に率の変更がない
         spending = (salary - employee - income_tax - resident) * PUB["consumption_propensity"]["value"]
         net = spending * (0.65 + 0.20) / (1 + ct["rate"])
         return dict(pension=pension, employee=employee, employer=employer, income_tax=income_tax, resident=resident,
@@ -473,9 +488,18 @@ def check_history():
     close("選ばない場合: 公的部門の収支(累計)は指定なしと同じ", off["publicBalance"]["total"], plain["publicBalance"]["total"], tol=0)
     close("選ばない場合: 勤め先の収支(累計)は指定なしと同じ", off["totals"]["work"]["balance"]["total"], plain["totals"]["work"]["balance"]["total"], tol=0)
     close("選ばない場合: 年ごとの明細が指定なしと同じ(違う年の数)", sum(1 for x, z in zip(off["byAge"], plain["byAge"]) if x != z), 0, tol=0)
-    # (b) 1995年、2005年、2015年
-    for y in (1995, 2005, 2015):
+    # (b) 1995年、1998年、2005年、2015年
+    for y in (1995, 1998, 2005, 2015):
         compare(res, 1965, 9000000, y)
+    # 所得税の特別減税の額(名目)。1995年分は上限の5万円、1998年分は定額の38,000円。減税がない場合の税額との差で確かめる
+    for y, amount in ((1995, 50000), (1998, 38000)):
+        age_y, real = y - 1965, cpi[c_last] / cpi[y]
+        nominal = 9000000 * w[grp(age_y)] / w[grp(2026 - 1965)] * wage[y] / wage[w_last]
+        with_cut, HAND[y] = HAND[y], dict(HAND[y], cut=None)
+        without = expected(y, nominal, age_y)["income_tax"]
+        HAND[y] = with_cut
+        got = sum(v for k, v in res["byAge"][age_y]["national"]["paid"].items() if "所得税" in k)
+        close(f"{y}年: 所得税の特別減税の額(減税がない場合の税額との差、名目)", without - got / real, amount)
     rich = run(dict(person(1960, 40000000), options=dict(history=True)))
     compare(rich, 1960, 40000000, 2005, "(年収4,000万円。上限に当たる場合)")
     # (c) 2026年の値は変わらない。受け取りの側も変わらない
@@ -598,9 +622,16 @@ def check_children_history():
         if not full:
             return 0
         if ym <= "2010-03":  # 夫婦と児童2人の世帯の額。会社員は特例給付の限度額(収入)、自営業は児童手当の限度額(所得)
-            key = "until_2001_reform" if ym <= "2000-12" else "from_2001_reform" if ym <= "2005-12" else "from_2006_reform"
-            limit = INC[key]["allowance"] if self_employed else SAL[key]["special_benefit_employees"]
-            return 0 if income >= round(limit * 10000) else full
+            # 1997年度と1998年度の額(円)は、厚生省の全国厚生関係部局長会議資料を読んで手で書いた。年度の額は、6月分から翌年5月分まで。
+            # 1997年5月分までは、額を確認していないので、1997年度の額で埋める。2001年の改正の後の額は、2001年6月分から
+            if ym <= "1998-05":
+                limit = 2396000 if self_employed else 6000000
+            elif ym <= "1999-05":
+                limit = 2429000 if self_employed else 6206000
+            else:
+                key = "until_2001_reform" if ym <= "2001-05" else "from_2001_reform" if ym <= "2005-12" else "from_2006_reform"
+                limit = round((INC[key]["allowance"] if self_employed else SAL[key]["special_benefit_employees"]) * 10000)
+            return 0 if income >= limit else full
         if "2012-06" <= ym <= "2024-09":
             col = "income" if self_employed else "annual_income_guide"
             limit = lambda t: round((t[str(min(n, 5))][col] + max(0, n - 5) * t["per_additional_dependent"]) * 10000)
@@ -686,6 +717,13 @@ def check_children_history():
     compare("1960年生まれ、子ども3人(1989、1996、2001年)", person(1960, "高校", 9000000, [1989, 1996, 2001]),
             1960, "高校", 18, 9000000, [1989, 1996, 2001])
     compare("1958年生まれ、子ども2人(1984、1987年)", person(1958, "高校", 5000000, [1984, 1987]), 1958, "高校", 18, 5000000, [1984, 1987])
+    # 1998年の名目の年収が610万円になる人。1997年度の限度額(600万円)以上で、1998年度の限度額(620.6万円)未満なので、
+    # 1998年は、1〜5月分が支給なし、6〜12月分が支給(子どもは2歳。月5,000円)
+    wh = WAGE["annual_income_yen"]["高校"]
+    inc98 = round(6100000 / (wh[grp(wh, 1998 - 1960)] / wh[grp(wh, 2026 - 1960)] * wage[1998] / wage[w_last]))
+    res, lost = compare("1960年生まれ、子ども1996年生まれ(1998年の名目の年収が610万円)", person(1960, "高校", inc98, [1996]), 1960, "高校", 18, inc98, [1996])
+    if lost < 5 * 5000 * cpi[c_last] / cpi[1998] - 1:
+        failures.append("1998年の名目の年収が610万円の人: 受けられなかった額に、1998年1〜5月分が入っていない")
     se = dict(person(1975, "高校", 0, [2001, 2003, 2008]), work="self", valueAdded=9000000)
     compare("自営業、付加価値900万円、子ども3人", se, 1975, "高校", 18, 9000000, [2001, 2003, 2008], self_employed=True)
     # 双子と三つ子(同じ年に生まれた子は、1人ずつ順位が下がる。2人とも下の順位にはしない)
@@ -2470,16 +2508,6 @@ WAGE_GROUPS = [("～19歳", 0, 19), ("20～24歳", 20, 24), ("25～29歳", 25, 2
                ("45～49歳", 45, 49), ("50～54歳", 50, 54), ("55～59歳", 55, 59), ("60～64歳", 60, 64), ("65～69歳", 65, 69), ("70歳～", 70, 999)]
 
 
-def run_env(inp, patch=None):
-    """tests/run_calc.js で計算する。patch は、制度の値(params)のうち入れ替える項目。"""
-    import os
-    env = dict(os.environ)
-    if patch is not None:
-        env["NC_PARAMS_PATCH"] = json.dumps(patch)
-    out = subprocess.run(["node", str(ROOT / "tests/run_calc.js")], input=json.dumps(inp), capture_output=True, text=True, check=True, env=env).stdout
-    return json.loads(out)
-
-
 def run_without_lifetime(inp):
     """生命表(site/lifetime.js)を読み込まない環境で計算する。"""
     script = ("for (const f of ['data', 'muni', 'school', 'history', 'receipts_history', 'calc']) require(process.argv[1] + '/site/' + f + '.js');"
@@ -2540,8 +2568,9 @@ def lt_worker_year(salary, age, share, central, local):
                 social=(e["employee"] + e["employer"], lt_med(age) + lt_care(age)), work=(e["contribution"], e["personnel"]))
 
 
-def lt_pensioner_year(age, pension, central, local, extra_received=0, extra_cash=0):
-    """65歳以上で、働いていない人の1年。pension は年金の受給額。所属先ごとの(渡した額, 受け取った額)"""
+def lt_pensioner_year(age, pension, central, local, ded_income=0, ded_resident=0):
+    """65歳以上で、働いていない人の1年。pension は年金の受給額。所属先ごとの(渡した額, 受け取った額)。
+    ded_income と ded_resident は、配偶者控除の額(所得税の分、住民税の分)。income_tax と resident に、所得税と住民税を入れる"""
     D, N, C, L = P["public_pension_deduction"], P["national_health_insurance"], P["care_premium_65_plus"], P["late_elderly_medical"]
     row = next(r for r in D["age_65_plus"] if r[0] is None or pension <= r[0])
     misc = max(0, pension * row[1] - row[2]) if pension > 0 else 0
@@ -2563,12 +2592,12 @@ def lt_pensioner_year(age, pension, central, local, extra_received=0, extra_cash
     income_tax = resident = forest = 0
     if misc > 0:
         basic = next(a for top, a in P["income_tax"]["basic_deduction"] if top is None or misc <= top)
-        income_tax = bracket(math.floor(max(0, misc - premiums - basic) / 1000) * 1000) * 1.021
+        income_tax = bracket(math.floor(max(0, misc - premiums - basic - ded_income) / 1000) * 1000) * 1.021
         base = max(0, misc - premiums - 430000)
-        resident, forest = base * 0.10 + (4000 if base > 0 else 0), (1000 if base > 0 else 0)
+        resident, forest = max(0, base - ded_resident) * 0.10 + (4000 if base > 0 else 0), (1000 if base > 0 else 0)
     ct_n, ct_l = lt_consumption(pension - premiums - income_tax - resident - forest)
     return dict(national=(income_tax + forest + ct_n, central), local=(resident + ct_l, local),
-                social=(premiums, pension + lt_med(age) + lt_care(age)), work=(0, 0))
+                social=(premiums, pension + lt_med(age) + lt_care(age)), work=(0, 0), income_tax=income_tax, resident=resident)
 
 
 def lt_row_sums(row):
@@ -2872,6 +2901,27 @@ def check_lifetime():
     close("(k) 自営業: 59歳の年に国民年金を払う", r8["byAge"][59 - 52]["social"]["paid"]["国民年金"], P["national_pension"]["monthly_yen"] * 12, tol=0)
     close("(k) 自営業: 60歳の年に国民年金を払わない", r8["byAge"][60 - 52]["social"]["paid"].get("国民年金", 0), 0, tol=0)
 
+    # --- (m) 受け取った額の財源: これからの年は最新年度の割合で分ける(11.5) ---
+    by_year = json.loads((ROOT / "data/allocation.json").read_text())["funding"]["by_year"]
+    last_year = by_year["years"][-1]["oku_yen"]
+    share = {k: last_year[k] / sum(last_year.values()) for k in by_year["keys"]}
+    for tag, x in (("本人", res), ("年金の受給権を入れた場合", rr), ("比較の相手", out["ex"]["res"]), ("70歳の人", r4)):
+        F, Lx, fd = x["lifetime"]["funding"], x["lifetime"], x["funding"]
+        close(f"(m) {tag}: 割合に使う年度", F["shareYear"], by_year["last_fiscal_year"], tol=0)
+        close(f"(m) {tag}: これからの受け取った額のうち、個人が払う税と保険料で賄われた分", F["future"]["individual"], Lx["future"]["received"] * share["individual"], tol=0.01)
+        close(f"(m) {tag}: 同、借入で賄われた分", F["future"]["borrowed"], Lx["future"]["received"] * share["borrowing"], tol=0.01)
+        close(f"(m) {tag}: 同、会社が払う税などで賄われた分", F["future"]["otherPayers"], Lx["future"]["received"] * (share["corporate"] + share["other_tax"] + share["other_revenue"]), tol=0.01)
+        close(f"(m) {tag}: これからの3つの分の合計 = これからの受け取った額", sum(F["future"].values()), Lx["future"]["received"], tol=0.01)
+        close(f"(m) {tag}: 現在までの個人が払う分は、年ごとの割合で分けた額(受給権を含まない)", F["present"]["individual"], fd["individual"]["total"], tol=0)
+        close(f"(m) {tag}: 現在までの3つの分の合計 = 生涯の表の、現在までの受け取った額", sum(F["present"].values()), Lx["present"]["received"], tol=0.01)
+        for part, paid in (("present", Lx["present"]["paid"]), ("future", Lx["future"]["paid"]), ("total", Lx["total"]["paid"])):
+            close(f"(m) {tag}: 個人が払う分だけを受け取った額とした場合の差({part})", F["individualOnly"][part]["balance"], paid - F[part]["individual"], tol=0.01)
+            close(f"(m) {tag}: 同、受け取った額({part})", F["individualOnly"][part]["received"], F[part]["individual"], tol=0)
+        close(f"(m) {tag}: 生涯 = 現在まで + これから", F["individualOnly"]["total"]["balance"], F["individualOnly"]["present"]["balance"] + F["individualOnly"]["future"]["balance"], tol=0.01)
+    close("(m) 本人: 現在までの差は、累計の「個人が払う分だけを受け取った額とした場合の収支」と同じ", L["funding"]["individualOnly"]["present"]["balance"], res["funding"]["individualOnly"]["balance"]["total"], tol=0.01)
+    close("(m) 年金の受給権を入れた場合: 生涯の差は、入れない場合と同じ", Lr["funding"]["individualOnly"]["total"]["balance"], L["funding"]["individualOnly"]["total"]["balance"], tol=0.01)
+    close("(m) 年金の受給権を入れた場合: 累計の側の差は、受給権の分だけ小さい", rr["funding"]["individualOnly"]["balance"]["total"], res["funding"]["individualOnly"]["balance"]["total"] - rights, tol=0.01)
+
     # --- (l) 画面 ---
     script = """
       const life = process.argv[3] === "life";
@@ -2879,16 +2929,17 @@ def check_lifetime():
       const A = globalThis.NCApp, NC = globalThis.NC, input = JSON.parse(process.argv[2]);
       const res = NC.compute(input), html = A.render(res, A.peerOf(input, res), input, []);
       console.log(JSON.stringify({ bad: /NaN|undefined|Infinity/.test(html), card: html.includes('id="sec-lifetime"'), toc: html.includes('href="#sec-lifetime"'),
-        summary: html.includes('class="lifesum"'), sentence: html.includes("生涯の収支は、現在の制度が続くと仮定した見込みである。"),
+        summary: html.includes('class="sumtable three"'), sentence: html.includes("現在の制度が続くと仮定し、各年の額に"),
         n: Number((html.match(/data-chart="ages"[^>]*data-n="(\\d+)"/) || [])[1]), nowline: (html.match(/class="nowline"/g) || []).length,
-        future: (html.match(/<rect class="(paid|recv) fut"/g) || []).length, dotted: html.includes('class="cum fut"'), yearly: html.includes('data-k="yearly/lifetime"') }));
+        future: (html.match(/<rect class="(paid|recv) fut"/g) || []).length, dotted: html.includes('class="cum fut"'), yearly: html.includes('data-k="yearly/lifetime"'),
+        funding: [html.includes("差(受け取った額を、個人の税と保険料で賄われた分に限った場合)"), (html.match(/<h4>個人が払う税と保険料で賄われた分だけを、受け取った額とした場合<\\/h4>/g) || []).length] }));
     """
     def screen(inp, life):
         return json.loads(subprocess.run(["node", "-e", script, str(ROOT), json.dumps(dict(inp, options={})), "life" if life else "none"], capture_output=True, text=True, check=True).stdout)
-    same_value("(l) 画面: 要約の行と文、「これからの年の見込み」の欄、目次、図2(106年分、現在の線、これからの棒64本、点線)、年齢ごとの明細",
-               screen(base, True), dict(bad=False, card=True, toc=True, summary=True, sentence=True, n=106, nowline=1, future=64, dotted=True, yearly=True))
+    same_value("(l) 画面: 要約の行と文、「これからの年の見込み」の欄、目次、図2(106年分、現在の線、これからの棒64本、点線)、年齢ごとの明細、財源で分けた場合の生涯の行と表",
+               screen(base, True), dict(bad=False, card=True, toc=True, summary=True, sentence=True, n=106, nowline=1, future=64, dotted=True, yearly=True, funding=[True, 2]))
     same_value("(l) 画面: 生命表を読み込まない環境では、欄も行も出さず、図2は現在までの42年分",
-               screen(base, False), dict(bad=False, card=False, toc=False, summary=False, sentence=False, n=42, nowline=0, future=0, dotted=False, yearly=False))
+               screen(base, False), dict(bad=False, card=False, toc=False, summary=False, sentence=False, n=42, nowline=0, future=0, dotted=False, yearly=False, funding=[False, 1]))
     out = screen(dict(birthYear=1921, education="中学", school=SCHOOL_PUBLIC, university="private", work="none", filed=True), True)
     same_value("(l) 画面: 105歳の人は、欄に「計算していない」と出し、図2は現在までの106年分", [out["bad"], out["card"], out["n"], out["future"]], [False, True, 106, 0])
 
@@ -2916,8 +2967,11 @@ def check_spouse():
     # --- (b) 30歳から扶養、割合0: 本人の欄は変わらず、配偶者の欄にだけ額が出る ---
     r0 = run(dict(base, spouse=sp))
     S = r0["spouse"]
-    same_value("(b) 割合0: 本人の内訳、合計、年ごとの額は変わらない", [r0["books"], r0["totals"], r0["byAge"], r0["publicBalance"]],
-               [plain["books"], plain["totals"], plain["byAge"], plain["publicBalance"]])
+    pub = ("national", "local", "social")
+    same_value("(b) 割合0: 本人の受け取った額は、項目も額も変わらない", [r0["books"][k]["received"] for k in pub], [plain["books"][k]["received"] for k in pub])
+    changed = sorted(label for k in pub for label, v in r0["books"][k]["paid"].items() if v != plain["books"][k]["paid"].get(label))
+    same_value("(b) 割合0: 渡した額のうち変わる項目は、所得税、住民税、消費税だけ(配偶者控除の分)", changed, sorted(["所得税", "住民税", "消費税(国の分)", "消費税(地方の分)"]))
+    same_value("(b) 割合0: 勤め先の額は変わらない", r0["totals"]["work"], plain["totals"]["work"])
     same_value("(b) 扶養していた期間(30歳から41歳までの12年)", [S["fromAge"], S["toAge"], S["years"], S["continues"]], [30, 41, 12, True])
     close("(b) 配偶者の分: 国の個人に切り分けられない支出(12年分)", S["items"]["国の個人に切り分けられない支出"]["total"], central * 12, tol=0.01)
     close("(b) 配偶者の分: 自治体の個人に切り分けられない支出(東京都、12年分)", S["items"]["自治体の個人に切り分けられない支出"]["total"], tokyo * 12, tol=0.01)
@@ -2926,17 +2980,17 @@ def check_spouse():
     same_value("(b) 配偶者の分の項目(年金の受給権を入れない場合)", sorted(S["items"]), sorted(["国の個人に切り分けられない支出", "自治体の個人に切り分けられない支出", "医療の給付"]))
     close("(b) 第3号被保険者の期間(月)", S["pension"]["months"], 144, tol=0)
     close("(b) その期間の分の基礎年金(年額)", S["pension"]["annual"], full_basic * 144 / 480, tol=0.01)
-    same_value("(b) 配偶者控除: 控除の額の表がないので、計算しない(null)", S["deduction"], None)
+    close("(b) 配偶者控除を引いた年の数", S["deduction"]["years"], 12, tol=0)
 
     # --- (c) 割合1と0.5: 本人の受け取った額に、割合をかけた額が入る ---
     total_items = sum(v["total"] for v in S["items"].values())
     for share in (1, 0.5):
         r = run(dict(base, spouse=sp, options=dict(spouseShare=share)))
-        close(f"(c) 割合{share}: 公的部門の収支(累計)の差 = −配偶者の分 × 割合", r["publicBalance"]["total"] - plain["publicBalance"]["total"], -total_items * share, tol=0.01)
+        close(f"(c) 割合{share}: 公的部門の収支(累計)の、割合0の場合との差 = −配偶者の分 × 割合", r["publicBalance"]["total"] - r0["publicBalance"]["total"], -total_items * share, tol=0.01)
         close(f"(c) 割合{share}: 「配偶者の分: 医療の給付」", r["books"]["social"]["received"]["配偶者の分: 医療の給付"]["total"], sum(lt_med(a) for a in range(30, 42)) * share, tol=0.01)
         close(f"(c) 割合{share}: 「配偶者の分: 国の個人に切り分けられない支出」", r["books"]["national"]["received"]["配偶者の分: 国の個人に切り分けられない支出"]["total"], central * 12 * share, tol=0.01)
-        close(f"(c) 割合{share}: 渡した額は変わらない", sum(r["totals"][k]["paid"]["total"] for k in ("national", "local", "social")),
-              sum(plain["totals"][k]["paid"]["total"] for k in ("national", "local", "social")), tol=0)
+        close(f"(c) 割合{share}: 渡した額は、割合0の場合と同じ(配偶者控除は割合によらない)", sum(r["totals"][k]["paid"]["total"] for k in ("national", "local", "social")),
+              sum(r0["totals"][k]["paid"]["total"] for k in ("national", "local", "social")), tol=0)
         close(f"(c) 割合{share}: 29歳の年に配偶者の分がない(項目の数)", sum(1 for k in ("national", "local", "social") for label in r["byAge"][29][k]["received"] if label.startswith("配偶者の分")), 0, tol=0)
         same_value(f"(c) 割合{share}: 配偶者の欄の額(割合をかける前)は同じ", r["spouse"]["items"], S["items"])
 
@@ -2975,15 +3029,19 @@ def check_spouse():
     rw = run(dict(base, birthYear=1960, spouse=dict(dependent=True, fromAge=30)))["spouse"]
     close("(g) 66歳の会社員(30歳から扶養): 第3号被保険者の期間は30〜59歳の360か月", rw["pension"]["months"], 360, tol=0)
 
-    # --- (h) 配偶者控除。控除の額の表は data/params/2026.json に入っていない。計算の仕組みを、検算のための仮の表で確かめる ---
-    same_value("(h) data/params/2026.json に、配偶者控除の額の表がない", "spouse_deduction" in P, False)
-    # 仮の表(検算のための値で、制度の値として使うものではない): [本人の合計所得金額の上限, 控除額]
+    # --- (h) 配偶者控除。額は、出典の額(国税庁の確定申告の手引きとタックスアンサー No.1191、広島市と和歌山県のページ)を、ここに書く ---
+    # [本人の合計所得金額の上限, 控除額]。70歳以上の配偶者(老人控除対象配偶者)は、別の額
     table = dict(income_tax=[[9000000, 380000], [9500000, 260000], [10000000, 130000], [None, 0]],
                  resident_tax=[[9000000, 330000], [9500000, 220000], [10000000, 110000], [None, 0]])
-    patch = dict(spouse_deduction=table)
+    elderly = dict(income_tax=[[9000000, 480000], [9500000, 320000], [10000000, 160000], [None, 0]],
+                   resident_tax=[[9000000, 380000], [9500000, 260000], [10000000, 130000], [None, 0]])
+    SD = P["spouse_deduction"]
+    same_value("(h) data/params/2026.json の配偶者控除の表(70歳未満の配偶者)", [SD["income_tax"], SD["resident_tax"]], [table["income_tax"], table["resident_tax"]])
+    same_value("(h) 同(70歳以上の配偶者)と、その年齢", [SD["elderly"]["income_tax"], SD["elderly"]["resident_tax"], SD["elderly_age"]], [elderly["income_tax"], elderly["resident_tax"], 70])
+    pick = lambda rows, income: next(v for top, v in rows if top is None or income <= top)
 
     def with_deduction(salary, age):
-        """直近1年の所得税と住民税。配偶者控除を引いた場合と、引かない場合"""
+        """直近1年の所得税と住民税。配偶者控除を引いた場合と、引かない場合。[所得税, 住民税, 引かない所得税, 引かない住民税, 給与所得]"""
         e = employee_expected(salary, age, 1)
         if salary <= 1800000: ded = salary * 0.4 - 100000
         elif salary <= 3600000: ded = salary * 0.3 + 80000
@@ -2991,40 +3049,59 @@ def check_spouse():
         elif salary <= 8500000: ded = salary * 0.1 + 1100000
         else: ded = 1950000
         income = max(0, salary - max(740000, ded))
-        d_it = next(v for top, v in table["income_tax"] if top is None or income <= top)
-        d_rt = next(v for top, v in table["resident_tax"] if top is None or income <= top)
+        d_it, d_rt = pick(table["income_tax"], income), pick(table["resident_tax"], income)
         basic = next(a for top, a in P["income_tax"]["basic_deduction"] if top is None or income <= top)
         it = bracket(math.floor(max(0, income - e["employee"] - basic - d_it) / 1000) * 1000) * 1.021
         rt = max(0, max(0, income - e["employee"] - 430000) - d_rt) * 0.10 + 4000
-        return it, rt, e["income_tax"], e["resident"]
+        return it, rt, e["income_tax"], e["resident"], income
 
-    for salary in (6000000, 10900000, 11200000, 11800000, 13000000):
-        inp = dict(base, income=salary, spouse=sp)
-        r = run_env(inp, patch)
-        it, rt, it0, rt0 = with_deduction(salary, 41)
-        tag = f"(h) 仮の表、年収{salary // 10000}万円"
+    # 年収ごとの給与所得: 600万円 → 436万円、1,090万円 → 895万円、1,095万円 → 900万円(段階の境目)、1,120万円 → 925万円、
+    # 1,145万円 → 950万円(境目)、1,180万円 → 985万円、1,195万円 → 1,000万円(境目)、1,300万円 → 1,105万円
+    for salary, d_it in ((6000000, 380000), (10900000, 380000), (10950000, 380000), (10950001, 260000), (11200000, 260000), (11450000, 260000),
+                         (11800000, 130000), (11950000, 130000), (11950001, 0), (13000000, 0)):
+        r = run(dict(base, income=salary, spouse=sp))
+        it, rt, it0, rt0, income = with_deduction(salary, 41)
+        tag = f"(h) 年収{salary:,}円"
+        close(f"{tag}: 所得税の配偶者控除の額(給与所得{income:,.0f}円)", pick(table["income_tax"], income), d_it, tol=0)
+        close(f"{tag}: 計算ツールが引いた控除の額(所得税の分)", r["spouse"]["deduction"]["latest"]["incomeTax"], d_it, tol=0)
         close(f"{tag}: 所得税(直近1年)", latest(r, "national", "paid", "所得税"), it)
         close(f"{tag}: 住民税(直近1年)", latest(r, "local", "paid", "住民税"), rt)
         close(f"{tag}: 配偶者控除で減った所得税(直近1年)", r["spouse"]["deduction"]["incomeTax"]["latest"], it0 - it)
         close(f"{tag}: 配偶者控除で減った住民税(直近1年)", r["spouse"]["deduction"]["residentTax"]["latest"], rt0 - rt)
-        no = run_env(dict(base, income=salary), patch)
+        no = run(dict(base, income=salary))
         close(f"{tag}: 配偶者の入力がなければ、所得税は変わらない", latest(no, "national", "paid", "所得税"), it0)
         close(f"{tag}: 減った税の累計 = 配偶者の入力がない場合との、所得税と住民税の累計の差", r["spouse"]["deduction"]["incomeTax"]["total"] + r["spouse"]["deduction"]["residentTax"]["total"],
               sum(no["books"][k]["paid"][label]["total"] - r["books"][k]["paid"][label]["total"] for k, label in (("national", "所得税"), ("local", "住民税"))), tol=0.5)
-    r = run_env(dict(base, spouse=sp), patch)
-    close("(h) 仮の表: 扶養していた年の数(税を計算した年)", r["spouse"]["deduction"]["years"], 12, tol=0)
-    close("(h) 仮の表: 29歳の年の所得税は、配偶者の入力がない場合と同じ", r["byAge"][29]["national"]["paid"]["所得税"], plain["byAge"][29]["national"]["paid"]["所得税"], tol=0)
-    close("(h) 仮の表: 社会保険に渡した額は変わらない", r["totals"]["social"]["paid"]["total"], plain["totals"]["social"]["paid"]["total"], tol=0)
-    close("(h) 仮の表: 森林環境税は変わらない", r["books"]["national"]["paid"]["森林環境税"]["total"], plain["books"]["national"]["paid"]["森林環境税"]["total"], tol=0)
-    close("(h) 仮の表: 税が減った分だけ手取りが増え、消費税が増える(増えた年の数)", sum(1 for a in range(30, 42) if r["byAge"][a]["national"]["paid"]["消費税(国の分)"] > plain["byAge"][a]["national"]["paid"]["消費税(国の分)"]), 12, tol=0)
-    r_share0 = run_env(dict(base, spouse=sp, options=dict(spouseShare=0)), patch)
-    r_share1 = run_env(dict(base, spouse=sp, options=dict(spouseShare=1)), patch)
-    close("(h) 仮の表: 配偶者控除で減る税は、割合によらず同じ", r_share1["books"]["national"]["paid"]["所得税"]["total"], r_share0["books"]["national"]["paid"]["所得税"]["total"], tol=0)
-    same_value("(h) 表を渡さない場合の結果は、配偶者控除を計算しない", run(dict(base, spouse=sp))["totals"], plain["totals"])
+    r = run(dict(base, spouse=sp))
+    close("(h) 入力例: 住民税の配偶者控除で減った額(直近1年)= 33万円 × 10%", r["spouse"]["deduction"]["residentTax"]["latest"], 33000, tol=0.01)
+    close("(h) 入力例: 29歳の年の所得税は、配偶者の入力がない場合と同じ", r["byAge"][29]["national"]["paid"]["所得税"], plain["byAge"][29]["national"]["paid"]["所得税"], tol=0)
+    close("(h) 入力例: 30歳の年の所得税は、配偶者の入力がない場合より少ない(1 = 少ない)", int(r["byAge"][30]["national"]["paid"]["所得税"] < plain["byAge"][30]["national"]["paid"]["所得税"]), 1, tol=0)
+    close("(h) 入力例: 社会保険に渡した額は変わらない", r["totals"]["social"]["paid"]["total"], plain["totals"]["social"]["paid"]["total"], tol=0)
+    close("(h) 入力例: 森林環境税は変わらない", r["books"]["national"]["paid"]["森林環境税"]["total"], plain["books"]["national"]["paid"]["森林環境税"]["total"], tol=0)
+    close("(h) 入力例: 税が減った分だけ手取りが増え、消費税が増える(増えた年の数)", sum(1 for a in range(30, 42) if r["byAge"][a]["national"]["paid"]["消費税(国の分)"] > plain["byAge"][a]["national"]["paid"]["消費税(国の分)"]), 12, tol=0)
+    r_share1 = run(dict(base, spouse=sp, options=dict(spouseShare=1)))
+    close("(h) 配偶者控除で減る税は、割合によらず同じ", r_share1["books"]["national"]["paid"]["所得税"]["total"], r["books"]["national"]["paid"]["所得税"]["total"], tol=0)
+    rh = run(dict(base, spouse=sp, options=dict(history=True)))
+    close("(h) その年の制度で計算する場合: 直近1年の減った税は同じ", rh["spouse"]["deduction"]["incomeTax"]["latest"] + rh["spouse"]["deduction"]["residentTax"]["latest"],
+          r["spouse"]["deduction"]["incomeTax"]["latest"] + r["spouse"]["deduction"]["residentTax"]["latest"], tol=0.01)
+    close("(h) その年の制度で計算する場合: 過去の年にも現在の表を当てる(引いた年の数)", rh["spouse"]["deduction"]["years"], 12, tol=0)
+    # 70歳以上の年は、70歳以上の配偶者の額。年金300万円を受けて働いていない人(69歳と72歳)
+    for birth, d_it, d_rt in ((1957, 380000, 330000), (1954, 480000, 380000)):
+        age = 2026 - birth
+        old = dict(birthYear=birth, education="高校", school=SCHOOL_PUBLIC, university="private", work="none", stopAge=65, lastIncome=4000000, filed=True,
+                   pension=dict(annual=3000000, startAge=65), pref="13000", spouse=sp)
+        ro = run(old)
+        y = lt_pensioner_year(age, 3000000, central, tokyo, d_it, d_rt)
+        y0 = lt_pensioner_year(age, 3000000, central, tokyo)
+        close(f"(h) {age}歳、年金300万円: 所得税(控除{d_it // 10000}万円)", latest(ro, "national", "paid", "所得税"), y["income_tax"])
+        close(f"(h) {age}歳、年金300万円: 住民税(控除{d_rt // 10000}万円)", latest(ro, "local", "paid", "住民税"), y["resident"])
+        close(f"(h) {age}歳、年金300万円: 減った税(直近1年)", ro["spouse"]["deduction"]["incomeTax"]["latest"] + ro["spouse"]["deduction"]["residentTax"]["latest"],
+              y0["income_tax"] + y0["resident"] - y["income_tax"] - y["resident"])
+        same_value(f"(h) {age}歳: 70歳以上の配偶者の額を使ったか", ro["spouse"]["deduction"]["latest"]["elderly"], age >= 70)
 
     # --- (i) これからの年: 配偶者の分と、配偶者が受け取る基礎年金 ---
     r1 = run(dict(base, spouse=sp, options=dict(spouseShare=1)))
-    L1, L0 = r1["lifetime"], plain["lifetime"]
+    L1, L0 = r1["lifetime"], r["lifetime"]  # 割合1と、割合0(どちらも配偶者控除は同じ)
     lx = lt_lx(None)
     months = 12 * 30  # 30歳から59歳までの30年
     sp_pension = full_basic * months / 480
@@ -3042,6 +3119,17 @@ def check_spouse():
     close("(i) これから: 受け取った額の差(配偶者の分)", L1["future"]["received"] - L0["future"]["received"], want_recv)
     close("(i) これから: 渡した額の差(配偶者の年金にかかる消費税)", L1["future"]["paid"] - L0["future"]["paid"], want_paid)
     close("(i) これから: 配偶者の欄の額の合計(受け取った額)", sum(v["amount"] for v in L1["spouse"]["items"].values() if v["side"] == "received"), want_recv)
+    # これからの年にも、扶養が続く年に配偶者控除を引く
+    s50 = 6000000 * lt_wage("大学", 50) / lt_wage("大学", 41)
+    it50, rt50 = with_deduction(s50, 50)[:2]
+    close("(i) 50歳の年の所得税(配偶者控除を引く)", L0["byAge"][50 - 42]["national"]["paid"]["所得税"], it50)
+    close("(i) 50歳の年の住民税(配偶者控除を引く)", L0["byAge"][50 - 42]["local"]["paid"]["住民税"], rt50)
+    for a, d_it, d_rt in ((69, 380000, 330000), (72, 480000, 380000)):
+        row = L0["byAge"][a - 42]
+        y = lt_pensioner_year(a, row["pension"], central, tokyo, d_it, d_rt)
+        close(f"(i) {a}歳の年の所得税(年金にかかる税から、控除{d_it // 10000}万円を引く)", row["national"]["paid"].get("所得税", 0), y["income_tax"])
+        close(f"(i) {a}歳の年の住民税(控除{d_rt // 10000}万円)", row["local"]["paid"].get("住民税", 0), y["resident"])
+    close("(i) これからの渡した額は、配偶者の入力がない場合より少ない(1 = 少ない)", int(L0["future"]["paid"] < plain["lifetime"]["future"]["paid"]), 1, tol=0)
     L5 = run(dict(base, spouse=dict(dependent=True, fromAge=30, toAge=35), options=dict(spouseShare=1)))["lifetime"]
     close("(i) 30〜35歳だけ扶養した場合: これからの年の配偶者の分は、65歳からの基礎年金(6年分)だけ", L5["byAge"][65 - 42]["social"]["received"]["配偶者の分: 年金"], full_basic * 72 / 480, tol=0.01)
     close("(i) 同: 50歳の年に配偶者の分がない(項目の数)", sum(1 for k in ("national", "local", "social") for label in L5["byAge"][50 - 42][k]["received"] if label.startswith("配偶者の分")), 0, tol=0)
@@ -3052,13 +3140,14 @@ def check_spouse():
       const A = globalThis.NCApp, NC = globalThis.NC, show = (input) => { const res = NC.compute(input); return A.render(res, A.peerOf(input, res), input, []); };
       const base = JSON.parse(process.argv[2]), html = show(Object.assign({}, base, { spouse: { dependent: true, fromAge: 30 }, options: { spouseShare: 1 } })), plain = show(base);
       console.log(JSON.stringify({ bad: /NaN|undefined|Infinity/.test(html), card: html.includes('id="sec-spouse"'), toc: html.includes('href="#sec-spouse"'),
-        note: html.includes("配偶者控除(配偶者を扶養している人の所得税と住民税を減らす控除)による税の軽減は、計算に入れていない。"),
+        note: html.includes("は、配偶者を扶養していた年のうち、本人に所得がある年(12年分)の、所得税と住民税の計算で、所得から引いた。"),
+        saved: html.includes("配偶者控除で減った所得税(累計)") && html.includes("配偶者控除で減った住民税(累計)"),
         period: html.includes("本人が30歳の年から41歳の年(現在)まで(12年分)"), months: html.includes("<dd>144か月</dd>"),
         item: html.includes("配偶者の分: 医療の給付"), plain: [plain.includes('id="sec-spouse"'), plain.includes("配偶者の分: ")] }));
     """
     out = json.loads(subprocess.run(["node", "-e", script, str(ROOT), json.dumps(dict(base, options={}))], capture_output=True, text=True, check=True).stdout)
-    same_value("(j) 画面: 「配偶者」の欄、目次、配偶者控除を入れていないことの文、期間、月数、内訳の項目が出る。入力がなければ出ない",
-               out, dict(bad=False, card=True, toc=True, note=True, period=True, months=True, item=True, plain=[False, False]))
+    same_value("(j) 画面: 「配偶者」の欄、目次、配偶者控除を引いたことの文と減った税の行、期間、月数、内訳の項目が出る。入力がなければ出ない",
+               out, dict(bad=False, card=True, toc=True, note=True, saved=True, period=True, months=True, item=True, plain=[False, False]))
 
 
 if __name__ == "__main__":

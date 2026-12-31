@@ -44,9 +44,6 @@ SERIES = {
 
 # 調べた表の note にだけ書かれている値を、行として足す
 SUPPLEMENT = {
-    "child_allowance_contribution_rate": [
-        {"from": "2007-03", "to": "2007-03", "rate": 0.0009, "status": "confirmed",
-         "note": "表の note による。2007年4月の改定の直前の値として確認された率"}],
     "national_pension_premium": [
         {"from": "1983-04", "to": "1984-03", "monthly_amount": 5830, "status": "confirmed",
          "note": "表の note による。1983年度の月額"}],
@@ -204,6 +201,8 @@ def child_allowance(P):
 
     制度が変わる月が表に年しか書かれていない場合は、前の行の終わりの翌月、それも分からなければその年の1月から当てる。
     所得制限の限度額は、会社員と公務員には収入の目安(salary)、自営業には所得の額(income)を使う。
+    1997年度から2000年度までは、年度ごとに確認した額を、6月分から翌年5月分までに当てる。2001年の改正の後の額は2001年6月分から。
+    1997年5月分までは、額を確認していないので、最も近い1997年度の額で埋める。
     2010年3月までの会社員と公務員は、特例給付(児童手当と同額)の限度額で判定する。
     """
     item = json.loads((RAW / "children_research.json").read_text(encoding="utf-8"))["items"]["child_allowance_history"]
@@ -264,15 +263,37 @@ def child_allowance(P):
         return {"salary": [man(t[str(n)]["annual_income_guide"]) for n in range(6)], "income": [man(t[str(n)]["income"]) for n in range(6)]}
     step = man(t12["per_additional_dependent"])
     basis12 = "扶養親族等の数ごとの額。会社員と公務員は収入の目安、自営業は所得の額"
+
+    # 1997〜2000年度は、年度ごとに確認した額(夫婦と児童2人の世帯。6月分から翌年5月分)
+    fy = V["income_limit_model_household_by_fiscal_year_man_yen"]
+    span = lambda key: (ym(fy[key]["from"]), ym(fy[key]["to"]))
+
+    def fiscal(key, note=""):
+        r = fy[key]
+        assert r["status"] == "confirmed", r
+        return dict(model("until_2001_reform"), salary=[man(r["annual_income"]["special_benefit"])], income=[man(r["income"]["allowance"])],
+                    basis=f"{key[2:]}年度の、夫婦と児童2人の世帯の額。会社員と公務員は特例給付の限度額(収入の目安)、自営業は児童手当の限度額(所得){note}")
+    (a97, b97), (a98, b98), (a99, b99), (a00, b00) = span("fy1997"), span("fy1998"), span("fy1999"), span("fy2000")
+    from01 = ym(fy["fy2001_applied_from"])  # 2001年の改正の後の額は、2001年6月分から
+    assert (b97 + 1, b98 + 1, b99 + 1, b00 + 1) == (a98, a99, a00, from01)
+    # 1999年度と2000年度の収入の目安は「2001年の改正の直前の額」と同じ。所得の額は、表では2000年度(改正の直前)の額だけ
+    before01 = {"allowance": sal["until_2001_reform"]["allowance"], "special_benefit": sal["until_2001_reform"]["special_benefit_employees"]}
+    assert fy["fy1999"]["annual_income"] == before01 == fy["fy2000"]["annual_income"] and fy["fy1999"]["income"] is None and fy["fy2000"]["income"] is None
     limits = [
-        [START, 2001 * 12 - 1, model("until_2001_reform")],
-        [2001 * 12, 2006 * 12 - 1, model("from_2001_reform")],
+        [START, a97 - 1, fiscal("fy1997", "。1997年5月分までは額を確認していないので、この額で埋めた")],
+        [a97, b97, fiscal("fy1997")],
+        [a98, b98, fiscal("fy1998")],
+        [a99, from01 - 1, model("until_2001_reform")],
+        [from01, 2006 * 12 - 1, model("from_2001_reform")],
         [2006 * 12, last_old, model("from_2006_reform")],
         [from12, from_upper - 1, dict(table(t12), step=step, over=special, upper=None, basis=basis12)],
         [from_upper, p12["end"], dict(table(t12), step=step, over=special, upper=table(tup), basis=basis12)],
     ]
-    fills.append({"item": "児童手当の所得制限の限度額", "period": f"{label(START)}〜{label(2000 * 12 - 1)}", "reason": "未確認(1999年以前の各年の額)",
-                  "used": f"2001年の改正の直前の額(収入の目安{limits[0][2]['salary'][0]:,}円、所得{limits[0][2]['income'][0]:,}円)"})
+    fills.append({"item": "児童手当の所得制限の限度額", "period": f"{label(START)}〜{label(a97 - 1)}", "reason": "未確認(1996年度以前の各年度の額)",
+                  "used": f"1997年度({label(a97)}〜{label(b97)})の額(収入の目安{limits[0][2]['salary'][0]:,}円、所得{limits[0][2]['income'][0]:,}円)"})
+    fills.append({"item": "児童手当の所得制限の限度額(自営業に使う所得の額)", "period": f"{label(a99)}〜{label(b99)}",
+                  "reason": "未確認(1999年度の、夫婦と児童2人の世帯の所得の額。確認できたのは夫婦と児童3人の世帯の額だけ)",
+                  "used": f"2001年の改正の直前の額(所得{limits[3][2]['income'][0]:,}円)"})
 
     # 月ごとの制度をまとめ、同じ内容のものに番号を付ける
     rules, keys, years = [], {}, {}
@@ -301,9 +322,15 @@ def child_allowance(P):
         [2, [m["under_3"], m["under_3"], m["third_child_and_later"]]],
         [A["max_age"], [m["age_3_and_over"], m["age_3_and_over"], m["third_child_and_later"]]]], "児童手当の表と data/params/2026.json が一致しない"
 
+    missing = fy["not_found_fiscal_years"]  # 額を載せた資料が見つかっていない年度
+    assert missing == list(range(missing[0], missing[-1] + 1)) and missing[-1] + 1 == a97 // 12
     unconfirmed = [
-        "児童手当の所得制限の限度額(1984〜1999年): 各年の額を確認していない。2001年の改正の直前の額で埋めた",
-        f"児童手当の改正の月({'、'.join(str(y) for y in assumed)}年)と、所得制限の限度額の改定の月(2001年、2006年): 確認していない。表の年の1月から当てた",
+        f"児童手当の所得制限の限度額({START // 12}年{START % 12 + 1}月〜{(a97 - 1) // 12}年{(a97 - 1) % 12 + 1}月): 1996年度以前の各年度の額を確認していない"
+        f"({missing[0]}〜{missing[-1]}年度は資料が見つかっていない)。1997年度の額で埋めた",
+        "児童手当の所得制限の限度額(1998年度、1999年度): 前年1月の会議資料の「(案)」の値。1998年度の夫婦と児童2人の世帯の額は、翌年の資料では直接は照合できていない",
+        "児童手当の所得制限の限度額(1999年度): 夫婦と児童2人の世帯の所得の額を確認していない(夫婦と児童3人の世帯の額だけ)。2001年の改正の直前の額で埋めた。"
+        "収入の目安は、2000年度が据え置きであることから、2000年度と同じと読んだ額",
+        f"児童手当の改正の月({'、'.join(str(y) for y in assumed)}年)と、所得制限の限度額の改定の月(2006年): 確認していない。表の年の1月から当てた",
         "児童手当の1992年1月から1994年1月までの経過措置: 段階ごとの対象の年齢を確認していない。1992年1月から新しい対象(第1子から、3歳未満)を当てた",
         "児童手当の2000年と2004年の改正の後の月額: 白書に変更の記載がないので、前の期間と同じと読んだ額",
         "児童手当の第何子かの数え方(2024年9月まで): 確認していない。現在の数え方(22歳までの年上のきょうだいを数える)を全期間に使う",
@@ -316,7 +343,8 @@ def child_allowance(P):
         "児童手当の所得制限は、本人(受給者とみなす)のその年の名目の年収で判定する。本来は前年の所得で、6月分から翌年5月分までを判定する",
         "児童手当の所得制限で比べる額: 会社員と公務員は年収と収入の目安、自営業は名目の付加価値と所得の限度額。限度額以上を超えた扱いにする",
         "2010年3月までの会社員と公務員は、特例給付(児童手当と同額)の限度額で判定する。特例給付は児童手当として計上する",
-        "2010年3月までの限度額は、夫婦と児童2人の世帯の額を、子の数によらず使う",
+        "2010年3月までの限度額は、夫婦と児童2人の世帯の額を、子の数によらず使う"
+        f"(1998年度は、扶養親族等1人につき所得の額で{man(fy['fy1998']['per_dependent_step_income']):,}円の差があることを確認したが、使っていない)",
         "2012年6月からの限度額の表の扶養親族等の数は、その年に児童手当の対象の年齢にある子の数とする。配偶者は数えない。6人以上は1人につき38万円を足す(収入の目安にも同じ額を足す)",
     ]
     doc = {
@@ -494,9 +522,12 @@ def main():
         bd = by_year(rows("income_tax_basic_deduction"), y)
         basic = [[b["up_to"], b["amount"]] for b in bd["by_total_income"]] if "by_total_income" in bd else [[None, bd["amount"]]]
         credit = None
-        for r in rows("income_tax_fixed_rate_reduction"):  # 確認済みの行だけを使う。未確認の特別減税は入れない
-            if r["status"] == "confirmed" and r.get("rate") and int(r["from"]) <= y <= int(r["to"] or 9999):
-                credit = {"rate": r["rate"], "cap": r["cap"], "kind": r["kind"]}
+        for r in rows("income_tax_fixed_rate_reduction"):  # 確認済みの行だけを使う。定額の特別減税(1998年)は、本人の分だけ
+            if r["status"] == "confirmed" and int(r["from"]) <= y <= int(r["to"] or 9999):
+                if r.get("rate"):
+                    credit = {"rate": r["rate"], "cap": r["cap"], "kind": r["kind"]}
+                elif r.get("amount_self"):
+                    credit = {"amount": r["amount_self"], "kind": r["kind"]}
         surtax = next((r["rate"] for r in rows("reconstruction_special_income_tax") if int(r["from"]) <= y <= int(r["to"])), 0)
         income_tax = {"brackets": [[b["up_to"], b["rate"], b["deduction"]] for b in br], "reconstruction_surtax_rate": surtax,
                       "employment_income_deduction": {"min": ed["minimum"], "table": ed_table, "cap": ed.get("cap")},
@@ -579,7 +610,6 @@ def main():
 
     # --- 未確認の箇所と近似(docs/method.md の15章と同じ内容) ---
     unconfirmed = [
-        "所得税の特別減税(1994〜1996年、1998年): 率と上限を公的な出典で確認できていない。計算に入れていない",
         "所得税の速算表の控除額(2006年以前): 区分と税率から計算した値。公的な速算表とは照合していない",
         "所得税の1984年分: 初年度の特例の税率表があったかどうかを確認していない",
         "所得税の基礎控除(1984〜1994年): 税制調査会の資料の読み取りで、画面での照合をしていない",
@@ -590,17 +620,20 @@ def main():
         "健康保険の標準報酬月額の上限(47万円、71万円、98万円): 改定の月を確認していない。表の年の1月から当てた",
         "健康保険の特別保険料(2003年3月までの賞与): 率を確認できていない。計算に入れていない",
         "健康保険の賞与の上限(2003年4月〜2016年3月): 未確認。2016年4月からの値で埋めた",
-        "介護保険の料率(2000年4月〜2008年2月): 未確認。2008年3月からの値で埋めた",
-        "雇用保険の料率(2001年3月まで、2005〜2008年度、2024年度): 未確認。最も近い確認済みの行の値で埋めた",
-        "児童手当拠出金の率(2007年3月まで): 2007年3月分の0.09%だけを確認した。それより前の期間にも同じ率を当てた",
+        "介護保険の料率(2001〜2006年度)の適用の月: 確認していない。各年度の率を、4月分から翌年3月分まで(2006年度は2007年2月分まで)に当てた。"
+        "確認済みの月は、2000年4月、2001年1月、2007年3月の開始",
+        "雇用保険の料率の改定の月(1986年度、1988年度): 推移の表の年度の始まり(4月)での変更と読んだ。施行の月は確認していない",
         "児童手当拠出金の率(2012〜2014年度、2016年度): 前後の資料から決めた値で、その年度の値を直接は確認していない",
         "雇用保険の料率(2019年度): 合計だけを確認し、内訳は前後の年度と同じとした",
     ]
+    it98 = by_year(rows("income_tax_fixed_rate_reduction"), 1998)                    # 1998年の定額の特別減税(所得税)
+    rt98 = by_year(R["resident_tax"]["tax_credit_reductions"]["table"], 1998)        # 同(住民税)
     approximations = [
         "年の途中で変わる率と上限は、月数で按分した1年の値を使う",
         "住民税は、y年度分の税率表、均等割、基礎控除、減税を、y年の所得に当てる(本来は前年の所得にかかる)",
         "住民税の均等割(2003年度まで)は、人口5万人以上50万人未満の市の額を使う",
-        "住民税の特別減税(1998年度の定額)は、本人の分だけを引く",
+        f"所得税と住民税の特別減税(1998年の定額)は、本人の分だけを引く(所得税{it98['amount_self']:,}円、住民税{rt98['amount_self']:,}円)。"
+        f"配偶者と扶養親族の分(1人につき所得税{it98['amount_per_dependent']:,}円、住民税{rt98['amount_per_dependent']:,}円)は入れていない",
         "消費税は、年の途中で率が変わった年に、月数で按分した率を1年分の消費にかける。支出の割合と消費の割合は現在の値",
         "賞与は年収の 2.6 ÷ 14.6 で、年2回に等分して払われるとする(現在の値を全期間に使う)",
         "2003年は、賞与にかかる料率を月数で按分する(1〜3月は特別保険料、4〜12月は月給と同じ料率)。賞与の上限は1年分に当てる",
