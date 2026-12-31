@@ -111,7 +111,7 @@
  "source": [
   {
    "provider": "e-Stat API getStatsData",
-   "fetched": "2026-12-26",
+   "fetched": "2026-12-31",
    "url": "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?statsDataId=0003356094&metaGetFlg=Y&cntGetFlg=N&limit=100000&cdTab=100%2C180&cdCat01=100&cdCat02=100",
    "table": {
     "id": "0003356094",
@@ -124,7 +124,7 @@
   },
   {
    "provider": "e-Stat API getStatsData",
-   "fetched": "2026-12-26",
+   "fetched": "2026-12-31",
    "url": "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?statsDataId=0003356115&metaGetFlg=Y&cntGetFlg=N&limit=100000&cdTab=100&cdCat02=100",
    "table": {
     "id": "0003356115",
