@@ -212,14 +212,13 @@
   }
 
   // 住所から割り出した道路と水道管
-  function placeCard(res, place) {
-    const r = res.road;
+  function placeCard(r, place, title) {
     if (!r || !place) return "";
     const P = D.place;
     const others = Object.entries(place.assigned).filter(([k]) => k !== "市区町村道等")
       .map(([k, v]) => `${esc(k)} ${Math.round(v).toLocaleString("ja-JP")}m`).join("、");
     return `<article class="card total">
-      <h3>住所から割り出した道路と水道管</h3>
+      <h3>住所から割り出した道路と水道管(${title})</h3>
       <p class="caption">${esc(place.title)}。区画 ${place.code}(2020年の人口 ${place.population.toLocaleString("ja-JP")}人)。${place.moved ? "住所の点は人が住んでいない区画にあったので、最も近い、人が住んでいる区画を使った。" : ""}</p>
       <dl>
         <div><dt>この区画に割り当たった市区町村道</dt><dd>${Math.round(place.municipal).toLocaleString("ja-JP")}m</dd></div>
@@ -295,7 +294,7 @@
     return `<ul class="plain">${L.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   }
 
-  function render(res, peer, input, place) {
+  function render(res, peer, input, place, placeGrown) {
     const pub = res.publicBalance, ppub = peer.publicBalance;
     const localNote = "自治体の支出の多くは国からの移転で賄われている。そのため自治体の収支は赤字に、国の収支は黒字に寄る。";
     return `
@@ -314,7 +313,8 @@
         ${overallYearly(res)}
       </article>
       ${childrenCard(res)}
-      ${placeCard(res, place)}
+      ${placeCard(res.road, place, "現在の住所")}
+      ${placeCard(res.roadGrown, placeGrown, "17歳まで住んだ住所。0〜17歳の年に使う")}
       ${destinationCard(res)}
       ${commonCard(res)}
       <h3 class="sub">計算の前提</h3>
@@ -363,8 +363,10 @@
       input.lastIncome = yen("lastIncome");
       input.premiums = yen("premiums");
     }
-    if (place) input.road = { metersPerPerson: place.metersPerPerson,
-      prefectural: (place.assigned["都道府県道"] || 0) / place.population, national: (place.assigned["国道"] || 0) / place.population };
+    const roadOf = (pl) => ({ metersPerPerson: pl.metersPerPerson,
+      prefectural: (pl.assigned["都道府県道"] || 0) / pl.population, national: (pl.assigned["国道"] || 0) / pl.population });
+    if (place) input.road = roadOf(place);
+    if (placeGrown) input.roadGrown = roadOf(placeGrown);
     if (num("pensionAnnual") > 0) input.pension = { annual: yen("pensionAnnual"), startAge: num("pensionStart") || 65 };
     if (num("welfareAnnual") > 0) input.welfare = { annual: yen("welfareAnnual"), startAge: num("welfareStart") || 0 };
     return input;
@@ -396,25 +398,28 @@
     showFields();
     const input = readInput();
     const res = NC.compute(input), peer = NC.compute(NC.peerInput(input));
-    $("result").innerHTML = render(res, peer, input, place);
+    $("result").innerHTML = render(res, peer, input, place, placeGrown);
     $("exampleFlag").hidden = touched;
   }
 
   // 住所から道路の長さを割り出す。住所は国土地理院の住所検索に送られる。
-  let place = null;
-  async function lookupPlace() {
-    const address = $("address").value.trim(), status = $("placeStatus");
-    if (!address) { place = null; status.textContent = ""; update(); return; }
+  let place = null, placeGrown = null;
+  async function lookupPlace(grown) {
+    const ids = grown ? ["addressGrown", "placeStatusGrown", "lookupGrown"] : ["address", "placeStatus", "lookup"];
+    const address = $(ids[0]).value.trim(), status = $(ids[1]);
+    const set = (v) => { if (grown) placeGrown = v; else place = v; };
+    if (!address) { set(null); status.textContent = ""; update(); return; }
     status.textContent = "割り出している(地図のデータを取得中)…";
-    $("lookup").disabled = true;
+    $(ids[2]).disabled = true;
     try {
-      place = await root.NCPlace.lookup(address, { radius: D.place.radius_m, step: D.place.step_m, meshBase: "mesh/" });
-      status.textContent = `${place.title}: 1人当たり ${place.metersPerPerson.toFixed(1)}m の市区町村道を割り当てた。`;
+      const r = await root.NCPlace.lookup(address, { radius: D.place.radius_m, step: D.place.step_m, meshBase: "mesh/" });
+      set(r);
+      status.textContent = `${r.title}: 1人当たり ${r.metersPerPerson.toFixed(1)}m の市区町村道を割り当てた。`;
     } catch (e) {
-      place = null;
+      set(null);
       status.textContent = `割り出せなかった(${e && e.message ? e.message : "通信に失敗した"})。この画面から地図のデータに届かない場合がある。`;
     }
-    $("lookup").disabled = false;
+    $(ids[2]).disabled = false;
     update();
   }
 
@@ -425,7 +430,8 @@
     for (const ev of ["input", "change"]) {
       document.querySelector("form").addEventListener(ev, (e) => { if (e.isTrusted) touched = true; update(); });
     }
-    $("lookup").addEventListener("click", lookupPlace);
+    $("lookup").addEventListener("click", () => lookupPlace(false));
+    $("lookupGrown").addEventListener("click", () => lookupPlace(true));
     $("dataYears").textContent =
       `国と自治体の支出は${D.public.years.sna_fiscal_year}年度、学校の経費と都道府県別の差は${D.public.years.local_detail_fiscal_year}年度、`
       + `労働分配率は${D.labor.years[0]}〜${D.labor.years[D.labor.years.length - 1]}年度の合算、賃金は${D.wage.year}年、医療費は${D.medical.year}年度、税率と保険料率は${D.year}年の値。`

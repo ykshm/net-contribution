@@ -198,9 +198,14 @@
     const GROWN_UNTIL = 17;
     // 住所から割り出した道路の長さ(1人当たり、m)。現在の場所に住んでいる年に、市区町村の平均の道路の費用と入れ替える。
     const road = input.road && Number.isFinite(input.road.metersPerPerson) ? input.road : null;
-    const roadOwn = road ? road.metersPerPerson * D.place.road_unit : 0;
-    const roadAverage = pref && pref.muni ? pref.muni.perCapita.roads
-      : root.NC_MUNI ? root.NC_MUNI.national.roads : D.place.road_unit * D.place.road_national_m_per_person;
+    // 17歳まで住んだ場所の住所から割り出した長さ。入力があれば、0〜17歳の年にはこちらを使う。
+    const roadGrown = input.roadGrown && Number.isFinite(input.roadGrown.metersPerPerson) ? input.roadGrown : null;
+    const roadAverageOf = (pl) => (pl && pl.muni ? pl.muni.perCapita.roads
+      : root.NC_MUNI ? root.NC_MUNI.national.roads : D.place.road_unit * D.place.road_national_m_per_person);
+    const roadInfo = (r, pl) => (r ? { metersPerPerson: r.metersPerPerson, own: r.metersPerPerson * D.place.road_unit, average: roadAverageOf(pl),
+      pipe: r.metersPerPerson * D.place.pipe_unit, all: opt.roadScope === "all",
+      prefectural: r.prefectural || 0, national: r.national || 0,
+      ownPrefectural: (r.prefectural || 0) * D.place.pref_unit, ownNational: (r.national || 0) * D.place.national_unit } : null);
     const E = P.education, S = P.employee_social_insurance, C = P.consumption_tax;
     const kind = works ? input.work : "employee"; // 働いていない人の過去の勤めは会社員として扱う
     const industry = works && input.work === "employee" ? input.industry : "104";
@@ -224,37 +229,41 @@
       const incomeText = `本人の仕事の所得${yen(base)} ÷ 人口1人当たりの仕事の所得${yen(W)}`;
       const ratioText = opt.commonAlloc === "income" ? ` × (${incomeText})`
         : opt.commonAlloc === "mixed" ? ` × (全員のための支出の割合${pc(allShare)} × ${incomeText} + それ以外の割合${pc(1 - allShare)})` : "";
-      const pf = a <= GROWN_UNTIL && prefGrown ? prefGrown : pref;
+      // 17歳までの場所(都道府県か住所)の入力があれば、その年は育った場所として扱う
+      const grownYear = a <= GROWN_UNTIL && (prefGrown || roadGrown);
+      const pf = grownYear && prefGrown ? prefGrown : pref;
+      const rd = grownYear ? roadGrown : road;
       const lc = pf ? pf.common : D.public.local_common_per_capita_national;
       const perCapita = D.public.central_common_per_capita + lc;
       commonEqual.total += perCapita; commonScaled.total += perCapita * ratio;
       if (now) { commonEqual.latest += perCapita; commonScaled.latest += perCapita * ratio; }
-      if (road && pf === pref) {
+      if (rd) {
+        const rdOwn = rd.metersPerPerson * D.place.road_unit, rdAvg = roadAverageOf(pf);
         // 個人に切り分けられない支出に入っている平均の道路の費用を引き、本人の分を足す
-        const included = roadAverage * (opt.commonAlloc === "income" ? ratio : 1);
-        add("local", "received", "住所から割り出した道路の費用", roadOwn, a);
+        const included = rdAvg * (opt.commonAlloc === "income" ? ratio : 1);
+        add("local", "received", "住所から割り出した道路の費用", rdOwn, a);
         add("local", "received", "平均の道路の費用(差し引き)", -included, a);
         if (now) {
           step("local", "received", "住所から割り出した道路の費用",
-            `本人に割り当たる市区町村道${road.metersPerPerson.toFixed(1)}m × 1m当たりの市町村道の事業費${yen(D.place.road_unit)}(${D.place.road_year}年度)`, roadOwn);
+            `本人に割り当たる市区町村道${rd.metersPerPerson.toFixed(1)}m × 1m当たりの市町村道の事業費${yen(D.place.road_unit)}(${D.place.road_year}年度)`, rdOwn);
           step("local", "received", "平均の道路の費用(差し引き)",
-            `${pref && pref.muni ? pref.muni.name : "全国の市区町村"}の1人当たり道路橋りょう費${yen(roadAverage)}`
+            `${pf && pf.muni ? pf.muni.name : "全国の市区町村"}の1人当たり道路橋りょう費${yen(rdAvg)}`
             + (opt.commonAlloc === "income" ? ` × (${incomeText})` : "") + "。個人に切り分けられない支出に入っている分", -included);
         }
         if (opt.roadScope === "all") {
           // 国道と都道府県道も同じ規則で割り当てる。国道は国、都道府県道は自治体の受け取りに入れる。
           const f = opt.commonAlloc === "income" ? ratio : 1, RD = D.place;
-          const ownP = (road.prefectural || 0) * RD.pref_unit, ownN = (road.national || 0) * RD.national_unit;
+          const ownP = (rd.prefectural || 0) * RD.pref_unit, ownN = (rd.national || 0) * RD.national_unit;
           add("local", "received", "住所から割り出した都道府県道の費用", ownP, a);
           add("local", "received", "平均の都道府県道の費用(差し引き)", -RD.pref_avg * f, a);
           add("national", "received", "住所から割り出した国道の費用", ownN, a);
           add("national", "received", "平均の国道の費用(差し引き)", -RD.national_avg * f, a);
           if (now) {
             step("local", "received", "住所から割り出した都道府県道の費用",
-              `本人に割り当たる都道府県道${(road.prefectural || 0).toFixed(1)}m × 1m当たりの事業費${yen(RD.pref_unit)}`, ownP);
+              `本人に割り当たる都道府県道${(rd.prefectural || 0).toFixed(1)}m × 1m当たりの事業費${yen(RD.pref_unit)}`, ownP);
             step("local", "received", "平均の都道府県道の費用(差し引き)", `都道府県道の事業費 ÷ 人口 = ${yen(RD.pref_avg)}`, -RD.pref_avg * f);
             step("national", "received", "住所から割り出した国道の費用",
-              `本人に割り当たる国道${(road.national || 0).toFixed(1)}m × 1m当たりの事業費${yen(RD.national_unit)}`, ownN);
+              `本人に割り当たる国道${(rd.national || 0).toFixed(1)}m × 1m当たりの事業費${yen(RD.national_unit)}`, ownN);
             step("national", "received", "平均の国道の費用(差し引き)", `国道の事業費 ÷ 人口 = ${yen(RD.national_avg)}`, -RD.national_avg * f);
           }
         }
@@ -525,10 +534,7 @@
       age, startAge, kind: works ? input.work : "none", share, prefName: pref ? pref.name : "全国平均",
       prefGrownName: prefGrown ? prefGrown.name : null, grownUntil: GROWN_UNTIL,
       muni: pref && pref.muni ? pref.muni : null, placeIndex: pref ? pref.index : 1,
-      road: road ? { metersPerPerson: road.metersPerPerson, own: roadOwn, average: roadAverage,
-        pipe: road.metersPerPerson * D.place.pipe_unit, all: opt.roadScope === "all",
-        prefectural: road.prefectural || 0, national: road.national || 0,
-        ownPrefectural: (road.prefectural || 0) * D.place.pref_unit, ownNational: (road.national || 0) * D.place.national_unit } : null,
+      road: roadInfo(road, pref), roadGrown: roadInfo(roadGrown, prefGrown || pref),
       localCommon, books, totals, publicBalance: pub, byAge, steps,
       everWorked: startAge <= lastWorkAge,
       children: kids.length ? { years: kids, items: childItems, privateCost: childCost, share: opt.childrenShare } : null,

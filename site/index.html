@@ -61,8 +61,10 @@ button:disabled{opacity:.6;cursor:default}
   </fieldset>
   <fieldset>
     <legend>住所から道路の長さを割り出す</legend>
-    <label>住所(町名や字まで。国土地理院の住所検索に送られる)<input id="address" type="text" placeholder="例: 徳島県三好市東祖谷菅生"></label>
+    <label>現在の住所(町名や字まで。国土地理院の住所検索に送られる)<input id="address" type="text" placeholder="例: 徳島県三好市東祖谷菅生"></label>
     <div class="lookup"><button type="button" id="lookup">割り出す</button><p id="placeStatus" class="caption" role="status"></p></div>
+    <label>17歳まで住んだ住所(現在と違う場合)<input id="addressGrown" type="text" placeholder="例: 香川県綾川町滝宮"></label>
+    <div class="lookup"><button type="button" id="lookupGrown">割り出す</button><p id="placeStatusGrown" class="caption" role="status"></p></div>
   </fieldset>
   <fieldset>
     <legend>学校</legend>
