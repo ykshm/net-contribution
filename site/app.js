@@ -217,20 +217,31 @@
       <dl><div><dt>家計が払った子育ての費用(統計の平均、累計)</dt><dd>${man(c.privateCost.total)}</dd></div>
         <div><dt>同(直近1年)</dt><dd>${man(c.privateCost.latest)}</dd></div>
         ${regimeRows}</dl>
-      <p class="note">子どもへの支出は、子どもを1人の人として、本人と同じ方法で計算した(住んでいる場所は本人と同じ、学校は公立、医療の給付は年齢別の平均)。${allowanceNote}保育所への公費、育児休業給付、子どもの医療費の助成は入っていない。</p>
+      <p class="note">子どもへの支出は、子どもを1人の人として、本人と同じ方法で計算した(住んでいる場所はその年の本人の場所、学校は公立、医療の給付は年齢別の平均)。${allowanceNote}保育所への公費、育児休業給付、子どもの医療費の助成は入っていない。</p>
       <p class="note">家計が払った費用は、国立成育医療研究センターの2024年の調査の年齢別の平均(預貯金と保険を除く)。本人の実際の額ではない。公的部門の収支には入れていない。子どもが将来払う税と保険料も入れていない。</p>
     </article>`;
   }
 
-  // 住所から割り出した道路と水道管
+  // 住んだ場所の期間の書き方。last は現在の場所の期間(最後の期間)。
+  function periodText(p, last) {
+    if (p.fromAge === p.toAge) return (last ? "現在の" : "") + `${p.fromAge}歳の年`;
+    return last ? `${p.fromAge}歳から現在の${p.toAge}歳まで` : `${p.fromAge}歳から${p.toAge}歳まで`;
+  }
+  // 計算に使った期間(当たる年が1年以上ある期間)に、書き方を付けて返す
+  function usedPlaces(res) {
+    const used = res.places.filter((p) => p.used);
+    return used.map((p, i) => Object.assign({ text: periodText(p, i === used.length - 1) }, p));
+  }
+
+  // 住所から割り出した道路と水道管。r は計算結果の道路の値、place は住所から割り出した結果、title はその場所に住んだ期間。
   function placeCard(r, place, title) {
     if (!r || !place) return "";
     const P = D.place;
     const others = Object.entries(place.assigned).filter(([k]) => k !== "市区町村道等")
       .map(([k, v]) => `${esc(k)} ${Math.round(v).toLocaleString("ja-JP")}m`).join("、");
     return `<article class="card total">
-      <h3>住所から割り出した道路と水道管(${title})</h3>
-      <p class="caption">${esc(place.title)}。区画 ${place.code}(2020年の人口 ${place.population.toLocaleString("ja-JP")}人)。${place.moved ? "住所の点は人が住んでいない区画にあったので、最も近い、人が住んでいる区画を使った。" : ""}</p>
+      <h3>住所から割り出した道路と水道管(${esc(title)}、${esc(place.title)})</h3>
+      <p class="caption">この期間の各年に、次の値を使った。区画 ${place.code}(2020年の人口 ${place.population.toLocaleString("ja-JP")}人)。${place.moved ? "住所の点は人が住んでいない区画にあったので、最も近い、人が住んでいる区画を使った。" : ""}</p>
       <dl>
         <div><dt>この区画に割り当たった市区町村道</dt><dd>${Math.round(place.municipal).toLocaleString("ja-JP")}m</dd></div>
         <div><dt>1人当たり</dt><dd>${r.metersPerPerson.toFixed(1)}m(全国平均 ${P.road_national_m_per_person}m)</dd></div>
@@ -258,7 +269,7 @@
       const v = m.perCapita[k], n = M.national[k];
       return `<tr><th scope="row">${esc(M.labels[k])}</th><td>${yenText(v)}</td><td>${yenText(n)}</td><td>${(v / n).toFixed(2)}倍</td></tr>`;
     }).join("");
-    return `<h4>${esc(m.name)}の1人当たりの歳出(${M.year}年度)</h4>
+    return `<h4>${esc(m.name)}${usedPlaces(res).length > 1 ? "(現在の場所)" : ""}の1人当たりの歳出(${M.year}年度)</h4>
       <p class="caption">市区町村の普通会計の決算額 ÷ 人口(${m.population.toLocaleString("ja-JP")}人)。都道府県の分は含まない。自治体の受け取りには、都道府県の分と合わせた指数(全国平均の${res.placeIndex.toFixed(2)}倍)を使った。</p>
       <div class="scroll"><table><thead><tr><th scope="col">目的</th><th scope="col">この市区町村</th><th scope="col">全国平均</th><th scope="col">比</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
@@ -304,10 +315,15 @@
       const pb = D.params.pension_benefit;
       L.push(`年金の受給権を受け取りに入れた。保険料を納めた年ごとに、その年に増えた年金額(年額)の${pb.receiving_years}年分を計上した。${pb.receiving_years}年は65歳の平均余命の男女の単純平均。将来の額を割り引いていない。`);
     }
-    L.push(res.prefGrownName
-      ? `自治体の個人に切り分けられない支出は、${res.grownUntil}歳までは${res.prefGrownName}、その後は${res.prefName}の1人当たりの額を使った。`
-      : `自治体の個人に切り分けられない支出は、全期間に${res.prefName}の1人当たりの額を使った。`);
-    if (root.NC_SCHOOL && (input.muni || input.muniGrown)) {
+    const used = usedPlaces(res), withRoad = used.filter((p) => p.road);
+    L.push(used.length > 1
+      ? `自治体の個人に切り分けられない支出は、その年に住んでいた場所の1人当たりの額を使った。${used.map((p) => `${p.text}は${esc(p.name)}(全国平均の${p.index.toFixed(2)}倍)`).join("、")}。`
+      : `自治体の個人に切り分けられない支出は、全期間に${esc(used[0].name)}の1人当たりの額を使った。`);
+    if (withRoad.length) {
+      L.push(`住所から道路の長さを割り出した期間(${withRoad.map((p) => p.text).join("、")})は、個人に切り分けられない支出に入っている平均の道路の費用を引き、割り出した長さの費用を足した。`
+        + (withRoad.length < used.length ? "それ以外の期間は、平均の道路の費用のままである。" : ""));
+    }
+    if (root.NC_SCHOOL && used.some((p) => p.muni)) {
       L.push(`公立の小学校と中学校の経費は、その年に住んでいた市区町村の児童生徒1人当たりの額(${root.NC_SCHOOL.year}年度)を使った。市区町村を選んでいない期間は全国平均を使った。`);
     }
     if (!input.filed) L.push("所得を申告していないので、所得税、住民税、個人事業税、社会保険料を0とした。");
@@ -318,7 +334,8 @@
     return `<ul class="plain">${L.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   }
 
-  function render(res, peer, input, place, placeGrown) {
+  // found は、住所から割り出した結果の配列。input.places と同じ並び(ない要素は null)。
+  function render(res, peer, input, found) {
     const pub = res.publicBalance, ppub = peer.publicBalance;
     const localNote = "自治体の支出の多くは国からの移転で賄われている。そのため自治体の収支は赤字に、国の収支は黒字に寄る。";
     const md = res.medical;
@@ -339,8 +356,7 @@
         ${overallYearly(res)}
       </article>
       ${childrenCard(res)}
-      ${placeCard(res.road, place, "現在の住所")}
-      ${placeCard(res.roadGrown, placeGrown, "17歳まで住んだ住所。0〜17歳の年に使う")}
+      ${usedPlaces(res).map((p) => placeCard(p.road, found && found[p.source], p.text)).join("")}
       ${destinationCard(res)}
       ${commonCard(res)}
       <h3 class="sub">計算の前提</h3>
@@ -355,6 +371,10 @@
   const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
   const yen = (id) => num(id) * 10000; // 入力は万円
 
+  // 都道府県の選択肢
+  const prefOptions = (selected) => Object.keys(D.public.pref).sort()
+    .map((c) => `<option value="${c}"${c === selected ? " selected" : ""}>${esc(D.public.pref[c].name)}</option>`).join("");
+
   function fillOptions() {
     const ind = $("industry");
     ind.innerHTML = D.labor.industry_order.map((c) =>
@@ -362,20 +382,48 @@
       + `<option value="FIN">金融業、保険業</option>`;
     $("size").innerHTML = D.labor.size_order.map((c) =>
       `<option value="${c}">${esc(c === "26" ? "全規模(分からない場合)" : D.labor.sizes[c].replace(" - ", "〜"))}</option>`).join("");
-    const prefs = Object.keys(D.public.pref).sort().map((c) => [c, D.public.pref[c]]);
-    $("pref").innerHTML = prefs.map(([c, v]) => `<option value="${c}"${c === "13000" ? " selected" : ""}>${esc(v.name)}</option>`).join("");
-    $("prefGrown").innerHTML = `<option value="">現在と同じ</option>` + prefs.map(([c, v]) => `<option value="${c}">${esc(v.name)}</option>`).join("");
+    $("pref").innerHTML = prefOptions("13000");
   }
 
+  // ---------- 住んだ場所の行 ----------
+  // 1行が1つの期間。行の中の部品は data-part の名前で取り出す。
+  const placeRows = () => Array.from($("places").querySelectorAll(".place"));
+  const part = (row, name) => row.querySelector(`[data-part="${name}"]`);
+  // 行ごとの、住所から割り出した結果: { address(割り出したときの住所の文字), busy, result, error }
+  const lookups = new WeakMap();
+  const birthYear = () => Math.min(D.year, Math.max(1900, Math.round(num("birthYear")) || 1985));
+  const fromAgeOf = (row, i) => {
+    if (i === 0) return 0; // 1行目は0歳から
+    const v = parseFloat(part(row, "from").value);
+    return Number.isFinite(v) ? Math.max(0, Math.round(v)) : null;
+  };
+  // その行の住所から割り出した結果。住所の文字が割り出したときと違う場合は使わない。
+  const foundOf = (row) => {
+    const st = lookups.get(row);
+    return st && st.result && st.address === part(row, "address").value.trim() ? st.result : null;
+  };
+
+  // 行を読み、計算に渡す期間の一覧を作る。「何歳から」が空の行と、現在の年齢より後の行は入れない。
+  // 返す値: [{ row, fromAge, pref, muni, road, found }]。「何歳から」の順(同じ値は行の順)。
+  function readPlaces(age) {
+    const roadOf = (pl) => ({ metersPerPerson: pl.metersPerPerson,
+      prefectural: (pl.assigned["都道府県道"] || 0) / pl.population, national: (pl.assigned["国道"] || 0) / pl.population });
+    return placeRows().map((row, i) => {
+      const found = foundOf(row);
+      return { row, order: i, fromAge: fromAgeOf(row, i), pref: part(row, "pref").value, muni: part(row, "muni").value || null,
+        road: found ? roadOf(found) : null, found };
+    }).filter((x) => x.fromAge != null && x.fromAge <= age).sort((x, y) => x.fromAge - y.fromAge || x.order - y.order);
+  }
+
+  let placeList = []; // 直近の readInput で計算に渡した期間の一覧(input.places と同じ並び)
   function readInput() {
     const work = $("work").value;
     const input = {
-      birthYear: Math.min(D.year, Math.max(1900, Math.round(num("birthYear")) || 1985)),
+      birthYear: birthYear(),
       education: $("education").value,
       school: { elementary: $("elementary").value, junior_high: $("juniorHigh").value, high: $("high").value },
       university: $("university").value,
-      work, pref: $("pref").value, muni: $("muni").value || null,
-      prefGrown: $("prefGrown").value || null, muniGrown: $("muniGrown").value || null, filed: $("filed").value === "yes",
+      work, filed: $("filed").value === "yes",
       financialIncome: yen("financialIncome"), propertyTax: yen("propertyTax"),
       children: $("children").value.split(/[^0-9]+/).filter(Boolean).map(Number),
       // 本人の医療費が同じ年齢の平均の何%か。空欄と、数でない値は100%として扱う。
@@ -384,6 +432,8 @@
         childrenShare: parseFloat($("childrenShare").value) || 0, roadScope: $("roadScope").value,
         history: $("history").value === "yes" },
     };
+    placeList = readPlaces(D.year - input.birthYear);
+    input.places = placeList.map((x) => ({ fromAge: x.fromAge, pref: x.pref, muni: x.muni, road: x.road }));
     if (work === "employee" || work === "public") input.income = yen("income");
     if (work === "employee") { input.industry = $("industry").value; input.size = $("size").value; }
     if (work === "self") input.valueAdded = Math.max(0, yen("sales") - yen("purchases") - yen("expenses") - yen("depreciation"));
@@ -392,28 +442,26 @@
       input.lastIncome = yen("lastIncome");
       input.premiums = yen("premiums");
     }
-    const roadOf = (pl) => ({ metersPerPerson: pl.metersPerPerson,
-      prefectural: (pl.assigned["都道府県道"] || 0) / pl.population, national: (pl.assigned["国道"] || 0) / pl.population });
-    if (place) input.road = roadOf(place);
-    if (placeGrown) input.roadGrown = roadOf(placeGrown);
     if (num("pensionAnnual") > 0) input.pension = { annual: yen("pensionAnnual"), startAge: num("pensionStart") || 65 };
     if (num("welfareAnnual") > 0) input.welfare = { annual: yen("welfareAnnual"), startAge: num("welfareStart") || 0 };
     return input;
   }
 
   // 都道府県を選ぶと、その中の市区町村の一覧を入れ替える
-  function fillMunicipalities(prefId, muniId) {
-    const rows = (root.NC_MUNI && root.NC_MUNI.pref[$(prefId).value]) || [];
-    const keep = $(muniId).value;
-    $(muniId).innerHTML = `<option value="">選ばない(都道府県の平均を使う)</option>`
-      + rows.map((r) => `<option value="${r[0]}">${esc(r[1])}</option>`).join("");
-    if (rows.some((r) => r[0] === keep)) $(muniId).value = keep;
-    $(muniId).closest("label").hidden = !rows.length;
+  function fillMunicipalities(pref, muni) {
+    const rows = (root.NC_MUNI && root.NC_MUNI.pref[pref.value]) || [];
+    if (muni.dataset.pref !== pref.value) { // 都道府県が変わったときだけ作り直す
+      const keep = muni.value;
+      muni.innerHTML = `<option value="">選ばない(都道府県の平均を使う)</option>`
+        + rows.map((r) => `<option value="${r[0]}">${esc(r[1])}</option>`).join("");
+      if (rows.some((r) => r[0] === keep)) muni.value = keep;
+      muni.dataset.pref = pref.value;
+    }
+    muni.closest("label").hidden = !rows.length;
   }
 
   function showFields() {
-    fillMunicipalities("pref", "muni");
-    fillMunicipalities("prefGrown", "muniGrown");
+    for (const row of placeRows()) fillMunicipalities(part(row, "pref"), part(row, "muni"));
     const work = $("work").value, edu = $("education").value;
     for (const el of document.querySelectorAll("[data-work]")) {
       el.hidden = !el.dataset.work.split(" ").includes(work);
@@ -423,32 +471,77 @@
     $("sizeField").hidden = work !== "employee" || $("industry").value === "FIN";
   }
 
+  // 行ごとに、その行が当たる期間と、住所の状態を書く
+  function showPlaces(res) {
+    const used = usedPlaces(res), last = used[used.length - 1];
+    placeRows().forEach((row, i) => {
+      row.setAttribute("aria-label", `住んだ場所 ${i + 1}件目`);
+      const k = placeList.findIndex((x) => x.row === row);
+      const p = used.find((x) => x.source === k), from = fromAgeOf(row, i);
+      const title = p ? p.text
+        : from == null ? "「何歳から」を入れると、この行を計算に使う"
+        : from > res.age ? `${from}歳から(現在の年齢の${res.age}歳より後なので、計算に使わない)`
+        : `${from}歳から(同じ年齢から始まる行がほかにあるので、計算に使わない)`;
+      const set = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+      set(part(row, "title"), title);
+      part(row, "now").hidden = !(p && p === last);
+      const st = lookups.get(row) || {}, address = part(row, "address").value.trim(), same = st.address === address;
+      set(part(row, "status"), st.busy ? "割り出している(地図のデータを取得中)…"
+        : !address ? ""
+        : same && st.result ? `${st.result.title}: 1人当たり ${st.result.metersPerPerson.toFixed(1)}m の市区町村道を割り当てた。`
+        : same && st.error ? `割り出せなかった(${st.error})。この画面から地図のデータに届かない場合がある。`
+        : st.result ? "住所を変えた。「割り出す」を押すまで、前の結果は計算に使わない。"
+        : "「割り出す」を押すと、この住所から道路の長さを割り出す。");
+    });
+  }
+
   function update() {
     showFields();
     const input = readInput();
     const res = NC.compute(input), peer = NC.compute(NC.peerInput(input));
-    $("result").innerHTML = render(res, peer, input, place, placeGrown);
+    showPlaces(res);
+    $("result").innerHTML = render(res, peer, input, placeList.map((x) => x.found));
     $("exampleFlag").hidden = touched;
   }
 
+  // 行を足す。「何歳から」は、2行目は18歳、3行目からは最も大きい値の10年後(現在の年齢まで)。都道府県は直前の行と同じにする。
+  function addPlace() {
+    const rows = placeRows(), age = D.year - birthYear();
+    const row = $("placeTemplate").content.firstElementChild.cloneNode(true);
+    const latest = Math.max(...rows.map((r, i) => fromAgeOf(r, i) || 0));
+    part(row, "from").value = Math.max(1, Math.min(age, rows.length === 1 ? 18 : latest + 10));
+    part(row, "pref").innerHTML = prefOptions(part(rows[rows.length - 1], "pref").value);
+    $("places").appendChild(row);
+    touched = true;
+    update();
+    part(row, "from").focus();
+  }
+
+  // 行を消す。その行の住所から割り出した結果も消す。
+  function removePlace(row) {
+    lookups.delete(row);
+    row.remove();
+    touched = true;
+    update();
+    $("addPlace").focus();
+  }
+
   // 住所から道路の長さを割り出す。住所は国土地理院の住所検索に送られる。
-  let place = null, placeGrown = null;
-  async function lookupPlace(grown) {
-    const ids = grown ? ["addressGrown", "placeStatusGrown", "lookupGrown"] : ["address", "placeStatus", "lookup"];
-    const address = $(ids[0]).value.trim(), status = $(ids[1]);
-    const set = (v) => { if (grown) placeGrown = v; else place = v; };
-    if (!address) { set(null); status.textContent = ""; update(); return; }
-    status.textContent = "割り出している(地図のデータを取得中)…";
-    $(ids[2]).disabled = true;
+  async function lookupPlace(row) {
+    const address = part(row, "address").value.trim();
+    if (!address) { lookups.delete(row); update(); return; }
+    const st = { address, busy: true, result: null, error: null };
+    lookups.set(row, st);
+    part(row, "lookup").disabled = true;
+    update();
     try {
-      const r = await root.NCPlace.lookup(address, { radius: D.place.radius_m, step: D.place.step_m, meshBase: "mesh/" });
-      set(r);
-      status.textContent = `${r.title}: 1人当たり ${r.metersPerPerson.toFixed(1)}m の市区町村道を割り当てた。`;
+      st.result = await root.NCPlace.lookup(address, { radius: D.place.radius_m, step: D.place.step_m, meshBase: "mesh/" });
     } catch (e) {
-      set(null);
-      status.textContent = `割り出せなかった(${e && e.message ? e.message : "通信に失敗した"})。この画面から地図のデータに届かない場合がある。`;
+      st.error = e && e.message ? e.message : "通信に失敗した";
     }
-    $(ids[2]).disabled = false;
+    st.busy = false;
+    if (lookups.get(row) !== st) return; // 割り出している間に行が消された
+    part(row, "lookup").disabled = false;
     update();
   }
 
@@ -459,8 +552,13 @@
     for (const ev of ["input", "change"]) {
       document.querySelector("form").addEventListener(ev, (e) => { if (e.isTrusted) touched = true; update(); });
     }
-    $("lookup").addEventListener("click", () => lookupPlace(false));
-    $("lookupGrown").addEventListener("click", () => lookupPlace(true));
+    $("addPlace").addEventListener("click", addPlace);
+    $("places").addEventListener("click", (e) => {
+      const button = e.target.closest("button"), row = button && button.closest(".place");
+      if (!row) return;
+      if (button.dataset.part === "lookup") lookupPlace(row);
+      if (button.dataset.part === "remove") removePlace(row);
+    });
     $("dataYears").textContent =
       `国と自治体の支出は${D.public.years.sna_fiscal_year}年度、学校の経費と都道府県別の差は${D.public.years.local_detail_fiscal_year}年度、`
       + `労働分配率は${D.labor.years[0]}〜${D.labor.years[D.labor.years.length - 1]}年度の合算、賃金は${D.wage.year}年、医療費は${D.medical.year}年度、税率と保険料率は${D.year}年の値。`

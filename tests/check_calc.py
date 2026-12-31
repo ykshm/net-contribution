@@ -7,6 +7,7 @@
 「渡した額をその年の制度で計算する」場合(docs/method.md の 13.9)は、1995年、2005年、2015年の税と保険料を、
 調べた表(data/raw/history_research.json)から別に計算して突き合わせる。
 医療費の割合(7.2)と、児童手当をその年の制度で計算する場合(13.7)は、check_medical_ratio と check_children_history で確かめる。
+住んだ場所を期間ごとに入れる場合(3.5、13.5〜13.8)は、check_places で確かめる。
 児童手当は、調べた表(data/raw/children_research.json)から、build_history.py と site/history.js を通さずに計算し直す。
 """
 import json
@@ -657,6 +658,124 @@ def check_children_history():
           sum(v["total"] for v in none["children"]["items"].values()))
 
 
+def check_places():
+    """住んだ場所を期間ごとに入れる場合(docs/method.md の 3.5、13.5、13.6、13.7、13.8)。"""
+    print("例8: 住んだ場所を期間ごとに入れる(例1と同じ人。0歳から香川県綾川町、18歳から東京都世田谷区、30歳から徳島県三好市)")
+    raw = ROOT / "data/raw"
+    base = dict(birthYear=1980, education="大学", school=dict(elementary="public", junior_high="public", high="public"),
+                university="private", work="employee", income=12000000, industry="123", size="25", filed=True)
+    age = 2026 - 1980
+    ledgers = (("national", "国"), ("local", "自治体"), ("social", "社会保険"), ("work", "勤め先"))
+
+    def same(tag, x, y):
+        close(f"{tag}: 公的部門の収支(累計)", x["publicBalance"]["total"], y["publicBalance"]["total"], tol=0)
+        close(f"{tag}: 公的部門の収支(直近1年)", x["publicBalance"]["latest"], y["publicBalance"]["latest"], tol=0)
+        for k, name in ledgers:
+            for side, side_name in (("received", "受け取り"), ("paid", "渡した額")):
+                close(f"{tag}: {name}の{side_name}(累計)", x["totals"][k][side]["total"], y["totals"][k][side]["total"], tol=0)
+                close(f"{tag}: {name}の{side_name}(直近1年)", x["totals"][k][side]["latest"], y["totals"][k][side]["latest"], tol=0)
+        close(f"{tag}: 年ごとの明細が同じ(違う年の数)", sum(1 for a, b in zip(x["byAge"], y["byAge"]) if a != b), 0, tol=0)
+
+    # (a) これまでの入力(現在の場所と17歳まで住んだ場所)と、同じ意味の期間の一覧
+    r_now = dict(metersPerPerson=673.0, prefectural=80.7, national=203.4)
+    r_grown = dict(metersPerPerson=32.7, prefectural=3.1, national=0.4)
+    opts = dict(roadScope="all", childrenShare=0.5)
+    old = run(dict(base, pref="36000", muni="36208", road=r_now, prefGrown="37000", muniGrown="37387", roadGrown=r_grown,
+                   children=[2010], options=opts))
+    new = run(dict(base, children=[2010], options=opts, places=[
+        dict(fromAge=0, pref="37000", muni="37387", road=r_grown), dict(fromAge=18, pref="36000", muni="36208", road=r_now)]))
+    same("これまでの入力と期間の一覧", old, new)
+    # 17歳まで住んだ住所だけを入れた場合: 都道府県と市区町村は現在と同じ。18歳からの年には住所の値がない
+    old = run(dict(base, pref="13000", muni="13112", roadGrown=r_grown))
+    new = run(dict(base, places=[dict(fromAge=0, pref="13000", muni="13112", road=r_grown), dict(fromAge=18, pref="13000", muni="13112")]))
+    same("17歳までの住所だけ", old, new)
+    # 期間が1つの場合と、並びが年齢の順でない場合
+    same("期間が1つ", run(dict(base, pref="23000")), run(dict(base, places=[dict(fromAge=0, pref="23000")])))
+    three = [dict(fromAge=0, pref="37000", muni="37387", road=dict(metersPerPerson=32.7)),
+             dict(fromAge=18, pref="13000", muni="13112"),
+             dict(fromAge=30, pref="36000", muni="36208", road=r_now)]
+    res = run(dict(base, places=three))
+    same("並びを入れ替えた場合", res, run(dict(base, places=[three[2], three[0], three[1]])))
+
+    # (b) 3期間: 指数、道路の単価、平均の道路の費用を、元のデータから計算し直す
+    rawm = json.loads((raw / "dashboard_municipal.json").read_text())
+    regs = rawm["regions"]
+    popsum = sum(r["population"] for r in regs.values())
+    nat = (sum(v for k, v in rawm["pref_total"].items() if k != "00000") + sum(r["total"] for r in regs.values())) * 1000 / popsum
+
+    def common(code):  # その市区町村の、自治体の個人に切り分けられない支出の1人当たりの額
+        ppop = sum(r["population"] for k, r in regs.items() if k[:2] == code[:2])
+        index = (rawm["pref_total"][code[:2] + "000"] * 1000 / ppop + regs[code]["total"] * 1000 / regs[code]["population"]) / nat
+        return PUB["local"]["common_cost_per_capita_national_yen"] * index
+
+    def road_average(code):
+        return regs[code]["roads"] * 1000 / regs[code]["population"]
+
+    rs = json.loads((raw / "road_stats.json").read_text())
+    unit = rs["municipal_road_spending"]["by_payer"]["計"] * 1000 / rs["municipal_road_length_m"]
+    spans = [("37387", 18, 32.7), ("13112", 12, None), ("36208", age - 29, 673.0)]  # (市区町村, 年数, 1人当たりの道路の長さ)
+    got = res["books"]["local"]["received"]
+    want = sum(years * common(code) for code, years, _ in spans)
+    close("3期間: 自治体の個人に切り分けられない支出(累計)", got["個人に切り分けられない支出"]["total"], want, tol=want * 1e-4)
+    close("3期間: 自治体の個人に切り分けられない支出(直近1年)", got["個人に切り分けられない支出"]["latest"], common("36208"), tol=common("36208") * 1e-4)
+    want = sum(years * m * unit for _, years, m in spans if m)
+    close("3期間: 住所から割り出した道路の費用(累計)", got["住所から割り出した道路の費用"]["total"], want, tol=want * 1e-4)
+    close("3期間: 平均の道路の費用の差し引き(累計)", got["平均の道路の費用(差し引き)"]["total"],
+          -sum(years * road_average(code) for code, years, m in spans if m), tol=age + 1)
+    row = res["byAge"][20]["local"]["received"]  # 住所の値がない期間の年
+    close("3期間: 住所の値がない期間(20歳の年)には道路の項目がない",
+          sum(v for k, v in row.items() if "道路" in k), 0, tol=0)
+    close("3期間: 20歳の年の個人に切り分けられない支出", row["個人に切り分けられない支出"], common("13112"), tol=common("13112") * 1e-4)
+    sm = json.loads((ROOT / "data/school_municipal.json").read_text())["regions"]
+    close("3期間: 小学校(綾川町の額 × 6年)", got["公立小学校"]["total"], 6 * sm["37387"]["elementary"]["per_pupil_yen"], tol=6)
+    close("3期間: 中学校(綾川町の額 × 3年)", got["公立中学校"]["total"], 3 * sm["37387"]["junior_high"]["per_pupil_yen"], tol=3)
+    # 国道と都道府県道も割り当てる場合は、住所の値がある期間の年だけ入れ替える(綾川町の値には国道と都道府県道の長さがないので0m)
+    o = rs["other_roads"]
+    unit_n = o["national"]["spending_thousand_yen"] * 1000 / o["national"]["length_m"]
+    wide = run(dict(base, places=three, options=dict(roadScope="all")))
+    want = (age - 29) * 203.4 * unit_n
+    close("3期間: 住所から割り出した国道の費用(累計)", wide["books"]["national"]["received"]["住所から割り出した国道の費用"]["total"], want, tol=want * 1e-4)
+    close("3期間: 平均の国道の費用の差し引き(累計)", wide["books"]["national"]["received"]["平均の国道の費用(差し引き)"]["total"],
+          -(18 + age - 29) * o["national"]["spending_thousand_yen"] * 1000 / popsum, tol=age + 1)
+    # 返す値: 期間の一覧と、互換のための値
+    pl = res["places"]
+    close("3期間: 返す期間の数", len(pl), 3, tol=0)
+    close("3期間: 期間の始まりと終わりの年齢", sum(abs(x["fromAge"] - f) + abs(x["toAge"] - t) for x, (f, t) in zip(pl, ((0, 17), (18, 29), (30, age)))), 0, tol=0)
+    if [x["name"] for x in pl] != ["香川県綾川町", "東京都世田谷区", "徳島県三好市"] or res["prefName"] != "徳島県三好市" \
+            or res["prefGrownName"] != "香川県綾川町" or res["muni"]["code"] != "36208":
+        failures.append("3期間: 場所の名前")
+    close("3期間: 現在の場所の道路の長さ", res["road"]["metersPerPerson"], 673.0, tol=0)
+    close("3期間: 住所の値がない期間の道路は空", 0 if pl[1]["road"] is None else 1, 0, tol=0)
+    step = next(x for x in res["steps"] if x["ledger"] == "local" and x["label"] == "個人に切り分けられない支出")
+    if "徳島県三好市" not in step["formula"]:
+        failures.append("3期間: 直近1年の計算式が現在の場所でない")
+
+    # (c) 子ども: 2005年生まれ(本人は25歳。子どもが0〜4歳の年は世田谷区、5歳からは三好市)
+    high = PUB["school"]["high"]["per_pupil_yen"]
+
+    def child_local(ca):  # 子どもが ca 歳の年の、自治体から子どもへの支出
+        if ca <= 4:
+            return common("13112")
+        school = (sm["36208"]["elementary"]["per_pupil_yen"] if 6 <= ca <= 11
+                  else sm["36208"]["junior_high"]["per_pupil_yen"] if 12 <= ca <= 14 else high if 15 <= ca <= 17 else 0)
+        return common("36208") + 673.0 * unit - road_average("36208") + school
+
+    fam = run(dict(base, places=three, children=[2005], options=dict(childrenShare=1)))
+    label = "自治体から子どもへの支出(学校を含む)"
+    want = sum(child_local(ca) for ca in range(0, 2026 - 2005 + 1))
+    close("子ども: 自治体から子どもへの支出(累計)は、その年の本人の場所の額", fam["children"]["items"][label]["total"], want, tol=want * 1e-4)
+    for ca in (2, 8, 13, 16, 21):
+        got_year = fam["byAge"][25 + ca]["local"]["received"]["子どもの分: " + label]
+        close(f"子ども: 子どもが{ca}歳の年の自治体からの支出", got_year, child_local(ca), tol=child_local(ca) * 1e-4)
+    alone = run(dict(birthYear=2005, education="高校", school=base["school"], university="private", work="none", filed=True,
+                     places=[dict(fromAge=0, pref="13000", muni="13112"), dict(fromAge=5, pref="36000", muni="36208", road=r_now)]))
+    close("子ども: 子どもを1人で計算した自治体の受け取りと同じ", fam["children"]["items"][label]["total"],
+          alone["totals"]["local"]["received"]["total"], tol=0.01)
+    now_only = run(dict(base, pref="36000", muni="36208", road=r_now, children=[2005]))
+    if abs(now_only["children"]["items"][label]["total"] - fam["children"]["items"][label]["total"]) < 1:
+        failures.append("子ども: 現在の場所だけを使った場合と額が変わらない")
+
+
 if __name__ == "__main__":
     r = check_employee()
     check_self()
@@ -665,6 +784,7 @@ if __name__ == "__main__":
     check_history()
     check_medical_ratio()
     check_children_history()
+    check_places()
     t = r["totals"]
     print("例1の収支(万円): " + "、".join(
         f"{name} 累計{t[k]['balance']['total']/1e4:,.0f} 直近{t[k]['balance']['latest']/1e4:,.0f}"

@@ -235,15 +235,32 @@
       return { name: (pr ? pr.name : "") + row[1], index: row[2], common: Math.round(D.public.local_common_per_capita_national * row[2]),
         muni: { code: row[0], name: row[1], population: row[3], perCapita } };
     }
-    const pref = place(input.pref, input.muni);
+    const roadOf = (r) => (r && Number.isFinite(r.metersPerPerson) ? r : null);
+    // 住んだ場所の期間の一覧。各要素は { fromAge, pref, muni, road }。fromAge はその場所に住み始めた年齢。
+    // road は住所から割り出した道路の長さ(1人当たり、m)。その場所に住んでいる年に、市区町村の平均の道路の費用と入れ替える。
+    let list, hadGrown = false;
+    const given = (Array.isArray(input.places) ? input.places : []).map((p, i) => [p, i]).filter(([p]) => p && typeof p === "object");
+    if (given.length) {
+      list = given.map(([p, i]) => ({ fromAge: Math.max(0, Math.round(Number(p.fromAge)) || 0), pref: p.pref || null, muni: p.muni || null, road: p.road, source: i }));
+    } else {
+      // 期間の一覧がない入力(現在の場所と、17歳まで住んだ場所)は、同じ意味の一覧に直す。
+      // 17歳までの場所(都道府県か住所)の入力があれば、0〜17歳はその場所、18歳からは現在の場所。なければ全期間が現在の場所。
+      const now = { fromAge: 0, pref: input.pref || null, muni: input.muni || null, road: input.road, source: 0 };
+      hadGrown = !!(input.prefGrown && place(input.prefGrown, input.muniGrown));
+      const grown = hadGrown ? { pref: input.prefGrown, muni: input.muniGrown || null } : { pref: now.pref, muni: now.muni };
+      list = hadGrown || roadOf(input.roadGrown)
+        ? [Object.assign({ fromAge: 0, road: input.roadGrown, source: 0 }, grown), Object.assign(now, { fromAge: 18, source: 1 })] : [now];
+    }
+    // fromAge の昇順に並べる(同じ値は入力の順)。年齢 a の年の場所は、fromAge ≤ a である最後の要素。最初の要素は0歳からとする。
+    const periods = list.map((p, i) => [p, i]).sort((x, y) => x[0].fromAge - y[0].fromAge || x[1] - y[1])
+      .map(([p]) => Object.assign(p, { place: place(p.pref, p.muni), road: roadOf(p.road) }));
+    periods[0].fromAge = 0;
+    periods.forEach((p, i) => { p.toAge = Math.min(age, i + 1 < periods.length ? periods[i + 1].fromAge - 1 : age); });
+    const periodAt = (a) => { let k = 0; for (let i = 1; i < periods.length && periods[i].fromAge <= a; i++) k = i; return periods[k]; };
+    // 現在の場所は最後の要素、育った場所は最初の要素(要素が2つ以上ある場合)
+    const current = periods[periods.length - 1], first = periods.length > 1 ? periods[0] : null;
+    const pref = current.place, road = current.road;
     const localCommon = pref ? pref.common : D.public.local_common_per_capita_national;
-    // 17歳までを別の場所で過ごした場合は、その期間だけその場所の額を使う
-    const prefGrown = input.prefGrown ? place(input.prefGrown, input.muniGrown) : null;
-    const GROWN_UNTIL = 17;
-    // 住所から割り出した道路の長さ(1人当たり、m)。現在の場所に住んでいる年に、市区町村の平均の道路の費用と入れ替える。
-    const road = input.road && Number.isFinite(input.road.metersPerPerson) ? input.road : null;
-    // 17歳まで住んだ場所の住所から割り出した長さ。入力があれば、0〜17歳の年にはこちらを使う。
-    const roadGrown = input.roadGrown && Number.isFinite(input.roadGrown.metersPerPerson) ? input.roadGrown : null;
     const roadAverageOf = (pl) => (pl && pl.muni ? pl.muni.perCapita.roads
       : root.NC_MUNI ? root.NC_MUNI.national.roads : D.place.road_unit * D.place.road_national_m_per_person);
     const roadInfo = (r, pl) => (r ? { metersPerPerson: r.metersPerPerson, own: r.metersPerPerson * D.place.road_unit, average: roadAverageOf(pl),
@@ -279,10 +296,8 @@
       const incomeText = `本人の仕事の所得${yen(base)} ÷ 人口1人当たりの仕事の所得${yen(W)}`;
       const ratioText = opt.commonAlloc === "income" ? ` × (${incomeText})`
         : opt.commonAlloc === "mixed" ? ` × (全員のための支出の割合${pc(allShare)} × ${incomeText} + それ以外の割合${pc(1 - allShare)})` : "";
-      // 17歳までの場所(都道府県か住所)の入力があれば、その年は育った場所として扱う
-      const grownYear = a <= GROWN_UNTIL && (prefGrown || roadGrown);
-      const pf = grownYear && prefGrown ? prefGrown : pref;
-      const rd = grownYear ? roadGrown : road;
+      // その年に住んでいた場所と、その住所から割り出した道路
+      const period = periodAt(a), pf = period.place, rd = period.road;
       const lc = pf ? pf.common : D.public.local_common_per_capita_national;
       const perCapita = D.public.central_common_per_capita + lc;
       commonEqual.total += perCapita; commonScaled.total += perCapita * ratio;
@@ -534,8 +549,12 @@
     }
     const sumValues = (o) => Object.values(o).reduce((t, v) => t + v, 0);
     for (const by of kids) {
+      // 子どもの場所は、その年の本人の場所。本人の期間の一覧を、子どもの年齢に合わせてずらして渡す。
+      const born = by - input.birthYear; // 子どもが生まれた年の本人の年齢
+      const childPlaces = periods.slice(periods.indexOf(periodAt(born)))
+        .map((p) => ({ fromAge: Math.max(0, p.fromAge - born), pref: p.pref, muni: p.muni, road: p.road }));
       const child = compute({ birthYear: by, education: "高校", school: { elementary: "public", junior_high: "public", high: "public" },
-        university: "private", work: "none", pref: input.pref, muni: input.muni, road: input.road, filed: true,
+        university: "private", work: "none", places: childPlaces, filed: true,
         options: { commonAlloc: opt.commonAlloc } });
       for (const r of child.byAge) {
         const pa = by - input.birthYear + r.age; // その年の本人の年齢
@@ -629,9 +648,16 @@
     for (const x of commonBreakdown) x.share = common.total ? x.total / common.total : 0;
     return {
       age, startAge, kind: works ? input.work : "none", share, prefName: pref ? pref.name : "全国平均",
-      prefGrownName: prefGrown ? prefGrown.name : null, grownUntil: GROWN_UNTIL,
+      // 互換のための値: 現在の場所(最後の期間)と、育った場所(最初の期間。現在の場所と違う場合)
+      prefGrownName: first && first.place && (first.pref !== current.pref || first.muni !== current.muni || hadGrown) ? first.place.name : null,
+      grownUntil: first ? periods[1].fromAge - 1 : 17,
       muni: pref && pref.muni ? pref.muni : null, placeIndex: pref ? pref.index : 1,
-      road: roadInfo(road, pref), roadGrown: roadInfo(roadGrown, prefGrown || pref),
+      road: roadInfo(road, pref), roadGrown: first ? roadInfo(first.road, first.place) : null,
+      // 住んだ場所の期間ごとの値。used は、その期間に当たる年が1年以上あるか。source は入力の配列での位置。
+      places: periods.map((p) => ({ fromAge: p.fromAge, toAge: p.toAge, used: p.toAge >= p.fromAge, source: p.source,
+        name: p.place ? p.place.name : "全国平均", index: p.place ? p.place.index : 1,
+        common: p.place ? p.place.common : D.public.local_common_per_capita_national,
+        muni: p.place && p.place.muni ? p.place.muni : null, road: roadInfo(p.road, p.place) })),
       localCommon, books, totals, publicBalance: pub, byAge, steps,
       everWorked: startAge <= lastWorkAge,
       medical,

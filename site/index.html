@@ -43,11 +43,22 @@ input,select{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);b
 [hidden]{display:none!important}
 form details summary{cursor:pointer;color:var(--accent);font-weight:500}
 form details fieldset{margin-top:12px}
-.lookup{display:grid;gap:6px;align-content:end}
-fieldset.pairs{grid-template-columns:1fr}
-@media (min-width:640px){fieldset.pairs{grid-template-columns:2fr 1fr}}
-button{font:inherit;font-weight:500;color:var(--surface);background:var(--accent);border:0;border-radius:4px;padding:9px 16px;cursor:pointer;justify-self:start}
+button{font:inherit;font-weight:500;color:var(--surface);background:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:8px 16px;cursor:pointer;justify-self:start}
 button:disabled{opacity:.6;cursor:default}
+button.quiet{color:var(--accent);background:transparent;border-color:var(--line)}
+/* 住んだ場所: 1行が1つの期間。狭い画面では「何歳から」と都道府県を1段目、市区町村を2段目に置く。 */
+fieldset.places{grid-template-columns:1fr}
+#places{display:grid;gap:16px}
+.place{display:grid;gap:8px 12px;grid-template-columns:5.5em minmax(0,1fr);border-top:1px solid var(--line);padding-top:12px}
+.place>*{min-width:0}
+.place-head,.place .muni,.place .address,.place .status{grid-column:1/-1}
+.place-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:2rem;font-size:.92rem;font-weight:500}
+.place-head .now{font-size:.8rem;color:var(--accent);border:1px solid currentColor;border-radius:3px;padding:0 6px}
+.place-head button{margin-left:auto;padding:2px 10px;font-size:.85rem}
+.place .address{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.place input:disabled{color:var(--muted)}
+.place .status:empty{display:none}
+@media (min-width:640px){.place{grid-template-columns:7em minmax(0,1fr) minmax(0,1fr)}.place .muni{grid-column:auto}}
 .flag{font-size:.85rem;color:var(--muted);border-left:3px solid var(--accent);padding-left:10px}
 </style>
 <form autocomplete="off">
@@ -55,18 +66,38 @@ button:disabled{opacity:.6;cursor:default}
   <fieldset>
     <legend>本人</legend>
     <label>生まれ年(西暦)<input id="birthYear" type="number" inputmode="numeric" min="1900" max="2026" value="1985"></label>
-    <label>住んでいる都道府県<select id="pref"></select></label>
-    <label>住んでいる市区町村<select id="muni"></select></label>
-    <label>17歳まで住んだ都道府県<select id="prefGrown"></select></label>
-    <label>17歳まで住んだ市区町村<select id="muniGrown"></select></label>
     <label>所得を申告しているか<select id="filed"><option value="yes">申告している(会社の年末調整を含む)</option><option value="no">申告していない</option></select></label>
   </fieldset>
-  <fieldset class="pairs">
-    <legend>住所から道路の長さを割り出す</legend>
-    <label>現在の住所(町名や字まで。国土地理院の住所検索に送られる)<input id="address" type="text" placeholder="例: 徳島県三好市東祖谷菅生"></label>
-    <div class="lookup"><button type="button" id="lookup">割り出す</button><p id="placeStatus" class="caption" role="status"></p></div>
-    <label>17歳まで住んだ住所(現在と違う場合)<input id="addressGrown" type="text" placeholder="例: 香川県綾川町滝宮"></label>
-    <div class="lookup"><button type="button" id="lookupGrown">割り出す</button><p id="placeStatusGrown" class="caption" role="status"></p></div>
+  <fieldset class="places">
+    <legend>住んだ場所</legend>
+    <p class="caption">生まれてから現在までに住んだ場所を、住み始めた年齢の順に入れる。最後の行(「何歳から」が最も大きい行)が現在の場所になる。住所は入れなくてもよい。住所を入れて「割り出す」を押すと、その場所に住んでいた年の道路の費用を、住所から割り出した長さで計算する。住所は国土地理院の住所検索に送られる。</p>
+    <div id="places">
+      <div class="place" role="group" aria-label="住んだ場所 1件目">
+        <p class="place-head"><span data-part="title"></span><span class="now" data-part="now" hidden>現在の場所</span></p>
+        <label>何歳から<input data-part="from" type="number" value="0" disabled></label>
+        <label>都道府県<select id="pref" data-part="pref"></select></label>
+        <label class="muni">市区町村<select id="muni" data-part="muni"></select></label>
+        <div class="address">
+          <label>住所(任意。町名や字まで)<input id="address" data-part="address" type="text" placeholder="例: 徳島県三好市東祖谷菅生"></label>
+          <button type="button" data-part="lookup">割り出す</button>
+        </div>
+        <p class="caption status" data-part="status" role="status"></p>
+      </div>
+    </div>
+    <template id="placeTemplate">
+      <div class="place" role="group">
+        <p class="place-head"><span data-part="title"></span><span class="now" data-part="now" hidden>現在の場所</span><button type="button" class="quiet" data-part="remove" aria-label="この行を消す">消す</button></p>
+        <label>何歳から<input data-part="from" type="number" inputmode="numeric" min="1" max="120"></label>
+        <label>都道府県<select data-part="pref"></select></label>
+        <label class="muni">市区町村<select data-part="muni"></select></label>
+        <div class="address">
+          <label>住所(任意。町名や字まで)<input data-part="address" type="text" placeholder="例: 香川県綾川町滝宮"></label>
+          <button type="button" data-part="lookup">割り出す</button>
+        </div>
+        <p class="caption status" data-part="status" role="status"></p>
+      </div>
+    </template>
+    <button type="button" class="quiet" id="addPlace">場所を追加</button>
   </fieldset>
   <fieldset>
     <legend>学校</legend>
