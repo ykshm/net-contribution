@@ -1,5 +1,5 @@
 {
- "note": "scripts/build_history.py が data/raw/history_research.json、data/raw/children_research.json と統計ダッシュボードの系列から作る。手で編集しない。",
+ "note": "scripts/build_history.py が data/raw/history_research.json、data/raw/children_research.json、data/raw/childcare_school_research.json と統計ダッシュボードの系列から作る。手で編集しない。",
  "period": [
   1984,
   2026
@@ -8077,6 +8077,574 @@
   ],
   "status": "confirmed"
  },
+ "high_school_support": {
+  "note": "data/raw/childcare_school_research.json の items.high_school_support_history から作る。years は年度ごとの制度(全日制、年額、円)",
+  "first_fiscal_year": 2010,
+  "income_guide_household": "両親の一方が働き、高校生1人(16歳以上)と中学生1人の4人世帯の、給与収入の目安",
+  "fields": "public.scheme は公立高校の授業料の扱い、public.tuition_yen は授業料、public.support_yen は就学支援金の額。private は私立の就学支援金の額(所得の区分ごと)。income_limit.guide_yen は所得制限の年収の目安、above_limit_public_yen は目安以上の世帯に支給された額、entrants_from はこの年度以降の入学者に所得制限を当てる。lost_public_yen は、公立に通う子について、年収の目安以上の世帯が受けられなかった額",
+  "years": {
+   "2010": {
+    "public": {
+     "scheme": "授業料不徴収",
+     "tuition_yen": 0,
+     "support_yen": null
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 237600,
+     "tiers": [
+      {
+       "condition": "基準額",
+       "yen": 118800
+      },
+      {
+       "condition": "市町村民税所得割が非課税(年収約250万円未満)",
+       "yen": 237600
+      },
+      {
+       "condition": "市町村民税所得割額18,900円未満(年収約250〜350万円未満)",
+       "yen": 178200
+      }
+     ]
+    },
+    "income_limit": null,
+    "basis": "fy2010",
+    "lost_public_yen": 0
+   },
+   "2011": {
+    "public": {
+     "scheme": "授業料不徴収",
+     "tuition_yen": 0,
+     "support_yen": null
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 237600,
+     "tiers": [
+      {
+       "condition": "基準額",
+       "yen": 118800
+      },
+      {
+       "condition": "市町村民税所得割が非課税(年収約250万円未満)",
+       "yen": 237600
+      },
+      {
+       "condition": "市町村民税所得割額18,900円未満(年収約250〜350万円未満)",
+       "yen": 178200
+      }
+     ]
+    },
+    "income_limit": null,
+    "basis": "fy2010",
+    "lost_public_yen": 0
+   },
+   "2012": {
+    "public": {
+     "scheme": "授業料不徴収",
+     "tuition_yen": 0,
+     "support_yen": null
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 237600,
+     "tiers": [
+      {
+       "condition": "基準額",
+       "yen": 118800
+      },
+      {
+       "condition": "市町村民税所得割が非課税(年収約250万円未満)",
+       "yen": 237600
+      },
+      {
+       "condition": "市町村民税所得割額18,900円未満(年収約250〜350万円未満)",
+       "yen": 178200
+      }
+     ]
+    },
+    "income_limit": null,
+    "basis": "fy2010",
+    "lost_public_yen": 0
+   },
+   "2013": {
+    "public": {
+     "scheme": "授業料不徴収",
+     "tuition_yen": 0,
+     "support_yen": null
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 237600,
+     "tiers": [
+      {
+       "condition": "基準額",
+       "yen": 118800
+      },
+      {
+       "condition": "市町村民税所得割が非課税(年収約250万円未満)",
+       "yen": 237600
+      },
+      {
+       "condition": "市町村民税所得割額18,900円未満(年収約250〜350万円未満)",
+       "yen": 178200
+      }
+     ]
+    },
+    "income_limit": null,
+    "basis": "fy2010",
+    "lost_public_yen": 0
+   },
+   "2014": {
+    "public": {
+     "scheme": "就学支援金",
+     "tuition_yen": 118800,
+     "support_yen": 118800
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 297000,
+     "tiers": [
+      {
+       "condition": "所得割額0円(非課税)。年収の目安は当時の資料で250万円未満、後の資料では約270万円未満",
+       "yen": 297000
+      },
+      {
+       "condition": "所得割額51,300円未満(年収約350万円未満)",
+       "yen": 237600
+      },
+      {
+       "condition": "所得割額154,500円未満(年収約590万円未満)",
+       "yen": 178200
+      },
+      {
+       "condition": "所得割額304,200円未満(年収約910万円未満)",
+       "yen": 118800
+      }
+     ]
+    },
+    "income_limit": {
+     "guide_yen": 9100000,
+     "above_limit_public_yen": 0,
+     "entrants_from": 2014
+    },
+    "basis": "fy2014",
+    "lost_public_yen": 118800
+   },
+   "2015": {
+    "public": {
+     "scheme": "就学支援金",
+     "tuition_yen": 118800,
+     "support_yen": 118800
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 297000,
+     "tiers": [
+      {
+       "condition": "所得割額0円(非課税)。年収の目安は当時の資料で250万円未満、後の資料では約270万円未満",
+       "yen": 297000
+      },
+      {
+       "condition": "所得割額51,300円未満(年収約350万円未満)",
+       "yen": 237600
+      },
+      {
+       "condition": "所得割額154,500円未満(年収約590万円未満)",
+       "yen": 178200
+      },
+      {
+       "condition": "所得割額304,200円未満(年収約910万円未満)",
+       "yen": 118800
+      }
+     ]
+    },
+    "income_limit": {
+     "guide_yen": 9100000,
+     "above_limit_public_yen": 0,
+     "entrants_from": 2014
+    },
+    "basis": "fy2014",
+    "lost_public_yen": 118800
+   },
+   "2016": {
+    "public": {
+     "scheme": "就学支援金",
+     "tuition_yen": 118800,
+     "support_yen": 118800
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 297000,
+     "tiers": [
+      {
+       "condition": "所得割額0円(非課税)。年収の目安は当時の資料で250万円未満、後の資料では約270万円未満",
+       "yen": 297000
+      },
+      {
+       "condition": "所得割額51,300円未満(年収約350万円未満)",
+       "yen": 237600
+      },
+      {
+       "condition": "所得割額154,500円未満(年収約590万円未満)",
+       "yen": 178200
+      },
+      {
+       "condition": "所得割額304,200円未満(年収約910万円未満)",
+       "yen": 118800
+      }
+     ]
+    },
+    "income_limit": {
+     "guide_yen": 9100000,
+     "above_limit_public_yen": 0,
+     "entrants_from": 2014
+    },
+    "basis": "fy2014",
+    "lost_public_yen": 118800
+   },
+   "2017": {
+    "public": {
+     "scheme": "就学支援金",
+     "tuition_yen": 118800,
+     "support_yen": 118800
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 297000,
+     "tiers": [
+      {
+       "condition": "所得割額0円(非課税)。年収の目安は当時の資料で250万円未満、後の資料では約270万円未満",
+       "yen": 297000
+      },
+      {
+       "condition": "所得割額51,300円未満(年収約350万円未満)",
+       "yen": 237600
+      },
+      {
+       "condition": "所得割額154,500円未満(年収約590万円未満)",
+       "yen": 178200
+      },
+      {
+       "condition": "所得割額304,200円未満(年収約910万円未満)",
+       "yen": 118800
+      }
+     ]
+    },
+    "income_limit": {
+     "guide_yen": 9100000,
+     "above_limit_public_yen": 0,
+     "entrants_from": 2014
+    },
+    "basis": "fy2014",
+    "lost_public_yen": 118800
+   },
+   "2018": {
+    "public": {
+     "scheme": "就学支援金",
+     "tuition_yen": 118800,
+     "support_yen": 118800
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 297000,
+     "tiers": [
+      {
+       "condition": "所得割額0円(非課税)。年収の目安は当時の資料で250万円未満、後の資料では約270万円未満",
+       "yen": 297000
+      },
+      {
+       "condition": "所得割額51,300円未満(年収約350万円未満)",
+       "yen": 237600
+      },
+      {
+       "condition": "所得割額154,500円未満(年収約590万円未満)",
+       "yen": 178200
+      },
+      {
+       "condition": "所得割額304,200円未満(年収約910万円未満)",
+       "yen": 118800
+      }
+     ]
+    },
+    "income_limit": {
+     "guide_yen": 9100000,
+     "above_limit_public_yen": 0,
+     "entrants_from": 2014
+    },
+    "basis": "fy2014",
+    "lost_public_yen": 118800
+   },
+   "2019": {
+    "public": {
+     "scheme": "就学支援金",
+     "tuition_yen": 118800,
+     "support_yen": 118800
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 297000,
+     "tiers": [
+      {
+       "condition": "所得割額0円(非課税)。年収の目安は当時の資料で250万円未満、後の資料では約270万円未満",
+       "yen": 297000
+      },
+      {
+       "condition": "所得割額51,300円未満(年収約350万円未満)",
+       "yen": 237600
+      },
+      {
+       "condition": "所得割額154,500円未満(年収約590万円未満)",
+       "yen": 178200
+      },
+      {
+       "condition": "所得割額304,200円未満(年収約910万円未満)",
+       "yen": 118800
+      }
+     ]
+    },
+    "income_limit": {
+     "guide_yen": 9100000,
+     "above_limit_public_yen": 0,
+     "entrants_from": 2014
+    },
+    "basis": "fy2014",
+    "lost_public_yen": 118800
+   },
+   "2020": {
+    "public": {
+     "scheme": "就学支援金",
+     "tuition_yen": 118800,
+     "support_yen": 118800
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 396000,
+     "tiers": [
+      {
+       "condition": "年収約590万円未満",
+       "yen": 396000
+      },
+      {
+       "condition": "年収約590万〜910万円未満",
+       "yen": 118800
+      }
+     ]
+    },
+    "income_limit": {
+     "guide_yen": 9100000,
+     "above_limit_public_yen": 0,
+     "entrants_from": 2014
+    },
+    "basis": "fy2020",
+    "lost_public_yen": 118800
+   },
+   "2021": {
+    "public": {
+     "scheme": "就学支援金",
+     "tuition_yen": 118800,
+     "support_yen": 118800
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 396000,
+     "tiers": [
+      {
+       "condition": "年収約590万円未満",
+       "yen": 396000
+      },
+      {
+       "condition": "年収約590万〜910万円未満",
+       "yen": 118800
+      }
+     ]
+    },
+    "income_limit": {
+     "guide_yen": 9100000,
+     "above_limit_public_yen": 0,
+     "entrants_from": 2014
+    },
+    "basis": "fy2020",
+    "lost_public_yen": 118800
+   },
+   "2022": {
+    "public": {
+     "scheme": "就学支援金",
+     "tuition_yen": 118800,
+     "support_yen": 118800
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 396000,
+     "tiers": [
+      {
+       "condition": "年収約590万円未満",
+       "yen": 396000
+      },
+      {
+       "condition": "年収約590万〜910万円未満",
+       "yen": 118800
+      }
+     ]
+    },
+    "income_limit": {
+     "guide_yen": 9100000,
+     "above_limit_public_yen": 0,
+     "entrants_from": 2014
+    },
+    "basis": "fy2020",
+    "lost_public_yen": 118800
+   },
+   "2023": {
+    "public": {
+     "scheme": "就学支援金",
+     "tuition_yen": 118800,
+     "support_yen": 118800
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 396000,
+     "tiers": [
+      {
+       "condition": "年収約590万円未満",
+       "yen": 396000
+      },
+      {
+       "condition": "年収約590万〜910万円未満",
+       "yen": 118800
+      }
+     ]
+    },
+    "income_limit": {
+     "guide_yen": 9100000,
+     "above_limit_public_yen": 0,
+     "entrants_from": 2014
+    },
+    "basis": "fy2020",
+    "lost_public_yen": 118800
+   },
+   "2024": {
+    "public": {
+     "scheme": "就学支援金",
+     "tuition_yen": 118800,
+     "support_yen": 118800
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 396000,
+     "tiers": [
+      {
+       "condition": "年収約590万円未満",
+       "yen": 396000
+      },
+      {
+       "condition": "年収約590万〜910万円未満",
+       "yen": 118800
+      }
+     ]
+    },
+    "income_limit": {
+     "guide_yen": 9100000,
+     "above_limit_public_yen": 0,
+     "entrants_from": 2014
+    },
+    "basis": "fy2020",
+    "lost_public_yen": 118800
+   },
+   "2025": {
+    "public": {
+     "scheme": "就学支援金",
+     "tuition_yen": 118800,
+     "support_yen": 118800
+    },
+    "private": {
+     "min_yen": 118800,
+     "max_yen": 396000,
+     "tiers": [
+      {
+       "condition": "年収約590万円未満",
+       "yen": 396000
+      },
+      {
+       "condition": "年収約590万円以上(910万円以上は臨時支援金)",
+       "yen": 118800
+      }
+     ]
+    },
+    "income_limit": {
+     "guide_yen": 9100000,
+     "above_limit_public_yen": 118800,
+     "entrants_from": 2014,
+     "above_limit_name": "高校生等臨時支援金"
+    },
+    "basis": "fy2025",
+    "lost_public_yen": 0
+   },
+   "2026": {
+    "public": {
+     "scheme": "就学支援金",
+     "tuition_yen": 118800,
+     "support_yen": 118800
+    },
+    "private": {
+     "min_yen": 457200,
+     "max_yen": 457200,
+     "tiers": [
+      {
+       "condition": "私立全日制の上限",
+       "yen": 457200
+      }
+     ]
+    },
+    "income_limit": null,
+    "basis": "fy2026",
+    "lost_public_yen": 0
+   }
+  },
+  "source": [
+   {
+    "title": "文部科学白書2009 特集2 公立高等学校の授業料無償化及び高等学校等就学支援金制度Q&A(2010年度の制度)",
+    "url": "https://www.mext.go.jp/b_menu/hakusho/html/hpab200901/1295628_009.pdf"
+   },
+   {
+    "title": "文部科学省 高校生等への修学支援に関する参考資料(平成29年5月)。11ページ(2014年度の所得基準)、19ページ(支給限度額)",
+    "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shotou/132/shiryo/__icsFiles/afieldfile/2017/06/28/1386444_001.pdf"
+   },
+   {
+    "title": "文部科学省 高等学校等就学支援金の受給者数及び関係予算の推移について",
+    "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/20250930_mxt_shuukyo03-1342674_1.pdf"
+   },
+   {
+    "title": "文部科学省 リーフレット「令和2年4月から私立高校授業料実質無償化がスタート」(判定基準と年収目安)",
+    "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/20200715-mxt_kouhou02_1.pdf"
+   },
+   {
+    "title": "文部科学省 高等学校等就学支援金リーフレット(2022年、計算式)",
+    "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/20220523_mxt-kouhou02-1.pdf"
+   },
+   {
+    "title": "文部科学省 高等学校等就学支援金・高校生等臨時支援金リーフレット(令和7年度版)",
+    "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/20250411-mxt_shuukyo03-100002595-01.pdf"
+   },
+   {
+    "title": "文部科学省 第153回初等中等教育分科会 資料1(制度の経緯、令和2〜7年度の支給上限額)",
+    "url": "https://www.mext.go.jp/content/20260126-mxt_syoto02-000046862_02.pdf"
+   },
+   {
+    "title": "文部科学省 高等学校等就学支援金等(令和8年度予算、新制度の概要)",
+    "url": "https://www.mext.go.jp/content/20260408-mxt_shuukyo03-100002595_1.pdf"
+   },
+   {
+    "title": "文部科学省 高校生等への修学支援",
+    "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/index.htm"
+   },
+   {
+    "title": "島根県 平成19年度当初予算資料(県立高校授業料 115,200円→118,800円、地方財政計画の改定に伴う)",
+    "url": "https://www.pref.shimane.lg.jp/admin/seisaku/zaisei/yosan/past_yosan/yosanh19/h19yosangaitou/index.data/10p.pdf"
+   }
+  ],
+  "status": "confirmed"
+ },
  "fills": [
   {
    "item": "介護保険の料率",
@@ -8210,7 +8778,9 @@
   "児童手当の2000年と2004年の改正の後の月額: 白書に変更の記載がないので、前の期間と同じと読んだ額",
   "児童手当の第何子かの数え方(2024年9月まで): 確認していない。現在の数え方(22歳までの年上のきょうだいを数える)を全期間に使う",
   "特例給付の上限(表では2022年10月支給分から): 2022年10月分から当てた。10月の支給が6〜9月分を指すなら、実際の開始は4か月早い",
-  "児童手当の1984年、1985年の額と対象: 表に行がない。1986年からの行の値で埋めた"
+  "児童手当の1984年、1985年の額と対象: 表に行がない。1986年からの行の値で埋めた",
+  "公立高校の授業料(2009年度以前): 全国の標準額を国の資料で確認していない(島根県の予算資料では、2007年度の新入生から年118,800円)。計算に入れていない",
+  "高校の就学支援金の、2014年度の非課税世帯の年収の目安: 資料により250万円未満と約270万円未満の2通りある。計算には使っていない"
  ],
  "approximations": [
   "年の途中で変わる率と上限は、月数で按分した1年の値を使う",
@@ -8235,7 +8805,11 @@
   "児童手当の所得制限で比べる額: 会社員と公務員は年収と収入の目安、自営業は名目の付加価値と所得の限度額。限度額以上を超えた扱いにする",
   "2010年3月までの会社員と公務員は、特例給付(児童手当と同額)の限度額で判定する。特例給付は児童手当として計上する",
   "2010年3月までの限度額は、夫婦と児童2人の世帯の額を、子の数によらず使う",
-  "2012年6月からの限度額の表の扶養親族等の数は、その年に児童手当の対象の年齢にある子の数とする。配偶者は数えない。6人以上は1人につき38万円を足す(収入の目安にも同じ額を足す)"
+  "2012年6月からの限度額の表の扶養親族等の数は、その年に児童手当の対象の年齢にある子の数とする。配偶者は数えない。6人以上は1人につき38万円を足す(収入の目安にも同じ額を足す)",
+  "高校の就学支援金は、年度の区切りを使わず、暦年をその年度とみなす。子どもが15歳、16歳、17歳の年を高校の1年、2年、3年とし、15歳の年を入学の年度とする",
+  "高校の就学支援金の所得制限は、本人(保護者とみなす)のその年の名目の年収(自営業は名目の付加価値)を、年収の目安(約910万円)と比べる。目安以上を対象外とする。本来は、保護者の住民税の所得割額など(両親の合算)で判定する",
+  "2014年度と2015年度は、2014年度以降に入学した子にだけ所得制限を当てる(それより前に入学した子は、授業料を徴収しない制度のまま)",
+  "2025年度は、年収の目安以上の世帯にも高校生等臨時支援金(公立の就学支援金と同じ額)が支給されたので、所得制限で受けられなかった額は0"
  ],
  "sources": {
   "消費税": {
@@ -8568,6 +9142,7 @@
  "research": {
   "file": "data/raw/history_research.json",
   "researched_on": "2026-12-31",
-  "children_file": "data/raw/children_research.json"
+  "children_file": "data/raw/children_research.json",
+  "school_file": "data/raw/childcare_school_research.json"
  }
 }

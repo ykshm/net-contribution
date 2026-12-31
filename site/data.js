@@ -298,16 +298,17 @@
      "private_high_school_subsidy_note": "愛知県の令和8年度の一般補助の単価(全日制・定時制)を代表値として使う。都道府県ごとに違う",
      "private_junior_high_subsidy_per_student_yen": 361480,
      "private_junior_high_subsidy_note": "青森県の令和8年度の補助単価を代表値として使う。私立小学校にも同じ値を使う",
-     "high_school_tuition_support_cap_yen": 457000,
-     "high_school_tuition_support_note": "高等学校等就学支援金。私立全日制の支給上限(令和8年度)。所得による制限はない",
-     "status": "2026-12-26 に出典のページで確認",
+     "high_school_tuition_support_cap_yen": 457200,
+     "high_school_tuition_support_note": "高等学校等就学支援金。私立全日制の支給上限(令和8年度、年457,200円)。所得による制限はない。調査担当が2026-12-31に出典で確認した値(data/raw/childcare_school_research.json の items.high_school_support_history の fy2026)。それまでは457,000円(45.7万円に丸めた額)を入れていた",
+     "status": "2026-12-26 に出典のページで確認。就学支援金の上限額は、2026-12-31に調査担当が出典(文部科学省「高等学校等就学支援金等」令和8年度予算、新制度の概要)で確認した値に直した",
      "source": [
       "https://www.mext.go.jp/content/20260205-mxt_koutou01-000047169_12.pdf",
       "https://www.mext.go.jp/content/20260317-mxt_sigsanji-000048293_2.pdf",
       "https://www.pref.aichi.jp/uploaded/attachment/569791.pdf",
       "https://www.pref.aomori.lg.jp/soshiki/kodomo/kenmin/files/R8shigakujosei.pdf",
       "https://www.mof.go.jp/public_relations/finance/202604/202604g.pdf",
-      "https://www.pref.toyama.jp/documents/49886/r7_zuhyo42-43.pdf"
+      "https://www.pref.toyama.jp/documents/49886/r7_zuhyo42-43.pdf",
+      "https://www.mext.go.jp/content/20260408-mxt_shuukyo03-100002595_1.pdf"
      ],
      "national_university_students": 608869,
      "private_university_students": 2193170,
@@ -620,6 +621,56 @@
        "https://web.pref.hyogo.lg.jp/kk22/2026jidousyazei.html"
       ]
      }
+    },
+    "childcare": {
+     "note": "保育所に通った子どもへの公費の計算に使う、公定価格の基本分単価(docs/method.md の 13.7)。値は data/raw/childcare_school_research.json の items.childcare_official_price から写した",
+     "fiscal_year": 2026,
+     "basic_unit_price_monthly_yen": {
+      "other": {
+       "infant": 203660,
+       "age_1_2": 122220,
+       "age_3": 56080,
+       "age_4_and_over": 47940
+      },
+      "tokyo_special_wards": {
+       "infant": 237720,
+       "age_1_2": 141720,
+       "age_3": 65390,
+       "age_4_and_over": 55790
+      }
+     },
+     "basic_unit_price_format": "子ども1人当たりの月額(円)。保育所(保育認定)、保育標準時間認定、定員81〜90人の基本分単価。other は地域区分「その他地域」、tokyo_special_wards は「20/100地域」(東京都の特別区)。年齢区分は infant(乳児)、age_1_2(1・2歳児)、age_3(3歳児)、age_4_and_over(4歳以上児)",
+     "age_classes": {
+      "infant": [
+       0,
+       0
+      ],
+      "age_1_2": [
+       1,
+       2
+      ],
+      "age_3": [
+       3,
+       3
+      ],
+      "age_4_and_over": [
+       4,
+       5
+      ]
+     },
+     "age_classes_format": "計算で使う満年齢の範囲 [初め, 終わり]。単価表は年度の初日の前日の満年齢で区分するが、計算では年度の区切りを使わず、その年に達する満年齢で近似する",
+     "months_per_year": 12,
+     "region_rule": "その年に住んでいた市区町村のコードが 131 で始まる(東京都の特別区)場合は tokyo_special_wards、それ以外(市区町村を選んでいない場合を含む)は other。ほかの地域区分(16/100地域など)は使わない",
+     "limits": "基本分だけで、処遇改善等加算などの加算を含まないので、実際の給付額より少ない。0〜2歳の保護者の負担(保育料)を引いていない(全国の平均額を出典で確認できなかった)。3〜5歳の保育料は2019年10月から0円。過去の年にも令和8年度の単価を当てる。定員は81〜90人の額だけを使う(定員が小さいほど単価は高い)",
+     "status": "調査担当が2026-12-31に出典で確認した値(data/raw/childcare_school_research.json の status が confirmed)。単価表のPDFから読み取った令和8年度の単価(令和8年こども家庭庁告示第9号、令和8年4月8日施行)。公定価格に占める基本分の割合と、年齢別の平均の給付額は未確認",
+     "source": [
+      "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/53ec92db-e390-44ea-bdb8-9c86b3d33fcf/fbbf58e5/20260409_policies_kokoseido_law_law_435.pdf",
+      "https://www.cfa.go.jp/policies/kokoseido/law/law/"
+     ],
+     "source_titles": [
+      "こども家庭庁 公定価格単価表 別表第2 保育所(令和8年こども家庭庁告示第9号)。20/100地域はPDFの1ページ、その他地域は36ページ、注は41ページ",
+      "こども家庭庁 (子ども・子育て支援制度に関する)政省令(単価表の掲載ページ)"
+     ]
     }
    },
    "assumptions": {
@@ -1730,6 +1781,8 @@
     "pipe_unit": 1075.0,
     "pipe_cost": 43000,
     "pipe_years": 40,
+    "power_unit": 20000,
+    "power_per_km": 20000000,
     "radius_m": 2000,
     "step_m": 10
    },

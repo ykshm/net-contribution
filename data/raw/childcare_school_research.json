@@ -1,0 +1,1035 @@
+{
+  "fetched": "2026-12-31",
+  "items": {
+    "childcare_official_price": {
+      "values": {
+        "unit": "円、子ども1人当たり月額。保育所(保育認定)、保育標準時間認定の基本分単価",
+        "fiscal_year": "令和8年度(2026年度)",
+        "region_20_per_100_tokyo_23ku": {
+          "capacity_20_or_less": {
+            "age_4_and_over": 150500,
+            "age_3": 160100,
+            "age_1_2": 236430,
+            "infant_age_0": 332430
+          },
+          "capacity_81_to_90": {
+            "age_4_and_over": 55790,
+            "age_3": 65390,
+            "age_1_2": 141720,
+            "infant_age_0": 237720
+          },
+          "capacity_171_or_more": {
+            "age_4_and_over": 37340,
+            "age_3": 46940,
+            "age_1_2": 123270,
+            "infant_age_0": 219270
+          }
+        },
+        "region_other": {
+          "capacity_20_or_less": {
+            "age_4_and_over": 129380,
+            "age_3": 137520,
+            "age_1_2": 203660,
+            "infant_age_0": 285100
+          },
+          "capacity_81_to_90": {
+            "age_4_and_over": 47940,
+            "age_3": 56080,
+            "age_1_2": 122220,
+            "infant_age_0": 203660
+          },
+          "capacity_171_or_more": {
+            "age_4_and_over": 32450,
+            "age_3": 40590,
+            "age_1_2": 106730,
+            "infant_age_0": 188170
+          }
+        },
+        "short_hours_capacity_81_to_90": {
+          "note": "保育短時間認定の基本分単価(参考)",
+          "region_20_per_100": {
+            "age_4_and_over": 48680,
+            "age_3": 58280,
+            "age_1_2": 134610,
+            "infant_age_0": 230610
+          },
+          "region_other": {
+            "age_4_and_over": 41810,
+            "age_3": 49950,
+            "age_1_2": 116090,
+            "infant_age_0": 197530
+          }
+        },
+        "annual_basic_only_capacity_81_to_90_yen": {
+          "note": "上の月額×12(こちらで計算)。加算を含まない",
+          "region_20_per_100": {
+            "age_4_and_over": 669480,
+            "age_3": 784680,
+            "age_1_2": 1700640,
+            "infant_age_0": 2852640
+          },
+          "region_other": {
+            "age_4_and_over": 575280,
+            "age_3": 672960,
+            "age_1_2": 1466640,
+            "infant_age_0": 2443920
+          }
+        },
+        "treatment_improvement_addon_capacity_81_to_90": {
+          "formula": "月額 = 係数 ×(加算率(a) + 加算率(b) + 定数(c))。(a)は職員の平均経験年数に応じた基礎分(2%〜12%)、(b)は賃金改善分(平均経験年数により6%または7%)、(c)は単価表に書かれた定数",
+          "region_20_per_100_standard_hours": {
+            "age_4_and_over": {
+              "coef": 530,
+              "c": 2.5
+            },
+            "age_3": {
+              "coef": 620,
+              "c": 2.5
+            },
+            "age_1_2": {
+              "coef": 1290,
+              "c": 2.5
+            },
+            "infant_age_0": {
+              "coef": 2250,
+              "c": 2.5
+            }
+          },
+          "region_other_standard_hours": {
+            "age_4_and_over": {
+              "coef": 450,
+              "c": 3.0
+            },
+            "age_3": {
+              "coef": 530,
+              "c": 3.0
+            },
+            "age_1_2": {
+              "coef": 1100,
+              "c": 2.9
+            },
+            "infant_age_0": {
+              "coef": 1910,
+              "c": 3.0
+            }
+          },
+          "example_calc": "その他地域・乳児で(a)12%、(b)7%とすると 1,910×(12+7+3.0)=42,020円/月(基本分203,660円の約21%)。こちらの計算例で、加算率は園ごとに違う"
+        },
+        "other_addons_capacity_81_to_90_examples": {
+          "age_3_staffing_improvement": "3歳児配置改善加算 9,600円+90×(加算率a+b+2.5)(20/100地域)",
+          "age_4_over_staffing_improvement": "4歳以上児配置改善加算 3,840円+30×(加算率a+b+3.7)(20/100地域)",
+          "age_1_staffing_improvement": "1歳児配置改善加算 19,200円+190×(加算率a+b+2.3)(20/100地域)",
+          "chief_nursery_teacher": "主任保育士専任加算 (297,670+2,970×(a+b+4.5))÷各月初日の利用子ども数(単価表41ページ「加算部分2」)",
+          "clerical_staff": "事務職員雇上費加算 (49,830+490×(a+b+9.0))÷利用子ども数"
+        },
+        "parentheses_meaning": "単価表のかっこ内の額は、年度の初日の前日の満年齢が下の区分に当たる子に適用する額(注1)。例: 年度途中に3歳になった子は1・2歳児の額",
+        "share_of_basic_in_official_price": "国の資料で「公定価格に占める基本分の割合」や「年齢別の子ども1人当たり平均給付額」を数値で示したものは見つからなかった",
+        "national_average_per_child_all_ages": {
+          "source_kind": "令和6年度 経営実態調査(令和5年度決算)、私立保育所2,678施設の平均",
+          "revenue_per_facility_thousand_yen": 146480,
+          "average_children": 90.3,
+          "average_capacity": 90.6,
+          "per_child_per_year_yen_calculated": 1622000,
+          "note": "収益計÷平均児童数をこちらで計算(約162万円/年、約13.5万円/月)。全年齢の平均で年齢別ではない。延長保育・一時預かり、地方単独補助の収益を含み、保護者が払う保育料も含む"
+        },
+        "national_budget": {
+          "name": "子どものための教育・保育給付交付金(国の負担分)",
+          "fy2023_after_supplement_million_yen": 1656826,
+          "fy2024_million_yen": 1661736,
+          "note": "保育所、認定こども園、幼稚園(新制度)、地域型保育の合計。公立施設の分は含まない(市町村が全額負担)"
+        },
+        "structure": "施設型給付(私立保育所は委託費)= 公定価格(基本分単価+加算−減算)− 利用者負担額。月初日の在籍子ども数に単価を掛けて毎月支払う"
+      },
+      "effective": "令和8年4月8日施行(令和8年こども家庭庁告示第9号)。令和8年度の単価",
+      "source": [
+        {
+          "title": "こども家庭庁 公定価格単価表 別表第2 保育所(令和8年こども家庭庁告示第9号)。20/100地域はPDFの1ページ、その他地域は36ページ、注は41ページ",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/53ec92db-e390-44ea-bdb8-9c86b3d33fcf/fbbf58e5/20260409_policies_kokoseido_law_law_435.pdf"
+        },
+        {
+          "title": "こども家庭庁 (子ども・子育て支援制度に関する)政省令(単価表の掲載ページ)",
+          "url": "https://www.cfa.go.jp/policies/kokoseido/law/law/"
+        },
+        {
+          "title": "こども家庭庁 子ども・子育て支援制度(公定価格に関する情報)",
+          "url": "https://www.cfa.go.jp/policies/kokoseido/"
+        },
+        {
+          "title": "第12回子ども・子育て支援等分科会 資料4(処遇改善等加算の区分1は2%〜12%、区分2は6%または7%。15ページ)",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/ad465573-7fbc-45e5-aaf8-d903d7c649f8/7b246e93/20251020councils-shingikai-kodomo_kosodate-ad465573-05.pdf"
+        },
+        {
+          "title": "こども家庭庁 令和6年度 幼稚園・保育所・認定こども園等の経営実態調査 集計結果(6ページ)",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/2e70a726-9933-4ff4-aed8-8c6e2f481c01/7286b0aa/20250618_policies_hoiku_keieijicchou_01.pdf"
+        },
+        {
+          "title": "財務省 令和6年度予算執行調査 総括調査票(3)子どものための教育・保育給付",
+          "url": "https://www.mof.go.jp/policy/budget/topics/budget_execution_audit/fy2024/sy0610/03.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "基本分単価は単価表のPDFから読み取った値で confirmed。ただし基本分だけでは実際の給付額より少ない。国の資料で基本分の割合や年齢別の平均給付額は見つからなかった(この部分は unconfirmed)。年齢別の実額に近づけるには、基本分+処遇改善等加算(式を記載)+主な加算を園の条件を仮定して計算する必要がある。定員が小さいほど1人当たり単価は高い(乳児、その他地域で20人まで285,100円、171人以上188,170円)"
+    },
+    "childcare_fee_and_usage": {
+      "values": {
+        "fee_free_ages_3_to_5": "2019年10月1日から、3〜5歳のすべての子と、0〜2歳の住民税非課税世帯の子の利用者負担額は0円(子ども・子育て支援法の改正)。通園送迎費、食材料費(副食費の目安4,500円/月、主食費3,000円/月)、行事費は対象外",
+        "national_fee_ceiling_age_0_to_2_monthly_yen": {
+          "note": "国が定める利用者負担の上限額基準(3号認定、保育標準時間/保育短時間)。市町村はこの範囲内で決める。かっこ内は年収の目安",
+          "welfare_or_resident_tax_exempt(〜約260万円)": [
+            0,
+            0
+          ],
+          "income_levy_under_48600(〜約330万円)": [
+            19500,
+            19300
+          ],
+          "income_levy_under_57700(〜約360万円)": [
+            30000,
+            29600
+          ],
+          "income_levy_under_97000(〜約470万円)": [
+            30000,
+            29600
+          ],
+          "income_levy_under_169000(〜約640万円)": [
+            44500,
+            43900
+          ],
+          "income_levy_under_301000(〜約930万円)": [
+            61000,
+            60100
+          ],
+          "income_levy_under_397000(〜約1130万円)": [
+            80000,
+            78800
+          ],
+          "income_levy_397000_or_more(約1130万円〜)": [
+            104000,
+            102400
+          ],
+          "multi_child": "同時に利用する最年長の子から数えて2人目は半額、3人目以降は0円。年収約360万円未満相当の世帯は年齢制限なしで数える"
+        },
+        "average_fee": {
+          "age_0_to_2_national_average": "0〜2歳の保育料の全国平均額を直接示す国の資料は見つからなかった(unconfirmed)",
+          "all_ages_before_free_2015": {
+            "monthly_yen_per_child": 21138,
+            "by_number_of_children": {
+              "1人": 22970,
+              "2人": 17555,
+              "3人": 10406
+            },
+            "note": "厚生労働省 平成27年地域児童福祉事業等調査(2015年9月分、保育所等利用世帯、延長保育料を含む、全年齢、無償化前)"
+          },
+          "age_3_to_5_average_before_free": {
+            "monthly_yen": 37000,
+            "note": "認可外保育施設の無償化上限の根拠として「認可保育所における保育料の全国平均額(月額3.7万円)」と明記"
+          },
+          "age_0_to_2_unlicensed_cap": {
+            "monthly_yen": 42000,
+            "note": "0〜2歳(住民税非課税世帯)の認可外保育施設の無償化上限。資料には額だけがあり、全国平均であるとの説明は見つからなかった"
+          },
+          "share_of_cost_national_design": "私立保育所の財源構成は、概ね保育料(保護者)2:公費8(国の徴収基準どおり徴収した場合の設計)。実際は市町村が保育料を軽減している",
+          "municipal_reference": "0〜2歳の実際の保育料の例: 町田市 2022年度 0歳18,101円、1歳18,280円、2歳19,079円(1人当たり月額)。福山市 2025年度 全年齢平均5,422円(国基準なら12,747円)"
+        },
+        "users_by_age_2026_04_01": {
+          "age_0": 132780,
+          "age_1_2": 931485,
+          "age_3_and_over": 1582491,
+          "total": 2646756,
+          "capacity": 3016417,
+          "facilities": 40046,
+          "note": "保育所等(保育所、認定こども園、地域型保育事業)の利用児童数。令和8年4月1日"
+        },
+        "users_by_age_2025_04_01": {
+          "age_0": 130437,
+          "age_1_2": 946659,
+          "age_3_and_over_calculated": 1601321,
+          "total": 2678417
+        },
+        "usage_rate_2025_04_01": {
+          "all_ages_published": 0.557,
+          "age_1_2_published": 0.609,
+          "age_0_calculated": 0.182,
+          "age_3_and_over_calculated": 0.631,
+          "preschool_population_used": {
+            "age_0": 716000,
+            "age_1_2": 1554000,
+            "age_3_and_over": 2536000,
+            "total": 4806000,
+            "basis": "人口推計年報(令和6年10月1日)"
+          },
+          "note": "全体と1・2歳児は公表値。0歳と3歳以上は、令和7年の利用児童数÷同資料の就学前児童数でこちらが計算。令和8年4月の利用率は、令和8年版の資料でも令和7年4月の値までしか載っていない。3歳以上は幼稚園の子を含まないので、残りの多くは幼稚園に通っている"
+        },
+        "burden_shares": {
+          "private_facilities": "保育料を除いた公費部分を、国1/2、都道府県1/4、市町村1/4で負担",
+          "employer_contribution": "0〜2歳児相当分の私立保育所の運営費には事業主拠出金を充てる(2025年4月から11/50の範囲内)。令和7年度予算では、事業主拠出金20.86%、国39.57%、都道府県19.785%、市町村19.785%",
+          "public_facilities": "公立保育所は市町村が10/10(平成16年度から一般財源化)",
+          "free_childcare": "無償化の財源も国1/2、都道府県1/4、市町村1/4。公立施設は市町村等10/10"
+        }
+      },
+      "effective": "利用児童数は2026年4月1日、利用率は2025年4月1日、負担割合は令和7年度予算、保育料の上限額基準は2026年4月時点の資料",
+      "source": [
+        {
+          "title": "こども家庭庁 保育所等関連状況取りまとめ(令和8年4月1日)全体版(2、4、7ページ)",
+          "url": "https://www.cfa.go.jp/policies/hoiku/torimatome/r8"
+        },
+        {
+          "title": "こども家庭庁 保育所等関連状況取りまとめ(令和7年4月1日)全体版",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/b0a8057b-34bf-4c20-84fb-ae592708ca9b/c853cacb/20250828_policies_hoiku_torimatome_r7_01.pdf"
+        },
+        {
+          "title": "こども家庭庁 基礎資料(幼児教育・保育の無償化、利用者負担)",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/e4b817c9-5282-4ccc-b0d5-ce15d7b5018c/0ac6353d/20260401_policies_hoiku_203.pdf"
+        },
+        {
+          "title": "こども家庭庁 基礎資料(保育所)4ページ「保育所における保育費用及び保育料について」",
+          "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/e4b817c9-5282-4ccc-b0d5-ce15d7b5018c/afa1235c/20260401_policies_hoiku_198.pdf"
+        },
+        {
+          "title": "厚生労働省 平成27年地域児童福祉事業等調査の概況",
+          "url": "https://www.mhlw.go.jp/toukei/saikin/hw/jidou/15/dl/gaikyou.pdf"
+        },
+        {
+          "title": "文部科学省 幼児教育・保育の無償化の概要",
+          "url": "https://www.mext.go.jp/content/20200205-mxt_youji1412257-00001-2.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "利用児童数、負担割合、無償化、国の上限額基準は確認した。0〜2歳の保育料の全国平均月額だけは確認できなかった(厚生労働省の令和3年調査は認可外保育施設が対象で、認可の保育料の平均は平成27年調査の全年齢21,138円が最後に見つかった値)"
+    },
+    "childcare_municipal_examples": {
+      "values": {
+        "machida_city_tokyo_fy2022": {
+          "municipality": "東京都町田市",
+          "fiscal_year": "2022年度(令和4年度)実績",
+          "scope": "市内の0〜5歳児の保育(認可保育所、認定こども園、地域型保育などの市全体の集計と読める)。一時保育、延長保育、整備費等を除く",
+          "per_child_monthly_yen": {
+            "cost": {
+              "age_0": 348499,
+              "age_1": 177164,
+              "age_2": 171944,
+              "age_3": 94561,
+              "age_4": 78170,
+              "age_5": 77966
+            },
+            "parent_fee": {
+              "age_0": 18101,
+              "age_1": 18280,
+              "age_2": 19079,
+              "age_3": 0,
+              "age_4": 0,
+              "age_5": 0
+            }
+          },
+          "per_child_annual_yen_calculated": {
+            "cost": {
+              "age_0": 4181988,
+              "age_1": 2125968,
+              "age_2": 2063328,
+              "age_3": 1134732,
+              "age_4": 938040,
+              "age_5": 935592
+            },
+            "parent_fee": {
+              "age_0": 217212,
+              "age_1": 219360,
+              "age_2": 228948,
+              "age_3": 0,
+              "age_4": 0,
+              "age_5": 0
+            },
+            "public": {
+              "age_0": 3964776,
+              "age_1": 1906608,
+              "age_2": 1834380,
+              "age_3": 1134732,
+              "age_4": 938040,
+              "age_5": 935592
+            },
+            "note": "月額×12をこちらで計算。公費=経費−保育料"
+          },
+          "annual_totals_thousand_yen": {
+            "age_0": {
+              "cost": 2589696,
+              "national_and_tokyo": 1563660,
+              "parent_fee": 134505,
+              "city": 891531
+            },
+            "age_1": {
+              "cost": 2873774,
+              "national_and_tokyo": 1673602,
+              "parent_fee": 296517,
+              "city": 903656
+            },
+            "age_2": {
+              "cost": 3190590,
+              "national_and_tokyo": 1793860,
+              "parent_fee": 354026,
+              "city": 1042705
+            },
+            "age_3": {
+              "cost": 1898965,
+              "national_and_tokyo": 1291266,
+              "parent_fee": 0,
+              "city": 607699
+            },
+            "age_4": {
+              "cost": 1597790,
+              "national_and_tokyo": 1069778,
+              "parent_fee": 0,
+              "city": 528012
+            },
+            "age_5": {
+              "cost": 1577477,
+              "national_and_tokyo": 1054629,
+              "parent_fee": 0,
+              "city": 522848
+            }
+          },
+          "read_via": "WebFetchの要約経由で読んだ。経費−国都支出金−保育料=市負担額が全年齢で合うことは確認した"
+        },
+        "fukuyama_city_hiroshima_fy2025": {
+          "municipality": "広島県福山市(中核市)",
+          "fiscal_year": "2025年度(令和7年度)",
+          "scope": "市内の保育所等(私立は実際の給付費・委託費、公立は公定価格で計算した理論値)。年間費用÷月平均入所児童数。全年齢の平均で、年齢別の公表はない",
+          "per_child_monthly_yen_all_ages": {
+            "cost": 116599,
+            "parent_fee_city_standard": 5422,
+            "public": 111177,
+            "parent_fee_if_national_standard": 12747,
+            "city_only_fee_reduction": 7325
+          },
+          "per_child_annual_yen_calculated": {
+            "cost": 1399188,
+            "parent_fee": 65064,
+            "public": 1334124
+          },
+          "parent_share": {
+            "city_standard": 0.046,
+            "national_standard": 0.109
+          },
+          "trend_monthly_yen": {
+            "2014": {
+              "cost": 64845,
+              "fee": 21199
+            },
+            "2018": {
+              "cost": 83823,
+              "fee": 20940
+            },
+            "2019": {
+              "cost": 85767,
+              "fee": 14684
+            },
+            "2020": {
+              "cost": 87554,
+              "fee": 8138
+            },
+            "2023": {
+              "cost": 98654,
+              "fee": 9647
+            },
+            "2024": {
+              "cost": 109104,
+              "fee": 6917
+            },
+            "2025": {
+              "cost": 116599,
+              "fee": 5422
+            }
+          },
+          "age_0_example_fy2026": {
+            "conditions": "乳児(0歳)、3号・保育標準時間、私立保育所、定員130人、保育料C15階層(年収650万円の例)",
+            "official_price_monthly_yen": 238570,
+            "parent_fee": 57000,
+            "public": 181570,
+            "note": "公定価格は2026年度の基本分単価+一般的な加算。国の単価表で定員121〜130人・乳児の基本分単価は、その他地域192,090円、3/100地域196,860円なので、一般的な加算を足すと基本分の約1.2倍になる(福山市の地域区分は未確認)"
+          },
+          "read_via": "PDFを取得し、9ページと12ページの図を画像として読んだ"
+        },
+        "musashino_city_tokyo_fy2024": {
+          "municipality": "東京都武蔵野市",
+          "fiscal_year": "令和6年度(2024年度)決算",
+          "scope": "保育所、認定こども園(1号を含む)、地域型保育事業。全年齢の平均で、年齢別の公表はない",
+          "per_child_monthly_yen_all_ages": {
+            "cost": 227747,
+            "city": 96580,
+            "national_and_tokyo_subsidies": 46213,
+            "national_treasury_share": 55539,
+            "tokyo_share": 21835,
+            "parent_fee": 7081,
+            "misc": 499
+          },
+          "fy2023": {
+            "cost": 214872,
+            "parent_fee": 8496
+          },
+          "read_via": "WebFetchの要約経由"
+        },
+        "tottori_city_fy2025_official_price": {
+          "municipality": "鳥取県鳥取市",
+          "fiscal_year": "令和7年度",
+          "scope": "公立保育園の公定価格(国基準の額、園児1人当たり月額、保育標準時間)。運営経費の実額や保育料は載っていない",
+          "examples_monthly_yen": {
+            "賀露・富桑": {
+              "age_4_plus": 34900,
+              "age_3": 42980,
+              "age_1_2": 108410,
+              "infant": 189270
+            },
+            "西郷": {
+              "age_4_plus": 92400,
+              "age_3": 100480,
+              "age_1_2": 165910,
+              "infant": 246770
+            }
+          },
+          "note": "園の定員によって乳児で189,270円〜246,770円の幅",
+          "read_via": "WebFetchの要約経由"
+        },
+        "previous_research": {
+          "file": "/home/claude/research/taxes_childcare.json の childcare_public_cost",
+          "summary_yen_per_child_per_year": {
+            "港区 令和6年度 区立保育園": {
+              "age_0_to_2": {
+                "cost": 4351600,
+                "public": 4095100,
+                "parent_fee": 256500
+              },
+              "age_3_to_5": {
+                "cost": 1648600,
+                "public": 1648600,
+                "parent_fee": 0
+              }
+            },
+            "杉並区 平成21年度": {
+              "cost": {
+                "age_0": 4006000,
+                "age_1": 3036000,
+                "age_2": 2902000,
+                "age_3": 2022000,
+                "age_4": 1917000,
+                "age_5": 1920000
+              },
+              "parent_fee_all_ages": 249000
+            },
+            "板橋区 平成24年度(月額)": {
+              "cost": {
+                "age_0": 410108,
+                "age_1": 204545,
+                "age_2": 183185,
+                "age_3": 108982,
+                "age_4_5": 99001
+              }
+            }
+          }
+        },
+        "comparison_comment": "0歳の年額は、町田市(市全体、2022年度)約418万円、港区(区立園、0〜2歳平均、2024年度)約435万円。国の基本分単価だけの0歳(定員81〜90人)は、その他地域で年約244万円、20/100地域で約285万円。自治体の実額は、加算と自治体の上乗せがあるため基本分より大きい"
+      },
+      "effective": "町田市は2022年度、福山市は2025年度(0歳の例は2026年度)、武蔵野市は2024年度決算、鳥取市は2025年度",
+      "source": [
+        {
+          "title": "町田市 子ども・子育て会議 資料2「保育料のあり方検討について」",
+          "url": "https://www.city.machida.tokyo.jp/kodomo/kosodateshingikai/kodomokosodatekaigi/kokokaigi202402.files/siryou2.pdf"
+        },
+        {
+          "title": "福山市 第2回保育サービスの利用と負担の適正化検討専門家会議 資料1「保育料等の状況について」(2026年6月22日。9ページ、12ページ)",
+          "url": "https://www.city.fukuyama.hiroshima.jp/uploaded/attachment/340397.pdf"
+        },
+        {
+          "title": "武蔵野市保育概要2025",
+          "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/052/052/hoikugaiyou2025.pdf"
+        },
+        {
+          "title": "鳥取市 令和7年度の公定価格の額(園児1人あたり・月額)",
+          "url": "https://www.city.tottori.lg.jp/uploaded/attachment/50523.pdf"
+        }
+      ],
+      "status": "unconfirmed",
+      "note": "依頼は「年齢別の経費と公費を公表している自治体をあと2つ以上(できれば地方の市)」。年齢別(0〜5歳の各歳)で経費、国都支出金、保育料、市負担がそろったのは町田市だけだった。地方の市では福山市が全年齢平均と0歳の1例を出しているが、年齢別の表はない。鳥取市は国基準の公定価格のみ。このため unconfirmed とした。各自治体の数値そのものは資料から読み取った値"
+    },
+    "high_school_support_history": {
+      "values": {
+        "unit": "円、年額(全日制)。年収の目安は、両親の一方が働き、高校生1人(16歳以上)と中学生1人の4人世帯の場合",
+        "public_high_school_tuition": {
+          "until_fy2009": {
+            "annual_yen": 118800,
+            "monthly_yen": 9900,
+            "note": "地方財政計画の基準額。平成19年度(2007年度)の新入生から115,200円→118,800円に改定(島根県の予算資料で確認。国の一次資料は取れていない)。実際の額は各都道府県の条例で決まる"
+          },
+          "fy2010_to_fy2013": {
+            "annual_yen_charged": 0,
+            "note": "公立高校は授業料を徴収しない(不徴収)。国が授業料収入相当額を地方公共団体に交付。所得制限なし"
+          },
+          "fy2014_onward": {
+            "annual_yen": 118800,
+            "note": "2014年4月以降の入学者から、公立も就学支援金(年118,800円=月9,900円)を支給する方式に変更。所得制限を超える世帯は授業料118,800円を負担。定時制は月2,700円(年32,400円)、通信制は月520円(年6,240円)"
+          }
+        },
+        "fy2010": {
+          "effective": "2010年4月1日施行",
+          "income_limit": "なし",
+          "public": "授業料不徴収",
+          "private_base": 118800,
+          "private_addon": [
+            {
+              "condition": "市町村民税所得割が非課税(年収約250万円未満)",
+              "amount": 237600,
+              "multiplier": 2.0
+            },
+            {
+              "condition": "市町村民税所得割額18,900円未満(年収約250〜350万円未満)",
+              "amount": 178200,
+              "multiplier": 1.5
+            }
+          ],
+          "judged_by": "保護者の市町村民税所得割額。年収は両親と子2人の4人世帯の例"
+        },
+        "fy2014": {
+          "effective": "2014年4月以降の入学者から(学年進行)",
+          "income_limit": "市町村民税所得割額(両親の合算)304,200円以上は対象外(年収の目安 約910万円以上)",
+          "amounts_private": [
+            {
+              "condition": "所得割額0円(非課税)。年収の目安は当時の資料で250万円未満、後の資料では約270万円未満",
+              "amount": 297000,
+              "multiplier": 2.5
+            },
+            {
+              "condition": "所得割額51,300円未満(年収約350万円未満)",
+              "amount": 237600,
+              "multiplier": 2.0
+            },
+            {
+              "condition": "所得割額154,500円未満(年収約590万円未満)",
+              "amount": 178200,
+              "multiplier": 1.5
+            },
+            {
+              "condition": "所得割額304,200円未満(年収約910万円未満)",
+              "amount": 118800,
+              "multiplier": 1.0
+            }
+          ],
+          "amount_public": 118800,
+          "also": "低所得世帯向けに授業料以外の費用を補う高校生等奨学給付金を創設",
+          "fy2018_07_change": "2018年7月から2020年6月までは、都道府県民税所得割額と市町村民税所得割額の合算額で判定(507,000円未満で118,800円、257,500円未満・85,500円未満が加算の区分)"
+        },
+        "fy2020": {
+          "effective": "2020年4月(私立高校授業料の実質無償化)",
+          "amounts_private": [
+            {
+              "condition": "年収約590万円未満",
+              "amount": 396000
+            },
+            {
+              "condition": "年収約590万〜910万円未満",
+              "amount": 118800
+            }
+          ],
+          "private_correspondence_course": 297000,
+          "amount_public": 118800,
+          "income_limit": "年収約910万円以上は対象外",
+          "judgement_formula_from_2020_07": "市町村民税の課税標準額×6% − 市町村民税の調整控除の額(両親2人分の合計。政令指定都市は調整控除の額に3/4を掛ける)。154,500円未満で最大396,000円、154,500円以上304,200円未満で118,800円",
+          "judgement_2020_04_to_06": "都道府県民税所得割額と市町村民税所得割額の合算額。257,500円未満で最大396,000円、507,000円未満で118,800円",
+          "income_guide_by_household": {
+            "note": "左が118,800円の支給、右が396,000円の支給の年収上限の目安(万円)。給与収入のみ、共働きは両親同額の場合",
+            "one_earner_two_high_school": [
+              950,
+              640
+            ],
+            "one_earner_university_and_high_school": [
+              960,
+              650
+            ],
+            "two_earners_high_school_and_junior_high_or_younger": [
+              1030,
+              660
+            ],
+            "two_earners_two_high_school": [
+              1070,
+              720
+            ],
+            "two_earners_university_and_high_school": [
+              1090,
+              740
+            ],
+            "one_earner_high_school_and_junior_high": [
+              910,
+              590
+            ]
+          }
+        },
+        "fy2025": {
+          "effective": "令和7年度(2025年度)限り",
+          "change": "年収約910万円以上の世帯にも、高校生等臨時支援金として年118,800円(国公私立共通の基準額)を支給。文部科学省の表現は「所得制限の一部を事実上撤廃」",
+          "amounts_private": [
+            {
+              "condition": "年収約590万円未満",
+              "amount": 396000
+            },
+            {
+              "condition": "年収約590万円以上(910万円以上は臨時支援金)",
+              "amount": 118800
+            }
+          ],
+          "amount_public": 118800,
+          "budget_100m_yen": 4074
+        },
+        "fy2026": {
+          "effective": "令和8年度(2026年度)から。改正法は2026年3月31日成立",
+          "income_limit": "なし",
+          "amount_public": 118800,
+          "amount_private_full_time": 457200,
+          "amount_private_correspondence": 337200,
+          "basis": "私立の上限額は私立高校の平均授業料を勘案した水準",
+          "burden": "公立・私立は国3/4、都道府県1/4(2025年度までは国10/10)。国立は国10/10",
+          "eligibility": "日本国籍、特別永住者、永住者等。留学などの在留資格は対象外。対象外となる在校生には旧制度の支援を継続(年収約910万円未満で118,800円、私立は590万円未満で396,000円)",
+          "budget_100m_yen": 5824
+        },
+        "recipients": {
+          "fy2024_eligible_10k": 328,
+          "fy2024_recipients_10k": 236,
+          "note": "対象生徒数328万人、受給者数236万人(2024年度)"
+        }
+      },
+      "effective": "2010年度から2026年度までの各改正時点",
+      "source": [
+        {
+          "title": "文部科学白書2009 特集2 公立高等学校の授業料無償化及び高等学校等就学支援金制度Q&A(2010年度の制度)",
+          "url": "https://www.mext.go.jp/b_menu/hakusho/html/hpab200901/1295628_009.pdf"
+        },
+        {
+          "title": "文部科学省 高校生等への修学支援に関する参考資料(平成29年5月)。11ページ(2014年度の所得基準)、19ページ(支給限度額)",
+          "url": "https://www.mext.go.jp/b_menu/shingi/chousa/shotou/132/shiryo/__icsFiles/afieldfile/2017/06/28/1386444_001.pdf"
+        },
+        {
+          "title": "文部科学省 高等学校等就学支援金の受給者数及び関係予算の推移について",
+          "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/20250930_mxt_shuukyo03-1342674_1.pdf"
+        },
+        {
+          "title": "文部科学省 リーフレット「令和2年4月から私立高校授業料実質無償化がスタート」(判定基準と年収目安)",
+          "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/20200715-mxt_kouhou02_1.pdf"
+        },
+        {
+          "title": "文部科学省 高等学校等就学支援金リーフレット(2022年、計算式)",
+          "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/20220523_mxt-kouhou02-1.pdf"
+        },
+        {
+          "title": "文部科学省 高等学校等就学支援金・高校生等臨時支援金リーフレット(令和7年度版)",
+          "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/20250411-mxt_shuukyo03-100002595-01.pdf"
+        },
+        {
+          "title": "文部科学省 第153回初等中等教育分科会 資料1(制度の経緯、令和2〜7年度の支給上限額)",
+          "url": "https://www.mext.go.jp/content/20260126-mxt_syoto02-000046862_02.pdf"
+        },
+        {
+          "title": "文部科学省 高等学校等就学支援金等(令和8年度予算、新制度の概要)",
+          "url": "https://www.mext.go.jp/content/20260408-mxt_shuukyo03-100002595_1.pdf"
+        },
+        {
+          "title": "文部科学省 高校生等への修学支援",
+          "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/index.htm"
+        },
+        {
+          "title": "島根県 平成19年度当初予算資料(県立高校授業料 115,200円→118,800円、地方財政計画の改定に伴う)",
+          "url": "https://www.pref.shimane.lg.jp/admin/seisaku/zaisei/yosan/past_yosan/yosanh19/h19yosangaitou/index.data/10p.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "2010、2014、2020、2025、2026年度の額と基準は文部科学省の資料で確認した。未確認は次の2点。(1) 2009年度以前の公立高校授業料の標準額は、島根県の資料で2007年度から118,800円(それ以前115,200円)と分かったが、国の一次資料と2006年度以前の推移は取れていない。(2) 2014年度の非課税世帯の年収目安は資料により250万円未満と約270万円未満の2通りある。2014年度の変更は学年進行で、2013年度以前の入学者には旧制度が適用された"
+    },
+    "telephone_universal_service": {
+      "values": {
+        "telephone_universal_service": {
+          "scope": "NTT東日本・西日本の、(1)加入電話(ワイヤレス固定電話を含む)の加入者回線の基本料部分と110・118・119番の緊急通報、(2)第一種公衆電話(市街地は概ね1km四方に1台、それ以外は概ね2km四方に1台)の市内通信と緊急通報、(3)災害時用公衆電話",
+          "number_unit_price_yen_per_number_per_month": {
+            "note": "各年1月から適用する合算番号単価。かっこ内は7〜12月に修正された値。出典は電気通信事業者協会の各年の公表",
+            "2007": "7",
+            "2008": "6",
+            "2009": "8",
+            "2010": "8",
+            "2011": "7",
+            "2012": "5(7〜12月は3)",
+            "2013": "3",
+            "2014": "3",
+            "2015": "2",
+            "2016": "2(7〜12月は3)",
+            "2017": "2(7〜12月は3)",
+            "2018": "2",
+            "2019": "2(7〜12月は3)",
+            "2020": "2",
+            "2021": "3",
+            "2022": "2",
+            "2023": "2",
+            "2024": "2",
+            "2025": "2(7〜12月は3)",
+            "2026": "2",
+            "2027": "2"
+          },
+          "compensation_amount_100m_yen": {
+            "2010": 188,
+            "2011": 152,
+            "2012": 111,
+            "2013": 74,
+            "2014": 69,
+            "2015": 69,
+            "2016": 68,
+            "2017": 69,
+            "2018": 65,
+            "2019": 65,
+            "2020": 66,
+            "2021": 67,
+            "2022": 68,
+            "2023": 64,
+            "2024": 67,
+            "2025": 64,
+            "2026": 65,
+            "2027": 63,
+            "note": "補てん対象額(NTT東西の自己負担分を含む)。番号単価の適用年ごと"
+          },
+          "detail_2027": {
+            "total_yen": 6335899496,
+            "subscriber_line_basic_yen": 2608119349,
+            "emergency_call_yen": 6369318,
+            "type1_public_phone_yen": 3389994230,
+            "disaster_public_phone_yen": 331416599,
+            "ntt_universal_service_deficit_fy2025_100m_yen": 728,
+            "note": "NTT東西のユニバーサルサービスの赤字は2025年度に728億円(東300億円、西428億円)で、交付金で埋まるのはそのうち約63億円。残りはNTT東西が自社で負担"
+          },
+          "who_pays": "電話番号を利用者に付与している事業者(前年度の電気通信事業収益が10億円を超える者)が、番号数×番号単価を負担金として納める。電気通信事業者協会は「最終的には利用者が負担する料金の一部によって賄われる」と説明している。税金は入っていない",
+          "fy2025_actual": "2025年度は負担金を徴収し、補てん対象額63億6,736万円をNTT東西に交付"
+        },
+        "cost_per_line_by_area": {
+          "method": "長期増分費用(LRIC)モデルで収容局ごとに1回線当たり費用を計算し、全国平均+標準偏差の2倍を基準単価として、それを超える部分だけを補てんする(高コストの上位4.9%の回線が対象)",
+          "national_average_cost_yen_per_line_per_month": 871,
+          "benchmark_yen_per_line_per_month": 1114,
+          "high_cost_area": {
+            "lines_10k": 193.2,
+            "share": 0.049,
+            "actual_cost_million_yen": 27695,
+            "cost_per_line_per_month_yen_calculated": 1195,
+            "note": "補てん対象地域の実績原価276.95億円÷193.2万回線÷12をこちらで計算。高コスト地域の平均であり、最も高い局の値ではない"
+          },
+          "all_lines": {
+            "lines_10k": 3943,
+            "revenue_100m_yen": 2169,
+            "cost_100m_yen": 4120,
+            "deficit_100m_yen": 1951
+          },
+          "by_density_class": "人口密度や回線密度の区分ごとの1回線当たり費用を数値で示した表は見つからなかった(収容局別の分布は図のみ)",
+          "broadband_reference": "ブロードバンドでは、モデル上の1回線当たり赤字額が月額11,790円以上の区域を特別支援区域(大幅赤字区域)としている。全国約23万の町・字のうち約3万が支援区域"
+        },
+        "broadband_universal_service": {
+          "legal_basis": "電気通信事業法の改正(令和4年法律第70号、2023年6月16日施行)で、FTTH、CATV(HFC方式)、ワイヤレス固定ブロードバンド(専用型)を第二号基礎的電気通信役務に位置付け",
+          "grant_start": "2026年度(令和8年度)から交付開始",
+          "fy2026": {
+            "grant_total_yen": 148660118,
+            "ntt_east_yen": 143565605,
+            "ntt_west_yen": 5094513,
+            "ztv_yen": 0,
+            "line_unit_price_yen_per_line_per_year": 2,
+            "collection": "2026年3月末の回線数に基づき年1回だけ徴収"
+          },
+          "fy2027": {
+            "grant_total_yen": 1230182918,
+            "ntt_east_yen": 651598121,
+            "ntt_west_yen": 576720408,
+            "ztv_yen": 1864389,
+            "line_unit_price_yen_per_line_per_year": 6,
+            "breakdown_million_yen": {
+              "未整備区域": 219.4,
+              "公設区域": 1010.8
+            },
+            "status": "2026年10月20日に認可申請、同年12月15日に審議会が答申"
+          },
+          "payers": "前年度の電気通信事業収益が10億円を超えるブロードバンド提供事業者(2026年10月現在91社)。算定対象の回線数は約2.1〜2.2億回線(月1円×12回で約26〜27億円になるという試算から逆算)",
+          "initial_estimate": "制度設計時の試算は約8円/月・契約だったが、実績は年2円"
+        },
+        "public_funds": {
+          "telephone": "公費なし。事業者の負担金(利用者の料金に転嫁)とNTT東西の自己負担",
+          "broadband_universal_service": "公費なし。ブロードバンド事業者の負担金",
+          "fiber_construction_subsidy": {
+            "name": "総務省 デジタルインフラ整備推進事業(高度無線環境整備推進事業、携帯電話等エリア整備事業、電波遮へい対策事業)",
+            "budget_100m_yen": {
+              "fy2026_initial_draft": 30.0,
+              "fy2025_supplementary": 31.1,
+              "fy2025_initial": 39.9,
+              "fy2024_supplementary": 25.3,
+              "fy2024_initial": 78.0,
+              "fy2023_supplementary": 59.3
+            },
+            "note": "過年度は旧施策の合計額。光ファイバだけの額ではなく、携帯基地局などを含む",
+            "subsidy_rate_fiber": "条件不利地域(過疎地、辺地、離島、半島、山村、特定農山村、豪雪地帯)の光ファイバ整備。自治体が事業主体: 離島は国4/5、その他は国1/2(財政力指数0.5以上は1/3)。第3セクター・民間: 離島は国4/5(海底ケーブルを伴わない新規整備は3/4)、その他は国3/4。離島の公設光ファイバの維持管理は収支赤字の1/2を補助(令和8年度まで)。補助率はPDFの文字から読み取ったもので、図の対応に誤りがありうる",
+            "funding_source": "電波利用料財源の事業として電波利用ポータルに掲載されている(財源の内訳は今回確認していない)"
+          }
+        }
+      },
+      "effective": "番号単価は2027年1月適用分まで(2026年9月公表、11月18日認可)。ブロードバンドは2026年度と2027年度",
+      "source": [
+        {
+          "title": "電気通信事業者協会 番号単価(各年の公表一覧)",
+          "url": "https://www.tca.or.jp/universalservice/number/index.html"
+        },
+        {
+          "title": "電気通信事業者協会 令和9年の番号単価の算定と認可申請(2026年9月24日)。補てん額の算定は別紙の7〜8ページ",
+          "url": "https://www.tca.or.jp/universalservice/release/pdf/260924.pdf"
+        },
+        {
+          "title": "電気通信事業者協会 第一種交付金・負担金の認可(2026年11月19日)",
+          "url": "https://www.tca.or.jp/universalservice/release/pdf/261119.pdf"
+        },
+        {
+          "title": "電気通信事業者協会 ユニバーサルサービス Q&A",
+          "url": "https://www.tca.or.jp/universalservice/qa/frequency.html"
+        },
+        {
+          "title": "総務省 番号単価の算定と第一種交付金及び第一種負担金の額",
+          "url": "https://www.soumu.go.jp/main_sosiki/joho_tsusin/universalservice/seido4.html"
+        },
+        {
+          "title": "電気通信事業者協会 令和8年度第二種交付金・負担金の認可(2025年12月10日)",
+          "url": "https://www.tca.or.jp/broadband-universalservice/press/pdf/251210.pdf"
+        },
+        {
+          "title": "電気通信事業者協会 令和8年度第二種交付金の額の変更の認可(2026年7月2日)",
+          "url": "https://www.tca.or.jp/broadband-universalservice/press/pdf/260702.pdf"
+        },
+        {
+          "title": "総務省 情報通信行政・郵政行政審議会 資料174-3(令和9年度の第二種交付金・負担金、諮問第3224号)",
+          "url": "https://www.soumu.go.jp/main_content/001098781.pdf"
+        },
+        {
+          "title": "総務省 令和8年版情報通信白書 ブロードバンドサービス提供の維持確保",
+          "url": "https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r08/text/nd222440.txt"
+        },
+        {
+          "title": "情報通信審議会 ユニバーサルサービス政策委員会 三次報告書(2026年7月21日)35〜36ページ",
+          "url": "https://www.soumu.go.jp/main_content/001082703.pdf"
+        },
+        {
+          "title": "総務省 デジタル化支援事業 オンライン説明会資料(令和8年3月)17〜18ページ",
+          "url": "https://www.soumu.go.jp/main_content/001058499.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "番号単価、交付金総額、対象、ブロードバンドの交付金と回線単価は確認した。密度の区分ごとの1回線当たり費用は見つからず、全国平均871円/月と基準単価1,114円/月(LRICモデル)、高コスト地域の平均約1,195円/月(計算値)までしか取れていない(この部分は unconfirmed)。電話とブロードバンドのユニバーサルサービスは税ではなく、他の利用者の料金と事業者の負担で賄われている。公費が入るのは条件不利地域の光ファイバ整備の補助"
+    },
+    "electricity_distribution": {
+      "values": {
+        "construction_cost_per_km": {
+          "overhead_line_100m_yen_per_km": 0.2,
+          "overhead_line_note": "電力の架空線(電柱と電線)の整備費。電線管理者(電気事業者)が託送料金を原資に10/10負担。国土交通省調べ(令和3年度政策レビュー)。資源エネルギー庁の資料も「電柱(架空線)1km当たり2千万円」としている",
+          "underground_by_utility_alone_100m_yen_per_km": 2.3,
+          "underground_by_utility_alone_note": "単独地中化(電力、直接埋設の場合)。電線管理者が10/10負担",
+          "common_duct_total_100m_yen_per_km": 5.3,
+          "common_duct_utility_share_100m_yen_per_km": 1.8,
+          "common_duct_road_administrator_share_100m_yen_per_km": 3.5,
+          "common_duct_note": "電線共同溝方式。電線管理者が約1/3(託送料金)、道路管理者が約2/3(道路予算=国と自治体の公費)",
+          "other_methods_100m_yen_per_km": {
+            "軒下配線方式": 1.0,
+            "裏配線方式": 0.3
+          },
+          "ratio": "架空線に対して単独地中化は約11.5倍、電線共同溝は約26.5倍(こちらの計算)"
+        },
+        "distribution_equipment_unit_cost": {
+          "note": "電力・ガス取引監視等委員会 第19回料金制度専門会合(2022年9月15日)資料4「CAPEXの検証結果について(統計査定結果)」の平均行。WebFetchの要約経由で、表の列の対応に不確実さがある。参照期間は2017〜2021年度の実績",
+          "concrete_pole_material_10k_yen_per_pole": 28.9,
+          "concrete_pole_construction_10k_yen_per_pole": 45.7,
+          "high_voltage_wire_material_million_yen_per_km": "0.59〜0.70",
+          "low_voltage_wire_material_million_yen_per_km": "0.33〜0.39",
+          "low_voltage_wire_construction_million_yen_per_km": "0.44〜0.47",
+          "pole_transformer_material_10k_yen_per_unit": 13.0,
+          "pole_transformer_construction_10k_yen_per_unit": 5.7
+        },
+        "annual_maintenance_cost_per_km": "配電線1km当たりの年間維持費を示す公的な資料は見つからなかった",
+        "undergrounding_plan_2023_2027": {
+          "common_duct_km": 1707,
+          "common_duct_cost_100m_yen": 2733,
+          "resilience_km": 201,
+          "resilience_cost_100m_yen": 791,
+          "total_km": 1909,
+          "total_cost_100m_yen": 3523,
+          "same_distance_by_overhead_100m_yen": 382,
+          "note": "レベニューキャップ期間(2023〜2027年度)の一般送配電事業者10社の計画。電力側の負担分で、託送料金から回収"
+        },
+        "island_supply": {
+          "mechanism": "2016年4月から、一般送配電事業者に離島への供給義務がある。離島でも供給区域内の他の地域と同じ水準の料金で供給し、離島供給費から離島の料金収入を引いた不足額(離島ユニバーサルサービスの費用)を、その供給区域全体の託送料金原価に入れる。負担するのは全国の需要家ではなく、その電力会社の供給区域内の需要家",
+          "tohoku": {
+            "period": "平成25〜27年度平均",
+            "islands": 3,
+            "cost_100m_yen": 98,
+            "revenue_100m_yen": 44,
+            "shortfall_100m_yen": 54,
+            "impact_on_wheeling_charge_yen_per_kwh": 0.07
+          },
+          "kyushu": {
+            "period": "2015年の託送料金審査時",
+            "islands": 35,
+            "cost_100m_yen": 286,
+            "revenue_100m_yen": 136,
+            "shortfall_100m_yen": 151,
+            "impact_on_wheeling_charge_yen_per_kwh": 0.18,
+            "island_sales_share": "約9億kWh(九州全体の約1%)",
+            "fuel_cost_100m_yen": 168
+          },
+          "okinawa": {
+            "period": "2016〜2018年度の年平均",
+            "islands_under_universal_service": 26,
+            "cost_100m_yen": 144,
+            "revenue_100m_yen": 78,
+            "shortfall_100m_yen": 66,
+            "island_sales_million_kwh": 639,
+            "total_sales_fy2014_million_kwh": 7519,
+            "impact_yen_per_kwh_calculated": 0.88,
+            "note": "円/kWhは66億円÷75.19億kWhでこちらが計算。資料に単価の記載はない"
+          },
+          "adjustment_unit_price": "離島の燃料費の変動は「離島ユニバーサルサービス調整単価」として毎月、託送料金に加減される。九州電力送配電の例: 2025年3月 ▲0.02円/kWh、4月 ▲0.01円/kWh(離島基準燃料価格79,300円/klとの差で計算)",
+          "nine_utilities_islands": "沖縄を除く9社で60島(うち九州35島)",
+          "read_via": "東北、九州、沖縄の各資料はWebFetchの要約経由(egc.meti.go.jpはcurlで取得できなかった)"
+        },
+        "who_pays": {
+          "distribution_lines_and_poles": "託送料金(電気を使う全員が小売料金の中で払う)。採算の取れない地域の配電費用も供給区域内で平均して回収される。税は入っていない",
+          "island_supply": "供給区域内の全需要家の託送料金。税は入っていない(沖縄の税制上の特例などは今回調べていない)",
+          "undergrounding": "電線共同溝は道路管理者が約2/3(約3.5億円/km)を道路予算(公費)で負担。国の無電柱化推進事業の予算は令和7年度682.88億円、令和8年度702.94億円"
+        }
+      },
+      "effective": "建設費の単価は国土交通省の令和3年度政策レビュー(2022年3月)、設備単価は2017〜2021年度実績、離島は2015〜2018年度の託送料金審査時の値、調整単価は2025年",
+      "source": [
+        {
+          "title": "国土交通省 令和3年度政策レビュー結果(評価書)無電柱化の推進(2022年3月)。PDFの45ページ(図16)、27ページ",
+          "url": "https://www.mlit.go.jp/common/001474578.pdf"
+        },
+        {
+          "title": "資源エネルギー庁 電力における無電柱化の取組(2022年4月12日、無電柱化推進のあり方検討委員会 資料1)25ページ",
+          "url": "https://www.mlit.go.jp/road/ir/ir-council/chicyuka/pdf15/04.pdf"
+        },
+        {
+          "title": "財務省 令和8年度予算執行調査 総括調査票(24)無電柱化推進事業",
+          "url": "https://www.mof.go.jp/policy/budget/topics/budget_execution_audit/fy2026/sy0806/24.pdf"
+        },
+        {
+          "title": "電力・ガス取引監視等委員会 第19回料金制度専門会合 資料4 CAPEXの検証結果について(統計査定結果)",
+          "url": "https://www.egc.meti.go.jp/activity/emsc_electricity/pdf/0019_04_00.pdf"
+        },
+        {
+          "title": "東北電力 離島ユニバーサルサービスについて(電気料金審査専門会合 第6回 資料6-2、2015年10月22日)",
+          "url": "https://www.egc.meti.go.jp/activity/emsc_electricity/pdf/006_06_02.pdf"
+        },
+        {
+          "title": "九州電力 離島ユニバーサルサービスについて(同 資料6-6)",
+          "url": "https://www.egc.meti.go.jp/activity/emsc_electricity/pdf/006_06_06.pdf"
+        },
+        {
+          "title": "沖縄電力 離島ユニバーサルサービス(同 資料6-7)",
+          "url": "https://www.egc.meti.go.jp/activity/emsc_electricity/pdf/006_06_07.pdf"
+        },
+        {
+          "title": "九州電力送配電 離島ユニバーサルサービス調整単価(2025年3月・4月)",
+          "url": "https://www.kyuden.co.jp/var/rev0/0658/9083/td_service_wheeling_stipulation_universal_index_2025_03-2025_04.pdf"
+        }
+      ],
+      "status": "confirmed",
+      "note": "架空線の建設費(約0.2億円/km)と地中化との比較、離島供給の仕組みと3社の額は確認した。依頼文の「全国の需要家が負担」は正確ではなく、負担するのは各社の供給区域内の需要家。未確認は次の3点。(1) 配電線1km当たりの年間維持費。(2) 設備単価(電柱1本約29万円+工事約46万円など)は要約経由で列の対応が不確か。(3) 離島の額は2015〜2018年度の審査時の値で、2023年度からのレベニューキャップでの最新値は取れていない"
+    }
+  }
+}

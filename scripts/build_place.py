@@ -1,18 +1,21 @@
-"""住所から割り出す道路と水道管の費用に使う単価を作る。
+"""住所から割り出す道路、水道管、配電線の費用に使う単価を作る。
 
-使い方: python3 scripts/build_place.py
-出力: data/raw/road_stats.json(道路統計年報から読んだ値)、data/place.json(単価)
+使い方:
+  python3 scripts/build_place.py           # data/raw/road_stats.json(道路統計年報から読んだ値)から data/place.json を作る
+  python3 scripts/build_place.py --fetch   # 道路統計年報の Excel を取り直して data/raw/road_stats.json を作り直してから作る
+出力: data/raw/road_stats.json(--fetch のとき)、data/place.json(単価)
 
 道路の単価 = 市町村道の事業費の合計 ÷ 市町村道の実延長(国土交通省「道路統計年報」)
 水道管の単価 = 更新の工事費 ÷ 耐用年数(国土交通省「水道事業の再構築に関する施設更新費用算定の手引き」)
+配電線の単価 = 架空線の整備費の目安(1km当たり)÷ 1,000。調べた結果 data/raw/childcare_school_research.json の
+              items.electricity_distribution から読む。年額ではなく建設費で、表示にだけ使う
 """
 import datetime
 import io
 import json
 import pathlib
+import sys
 import urllib.request
-
-import openpyxl
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EDITION = "2025"  # 道路統計年報の版。事業費は令和5年度
@@ -20,12 +23,14 @@ BASE = f"https://www.mlit.go.jp/road/ir/ir-data/tokei-nen/{EDITION}/xlsx/"
 
 
 def sheet(name):
+    import openpyxl  # Excel を取り直すときだけ使う
     with urllib.request.urlopen(BASE + name, timeout=120) as r:
         ws = openpyxl.load_workbook(io.BytesIO(r.read()), read_only=True, data_only=True).worksheets[0]
     return list(ws.iter_rows(values_only=True))
 
 
-def main():
+def fetch_road_stats():
+    """道路統計年報の Excel から、事業費と実延長を読み、data/raw/road_stats.json に保存する。"""
     # 表91: 市町村道の事業費(千円)。「合計」の行の、負担区分の「計」の列
     rows = sheet("jigyouhi91.xlsx")
     title = str(rows[0][0])
@@ -70,6 +75,36 @@ def main():
     }
     (ROOT / "data/raw/road_stats.json").write_text(json.dumps(raw, ensure_ascii=False, indent=1), encoding="utf-8")
 
+
+def power_line():
+    """配電線(架空線)の建設費の目安。調べた結果のうち、確認済みの値だけを使う。"""
+    item = json.loads((ROOT / "data/raw/childcare_school_research.json").read_text(encoding="utf-8"))["items"]["electricity_distribution"]
+    assert item["status"] == "confirmed", item["status"]
+    V = item["values"]
+    c = V["construction_cost_per_km"]
+    per_km = round(c["overhead_line_100m_yen_per_km"] * 1e8)  # 億円 → 円
+    assert "見つからなかった" in V["annual_maintenance_cost_per_km"]  # 年間の維持費は未確認。値を作らない
+    return {
+        "overhead_construction_yen_per_km": per_km, "construction_yen_per_m": round(per_km / 1000),
+        "definition": "電力の架空線(電柱と電線)の整備費の目安(1km当たり約0.2億円、国土交通省調べ)÷ 1,000。年額ではなく建設費。表示にだけ使い、収支には入れない",
+        "paid_by": V["who_pays"]["distribution_lines_and_poles"],
+        "island_supply": V["island_supply"]["mechanism"],
+        "annual_maintenance": "未確認。" + V["annual_maintenance_cost_per_km"],
+        "reference_100m_yen_per_km": {"単独地中化(電力、直接埋設)": c["underground_by_utility_alone_100m_yen_per_km"],
+                                      "電線共同溝(合計)": c["common_duct_total_100m_yen_per_km"],
+                                      "電線共同溝のうち道路管理者の負担(公費)": c["common_duct_road_administrator_share_100m_yen_per_km"]},
+        "effective": item["effective"],
+        "source": [dict(x, status="調査担当が2026-12-31に出典で確認(data/raw/childcare_school_research.json の status が confirmed)")
+                   for x in item["source"][:2]],
+    }
+
+
+def main():
+    if "--fetch" in sys.argv or not (ROOT / "data/raw/road_stats.json").exists():
+        fetch_road_stats()
+    raw = json.loads((ROOT / "data/raw/road_stats.json").read_text(encoding="utf-8"))
+    by_payer, length_m, other = raw["municipal_road_spending"]["by_payer"], raw["municipal_road_length_m"], raw["other_roads"]
+
     muni = json.loads((ROOT / "data/municipal.json").read_text(encoding="utf-8"))
     population = sum(r["population"] for r in muni["regions"].values())
     spending = by_payer["計"] * 1000
@@ -107,13 +142,15 @@ def main():
                        {"title": "浄化槽の標準的な設置費用と費用負担(環境省)",
                         "url": "https://www.env.go.jp/recycle/jokaso/grant/pdf/yosanseido.pdf", "status": "2026-12-31に出典で確認"}],
         },
+        "power_line": power_line(),
         "rule": {"radius_m": 2000, "step_m": 10, "mesh": "2020年国勢調査の4次メッシュ(約500m四方)",
                  "road_category": "国土地理院の道路中心線の「市区町村道等」"},
         "source": [raw["source"]],
     }
     (ROOT / "data/place.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"市町村道: 事業費 {spending/1e12:.3f}兆円、実延長 {length_m/1000:,.0f}km、1m当たり {out['road']['unit_yen_per_m_year']:,}円/年、"
-          f"1人当たり {out['road']['national_m_per_person']}m。水道管 {out['water_pipe']['unit_yen_per_m_year']:,}円/m/年")
+          f"1人当たり {out['road']['national_m_per_person']}m。水道管 {out['water_pipe']['unit_yen_per_m_year']:,}円/m/年。"
+          f"配電線(架空線)の建設費 {out['power_line']['construction_yen_per_m']:,}円/m")
 
 
 if __name__ == "__main__":

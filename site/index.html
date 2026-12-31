@@ -113,6 +113,7 @@ fieldset.places{grid-template-columns:1fr}
   <fieldset>
     <legend>仕事</legend>
     <label>働き方<select id="work"><option value="employee">会社員</option><option value="public">公務員</option><option value="self">自営業</option><option value="none">働いていない</option></select></label>
+    <label>働き始めた年齢(空欄なら最終学歴から決める)<input id="startAge" type="number" inputmode="numeric" min="15" max="100"></label>
     <label data-work="employee public">現在の年収(額面、万円)<input id="income" type="number" inputmode="decimal" min="0" value="600"></label>
     <label data-work="employee">業種<select id="industry"></select></label>
     <label data-work="employee" id="sizeField">勤め先の資本金<select id="size"></select></label>
@@ -127,6 +128,7 @@ fieldset.places{grid-template-columns:1fr}
   <fieldset>
     <legend>子ども</legend>
     <label>子どもの生まれ年(西暦。複数なら「、」で区切る)<input id="children" type="text" inputmode="numeric" placeholder="例: 2015、2018"></label>
+    <label>子どもが保育所に通い始めた年齢<select id="childcareFrom"><option value="">通っていない</option><option value="0">0歳から</option><option value="1">1歳から</option><option value="2">2歳から</option><option value="3">3歳から</option></select></label>
   </fieldset>
   <fieldset class="excise">
     <legend>たばこ、酒、車</legend>
@@ -151,7 +153,7 @@ fieldset.places{grid-template-columns:1fr}
     <label>子どもの分を本人の受け取りに入れる割合<select id="childrenShare"><option value="0">入れない(別に表示する)</option><option value="0.5">半分(親2人で分ける)</option><option value="1">全部</option></select></label>
     <label>住所から割り出す道路の範囲<select id="roadScope"><option value="municipal">市区町村道だけ</option><option value="all">国道と都道府県道も含める</option></select></label>
     <label>年金の受給権(将来受け取る年金)<select id="pensionRights"><option value="no">受け取りに入れない</option><option value="yes">受け取りに入れる</option></select></label>
-    <label>過去の年の税と保険料<select id="history"><option value="no">現在の制度を当てはめる</option><option value="yes">その年の制度で計算する(渡した額と児童手当)</option></select></label>
+    <label>過去の年の税と保険料、児童手当、高校の就学支援金<select id="history"><option value="no">現在の制度を当てはめる</option><option value="yes">その年の制度で計算する</option></select></label>
   </fieldset>
   <details>
     <summary>年金、生活保護、金融所得、固定資産税、医療費の割合を入力する</summary>
@@ -226,9 +228,11 @@ tfoot th{text-align:left}
     <li>行政が企業活動を支えている分など、公務員の間接的な寄与</li>
     <li>取引の当事者以外に生じる損害や利益</li>
     <li>相続税、贈与税、退職金、介護の給付、失業給付、傷病手当金</li>
+    <li>年金にかかる所得税と住民税、65歳以上の介護保険料、75歳以上の後期高齢者医療の保険料(働いていない人が「支払っている社会保険料」に入れた分だけを計上する)</li>
     <li>軽油にかかる税(軽油引取税)、車を買うときの環境性能割(2026年3月に廃止)、加熱式たばこ、発泡酒やウイスキーなど入力の欄にない酒の税</li>
     <li>勤め先が原因の病気や離職によって生じた公的な費用を、勤め先の側に計上すること</li>
     <li>公立大学、短期大学、専門学校への公的な支出</li>
+    <li>本人が保育所に通った場合の公費、育児休業給付、子どもの医療費の助成、無償化される前(2009年度以前)の公立高校の授業料</li>
   </ul>
   <h3>仮定</h3>
   <ul>
@@ -239,7 +243,12 @@ tfoot th{text-align:left}
     <li>金融所得と固定資産税は、直近1年にだけ計上している。</li>
     <li>たばこ、酒、ガソリン、自動車にかかる税は、入力した現在の使い方が、始めた年齢から続いていたとして、2026年の税額で計算している。自動車重量税は、排気量の区分ごとに車両重量を仮定している。同い年の平均的な会社員と、子どもの分には入れていない。</li>
     <li>医療の給付は、同じ年齢の1人当たりの平均額である。本人の医療費が平均の何%かを入力すると、全期間にその割合をかける。</li>
-    <li>過去の年の税と保険料を「その年の制度で計算する」にすると、児童手当も各年の制度(額、対象の年齢、所得制限)で計算する。所得制限は本人の年収だけで判定する。</li>
+    <li>過去の年の税と保険料を「その年の制度で計算する」にすると、児童手当も各年の制度(額、対象の年齢、所得制限)で計算する。所得制限は本人の年収だけで判定する。高校の就学支援金に所得制限があった年度(2014〜2024年度)に、子どもが高校生で、本人の年収が年収の目安以上の場合は、公立高校の授業料を自治体に渡した額に入れる。</li>
+    <li>子どもの分は、子どもが18歳の年までを出している。19歳以上の年は、子ども自身の収支である。</li>
+    <li>子どもが保育所に通った場合の公費は、国が決めた公定価格の基本分(定員81〜90人の保育所、2026年度の単価)で計算している。加算を含まないので、実際の給付額より少ない。0〜2歳の保育料は引いていない。</li>
+    <li>所得を申告していない会社員と公務員は、社会保険に加入していないとみなし、本人分と会社分の社会保険料を0としている。</li>
+    <li>同い年の平均的な会社員との比較は、本人が65歳以上の場合は出していない。</li>
+    <li>配電線(架空線)の建設費の目安は、住所から割り出した道路と同じ長さがあるとみなして表示するだけで、収支には入れていない。</li>
     <li>住民税の調整控除、配偶者控除や扶養控除などの所得控除は入れていない。</li>
   </ul>
   <h3>使っている統計</h3>

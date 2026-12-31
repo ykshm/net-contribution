@@ -60,6 +60,8 @@ def main():
             "septic_cost": place["sewer_pipe"]["septic_tank"]["install_cost_yen"], "septic_public_share": place["sewer_pipe"]["septic_tank"]["public_share"],
             "pipe_unit": place["water_pipe"]["unit_yen_per_m_year"], "pipe_cost": place["water_pipe"]["renewal_yen_per_m"],
             "pipe_years": place["water_pipe"]["service_life_years"],
+            # 配電線(架空線)の建設費の目安。年額ではなく建設費で、表示にだけ使う
+            "power_unit": place["power_line"]["construction_yen_per_m"], "power_per_km": place["power_line"]["overhead_construction_yen_per_km"],
             "radius_m": place["rule"]["radius_m"], "step_m": place["rule"]["step_m"],
         },
         "allocation": {

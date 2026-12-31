@@ -94,8 +94,13 @@
       <div class="scroll tall"><table class="yearly"><thead><tr><th scope="col">年齢</th><th scope="col">西暦</th><th scope="col">年収</th>${hist ? '<th scope="col">名目の年収</th>' : ""}<th scope="col">勤め先</th><th scope="col">国</th><th scope="col">自治体</th><th scope="col">社会保険</th><th scope="col">公的部門の合計</th></tr></thead><tbody>${body}</tbody></table></div></details>`;
   }
 
+  // 比較の相手(同い年の平均的な会社員)。本人が65歳以上の場合は出さない(peer は null)。docs/method.md の9章。
+  const PEER_MAX_AGE = 64;
+  const peerOf = (input, res) => (res.age > PEER_MAX_AGE ? null : NC.compute(NC.peerInput(input)));
+  const peerRow = (peer, key) => (peer ? `<div><dt>同い年の平均的な会社員(累計)</dt><dd>${man(peer.totals[key].balance.total, true)}</dd></div>` : "");
+
   function balanceCard(res, peer, key, note) {
-    const t = res.totals[key], p = peer.totals[key];
+    const t = res.totals[key];
     return `<article class="card">
       <h3>${LEDGER_NAMES[key]}</h3>
       <p class="big ${tone(t.balance.total)}">${man(t.balance.total, true)}</p>
@@ -104,7 +109,7 @@
         <div><dt>渡した額(累計)</dt><dd>${man(t.paid.total)}</dd></div>
         <div><dt>受け取り(累計)</dt><dd>${man(t.received.total)}</dd></div>
         <div><dt>直近1年の収支</dt><dd class="${tone(t.balance.latest)}">${man(t.balance.latest, true)}</dd></div>
-        <div><dt>同い年の平均的な会社員(累計)</dt><dd>${man(p.balance.total, true)}</dd></div>
+        ${peerRow(peer, key)}
       </dl>
       ${note ? `<p class="note">${note}</p>` : ""}
       ${breakdown(res, key)}
@@ -112,7 +117,7 @@
   }
 
   function workCard(res, peer) {
-    const t = res.totals.work, p = peer.totals.work;
+    const t = res.totals.work;
     let body;
     if (!res.everWorked) {
       body = `<p class="big zero">空欄</p><p class="caption">働いた期間がないので、この欄には何も計上しない。</p>`;
@@ -136,7 +141,7 @@
           <div><dt>人件費(累計)</dt><dd>${man(t.received.total)}</dd></div>
           <div><dt>付加価値のうち会社に残った分(累計)</dt><dd class="${tone(t.balance.total)}">${man(t.balance.total, true)}</dd></div>
           <div><dt>同(直近1年)</dt><dd class="${tone(t.balance.latest)}">${man(t.balance.latest, true)}</dd></div>
-          <div><dt>同い年の平均的な会社員(累計)</dt><dd>${man(p.balance.total, true)}</dd></div>
+          ${peerRow(peer, "work")}
         </dl>
         ${notes.map((n) => `<p class="note">${n}</p>`).join("")}`;
     }
@@ -204,20 +209,36 @@
     // 児童手当を各年の制度で計算した場合だけ、所得制限で受けられなかった額と、現在の制度を当てた場合の額を出す
     const regimeRows = c.byRegime ? `<div><dt>所得制限で受けられなかった児童手当(累計)</dt><dd>${man(c.lostToIncomeLimit.total)}</dd></div>
         <div><dt>同(直近1年)</dt><dd>${man(c.lostToIncomeLimit.latest)}</dd></div>
-        <div><dt>現在の制度を全期間に当てた場合の児童手当(累計)</dt><dd>${man(c.allowanceCurrentRule.total)}</dd></div>` : "";
+        <div><dt>現在の制度を全期間に当てた場合の児童手当(累計)</dt><dd>${man(c.allowanceCurrentRule.total)}</dd></div>
+        <div><dt>所得制限で受けられなかった高校の就学支援金(累計)</dt><dd>${man(c.lostSchoolSupport.total)}</dd></div>
+        <div><dt>同(直近1年)</dt><dd>${man(c.lostSchoolSupport.latest)}</dd></div>` : "";
     const allowanceNote = c.byRegime
       ? "児童手当は、各年の制度の額(子ども手当と特例給付を含む)を、消費者物価指数で現在の物価に直した。所得制限は、本人を受給者とみなし、本人のその年の名目の年収だけで判定した。限度額の表の扶養親族の数には、その年に児童手当の対象の年齢にある子だけを数え、配偶者は数えていない。現在の制度には所得制限がないので、直近1年の受けられなかった額は0になる。出産育児一時金は現在の制度の額。"
       : "児童手当と出産育児一時金は現在の制度の額。";
+    // 高校の就学支援金の所得制限(その年の制度で計算した場合)。所得制限で受けられなかった額がある年度の範囲と、年収の目安を、表から読んで書く
+    const HS = c.byRegime && root.NC_HISTORY && root.NC_HISTORY.high_school_support;
+    const hsYears = HS ? Object.keys(HS.years).filter((y) => HS.years[y].lost > 0).map(Number) : [];
+    const hsRule = hsYears.length ? HS.years[Math.min(...hsYears)] : null;
+    const schoolNote = hsRule
+      ? `高校の就学支援金は、子どもが15〜17歳の年(公立高校として計算している)について、所得制限があった${Math.min(...hsYears)}〜${Math.max(...hsYears)}年度(${hsRule.from}年度以降に入学した子)に、本人のその年の名目の年収が年収の目安(${man(hsRule.limit)})以上の場合、受けられなかった額(年${yenText(hsRule.lost)}を現在の物価に直した額)を出した。同じ額を、親が払った「公立高校の授業料」として、自治体に渡した額に入れた。${HS.first - 1}年度以前の授業料は計上していない。`
+      : "";
+    // 保育所に通った場合の公費
+    const CC = D.params.childcare;
+    const childcareNote = c.childcareFromAge != null
+      ? `保育所の公定価格(基本分)は、通い始めた${c.childcareFromAge}歳の年から5歳の年まで、${CC.fiscal_year}年度の基本分単価(保育所、保育標準時間、定員81〜90人)の月額 × 12 を計上した。地域区分は、その年に住んでいた場所が東京都の特別区なら「20/100地域」、それ以外は「その他地域」とした。基本分だけで、処遇改善などの加算を含まないので、実際の給付額より少ない。0〜2歳の保護者の負担(保育料)は引いていない。3〜5歳の保育料は、現在の制度では無償である。過去の年にも同じ単価を当てた。`
+      : "保育所への公費は、「子どもが保育所に通い始めた年齢」を選ぶと計上する。";
     return `<article class="card total">
       <h3>子ども(${c.years.length}人。${c.years.join("年、")}年生まれ)</h3>
-      <p class="caption">公的部門が子どもに使った額と、子どもについて支給された額。${shareText}</p>
+      <p class="caption">公的部門が子どもに使った額と、子どもについて支給された額。子どもが${c.untilAge}歳の年までの分を出している。${shareText}</p>
       <div class="scroll"><table><thead><tr><th scope="col">項目</th><th scope="col">累計</th><th scope="col">直近1年</th></tr></thead><tbody>
         ${rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${man(v.total)}</td><td>${man(v.latest)}</td></tr>`).join("")}
         </tbody><tfoot><tr><th scope="row">計</th><td>${man(sum("total"))}</td><td>${man(sum("latest"))}</td></tr></tfoot></table></div>
       <dl><div><dt>家計が払った子育ての費用(統計の平均、累計)</dt><dd>${man(c.privateCost.total)}</dd></div>
         <div><dt>同(直近1年)</dt><dd>${man(c.privateCost.latest)}</dd></div>
         ${regimeRows}</dl>
-      <p class="note">子どもへの支出は、子どもを1人の人として、本人と同じ方法で計算した(住んでいる場所はその年の本人の場所、学校は公立、医療の給付は年齢別の平均)。${allowanceNote}保育所への公費、育児休業給付、子どもの医療費の助成は入っていない。</p>
+      <p class="note">子どもへの支出は、子どもを1人の人として、本人と同じ方法で計算した(住んでいる場所はその年の本人の場所、学校は公立、医療の給付は年齢別の平均)。子どもが${c.untilAge}歳の年までを計上した。${c.untilAge + 1}歳以上の年は、子ども自身の収支であり、ここには出していない。${allowanceNote}育児休業給付、子どもの医療費の助成は入っていない。</p>
+      <p class="note">${childcareNote}</p>
+      ${schoolNote ? `<p class="note">${schoolNote}</p>` : ""}
       <p class="note">家計が払った費用は、国立成育医療研究センターの2024年の調査の年齢別の平均(預貯金と保険を除く)。本人の実際の額ではない。公的部門の収支には入れていない。子どもが将来払う税と保険料も入れていない。</p>
     </article>`;
   }
@@ -240,7 +261,7 @@
     const others = Object.entries(place.assigned).filter(([k]) => k !== "市区町村道等")
       .map(([k, v]) => `${esc(k)} ${Math.round(v).toLocaleString("ja-JP")}m`).join("、");
     return `<article class="card total">
-      <h3>住所から割り出した道路と水道管(${esc(title)}、${esc(place.title)})</h3>
+      <h3>住所から割り出した道路、水道管、配電線(${esc(title)}、${esc(place.title)})</h3>
       <p class="caption">この期間の各年に、次の値を使った。区画 ${place.code}(2020年の人口 ${place.population.toLocaleString("ja-JP")}人)。${place.moved ? "住所の点は人が住んでいない区画にあったので、最も近い、人が住んでいる区画を使った。" : ""}</p>
       <dl>
         <div><dt>この区画に割り当たった市区町村道</dt><dd>${Math.round(place.municipal).toLocaleString("ja-JP")}m</dd></div>
@@ -253,11 +274,13 @@
         <div><dt>同、全国平均</dt><dd>${yenText(P.national_avg)}</dd></div>` : ""}
         <div><dt>水道管の費用(年、収支には入れない)</dt><dd>${yenText(r.pipe)}</dd></div>
         <div><dt>下水道管の費用(年、収支には入れない)</dt><dd>${yenText(r.sewer)}</dd></div>
+        <div><dt>配電線(架空線)の建設費の目安(年額ではない。収支には入れない)</dt><dd>${yenText(r.power)}</dd></div>
       </dl>
       <p class="note">規則: 住所から半径${P.radius_m / 1000}kmの道路を${P.step_m}mごとに区切り、各区間を、最も近い「人が住んでいる約500m四方の区画」に割り当てた。本人の区画に割り当たった市区町村道の長さを、区画の人口で割った。通過する車や、区画の外から来る人の利用は考えていない。</p>
       <p class="note">道路の費用 = 1人当たりの長さ × 市町村道の事業費の全国平均(1m当たり年${yenText(P.road_unit)}、${P.road_year}年度)。自治体の受け取りでは、平均の道路の費用と入れ替えた。${r.all ? `国道(1m当たり年${yenText(P.national_unit)})と都道府県道(同${yenText(P.pref_unit)})も、同じ規則で割り当てて入れ替えた。高速道路は入れていない。` : `国道と都道府県道は入れ替えていない${others ? `(この区画に割り当たった長さ: ${others})` : ""}。`}</p>
       <p class="note">水道管の費用 = 道路と同じ長さの水道管があるとみなし、1m当たり年${yenText(P.pipe_unit)}(更新の工事費${yenText(P.pipe_cost)} ÷ ${P.pipe_years}年)をかけた。水道は料金と公費の両方で賄われているので、公的部門の収支には入れていない。</p>
       <p class="note">下水道管の費用 = 道路と同じ長さの下水道管があるとみなし、1m当たり年${yenText(P.sewer_unit)}(更新の単価${yenText(P.sewer_cost)} ÷ ${P.sewer_years}年)をかけた。下水道も料金と公費の両方で賄われているので、収支には入れていない。下水道がない地域では合併処理浄化槽を使う。標準的な設置費用は${yenText(P.septic_cost)}(5人槽)で、個人が設置する場合はその${Math.round(P.septic_public_share * 100)}%が公費になる。</p>
+      <p class="note">配電線(架空線)の建設費の目安 = 道路と同じ長さの配電線があるとみなし、1m当たり${yenText(P.power_unit)}(電柱と電線の整備費の目安、1km当たり約${P.power_per_km / 1e8}億円)をかけた。1年当たりの額ではなく、建設にかかる額である。電気は料金で賄われ、税は入っていないので、収支には入れていない。採算の取れない地域の配電の費用は、同じ電力会社の供給区域の利用者が、料金の中で負担している。配電線の年間の維持費は、公的な出典で確認できなかったので出していない。</p>
     </article>`;
   }
 
@@ -293,7 +316,7 @@
   function notes(res, input) {
     const L = [];
     L.push(`年齢は${res.age}歳。${res.age + 1}年分(0歳の年から現在の年まで)を合計した。`);
-    L.push(`過去の年収は、現在の額に賃金統計(${D.wage.year}年)の年齢別平均年収の比をかけて推計した。${res.startAge}歳より前は0とした。`);
+    L.push(`過去の年収は、現在の額に賃金統計(${D.wage.year}年)の年齢別平均年収の比をかけて推計した。${res.startAge}歳(${input.startAge != null ? "入力した、働き始めた年齢" : "最終学歴から決めた、働き始めた年齢"})より前は0とした。`);
     if (res.history) {
       const h = res.history;
       L.push(`渡した額(税と社会保険料)と、給与、会社負担の社会保険料、寄与は、その年の制度で計算した。各年の名目の年収(今の水準の年収 × その年の賃金の指数 ÷ 最新年の指数)にその年の税率と保険料率を当て、出た額を消費者物価指数で現在の物価に直した。賃金の指数は${h.wageLatest}年まで、消費者物価指数は${h.cpiLatest}年までの値があり、それより後の年は最新年の値を使った。`);
@@ -326,7 +349,8 @@
     if (root.NC_SCHOOL && used.some((p) => p.muni)) {
       L.push(`公立の小学校と中学校の経費は、その年に住んでいた市区町村の児童生徒1人当たりの額(${root.NC_SCHOOL.year}年度)を使った。市区町村を選んでいない期間は全国平均を使った。`);
     }
-    if (!input.filed) L.push("所得を申告していないので、所得税、住民税、個人事業税、社会保険料を0とした。");
+    if (!input.filed) L.push("所得を申告していないので、所得税、住民税、個人事業税、社会保険料を0とした。"
+      + (res.kind !== "self" && res.everWorked ? "勤めていた期間は、社会保険に加入していないとみなし、会社負担の社会保険料も0とした。寄与は、額面の給与から計算した。" : ""));
     if (res.kind === "self") L.push("付加価値の全額を事業の所得として、税と保険料を計算した。国民健康保険は横浜市の料率を使った。");
     L.push(res.medical.ratio === 1
       ? `医療の給付は、各年齢の1人当たりの平均額(${D.medical.year}年度)。本人が実際に使った額ではない。`
@@ -345,9 +369,11 @@
     return `<ul class="plain">${L.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   }
 
-  // found は、住所から割り出した結果の配列。input.places と同じ並び(ない要素は null)。
+  // peer は比較の相手の計算結果(65歳以上では null)。found は、住所から割り出した結果の配列。input.places と同じ並び(ない要素は null)。
   function render(res, peer, input, found) {
-    const pub = res.publicBalance, ppub = peer.publicBalance;
+    const pub = res.publicBalance;
+    const peerText = peer ? `同い年の平均的な会社員は累計 ${man(peer.publicBalance.total, true)}。`
+      : `${PEER_MAX_AGE + 1}歳以上では、同い年の平均的な会社員との比較を出していない。`;
     const localNote = "自治体の支出の多くは国からの移転で賄われている。そのため自治体の収支は赤字に、国の収支は黒字に寄る。";
     const md = res.medical;
     const socialNote = md.ratio === 1 ? "" : `医療の給付は、同じ年齢の平均の${ratioText(md.ratio)}とした。平均の場合との差は累計${man(md.own.total - md.average.total, true)}、直近1年${man(md.own.latest - md.average.latest, true)}。`;
@@ -361,7 +387,7 @@
       <article class="card total">
         <h3>公的部門の合計(国 + 自治体 + 社会保険)</h3>
         <p class="big ${tone(pub.total)}">${man(pub.total, true)}</p>
-        <p class="caption">累計の収支。直近1年は ${man(pub.latest, true)}。同い年の平均的な会社員は累計 ${man(ppub.total, true)}。</p>
+        <p class="caption">累計の収支。直近1年は ${man(pub.latest, true)}。${peerText}</p>
         <p class="note">勤め先の数字は、この合計に足せない。勤め先から受け取った給与の一部が税と保険料になるので、同じ金が両方に出てくる。</p>
         ${scenarioTable(res, input)}
         ${overallYearly(res)}
@@ -385,7 +411,10 @@
   // 医療費の割合(%)。空欄と数でない値は100%、負の値は0%。
   const medicalRatioOf = (text) => { const v = parseFloat(text); return Number.isFinite(v) ? Math.min(MAX_MEDICAL_PERCENT, Math.max(0, v)) / 100 : 1; };
 
-  root.NCApp = { render, man, amount, parseChildren, medicalRatioOf, MAX_MAN_YEN, MAX_QUANTITY };
+  // 働き始めた年齢。空欄と数でない値は null(最終学歴から決める)。15歳から100歳までに丸める。
+  const startAgeOf = (text) => { const v = parseFloat(text); return Number.isFinite(v) ? Math.min(100, Math.max(15, Math.round(v))) : null; };
+
+  root.NCApp = { render, man, amount, parseChildren, medicalRatioOf, startAgeOf, peerOf, PEER_MAX_AGE, MAX_MAN_YEN, MAX_QUANTITY };
   if (typeof document === "undefined") return;
 
   // ---------- ここから画面 ----------
@@ -467,6 +496,10 @@
       drinkingFromAge: blank("drinkingFromAge"),
       gasolineLiters: qty("gasolineLiters"), car: $("car").value, carFromAge: blank("carFromAge"),
     };
+    // 働き始めた年齢(空欄なら最終学歴から決める)と、子どもが保育所に通い始めた年齢(通っていなければ渡さない)
+    const start = startAgeOf($("startAge").value);
+    if (start != null) input.startAge = start;
+    if ($("childcareFrom").value !== "") input.childcareFromAge = Number($("childcareFrom").value);
     placeList = readPlaces(D.year - input.birthYear);
     input.places = placeList.map((x) => ({ fromAge: x.fromAge, pref: x.pref, muni: x.muni, road: x.road }));
     if (work === "employee" || work === "public") input.income = yen("income");
@@ -533,7 +566,7 @@
   function update() {
     showFields();
     const input = readInput();
-    const res = NC.compute(input), peer = NC.compute(NC.peerInput(input));
+    const res = NC.compute(input), peer = peerOf(input, res);
     showPlaces(res);
     $("result").innerHTML = render(res, peer, input, placeList.map((x) => x.found));
     $("exampleFlag").hidden = touched;

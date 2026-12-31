@@ -7,12 +7,13 @@
 読むファイル:
   data/raw/history_research.json    過去の制度の表(公的な出典で調べたもの。項目ごとに table、source、status、note)
   data/raw/children_research.json   子どもに関する制度の表。items.child_allowance_history(児童手当の期間ごとの額、対象、所得制限)を使う
+  data/raw/childcare_school_research.json  保育と高校の制度の表。items.high_school_support_history(高校の就学支援金の、改正ごとの額と所得制限)を使う
   data/raw/dashboard_history_*.json 賃金と消費者物価指数の系列(このスクリプトが取得して保存する)
   data/params/2026.json             2026年の制度。調べた表の最新の行と一致することを確かめる
 
 作るファイル:
-  data/history.json   年ごとの制度の値、賃金と物価の指数、児童手当の制度、出典、埋めた箇所、未確認の箇所
-  site/history.js     計算ツールが読む形(1984〜2025年。2026年は data/params/2026.json を使う)
+  data/history.json   年ごとの制度の値、賃金と物価の指数、児童手当の制度、高校の就学支援金の制度、出典、埋めた箇所、未確認の箇所
+  site/history.js     計算ツールが読む形(1984〜2025年。2026年は data/params/2026.json を使う)。高校の就学支援金は、所得制限がある年度だけ
 
 年の途中で変わる率と上限は、月数で按分して1年の値にする。
 表に値がない期間と未確認の行は、期間が最も近い確認済みの行の値で埋め、fills に記録する。
@@ -329,6 +330,99 @@ def child_allowance(P):
     return doc, {"rules": rules, "years": {y: v for y, v in years.items() if int(y) < LAST}}, unconfirmed, approximations
 
 
+# --- 高校の就学支援金(docs/method.md の 13.7) ---
+SCHOOL_SUPPORT_FIRST = 2010  # 公立高校の授業料の不徴収と、就学支援金が始まった年度
+
+
+def high_school_support(P):
+    """高校の就学支援金の制度を、年度ごとの行にする(2010年度から)。
+
+    調べた表は、制度が変わった年度(2010、2014、2020、2025、2026年度)ごとの記述である。年度 y には、y 以前で最も新しい記述を使う。
+    所得制限の年収の目安は、表にある「両親の一方が働き、高校生1人と中学生1人」の世帯の額(万円)を使い、
+    各年度の記述の文にその額が書かれていることを確かめる。
+    2009年度以前の公立高校の授業料は、全国の標準額を国の資料で確認できていないので、行を作らない。
+    """
+    item = json.loads((RAW / "childcare_school_research.json").read_text(encoding="utf-8"))["items"]["high_school_support_history"]
+    assert item["status"] == "confirmed", item["status"]
+    V = item["values"]
+    tuition = V["public_high_school_tuition"]
+    guide_man = V["fy2020"]["income_guide_by_household"]["one_earner_high_school_and_junior_high"][0]
+    guide = f"約{guide_man}万円"
+
+    def tiers(rows):  # 私立の額。所得の区分ごとの [条件, 額]
+        return [{"condition": r["condition"], "yen": r["amount"]} for r in rows]
+
+    def private(rows):
+        return {"min_yen": min(r["yen"] for r in rows), "max_yen": max(r["yen"] for r in rows), "tiers": rows}
+
+    # 2010年度: 公立は授業料を徴収しない。私立は118,800円と、低所得の世帯への加算。所得制限なし
+    f10 = V["fy2010"]
+    assert f10["income_limit"] == "なし" and f10["public"] == "授業料不徴収" and tuition["fy2010_to_fy2013"]["annual_yen_charged"] == 0
+    r2010 = {"public": {"scheme": "授業料不徴収", "tuition_yen": 0, "support_yen": None},
+             "private": private([{"condition": "基準額", "yen": f10["private_base"]}] + tiers(f10["private_addon"])),
+             "income_limit": None}
+    # 2014年度: 公立にも就学支援金。所得制限あり。2014年4月以降の入学者から(学年進行)
+    f14 = V["fy2014"]
+    assert guide + "以上" in f14["income_limit"] and "2014年4月以降の入学者から" in f14["effective"]
+    assert f14["amount_public"] == tuition["fy2014_onward"]["annual_yen"]
+    limit = {"guide_yen": guide_man * 10000, "above_limit_public_yen": 0, "entrants_from": 2014}
+    r2014 = {"public": {"scheme": "就学支援金", "tuition_yen": tuition["fy2014_onward"]["annual_yen"], "support_yen": f14["amount_public"]},
+             "private": private(tiers(f14["amounts_private"])), "income_limit": limit}
+    # 2020年度: 私立の額の引き上げ。所得制限は同じ
+    f20 = V["fy2020"]
+    assert f20["income_limit"] == f"年収{guide}以上は対象外" and f20["amount_public"] == f14["amount_public"]
+    r2020 = {"public": r2014["public"], "private": private(tiers(f20["amounts_private"])), "income_limit": limit}
+    # 2025年度: 年収の目安以上の世帯にも、高校生等臨時支援金として公立の額と同じ額を支給
+    f25 = V["fy2025"]
+    assert f"年収{guide}以上の世帯にも" in f25["change"] and f"年{f25['amount_public']:,}円" in f25["change"]
+    assert f25["amount_public"] == f14["amount_public"]
+    r2025 = {"public": r2014["public"], "private": private(tiers(f25["amounts_private"])),
+             "income_limit": dict(limit, above_limit_public_yen=f25["amount_public"], above_limit_name="高校生等臨時支援金")}
+    # 2026年度: 所得制限なし。data/params/2026.json の私立の上限額と一致することを確かめる
+    f26 = V["fy2026"]
+    assert f26["income_limit"] == "なし" and f26["amount_public"] == f14["amount_public"]
+    assert f26["amount_private_full_time"] == P["education"]["high_school_tuition_support_cap_yen"], \
+        "就学支援金の私立の上限額が、調べた表と data/params/2026.json で一致しない"
+    r2026 = {"public": r2014["public"],
+             "private": private([{"condition": "私立全日制の上限", "yen": f26["amount_private_full_time"]}]), "income_limit": None}
+
+    starts = [(2010, "fy2010", r2010), (2014, "fy2014", r2014), (2020, "fy2020", r2020), (2025, "fy2025", r2025), (2026, "fy2026", r2026)]
+    assert [k for _, k, _ in starts] == sorted(k for k in V if re.fullmatch(r"fy\d{4}", k)), "調べた表の年度の記述が増減した"
+    years = {}
+    for y in range(SCHOOL_SUPPORT_FIRST, LAST + 1):
+        fy, key, row = max((s for s in starts if s[0] <= y), key=lambda s: s[0])
+        lim = row["income_limit"]
+        # 所得制限で受けられなかった額(公立): 就学支援金の額 − 年収の目安以上の世帯に支給された額。所得制限がない年度は0
+        lost = row["public"]["support_yen"] - lim["above_limit_public_yen"] if lim else 0
+        years[str(y)] = dict(row, basis=key, lost_public_yen=lost)
+    doc = {
+        "note": "data/raw/childcare_school_research.json の items.high_school_support_history から作る。years は年度ごとの制度(全日制、年額、円)",
+        "first_fiscal_year": SCHOOL_SUPPORT_FIRST,
+        "income_guide_household": "両親の一方が働き、高校生1人(16歳以上)と中学生1人の4人世帯の、給与収入の目安",
+        "fields": "public.scheme は公立高校の授業料の扱い、public.tuition_yen は授業料、public.support_yen は就学支援金の額。private は私立の就学支援金の額(所得の区分ごと)。"
+                  "income_limit.guide_yen は所得制限の年収の目安、above_limit_public_yen は目安以上の世帯に支給された額、entrants_from はこの年度以降の入学者に所得制限を当てる。"
+                  "lost_public_yen は、公立に通う子について、年収の目安以上の世帯が受けられなかった額",
+        "years": years, "source": item["source"], "status": item["status"],
+    }
+    # 計算ツールが読む形: 所得制限がある年度だけ。{年度: {limit: 年収の目安, lost: 受けられなかった額(公立), from: 所得制限を当てる入学の年度}}
+    site = {"first": SCHOOL_SUPPORT_FIRST,
+            "years": {y: {"limit": v["income_limit"]["guide_yen"], "lost": v["lost_public_yen"], "from": v["income_limit"]["entrants_from"]}
+                      for y, v in years.items() if int(y) < LAST and v["income_limit"]}}
+    unconfirmed = [
+        f"公立高校の授業料({SCHOOL_SUPPORT_FIRST - 1}年度以前): 全国の標準額を国の資料で確認していない"
+        f"(島根県の予算資料では、2007年度の新入生から年{tuition['until_fy2009']['annual_yen']:,}円)。計算に入れていない",
+        "高校の就学支援金の、2014年度の非課税世帯の年収の目安: 資料により250万円未満と約270万円未満の2通りある。計算には使っていない",
+    ]
+    approximations = [
+        "高校の就学支援金は、年度の区切りを使わず、暦年をその年度とみなす。子どもが15歳、16歳、17歳の年を高校の1年、2年、3年とし、15歳の年を入学の年度とする",
+        f"高校の就学支援金の所得制限は、本人(保護者とみなす)のその年の名目の年収(自営業は名目の付加価値)を、年収の目安({guide})と比べる。目安以上を対象外とする。"
+        "本来は、保護者の住民税の所得割額など(両親の合算)で判定する",
+        "2014年度と2015年度は、2014年度以降に入学した子にだけ所得制限を当てる(それより前に入学した子は、授業料を徴収しない制度のまま)",
+        "2025年度は、年収の目安以上の世帯にも高校生等臨時支援金(公立の就学支援金と同じ額)が支給されたので、所得制限で受けられなかった額は0",
+    ]
+    return doc, site, unconfirmed, approximations
+
+
 def main():
     if "--fetch" in sys.argv or not all((RAW / f"dashboard_history_{n}.json").exists() for n in SERIES):
         fetch_series()
@@ -480,6 +574,9 @@ def main():
     # --- 児童手当(docs/method.md の 13.7) ---
     allowance_doc, allowance_site, allowance_unconfirmed, allowance_approximations = child_allowance(P)
 
+    # --- 高校の就学支援金(docs/method.md の 13.7) ---
+    school_doc, school_site, school_unconfirmed, school_approximations = high_school_support(P)
+
     # --- 未確認の箇所と近似(docs/method.md の 13.9 と 13.7 と同じ内容) ---
     unconfirmed = [
         "所得税の特別減税(1994〜1996年、1998年): 率と上限を公的な出典で確認できていない。計算に入れていない",
@@ -523,7 +620,7 @@ def main():
              "health_insurance_rate": "健康保険", "care_insurance_rate": "介護保険", "employment_insurance_rate": "雇用保険",
              "child_allowance_contribution_rate": "児童手当拠出金(子ども・子育て拠出金)", "national_pension_premium": "国民年金"}
     out = {
-        "note": "scripts/build_history.py が data/raw/history_research.json、data/raw/children_research.json と統計ダッシュボードの系列から作る。手で編集しない。",
+        "note": "scripts/build_history.py が data/raw/history_research.json、data/raw/children_research.json、data/raw/childcare_school_research.json と統計ダッシュボードの系列から作る。手で編集しない。",
         "period": [FIRST, LAST],
         "index": {
             "wage": {"name": "賃金構造基本統計調査 きまって支給する現金給与額(一般労働者、6月分、千円)。男と女の額の単純平均",
@@ -536,12 +633,13 @@ def main():
         },
         "years": years,
         "child_allowance": allowance_doc,
+        "high_school_support": school_doc,
         "fills": fills,
-        "unconfirmed": unconfirmed + allowance_unconfirmed,
-        "approximations": approximations + allowance_approximations,
+        "unconfirmed": unconfirmed + allowance_unconfirmed + school_unconfirmed,
+        "approximations": approximations + allowance_approximations + school_approximations,
         "sources": {names[k]: {"status": v["status"], "basis": v["basis"], "source": v["source"]} for k, v in R.items() if k != "_meta"},
         "research": {"file": "data/raw/history_research.json", "researched_on": R["_meta"]["researched_on"],
-                     "children_file": "data/raw/children_research.json"},
+                     "children_file": "data/raw/children_research.json", "school_file": "data/raw/childcare_school_research.json"},
     }
     path = ROOT / "data" / "history.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -556,7 +654,7 @@ def main():
                           "p": strip({k: v[k] for k in ("income_tax", "resident_tax", "consumption_tax",
                                                         "employee_social_insurance", "national_pension")})}
                       for y, v in years.items() if int(y) < LAST},
-            "child_allowance": allowance_site}
+            "child_allowance": allowance_site, "high_school_support": school_site}
     text = ("// scripts/build_history.py が作る。手で編集しない。\n"
             "(function (root) {\n  root.NC_HISTORY = " + json.dumps(site, ensure_ascii=False, separators=(",", ":")) + ";\n"
             "})(typeof window !== 'undefined' ? window : globalThis);\n")

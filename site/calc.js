@@ -192,7 +192,9 @@
   function compute(input) {
     const age = D.year - input.birthYear;
     const edu = EDUCATION[input.education];
-    const startAge = input.startAge != null ? input.startAge : edu.start;
+    // 働き始めた年齢。入力(input.startAge)が数でなければ、最終学歴から決める(docs/method.md の 3.3)。
+    const givenStart = input.startAge != null && input.startAge !== "" ? Number(input.startAge) : NaN;
+    const startAge = Number.isFinite(givenStart) ? Math.max(0, Math.round(givenStart)) : edu.start;
     const works = input.work !== "none";
     // 選べる仮定(docs/method.md の13章)。指定がなければ最初の版と同じ計算をする。
     const opt = Object.assign({ commonAlloc: "equal", pensionRights: false, childrenShare: 0, roadScope: "municipal", history: false }, input.options);
@@ -265,6 +267,7 @@
       : root.NC_MUNI ? root.NC_MUNI.national.roads : D.place.road_unit * D.place.road_national_m_per_person);
     const roadInfo = (r, pl) => (r ? { metersPerPerson: r.metersPerPerson, own: r.metersPerPerson * D.place.road_unit, average: roadAverageOf(pl),
       pipe: r.metersPerPerson * D.place.pipe_unit, sewer: r.metersPerPerson * D.place.sewer_unit, all: opt.roadScope === "all",
+      power: r.metersPerPerson * D.place.power_unit, // 配電線(架空線)の建設費の目安。年額ではない。収支には入れない
       prefectural: r.prefectural || 0, national: r.national || 0,
       ownPrefectural: (r.prefectural || 0) * D.place.pref_unit, ownNational: (r.national || 0) * D.place.national_unit } : null);
     const E = P.education, S = P.employee_social_insurance, C = P.consumption_tax;
@@ -419,18 +422,21 @@
         }
       } else if (base > 0) {
         const si = employeeInsurance(nominal, a, R);
-        const personnel = nominal + si.employer;
+        // 所得を申告していない場合は、社会保険に加入していないとみなし、会社負担の社会保険料を0とする(docs/method.md の 4.1)。
+        // 人件費は額面の給与だけになり、社会保険の欄にも勤め先の欄にも保険料は出ない。
+        const employer = input.filed ? si.employer : 0;
+        const personnel = nominal + employer;
         const contribution = kind === "public" ? personnel : personnel / share;
         add("work", "received", "給与(額面)", nominal * rf, a);
-        add("work", "received", "会社負担の社会保険料", si.employer * rf, a);
+        add("work", "received", "会社負担の社会保険料", employer * rf, a);
         add("work", "paid", "寄与(付加価値)", contribution * rf, a);
         cash += nominal;
         totalIncome = employmentIncome(nominal, R);
         if (now) {
           step("work", "received", "給与(額面)", "入力値", base);
-          step("work", "received", "会社負担の社会保険料", "社会保険の欄の「会社分」の合計", si.employer);
-          step("work", "paid", "寄与(付加価値)", kind === "public"
-            ? `人件費${yen(personnel)}と同額(公務員)` : `人件費${yen(personnel)} ÷ 労働分配率${pc(share)}`, contribution);
+          if (input.filed) step("work", "received", "会社負担の社会保険料", "社会保険の欄の「会社分」の合計", employer);
+          const cost = input.filed ? `人件費${yen(personnel)}` : `額面の給与${yen(personnel)}(申告していないので、会社負担の社会保険料は0)`;
+          step("work", "paid", "寄与(付加価値)", kind === "public" ? `${cost}と同額(公務員)` : `${cost} ÷ 労働分配率${pc(share)}`, contribution);
         }
         if (input.filed) {
           insurance = si.employee;
@@ -615,8 +621,18 @@
     // --- 子ども ---
     // 子ども自身への公的な支出(子どもを1人の人として計算したもの)と、児童手当、出産育児一時金を出す。
     // childrenShare(0、0.5、1)の割合だけ、本人の受け取りに入れる。0でも、別の表に表示するために計算する。
-    // 「その年の制度で計算する」を選んだ場合は、児童手当だけを各年の制度(NC_HISTORY.child_allowance)で計算する(docs/method.md の 13.7)。
+    // 親の側に出すのは、子どもが18歳の年までである。19歳以上の年は子ども自身の収支であり、ここには出さない。
+    // 「その年の制度で計算する」を選んだ場合は、児童手当を各年の制度(NC_HISTORY.child_allowance)で計算し、
+    // 高校の就学支援金の所得制限(NC_HISTORY.high_school_support)を当てる(docs/method.md の 13.7)。
     const CH = P.children;
+    const CHILD_UNTIL_AGE = 18;
+    // 保育所: 子どもが通い始めた年齢(0〜3歳。入力がなければ通っていない)。子ども全員に同じ値を使う。
+    const CC = P.childcare, ccGiven = input.childcareFromAge;
+    const ccFrom = CC && ccGiven != null && ccGiven !== "" && Number.isFinite(Number(ccGiven)) ? Math.max(0, Math.round(Number(ccGiven))) : null;
+    const childcareLabel = "保育所の公定価格(基本分)";
+    // 高校の就学支援金。所得制限がある年度の { limit: 年収の目安, lost: 受けられなかった額, from: 所得制限を当てる入学の年度 }
+    const HS = opt.history && root.NC_HISTORY.high_school_support ? root.NC_HISTORY.high_school_support : null;
+    const lostSchool = { total: 0, latest: 0 };
     // 生まれ年は整数だけを受け付ける(小数だと、年齢ごとの表にない位置を読んで例外になる)
     const kids = (Array.isArray(input.children) ? input.children : []).filter((y) => Number.isInteger(y) && y > input.birthYear && y <= D.year).sort((x, y) => x - y);
     const childItems = {}, childCost = { total: 0, latest: 0 };
@@ -651,7 +667,7 @@
         options: { commonAlloc: opt.commonAlloc } });
       for (const r of child.byAge) {
         const pa = by - input.birthYear + r.age; // その年の本人の年齢
-        if (pa > age) break;
+        if (pa > age || r.age > CHILD_UNTIL_AGE) break;
         addChild("national", "国から子どもへの支出", sumValues(r.national.received), pa);
         addChild("local", "自治体から子どもへの支出(学校を含む)", sumValues(r.local.received), pa);
         addChild("social", "子どもの医療の給付", sumValues(r.social.received), pa);
@@ -688,6 +704,24 @@
           addChild("local", "児童手当", current, pa);
         }
         if (r.age === 0) addChild("social", "出産育児一時金", CH.childbirth_lump_sum_yen, pa);
+        // 保育所に通った年(通い始めた年齢から5歳の年まで): 公定価格の基本分単価(月額)× 12。過去の年にも現在の単価を当てる。
+        // 地域区分は、その年に本人が住んでいた市区町村が東京都の特別区(コードが131で始まる)なら20/100地域、それ以外はその他地域。
+        if (ccFrom != null && r.age >= ccFrom) {
+          const cls = Object.keys(CC.age_classes).find((k) => inRange(r.age, CC.age_classes[k]));
+          if (cls) {
+            const pl = periodAt(pa).place;
+            const region = pl && pl.muni && pl.muni.code.startsWith("131") ? "tokyo_special_wards" : "other";
+            addChild("local", childcareLabel, CC.basic_unit_price_monthly_yen[region][cls] * CC.months_per_year, pa);
+          }
+        }
+        // 高校の就学支援金の所得制限(その年の制度で計算する場合)。子どもの高校は公立として計算している。
+        // 子どもが15〜17歳の年を高校の1〜3年、15歳の年を入学の年度とする。本人のその年の名目の年収が年収の目安以上なら、
+        // その年度の公立の就学支援金を受けられず、同じ額の授業料を自治体に払ったとする(現在の物価に直す)。
+        const hs = hist && HS && r.age >= 15 && r.age <= 17 ? HS.years[r.year] : null;
+        if (hs && hs.lost && by + 15 >= hs.from && (byAge[pa].nominal || 0) >= hs.limit) {
+          lostSchool.total += hs.lost * hist.real;
+          add("local", "paid", "公立高校の授業料", hs.lost * hist.real, pa);
+        }
         const cost = CH.rearing_cost.annual_yen_by_age[r.age] || 0;
         childCost.total += cost;
         if (pa === age) childCost.latest += cost;
@@ -759,8 +793,11 @@
       excise,
       // lostToIncomeLimit: その年の制度で、所得制限がなければ受け取れた児童手当 − 実際の額(現在の物価)。現在の制度には所得制限がないので、直近1年は0。
       // allowanceCurrentRule: 現在の制度を全期間に当てた場合の児童手当。byRegime: 児童手当を各年の制度で計算したか。
+      // lostSchoolSupport: その年の制度で、所得制限で受けられなかった高校の就学支援金(公立の額、現在の物価)。同じ額を、自治体に渡した額の「公立高校の授業料」に計上している。
+      // untilAge: 子どもの分を出す最後の年齢。childcareFromAge: 保育所に通い始めた年齢(通っていなければ null)。
       children: kids.length ? { years: kids, items: childItems, privateCost: childCost, share: opt.childrenShare,
-        lostToIncomeLimit: lost, allowanceCurrentRule: currentRule, byRegime: !!HA } : null,
+        lostToIncomeLimit: lost, allowanceCurrentRule: currentRule, byRegime: !!HA, lostSchoolSupport: lostSchool,
+        untilAge: CHILD_UNTIL_AGE, childcareFromAge: ccFrom } : null,
       options: opt, rightsSkipped: opt.pensionRights && !rightsOn,
       history: opt.history ? { first: root.NC_HISTORY.first, wageLatest: root.NC_HISTORY.wage_latest, cpiLatest: root.NC_HISTORY.cpi_latest } : null,
       publicPaid, common, destinations, commonBreakdown,

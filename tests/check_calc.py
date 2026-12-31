@@ -11,6 +11,10 @@
 たばこ、酒、ガソリン、自動車にかかる税(13.10)は、check_excise で、data/params/2026.json の値から別に計算した額と突き合わせる。
 data/params/2026.json の値そのものも、調べた表(data/raw/taxes_research.json)と突き合わせる。
 児童手当は、調べた表(data/raw/children_research.json)から、build_history.py と site/history.js を通さずに計算し直す。
+check_additions では、子どもの分を18歳の年までにすること(13.7)、申告していない会社員(4.1)、働き始めた年齢(3.3)、
+比較の相手を65歳以上では出さないこと(9章)、保育所の公定価格(13.7)、高校の就学支援金の所得制限(13.7)、配電線の建設費の目安(13.6)を確かめる。
+保育所と就学支援金と配電線の値は、調べた表(data/raw/childcare_school_research.json)から、data/params/2026.json、build_history.py、
+site/history.js を通さずに読んで計算し直す。
 """
 import json
 import math
@@ -770,15 +774,19 @@ def check_places():
 
     fam = run(dict(base, places=three, children=[2005], options=dict(childrenShare=1)))
     label = "自治体から子どもへの支出(学校を含む)"
-    want = sum(child_local(ca) for ca in range(0, 2026 - 2005 + 1))
-    close("子ども: 自治体から子どもへの支出(累計)は、その年の本人の場所の額", fam["children"]["items"][label]["total"], want, tol=want * 1e-4)
-    for ca in (2, 8, 13, 16, 21):
+    # 親の側に出すのは、子どもが18歳の年まで(13.7)。2005年生まれの子は2026年に21歳なので、19〜21歳の年は入らない
+    want = sum(child_local(ca) for ca in range(0, 18 + 1))
+    close("子ども: 自治体から子どもへの支出(累計、18歳の年まで)は、その年の本人の場所の額", fam["children"]["items"][label]["total"], want, tol=want * 1e-4)
+    for ca in (2, 8, 13, 16, 18):
         got_year = fam["byAge"][25 + ca]["local"]["received"]["子どもの分: " + label]
         close(f"子ども: 子どもが{ca}歳の年の自治体からの支出", got_year, child_local(ca), tol=child_local(ca) * 1e-4)
+    for ca in (19, 21):
+        close(f"子ども: 子どもが{ca}歳の年は、本人の受け取りに子どもの分がない(項目の数)",
+              sum(1 for k in fam["byAge"][25 + ca]["local"]["received"] if k.startswith("子どもの分")), 0, tol=0)
     alone = run(dict(birthYear=2005, education="高校", school=base["school"], university="private", work="none", filed=True,
                      places=[dict(fromAge=0, pref="13000", muni="13112"), dict(fromAge=5, pref="36000", muni="36208", road=r_now)]))
-    close("子ども: 子どもを1人で計算した自治体の受け取りと同じ", fam["children"]["items"][label]["total"],
-          alone["totals"]["local"]["received"]["total"], tol=0.01)
+    close("子ども: 子どもを1人で計算した自治体の受け取り(0〜18歳の年)と同じ", fam["children"]["items"][label]["total"],
+          sum(sum(r["local"]["received"].values()) for r in alone["byAge"][:19]), tol=0.01)
     now_only = run(dict(base, pref="36000", muni="36208", road=r_now, children=[2005]))
     if abs(now_only["children"]["items"][label]["total"] - fam["children"]["items"][label]["total"]) < 1:
         failures.append("子ども: 現在の場所だけを使った場合と額が変わらない")
@@ -1105,6 +1113,243 @@ def check_inspection():
     same("上限の金額と量を入れた場合: 結果の数がすべて有限", finite(big), True)
 
 
+def check_additions():
+    """子どもの分の期間、申告していない会社員、働き始めた年齢、比較の相手、保育所、高校の就学支援金、配電線。"""
+    print("例11: 子どもの分は18歳の年まで、申告していない会社員、働き始めた年齢、65歳以上の比較、保育所、高校の就学支援金の所得制限、配電線")
+    raw = ROOT / "data/raw"
+    RS = json.loads((raw / "childcare_school_research.json").read_text())["items"]
+    school = dict(elementary="public", junior_high="public", high="public")
+    base = dict(birthYear=1985, education="大学", school=school, university="private", work="employee", income=6000000,
+                industry="104", size="26", pref="13000", filed=True)
+    central = PUB["central"]["common_cost_per_capita_yen"]
+    tokyo = PUB["local"]["by_pref"]["13000"]["common_cost_per_capita_yen"]
+    sc = PUB["school"]
+
+    def med(a):  # 国民医療費の年齢階級の、保険から給付された額
+        for name, v in MED["by_age"].items():
+            lo = int(name.split("～")[0].replace("歳以上", "")) if "～" in name else 90
+            hi = int(name.split("～")[1].replace("歳", "")) if "～" in name else 999
+            if lo <= a <= hi:
+                return v["benefit_per_capita_yen"]
+
+    def same(name, got, want):
+        ok = got == want
+        print(f"  {'一致' if ok else '不一致'} {name}: 計算ツール {got} / 検算 {want}")
+        if not ok:
+            failures.append(name)
+
+    # --- A-1 子どもの分は、子どもが18歳の年まで(1940年生まれ、子どもが1965年生まれ。子どもは2026年に61歳) ---
+    old = dict(birthYear=1940, education="高校", school=school, university="private", work="none", stopAge=60, lastIncome=5000000,
+               pref="13000", filed=True, children=[1965])
+    none, full = run(old), run(dict(old, options=dict(childrenShare=1)))
+    it = full["children"]["items"]
+    close("子ども18歳まで: 国から子どもへの支出(19年分)", it["国から子どもへの支出"]["total"], 19 * central)
+    want_local = 19 * tokyo + 6 * sc["elementary"]["per_pupil_yen"] + 3 * sc["junior_high"]["per_pupil_yen"] + 3 * sc["high"]["per_pupil_yen"]
+    close("子ども18歳まで: 自治体から子どもへの支出(19年分と、小学校6年、中学校3年、高校3年)", it["自治体から子どもへの支出(学校を含む)"]["total"], want_local)
+    close("子ども18歳まで: 子どもの医療の給付(0〜18歳の年)", it["子どもの医療の給付"]["total"], sum(med(a) for a in range(19)))
+    close("子ども18歳まで: 児童手当(現在の制度、0〜18歳の年)", it["児童手当"]["total"], 12 * (3 * 15000 + 16 * 10000), tol=0)
+    close("子ども18歳まで: 出産育児一時金", it["出産育児一時金"]["total"], 500000, tol=0)
+    want_all = 19 * central + want_local + sum(med(a) for a in range(19)) + 12 * (3 * 15000 + 16 * 10000) + 500000
+    close("子ども18歳まで: 全部を入れた場合の、公的部門の収支の差", none["publicBalance"]["total"] - full["publicBalance"]["total"], want_all, tol=5)
+    born = 1965 - 1940
+    for ca in (18, 19, 30, 61):
+        n = sum(1 for k in ("national", "local", "social") for name in full["byAge"][born + ca][k]["received"] if name.startswith("子どもの分"))
+        # 18歳の年は、国、自治体、医療、児童手当の4項目。19歳からは0
+        close(f"子ども18歳まで: 子どもが{ca}歳の年の、本人の受け取りにある子どもの分の項目の数", n, 4 if ca == 18 else 0, tol=0)
+    same("子ども18歳まで: 結果にある、子どもの分を出す最後の年齢", full["children"]["untilAge"], 18)
+
+    # --- A-3 所得を申告していない会社員: 会社負担の社会保険料は0、寄与 = 額面の給与 ÷ 労働分配率 ---
+    share = LAB["industries"]["104"]["by_size"]["26"]["share"]
+    for tag, opts in (("申告していない会社員", {}), ("申告していない会社員(その年の制度)", dict(history=True))):
+        res = run(dict(base, filed=False, options=opts))
+        w = res["books"]["work"]
+        close(f"{tag}: 会社負担の社会保険料(累計)", w["received"].get("会社負担の社会保険料", {"total": 0})["total"], 0, tol=0)
+        close(f"{tag}: 社会保険に渡した額(累計)", res["totals"]["social"]["paid"]["total"], 0, tol=0)
+        close(f"{tag}: 人件費(累計)は給与(額面)だけ", res["totals"]["work"]["received"]["total"], w["received"]["給与(額面)"]["total"], tol=0)
+        close(f"{tag}: 寄与(累計)= 給与(額面)の累計 ÷ 労働分配率", w["paid"]["寄与(付加価値)"]["total"], w["received"]["給与(額面)"]["total"] / share, tol=5)
+        close(f"{tag}: 寄与(直近1年)= 年収 ÷ 労働分配率", latest(res, "work", "paid", "寄与(付加価値)"), 6000000 / share)
+        close(f"{tag}: 計算式に会社負担の社会保険料がない(行の数)", sum(1 for x in res["steps"] if x["label"] == "会社負担の社会保険料"), 0, tol=0)
+        close(f"{tag}: 所得税と住民税(累計)", res["books"]["national"]["paid"].get("所得税", {"total": 0})["total"]
+              + res["books"]["local"]["paid"].get("住民税", {"total": 0})["total"], 0, tol=0)
+    res = run(dict(base, work="public", filed=False))
+    close("申告していない公務員: 寄与(直近1年)= 年収", latest(res, "work", "paid", "寄与(付加価値)"), 6000000)
+    close("申告していない公務員: 勤め先の収支(累計)", res["totals"]["work"]["balance"]["total"], 0, tol=0.01)
+    filed = run(base)
+    e = employee_expected(6000000, 2026 - 1985, share)
+    close("申告している会社員: 会社負担の社会保険料(直近1年)は変わらない", latest(filed, "work", "received", "会社負担の社会保険料"), e["employer"])
+    close("申告している会社員: 寄与(直近1年)は変わらない", latest(filed, "work", "paid", "寄与(付加価値)"), e["contribution"])
+
+    # --- A-4 働き始めた年齢 ---
+    early = run(dict(base, startAge=18))
+    close("働き始めた年齢18歳(大学卒): 17歳の年の年収", early["byAge"][17]["base"], 0, tol=0)
+    w = WAGE["annual_income_yen"]["大学"]
+    teen = w.get("～19歳") or WAGE["annual_income_yen"]["学歴計"]["～19歳"]  # 大学卒の19歳までの値は統計にないので、学歴計を使う(calc.js と同じ)
+    close("働き始めた年齢18歳(大学卒): 18歳の年の年収", early["byAge"][18]["base"], 6000000 * teen / w["40～44歳"])
+    same("働き始めた年齢18歳: 結果の働き始めた年齢", early["startAge"], 18)
+    for tag, v in (("指定なし", None), ("空の文字", ""), ("数でない文字", "abc")):
+        res = run(dict(base, startAge=v))
+        same(f"働き始めた年齢が{tag}: 最終学歴から決めた年齢", res["startAge"], 22)
+        close(f"働き始めた年齢が{tag}: 公的部門の収支は、入力がない場合と同じ", res["publicBalance"]["total"], filed["publicBalance"]["total"], tol=0)
+
+    # --- A-2 比較の相手(画面の側。65歳以上では出さない)と、働き始めた年齢の欄の読み方 ---
+    script = """
+      for (const f of ["data", "muni", "school", "history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      const A = globalThis.NCApp, NC = globalThis.NC;
+      const person = (birthYear) => ({ birthYear, education: "大学", school: { elementary: "public", junior_high: "public", high: "public" },
+        university: "private", work: "employee", income: 6000000, industry: "104", size: "26", pref: "13000", filed: true, options: {} });
+      const out = {};
+      for (const y of [1961, 1962, 1940]) {
+        const input = person(y), res = NC.compute(input), peer = A.peerOf(input, res), html = A.render(res, peer, input, []);
+        out[y] = { age: res.age, peer: peer !== null, rows: html.split("同い年の平均的な会社員(累計)").length - 1,
+          sentence: html.includes("65歳以上では、同い年の平均的な会社員との比較を出していない。"), bad: /NaN|undefined|Infinity/.test(html) };
+      }
+      out.start = [A.startAgeOf(""), A.startAgeOf("abc"), A.startAgeOf("18"), A.startAgeOf("5"), A.startAgeOf("200"), A.startAgeOf("19.6")];
+      console.log(JSON.stringify(out));
+    """
+    out = json.loads(subprocess.run(["node", "-e", script, str(ROOT)], capture_output=True, text=True, check=True).stdout)
+    same("65歳(1961年生まれ): 比較の相手を計算しない、比較の行が0、65歳以上の文がある、数でない値がない",
+         [out["1961"][k] for k in ("age", "peer", "rows", "sentence", "bad")], [65, False, 0, True, False])
+    same("64歳(1962年生まれ): 比較の相手を計算する、比較の行が4つ(勤め先、国、自治体、社会保険)、65歳以上の文がない",
+         [out["1962"][k] for k in ("age", "peer", "rows", "sentence", "bad")], [64, True, 4, False, False])
+    same("86歳(1940年生まれ): 比較を出さない", [out["1940"][k] for k in ("peer", "rows", "sentence")], [False, 0, True])
+    same("働き始めた年齢の欄の読み方(空欄、文字、18、5、200、19.6)", out["start"], [None, None, 18, 15, 100, 20])
+    app = (ROOT / "site/app.js").read_text()
+    for name, text in (("比較の相手は peerOf で決める", "peer = peerOf(input, res);"),
+                       ("働き始めた年齢は startAgeOf で読む", 'const start = startAgeOf($("startAge").value);'),
+                       ("保育所に通い始めた年齢を渡す", 'input.childcareFromAge = Number($("childcareFrom").value);')):
+        same(f"画面の入力: {name}", text in app, True)
+
+    # --- B 保育所の公定価格(基本分)。調べた表の単価(保育標準時間、定員81〜90人)から別に計算する ---
+    CV = RS["childcare_official_price"]["values"]
+    price = {"other": CV["region_other"]["capacity_81_to_90"], "tokyo": CV["region_20_per_100_tokyo_23ku"]["capacity_81_to_90"]}
+
+    def annual(region, ca):  # 子どもが ca 歳の年の額(月額 × 12)。6歳以上は0
+        key = "infant_age_0" if ca == 0 else "age_1_2" if ca <= 2 else "age_3" if ca == 3 else "age_4_and_over" if ca <= 5 else None
+        return price[region][key] * 12 if key else 0
+    same("保育所: data/params/2026.json の単価は調べた表と同じ", P["childcare"]["basic_unit_price_monthly_yen"],
+         {"other": {"infant": price["other"]["infant_age_0"], "age_1_2": price["other"]["age_1_2"], "age_3": price["other"]["age_3"],
+                    "age_4_and_over": price["other"]["age_4_and_over"]},
+          "tokyo_special_wards": {"infant": price["tokyo"]["infant_age_0"], "age_1_2": price["tokyo"]["age_1_2"], "age_3": price["tokyo"]["age_3"],
+                                  "age_4_and_over": price["tokyo"]["age_4_and_over"]}})
+    label = "保育所の公定価格(基本分)"
+    plain = run(dict(base, children=[2015]))
+    same("保育所: 入力がなければ項目がない", label in plain["children"]["items"], False)
+    close("保育所: 通い始めた年齢が6歳(対象の年がない)なら公的部門の収支は変わらない",
+          run(dict(base, children=[2015], childcareFromAge=6, options=dict(childrenShare=1)))["publicBalance"]["total"],
+          run(dict(base, children=[2015], options=dict(childrenShare=1)))["publicBalance"]["total"], tol=0)
+    ward = dict(base, places=[dict(fromAge=0, pref="13000", muni="13112")])           # 世田谷区(特別区)
+    city = dict(base, places=[dict(fromAge=0, pref="13000", muni="13201")])           # 八王子市(特別区でない)
+    moved = dict(base, places=[dict(fromAge=0, pref="13000", muni="13112"), dict(fromAge=33, pref="36000", muni="36208")])  # 子どもが3歳の年から三好市
+    for frm in (0, 1, 2, 3):
+        for tag, inp, region in (("都道府県だけ(その他地域)", base, lambda ca: "other"), ("世田谷区(20/100地域)", ward, lambda ca: "tokyo"),
+                                 ("八王子市(その他地域)", city, lambda ca: "other"),
+                                 ("子どもが0〜2歳の年は世田谷区、3歳の年から三好市", moved, lambda ca: "tokyo" if ca <= 2 else "other")):
+            res = run(dict(inp, children=[2015], childcareFromAge=frm))
+            want = sum(annual(region(ca), ca) for ca in range(frm, 6))
+            close(f"保育所 {frm}歳から、{tag}: 累計", res["children"]["items"][label]["total"], want, tol=0)
+    # 現在3歳の子(2023年生まれ)が1歳から: 1歳、2歳、3歳の年。直近1年は3歳児の額
+    res = run(dict(base, children=[2023], childcareFromAge=1, options=dict(childrenShare=0.5)))
+    close("保育所 2023年生まれ、1歳から: 累計", res["children"]["items"][label]["total"], annual("other", 1) + annual("other", 2) + annual("other", 3), tol=0)
+    close("保育所 2023年生まれ、1歳から: 直近1年", res["children"]["items"][label]["latest"], annual("other", 3), tol=0)
+    close("保育所: 半分を入れた場合の、本人の自治体の受け取りの項目(累計)", res["books"]["local"]["received"]["子どもの分: " + label]["total"],
+          0.5 * (annual("other", 1) + annual("other", 2) + annual("other", 3)), tol=0)
+    same("保育所: 項目は自治体の受け取りに入る", res["children"]["items"][label]["ledger"], "local")
+    # 子ども2人に同じ年齢を使う。その年の制度で計算しても額は同じ
+    two = run(dict(ward, children=[2012, 2016], childcareFromAge=2, options=dict(history=True, childrenShare=1)))
+    close("保育所 子ども2人、2歳から、世田谷区、その年の制度: 累計", two["children"]["items"][label]["total"],
+          2 * sum(annual("tokyo", ca) for ca in range(2, 6)), tol=0)
+    without = run(dict(ward, children=[2012, 2016], options=dict(history=True, childrenShare=1)))
+    close("保育所: 全部を入れた場合の、公的部門の収支の差", without["publicBalance"]["total"] - two["publicBalance"]["total"],
+          2 * sum(annual("tokyo", ca) for ca in range(2, 6)), tol=0.01)
+
+    # --- C 高校の就学支援金の所得制限(その年の制度で計算する場合)。調べた表から別に計算する ---
+    HV = RS["high_school_support_history"]["values"]
+    support = HV["fy2014"]["amount_public"]                                                     # 公立の就学支援金(年額)
+    guide = HV["fy2020"]["income_guide_by_household"]["one_earner_high_school_and_junior_high"][0] * 10000  # 年収の目安(円)
+    same("就学支援金: 調べた表の公立の額と年収の目安", [support, HV["fy2020"]["amount_public"], HV["fy2025"]["amount_public"], guide],
+         [118800, 118800, 118800, 9100000])
+    same("就学支援金: data/params/2026.json の私立の上限額は調べた表と同じ", P["education"]["high_school_tuition_support_cap_yen"],
+         HV["fy2026"]["amount_private_full_time"])
+    private = run(dict(base, school=dict(school, high="private")))
+    close("私立高校: 補助の単価と就学支援金の上限額の3年分", private["books"]["local"]["received"]["私立高校"]["total"],
+          3 * (P["education"]["private_high_school_subsidy_per_student_yen"] + HV["fy2026"]["amount_private_full_time"]), tol=0)
+
+    def idx(name):
+        return {int(v["time"][:4]): v["value"] for v in json.loads((raw / f"dashboard_history_{name}.json").read_text())["values"]}
+    cpi = idx("cpi_total")
+    male = {**idx("wage_male_to2019"), **idx("wage_male")}
+    female = {**idx("wage_female_to2019"), **idx("wage_female")}
+    wage = {y: (male[y] + female[y]) / 2 for y in male}
+    w_last, c_last = max(wage), max(cpi)
+
+    def grp(w, a):
+        for name in w:
+            lo = 0 if name.startswith("～") else int(name[:2])
+            hi = 19 if name.startswith("～") else (999 if name.endswith("歳～") else int(name[3:5]))
+            if lo <= a <= hi: return name
+
+    def lost_by_year(birth, income, kids, start=22, education="大学"):
+        """{年: 所得制限で受けられなかった就学支援金(現在の物価)}。所得制限があるのは2014〜2024年度で、2014年度以降の入学者。"""
+        w, out = WAGE["annual_income_yen"][education], {}
+        for by in kids:
+            for ca in (15, 16, 17):
+                y, pa = by + ca, by + ca - birth
+                if not (2014 <= y <= 2024 and by + 15 >= 2014):   # 2013年度まで不徴収、2025年度は臨時支援金、2026年度から所得制限なし
+                    continue
+                nominal = income * w[grp(w, pa)] / w[grp(w, 2026 - birth)] * wage[min(y, w_last)] / wage[w_last] if pa >= start else 0
+                if nominal >= guide:
+                    out[y] = out.get(y, 0) + support * cpi[c_last] / cpi[min(y, c_last)]
+        return out
+
+    tuition = "公立高校の授業料"
+    def compare(tag, birth, income, kids, years):
+        inp = dict(base, birthYear=birth, income=income, children=kids)
+        res, off = run(dict(inp, options=dict(history=True))), run(inp)
+        want = lost_by_year(birth, income, kids)
+        same(f"{tag}: 所得制限に当たる年", sorted(want), years)
+        close(f"{tag}: 所得制限で受けられなかった就学支援金(累計)", res["children"]["lostSchoolSupport"]["total"], sum(want.values()), tol=0.01)
+        close(f"{tag}: 同(直近1年)", res["children"]["lostSchoolSupport"]["latest"], 0, tol=0)
+        close(f"{tag}: 自治体に渡した額の「公立高校の授業料」(累計)", res["books"]["local"]["paid"].get(tuition, {"total": 0})["total"], sum(want.values()), tol=0.01)
+        close(f"{tag}: 2010〜2026年のうち、その年の「公立高校の授業料」が検算と違う年の数",
+              sum(1 for y in range(2010, 2027) if abs(res["byAge"][y - birth]["local"]["paid"].get(tuition, 0) - want.get(y, 0)) > 0.01), 0, tol=0)
+        close(f"{tag}: 選ばない場合は受けられなかった額が0", off["children"]["lostSchoolSupport"]["total"], 0, tol=0)
+        same(f"{tag}: 選ばない場合は「公立高校の授業料」の項目がない", tuition in off["books"]["local"]["paid"], False)
+        return res, off
+
+    # 2003年生まれの子(2018〜2020年が高校生): 年収2,000万円は3年とも当たる。年収400万円は当たらない
+    rich, rich_off = compare("年収2,000万円、子ども2003年生まれ", 1975, 20000000, [2003], [2018, 2019, 2020])
+    low, low_off = compare("年収400万円、子ども2003年生まれ", 1975, 4000000, [2003], [])
+    close("年収2,000万円: 2018年の額は 118,800円 × 物価の比", rich["byAge"][2018 - 1975]["local"]["paid"][tuition], 118800 * cpi[c_last] / cpi[2018], tol=0.01)
+    close("選ばない場合: 公的部門の収支は、子どもの入力だけの場合と同じ(年収2,000万円)", rich_off["publicBalance"]["total"],
+          run(dict(base, birthYear=1975, income=20000000, children=[2003], options=dict(history=False)))["publicBalance"]["total"], tol=0)
+    # 年収の高い人と低い人の、自治体に渡した額のうち授業料を除いた項目は、授業料を足しても変わらない(子どもなしの場合と同じ)
+    nokid = run(dict(base, birthYear=1975, income=20000000, options=dict(history=True)))
+    close("年収2,000万円: 自治体に渡した額の差(子どもなしの場合との差)= 授業料", rich["totals"]["local"]["paid"]["total"] - nokid["totals"]["local"]["paid"]["total"],
+          rich["children"]["lostSchoolSupport"]["total"], tol=0.01)
+    # 学年進行: 1998年生まれ(2013年度に入学)は当たらない。1999年生まれ(2014年度に入学)は3年とも当たる
+    compare("年収2,000万円、子ども1998年生まれ(2013年度に入学)", 1970, 20000000, [1998], [])
+    compare("年収2,000万円、子ども1999年生まれ(2014年度に入学)", 1970, 20000000, [1999], [2014, 2015, 2016])
+    # 2025年度は臨時支援金があるので0、2026年度は所得制限なし: 2009年生まれは2024年だけ
+    compare("年収2,000万円、子ども2009年生まれ", 1980, 20000000, [2009], [2024])
+    # 2人が同じ年に高校生(2003年と2004年生まれ): 2019年と2020年は2人分
+    res, _ = compare("年収2,000万円、子ども2人(2003、2004年生まれ)", 1975, 20000000, [2003, 2004], [2018, 2019, 2020, 2021])
+    close("子ども2人: 2019年の授業料は2人分", res["byAge"][2019 - 1975]["local"]["paid"][tuition], 2 * 118800 * cpi[c_last] / cpi[2019], tol=0.01)
+    # 名目の年収が、途中の年から年収の目安以上になる人(年収1,100万円。2018、2019年は約850万円、2020年から910万円以上):
+    # 子どもが高校生の2018〜2023年のうち、2020年からの年だけが当たる
+    compare("年収1,100万円、子ども2人(2003、2006年生まれ)", 1975, 11000000, [2003, 2006], [2020, 2021, 2022, 2023])
+
+    # --- D 配電線(架空線)の建設費の目安。表示だけで、収支には入れない ---
+    EV = RS["electricity_distribution"]["values"]["construction_cost_per_km"]
+    per_m = EV["overhead_line_100m_yen_per_km"] * 1e8 / 1000
+    place = json.loads((ROOT / "data/place.json").read_text())
+    close("配電線: data/place.json の1m当たりの建設費", place["power_line"]["construction_yen_per_m"], per_m, tol=0)
+    road = dict(base, pref="36000", muni="36208", road=dict(metersPerPerson=673.0))
+    res = run(road)
+    close("配電線: 建設費の目安 = 1人当たりの道路の長さ × 1m当たりの建設費", res["road"]["power"], 673.0 * 20000, tol=0.01)
+    same("配電線: 収支の項目に入っていない(項目の数)",
+         sum(1 for k in ("work", "national", "local", "social") for side in ("paid", "received") for name in res["books"][k][side] if "配電" in name), 0)
+
+
 if __name__ == "__main__":
     r = check_employee()
     check_self()
@@ -1116,6 +1361,7 @@ if __name__ == "__main__":
     check_places()
     check_excise()
     check_inspection()
+    check_additions()
     t = r["totals"]
     print("例1の収支(万円): " + "、".join(
         f"{name} 累計{t[k]['balance']['total']/1e4:,.0f} 直近{t[k]['balance']['latest']/1e4:,.0f}"

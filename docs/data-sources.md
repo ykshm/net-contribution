@@ -32,7 +32,7 @@
 | 都道府県別の1人当たり歳出 | 社会・人口統計体系(総務省) | ダッシュボード API | 系列 `1302060202000110000`「人口1人当たり歳出決算総額(県・市町村財政合計)」。1975〜2022年度、単位は千円。2023年度以降が必要なら e-Stat API で取る |
 | 公立学校の児童生徒1人当たり経費 | 地方教育費調査(文部科学省) | ダッシュボード API | 系列 `1201400103000010010`(小学校)、`1201400104000010010`(中学校)、`1201400105000010010`(高校・全日制) |
 | 年齢別の1人当たり医療費と給付の割合 | 国民医療費(厚生労働省) | e-Stat API、なければ Excel | 政府統計コード `00450032`。ダッシュボードには総額の系列しかない |
-| 年齢別の1人当たり介護給付 | 介護給付費等実態統計(厚生労働省) | e-Stat API | |
+| 年齢別の1人当たり介護給付 | 介護給付費等実態統計(厚生労働省) | e-Stat API | 取得していない。介護の給付は計算に入れていない(計算方法の 7.2、8章) |
 | 所得に対する消費の割合 | 家計調査(総務省) | ダッシュボード API | 「二人以上の世帯のうち勤労者世帯 平均消費性向」の系列がある。年収階級別が必要なら e-Stat API |
 | 総人口、都道府県別人口 | 人口推計(総務省) | ダッシュボード API | 系列 `0201010000000010000` |
 | 物価(過去の年の額を現在の物価に直す) | 消費者物価指数(総務省) | ダッシュボード API | 系列 `0703010601010090000`「消費者物価指数(総合)2025年基準」の年平均。1970〜2025年 |
@@ -87,7 +87,7 @@ e-Stat API が必要なのは、労働分配率、年齢別の年収、年齢別
 | `scripts/fetch_school_municipal.py` | 統計ダッシュボード API。市区町村と都道府県の小学校費と中学校費、児童生徒数、教員数(2018〜2022年度) | `data/raw/dashboard_school_municipal.json` |
 | `scripts/build_school_municipal.py` | 上から計算した、市区町村ごとの公立小中学校の1人当たり経費 | `data/school_municipal.json`、`site/school.js` |
 | `scripts/build_allocation.py` | 上の表と、GFS の利子、国民医療費、人口から計算 | `data/allocation.json` |
-| `scripts/build_history.py` | 統計ダッシュボード API(消費者物価指数と賃金の5系列。全国、暦年)と、過去の制度の表 `data/raw/history_research.json`、児童手当の表 `data/raw/children_research.json` | `data/raw/dashboard_history_*.json`、`data/history.json`、`site/history.js` |
+| `scripts/build_history.py` | 統計ダッシュボード API(消費者物価指数と賃金の5系列。全国、暦年)と、過去の制度の表 `data/raw/history_research.json`、児童手当の表 `data/raw/children_research.json`、高校の就学支援金の表 `data/raw/childcare_school_research.json`(16章) | `data/raw/dashboard_history_*.json`、`data/history.json`、`site/history.js` |
 
 `data/public.json` の主な値:
 
@@ -201,10 +201,12 @@ e-Stat API が必要なのは、労働分配率、年齢別の年収、年齢別
 | 500m区画の人口 | e-Stat 統計GIS `https://www.e-stat.go.jp/gis/statmap-search/data?statsId=T001141&code=<1次メッシュ>&downloadType=2` | 2020年国勢調査の4次メッシュ。1次メッシュごとの zip。`site/mesh/` に変換して置く |
 | 市町村道の事業費と実延長 | 国土交通省 道路統計年報2025 の表91と表2(Excel) | `scripts/build_place.py` が読む |
 | 水道管の更新の単価 | 国土交通省「水道事業の再構築に関する施設更新費用算定の手引き」(令和7年3月) | `scripts/build_place.py` に値を記入 |
+| 配電線(架空線)の建設費の目安 | 国土交通省「令和3年度政策レビュー結果(評価書)無電柱化の推進」(2022年3月)、資源エネルギー庁「電力における無電柱化の取組」(2022年4月) | `data/raw/childcare_school_research.json` の `items.electricity_distribution` から `scripts/build_place.py` が読む(16章) |
 
 - 統計GIS のメッシュの統計表は、T001140 が3次メッシュ(1km)、T001141 が4次メッシュ(500m)、T001142 が5次メッシュ(250m)。
 - 道路統計年報の表2の延長は、単位の表示は km だが、値は m で入っている(市町村道の実延長 1,036,101,778)。
 - 作業環境から OpenStreetMap(overpass-api.de、geofabrik.de)には届かなかった。
+- `scripts/build_place.py` は、指定がなければ、保存してある `data/raw/road_stats.json`(道路統計年報から読んだ値)から `data/place.json` を作る。`--fetch` を付けると、道路統計年報の Excel を取り直す。
 
 ## 14. 過去の制度の表と、賃金と物価の指数(2026-12-31)
 
@@ -217,8 +219,8 @@ e-Stat API が必要なのは、労働分配率、年齢別の年収、年齢別
 | `data/raw/dashboard_history_cpi_total.json` | 消費者物価指数(総合)2025年基準の年平均。系列 `0703010601010090000`。1970〜2025年 | `scripts/build_history.py --fetch` |
 | `data/raw/dashboard_history_wage_male_to2019.json`、`..._wage_male.json` | きまって支給する現金給与額(男)。系列 `0302120101000010010`(1975〜2019年)、`0302120101000010011`(2020〜2024年)。千円 | 同上 |
 | `data/raw/dashboard_history_wage_female_to2019.json`、`..._wage_female.json` | きまって支給する現金給与額(女)。系列 `0302120201000010010`(1975〜2019年)、`0302120201000010011`(2020〜2024年)。千円 | 同上 |
-| `data/history.json` | 年ごとの制度の値(1984〜2025年)、賃金と物価の指数と係数、児童手当の制度(`child_allowance`。期間、限度額、年ごとの制度の番号と月数)、出典、埋めた箇所(`fills`)、未確認の箇所(`unconfirmed`)、近似(`approximations`) | `scripts/build_history.py` |
-| `site/history.js` | 計算ツールが読む形(`NC_HISTORY`)。1984〜2025年の制度の値と、名目にする係数、現在の物価に直す係数。`NC_HISTORY.child_allowance` に児童手当の制度(`rules`)と、年ごとの [制度の番号, 月数](`years`) | 同上 |
+| `data/history.json` | 年ごとの制度の値(1984〜2025年)、賃金と物価の指数と係数、児童手当の制度(`child_allowance`。期間、限度額、年ごとの制度の番号と月数)、高校の就学支援金の年度ごとの制度(`high_school_support`。16章)、出典、埋めた箇所(`fills`)、未確認の箇所(`unconfirmed`)、近似(`approximations`) | `scripts/build_history.py` |
+| `site/history.js` | 計算ツールが読む形(`NC_HISTORY`)。1984〜2025年の制度の値と、名目にする係数、現在の物価に直す係数。`NC_HISTORY.child_allowance` に児童手当の制度(`rules`)と、年ごとの [制度の番号, 月数](`years`)。`NC_HISTORY.high_school_support` に、高校の就学支援金に所得制限がある年度の値(16章) | 同上 |
 
 - 統計ダッシュボードの全国の賃金の系列で、1984年より前から2024年まで続くものは、賃金構造基本統計調査の「きまって支給する現金給与額」と「所定内給与額」の男と女だけである(出典の表示は「社会・人口統計体系」)。男女計の系列はない。年収の定義(きまって支給する現金給与額 × 12 + 賞与)に近い「きまって支給する現金給与額」を使い、男と女の額の単純平均を指数にした。
 - この系列は2019年までと2020年からに分かれている。2020年に推計方法が変わったためで、重なる年はない。
@@ -244,3 +246,21 @@ e-Stat API が必要なのは、労働分配率、年齢別の年収、年齢別
 - 自動車重量税の計算に使う車両重量は、統計の値ではなく、排気量の区分ごとに置いた仮定である(計算方法の 13.10)。
 - `tests/check_calc.py` は、`data/params/2026.json` の `excise` の値が `data/raw/taxes_research.json` の値と一致することを確かめる。
 - `scripts/build_site.py` は `data/params/2026.json` をそのまま `site/data.js` に入れるので、変えていない。
+
+## 16. 保育所の公定価格、高校の就学支援金、配電線、電話(2026-12-31)
+
+計算方法の 13.6 と 13.7 で使う。
+
+| ファイル | 内容 | 作り方 |
+|---|---|---|
+| `data/raw/childcare_school_research.json` | 調べた結果。`items` の下に、保育所の公定価格の単価(`childcare_official_price`)、保育料と利用児童数(`childcare_fee_and_usage`)、市区町村の例(`childcare_municipal_examples`)、高校の就学支援金の改正ごとの額と所得制限(`high_school_support_history`)、電話とブロードバンドのユニバーサルサービス(`telephone_universal_service`)、配電線の建設費と離島への供給(`electricity_distribution`)がある。項目ごとに values、effective、source(出典の名前と URL)、status、note | 公的な出典を調べて記入した(2026-12-31) |
+| `data/params/2026.json` の `childcare` | 保育所の公定価格の基本分単価(保育標準時間、定員81〜90人、月額)。年齢区分4つ × 地域区分2つ(その他地域、20/100地域)。確認の状態(status)、出典(source)、限界(limits)を書いてある | 上のファイルから写した |
+| `data/history.json` の `high_school_support` | 2010〜2026年度の、年度ごとの制度(公立の授業料の扱い、就学支援金の額、所得制限の年収の目安、所得制限で受けられなかった額) | `scripts/build_history.py` |
+| `site/history.js` の `NC_HISTORY.high_school_support` | 所得制限がある年度(2014〜2025年度)の、年収の目安、受けられなかった額(公立)、所得制限を当てる入学の年度 | `scripts/build_history.py` |
+| `data/place.json` の `power_line` | 配電線(架空線)の建設費の目安(1km当たり2,000万円、1m当たり20,000円)、負担の仕組み、出典 | `scripts/build_place.py` |
+
+- 計算に使うのは、`childcare_official_price` の基本分単価、`high_school_support_history` の額と所得制限、`electricity_distribution` の架空線の整備費である。この3項目の status は confirmed である。
+- 確認できなかった値は使っていない。公定価格に占める基本分の割合、年齢別の平均の給付額、0〜2歳の保育料の全国の平均額、2009年度以前の公立高校の授業料の全国の標準額、配電線の年間の維持費、人口の密度の区分ごとの電話の1回線当たりの費用である。
+- `data/params/2026.json` の就学支援金の上限額(私立全日制)は、457,000円から、調べた値の457,200円に直した。`scripts/build_history.py` は、この値が調べた表の2026年度の額と一致することを確かめる。
+- `telephone_universal_service` は、計算方法の 13.6 に制度の値を書いただけで、計算には使っていない。
+- `tests/check_calc.py`(check_additions)は、`data/params/2026.json` の `childcare` と就学支援金の上限額、`data/place.json` の配電線の単価が、調べた表の値と一致することを確かめる。
