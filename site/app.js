@@ -374,13 +374,25 @@
       ${notes(res, input)}`;
   }
 
-  root.NCApp = { render, man };
+  // ---------- 入力の読み方(画面がなくても試せるように、ここに置く) ----------
+  // 量と金額の欄: 数でない値、負の値は0。上限 max より大きい値は max にする(桁あふれで結果が無限大になるのを防ぐ)。
+  const amount = (text, max) => { const v = parseFloat(text); return Number.isFinite(v) && v > 0 ? Math.min(v, max) : 0; };
+  const MAX_MAN_YEN = 1e12; // 金額の欄の上限(万円)
+  const MAX_QUANTITY = 1e9; // たばこ、酒、ガソリンの量の上限
+  const MAX_MEDICAL_PERCENT = 1e6; // 医療費の割合の上限(%)
+  // 子どもの生まれ年。全角の数字と区切りを半角に直してから、数字の並びを取り出す。
+  const parseChildren = (text) => String(text).normalize("NFKC").split(/[^0-9]+/).filter(Boolean).map(Number);
+  // 医療費の割合(%)。空欄と数でない値は100%、負の値は0%。
+  const medicalRatioOf = (text) => { const v = parseFloat(text); return Number.isFinite(v) ? Math.min(MAX_MEDICAL_PERCENT, Math.max(0, v)) / 100 : 1; };
+
+  root.NCApp = { render, man, amount, parseChildren, medicalRatioOf, MAX_MAN_YEN, MAX_QUANTITY };
   if (typeof document === "undefined") return;
 
   // ---------- ここから画面 ----------
   const $ = (id) => document.getElementById(id);
   const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
-  const yen = (id) => num(id) * 10000; // 入力は万円
+  const yen = (id) => amount($(id).value, MAX_MAN_YEN) * 10000; // 入力は万円。負の値は0として扱う
+  const qty = (id) => amount($(id).value, MAX_QUANTITY);         // たばこ、酒、ガソリンの量
 
   // 都道府県の選択肢
   const prefOptions = (selected) => Object.keys(D.public.pref).sort()
@@ -440,9 +452,9 @@
       university: $("university").value,
       work, filed: $("filed").value === "yes",
       financialIncome: yen("financialIncome"), propertyTax: yen("propertyTax"),
-      children: $("children").value.split(/[^0-9]+/).filter(Boolean).map(Number),
+      children: parseChildren($("children").value),
       // 本人の医療費が同じ年齢の平均の何%か。空欄と、数でない値は100%として扱う。
-      medicalRatio: Number.isFinite(parseFloat($("medicalPercent").value)) ? Math.max(0, parseFloat($("medicalPercent").value)) / 100 : 1,
+      medicalRatio: medicalRatioOf($("medicalPercent").value),
       options: { commonAlloc: $("commonAlloc").value, pensionRights: $("pensionRights").value === "yes",
         childrenShare: parseFloat($("childrenShare").value) || 0, roadScope: $("roadScope").value,
         history: $("history").value === "yes" },
@@ -450,10 +462,10 @@
     // たばこ、酒、ガソリン、自動車。量は空欄を0、始めた年齢は空欄を20歳、やめた年齢は空欄を「現在も続けている」として扱う
     const blank = (id) => ($(id).value.trim() === "" || !Number.isFinite(parseFloat($(id).value)) ? null : parseFloat($(id).value));
     input.excise = {
-      cigarettesPerDay: num("cigarettesPerDay"), smokingFromAge: blank("smokingFromAge"), smokingToAge: blank("smokingToAge"),
-      drinks: { beer: num("drinkBeer"), chuhai: num("drinkChuhai"), sake: num("drinkSake"), wine: num("drinkWine"), shochu: num("drinkShochu") },
+      cigarettesPerDay: qty("cigarettesPerDay"), smokingFromAge: blank("smokingFromAge"), smokingToAge: blank("smokingToAge"),
+      drinks: { beer: qty("drinkBeer"), chuhai: qty("drinkChuhai"), sake: qty("drinkSake"), wine: qty("drinkWine"), shochu: qty("drinkShochu") },
       drinkingFromAge: blank("drinkingFromAge"),
-      gasolineLiters: num("gasolineLiters"), car: $("car").value, carFromAge: blank("carFromAge"),
+      gasolineLiters: qty("gasolineLiters"), car: $("car").value, carFromAge: blank("carFromAge"),
     };
     placeList = readPlaces(D.year - input.birthYear);
     input.places = placeList.map((x) => ({ fromAge: x.fromAge, pref: x.pref, muni: x.muni, road: x.road }));
@@ -465,8 +477,8 @@
       input.lastIncome = yen("lastIncome");
       input.premiums = yen("premiums");
     }
-    if (num("pensionAnnual") > 0) input.pension = { annual: yen("pensionAnnual"), startAge: num("pensionStart") || 65 };
-    if (num("welfareAnnual") > 0) input.welfare = { annual: yen("welfareAnnual"), startAge: num("welfareStart") || 0 };
+    if (yen("pensionAnnual") > 0) input.pension = { annual: yen("pensionAnnual"), startAge: num("pensionStart") || 65 };
+    if (yen("welfareAnnual") > 0) input.welfare = { annual: yen("welfareAnnual"), startAge: num("welfareStart") || 0 };
     return input;
   }
 

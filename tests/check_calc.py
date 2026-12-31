@@ -590,10 +590,11 @@ def check_children_history():
         """[その年の制度の児童手当の累計, 所得制限で受けられなかった額の累計, 現在の制度を全期間に当てた額]。現在の物価"""
         w = WAGE["annual_income_yen"][education]
         got = lost = current = 0
-        for by in kids:
+        for ki, by in enumerate(kids):
             for ca in range(0, 2026 - by + 1):
                 y = by + ca
-                rank = sum(1 for o in kids if o <= by and y - o <= 22)
+                # 上から何番目の子か。同じ年に生まれた子(双子など)は、並びの前の子を年上として数える
+                rank = sum(1 for j, o in enumerate(kids) if j <= ki and y - o <= 22)
                 now_rule = 12 * (30000 if rank >= 3 else 15000 if ca < 3 else 10000) if ca <= 18 else 0
                 current += now_rule
                 if y == 2026:  # 直近の年は現在の制度
@@ -653,6 +654,11 @@ def check_children_history():
     compare("1958年生まれ、子ども2人(1984、1987年)", person(1958, "高校", 5000000, [1984, 1987]), 1958, "高校", 18, 5000000, [1984, 1987])
     se = dict(person(1975, "高校", 0, [2001, 2003, 2008]), work="self", valueAdded=9000000)
     compare("自営業、付加価値900万円、子ども3人", se, 1975, "高校", 18, 9000000, [2001, 2003, 2008], self_employed=True)
+    # 双子と三つ子(同じ年に生まれた子は、1人ずつ順位が下がる。2人とも下の順位にはしない)
+    compare("1980年生まれ、上の子と双子(2005、2008、2008年)", person(1980, "大学", 6000000, [2005, 2008, 2008]),
+            1980, "大学", 22, 6000000, [2005, 2008, 2008])
+    compare("1955年生まれ、双子(1986、1986年)と下の子(1990年)", person(1955, "高校", 5000000, [1986, 1986, 1990]),
+            1955, "高校", 18, 5000000, [1986, 1986, 1990])
     # 子どもの分を本人の受け取りに入れた場合、収支の差は表の合計と一致する
     full = run(dict(rich, options=dict(history=True, childrenShare=1)))
     none = run(dict(rich, options=dict(history=True)))
@@ -961,6 +967,144 @@ def check_excise():
     print("  例の合計(万円): 累計 {:,.1f}、直近1年 {:,.1f}".format(res["excise"]["total"]["total"] / 1e4, res["excise"]["total"]["latest"] / 1e4))
 
 
+def check_inspection():
+    """点検で見つけた不具合の再発を防ぐ照合。"""
+    print("例10: 点検で見つけた不具合(双子の児童手当、負の入力、数でない入力、付加価値0の自営業、画面の入力の読み方)")
+    school = dict(elementary="public", junior_high="public", high="public")
+    base = dict(birthYear=1985, education="大学", school=school, university="private", work="employee", income=6000000,
+                industry="104", size="26", pref="13000", filed=True)
+
+    # (1) 双子と三つ子の児童手当(現在の制度)。手で計算した額と突き合わせる。
+    # 2015年生まれの子は、2026年に11歳。0〜2歳は月15,000円、3〜11歳は月10,000円。第3子以降は全期間が月30,000円。
+    one = 12 * (3 * 15000 + 9 * 10000)       # 第1子、第2子: 1,620,000円
+    third = 12 * 12 * 30000                  # 第3子: 4,320,000円
+    older = 12 * (3 * 15000 + 12 * 10000)    # 2012年生まれ(0〜14歳)の第1子: 1,980,000円
+    for tag, kids, want in (("双子(2015、2015年)", [2015, 2015], 2 * one),
+                            ("三つ子(2015年が3人)", [2015, 2015, 2015], 2 * one + third),
+                            ("上の子と双子(2012、2015、2015年)", [2012, 2015, 2015], older + one + third),
+                            ("双子と下の子(2012、2012、2015年)", [2012, 2012, 2015], 2 * older + third)):
+        res = run(dict(base, children=kids))
+        close(f"{tag}: 児童手当(現在の制度、累計)", res["children"]["items"]["児童手当"]["total"], want, tol=0)
+        close(f"{tag}: 現在の制度を全期間に当てた場合の児童手当", res["children"]["allowanceCurrentRule"]["total"], want, tol=0)
+    # 子どもの並びを逆に入れても同じ
+    res = run(dict(base, children=[2015, 2015, 2012]))
+    close("上の子と双子(入力の順を逆にした場合): 児童手当(累計)", res["children"]["items"]["児童手当"]["total"], older + one + third, tol=0)
+
+    # (2) 負の年収、負の付加価値は0として扱う。所得に比例させて配る場合に、受け取りが負にならない。
+    for tag, neg, zero in (("会社員、年収が負", dict(base, income=-3000000), dict(base, income=0)),
+                           ("自営業、付加価値が負", dict(base, work="self", valueAdded=-5000000), dict(base, work="self", valueAdded=0)),
+                           ("働いていない、直前の年収が負", dict(base, work="none", stopAge=40, lastIncome=-5000000),
+                            dict(base, work="none", stopAge=40, lastIncome=0))):
+        for alloc in ("equal", "mixed", "income"):
+            a, b = run(dict(neg, options=dict(commonAlloc=alloc))), run(dict(zero, options=dict(commonAlloc=alloc)))
+            lowest = min([v["total"] for k in ("national", "local", "social") for v in a["books"][k]["received"].values()] + [0])
+            close(f"{tag}({alloc}): 受け取りの項目の最小の額(負にならない)", lowest, 0, tol=0)
+            close(f"{tag}({alloc}): 公的部門の収支は、0を入れた場合と同じ", a["publicBalance"]["total"], b["publicBalance"]["total"], tol=0)
+            close(f"{tag}({alloc}): 勤め先の渡した額は0", a["totals"]["work"]["paid"]["total"], 0, tol=0)
+    # 年収が数でない場合(欠けている、無限大)も、結果に数でない値が出ない
+    for tag, inp in (("年収の入力がない", {k: v for k, v in base.items() if k != "income"}), ("年収が文字", dict(base, income="abc"))):
+        res = run(dict(inp, options=dict(commonAlloc="income")))
+        close(f"{tag}: 公的部門の収支は、年収0の場合と同じ", res["publicBalance"]["total"],
+              run(dict(base, income=0, options=dict(commonAlloc="income")))["publicBalance"]["total"], tol=0)
+        close(f"{tag}: 年齢ごとの年収に数でない値がない(数でない値の数)", sum(1 for r in res["byAge"] if not isinstance(r["base"], (int, float))), 0, tol=0)
+
+    # (3) 子どもの生まれ年に、整数でない値、文字、本人より前の年、未来の年が混ざっても、例外にならず、整数の年だけを使う
+    try:
+        res = run(dict(base, children=[2015.5, "2015", None, -1, 1985, 2027, 1e9]))
+        close("子どもの生まれ年が使えない値だけ: 子どもの欄は出ない", 0 if res["children"] is None else 1, 0, tol=0)
+        res = run(dict(base, children=[2015.5, 2018, "2015"], options=dict(childrenShare=1, history=True)))
+        close("使えない値が混ざった場合: 使う子どもの数", len(res["children"]["years"]), 1, tol=0)
+        res = run(dict(base, children="2015"))
+        close("子どもの入力が配列でない: 子どもの欄は出ない", 0 if res["children"] is None else 1, 0, tol=0)
+    except subprocess.CalledProcessError as e:
+        print("  不一致 子どもの生まれ年が使えない値: 計算ツールが例外で止まった", e.stderr.strip().splitlines()[-1:] )
+        failures.append("子どもの生まれ年が使えない値で例外")
+
+    # (5) 自営業で付加価値が0(仕入と経費が売上以上)の年にも、国民年金と国民健康保険(所得割は0、均等割だけ)を計上する(7.1)。
+    # 付加価値が1円の場合と、保険料の累計が1円も違わない(0円を境に保険料が消えない)。
+    n = P["national_health_insurance"]
+    self0 = dict(base, work="self", valueAdded=0)
+    res = run(self0)
+    close("自営業、付加価値0: 国民年金(直近1年)", latest(res, "social", "paid", "国民年金"), P["national_pension"]["monthly_yen"] * 12, tol=0)
+    close("自営業、付加価値0: 国民健康保険(直近1年、41歳なので介護分あり)", latest_sum(res, "social", "paid", "国民健康保険"),
+          sum(n["per_capita_yen"][k] for k in ("medical", "support", "child", "care")), tol=0)
+    # 累計: 大学卒は22歳から。国民年金は22〜41歳の20年分、国民健康保険は20年分(介護分は40、41歳の2年分)
+    years = 2026 - 1985 - 22 + 1
+    want = years * (P["national_pension"]["monthly_yen"] * 12 + sum(n["per_capita_yen"][k] for k in ("medical", "support", "child"))) \
+        + 2 * n["per_capita_yen"]["care"]
+    close("自営業、付加価値0: 社会保険に渡した額(累計)", res["totals"]["social"]["paid"]["total"], want, tol=0)
+    close("自営業、付加価値0: 付加価値1円の場合との差(社会保険に渡した額、累計)",
+          run(dict(self0, valueAdded=1))["totals"]["social"]["paid"]["total"] - res["totals"]["social"]["paid"]["total"], 0, tol=1)
+    close("自営業、付加価値0: 国と自治体に渡した額(累計)", res["totals"]["national"]["paid"]["total"] + res["totals"]["local"]["paid"]["total"], 0, tol=0)
+    close("自営業、付加価値0: 勤め先の渡した額(累計)", res["totals"]["work"]["paid"]["total"], 0, tol=0)
+    close("自営業、付加価値0: 計算式の保険料の合計", sum(x["amount"] for x in res["steps"] if x["ledger"] == "social" and x["side"] == "paid"),
+          res["totals"]["social"]["paid"]["latest"], tol=0)
+    close("自営業、付加価値0、申告していない: 社会保険に渡した額(累計)", run(dict(self0, filed=False))["totals"]["social"]["paid"]["total"], 0, tol=0)
+    rights = run(dict(self0, options=dict(pensionRights=True)))["books"]["social"]["received"]
+    close("自営業、付加価値0: 年金の受給権(基礎年金の分、累計。国民年金を納めた20年分)",
+          rights["年金の受給権(基礎年金の分)"]["total"], years * 70608 * 12 * 12 / 480 * 22.1)
+    # 会社員の年収0は、勤めていないのと同じ扱いで、保険料を計上しない(変わっていないこと)
+    close("会社員、年収0: 社会保険に渡した額(累計)", run(dict(base, income=0))["totals"]["social"]["paid"]["total"], 0, tol=0)
+
+    # (4) 画面の入力の読み方(site/app.js)。画面を開かずに、読み方の関数だけを呼ぶ。
+    script = """
+      for (const f of ["data", "muni", "school", "history", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      const A = globalThis.NCApp;
+      console.log(JSON.stringify({
+        kids_fullwidth: A.parseChildren("\uFF12\uFF10\uFF11\uFF15\u3001\uFF12\uFF10\uFF11\uFF18"),
+        kids_halfwidth: A.parseChildren("2015\u30012018"), kids_mixed: A.parseChildren("2015\u5E74\uFF0C\uFF12\uFF10\uFF11\uFF18\u5E74"),
+        kids_empty: A.parseChildren(""), kids_words: A.parseChildren("abc"),
+        negative: A.amount("-300", A.MAX_MAN_YEN), blank: A.amount("", A.MAX_MAN_YEN), words: A.amount("abc", A.MAX_MAN_YEN),
+        normal: A.amount("600", A.MAX_MAN_YEN), decimal: A.amount("0.5", A.MAX_QUANTITY),
+        huge_yen: A.amount("1e308", A.MAX_MAN_YEN) * 10000, huge_quantity: A.amount("1e308", A.MAX_QUANTITY),
+        med_blank: A.medicalRatioOf(""), med_negative: A.medicalRatioOf("-50"), med_300: A.medicalRatioOf("300"), med_0: A.medicalRatioOf("0"),
+        med_huge: A.medicalRatioOf("1e308"),
+      }));
+    """
+    out = json.loads(subprocess.run(["node", "-e", script, str(ROOT)], capture_output=True, text=True, check=True).stdout)
+    def same(name, got, want):
+        ok = got == want
+        print(f"  {'一致' if ok else '不一致'} {name}: 計算ツール {got} / 検算 {want}")
+        if not ok:
+            failures.append(name)
+    same("子どもの生まれ年(全角の数字と読点)", out["kids_fullwidth"], [2015, 2018])
+    same("子どもの生まれ年(半角の数字と読点)", out["kids_halfwidth"], [2015, 2018])
+    same("子どもの生まれ年(「年」と全角のコンマ)", out["kids_mixed"], [2015, 2018])
+    same("子どもの生まれ年(空欄)", out["kids_empty"], [])
+    same("子どもの生まれ年(数字がない)", out["kids_words"], [])
+    same("金額の欄に負の値: 0として読む", out["negative"], 0)
+    same("金額の欄が空欄: 0として読む", out["blank"], 0)
+    same("金額の欄に文字: 0として読む", out["words"], 0)
+    same("金額の欄に600: そのまま読む", out["normal"], 600)
+    same("量の欄に0.5: そのまま読む", out["decimal"], 0.5)
+    same("金額の欄に桁あふれする値: 上限(1e12万円 = 1e16円)にする", out["huge_yen"], 1e16)
+    same("量の欄に桁あふれする値: 上限(1e9)にする", out["huge_quantity"], 1e9)
+    same("医療費の割合が空欄: 100%", out["med_blank"], 1)
+    same("医療費の割合が負: 0%", out["med_negative"], 0)
+    same("医療費の割合が300: 3倍", out["med_300"], 3)
+    same("医療費の割合が0: 0倍", out["med_0"], 0)
+    same("医療費の割合に桁あふれする値: 上限(1e6%)にする", out["med_huge"], 1e4)
+    # 画面が、上の読み方を使って入力を読んでいること(site/app.js の文を確かめる)
+    app = (ROOT / "site/app.js").read_text()
+    for name, text in (("金額の欄は amount で読む", "const yen = (id) => amount($(id).value, MAX_MAN_YEN) * 10000;"),
+                       ("量の欄は amount で読む", "const qty = (id) => amount($(id).value, MAX_QUANTITY);"),
+                       ("子どもの生まれ年は parseChildren で読む", 'children: parseChildren($("children").value),'),
+                       ("医療費の割合は medicalRatioOf で読む", 'medicalRatio: medicalRatioOf($("medicalPercent").value),'),
+                       ("たばこの本数は qty で読む", 'cigarettesPerDay: qty("cigarettesPerDay")'),
+                       ("ガソリンの量は qty で読む", 'gasolineLiters: qty("gasolineLiters")')):
+        same(f"画面の入力: {name}", text in app, True)
+    # 上限の金額と量を入れても、結果に数でない値(無限大)が出ない
+    big = run(dict(base, income=1e16, financialIncome=1e16, propertyTax=1e16, medicalRatio=1e4, pension=dict(annual=1e16, startAge=20),
+                   excise=dict(cigarettesPerDay=1e9, smokingFromAge=0, drinks=dict(beer=1e9, chuhai=1e9, sake=1e9, wine=1e9, shochu=1e9),
+                               drinkingFromAge=0, gasolineLiters=1e9, car="gt_6000cc", carFromAge=0),
+                   options=dict(commonAlloc="income", pensionRights=True, history=True)))
+    def finite(o):
+        if isinstance(o, dict): return all(finite(v) for v in o.values())
+        if isinstance(o, list): return all(finite(v) for v in o)
+        return o is None or isinstance(o, (str, bool)) or (isinstance(o, (int, float)) and math.isfinite(o))
+    same("上限の金額と量を入れた場合: 結果の数がすべて有限", finite(big), True)
+
+
 if __name__ == "__main__":
     r = check_employee()
     check_self()
@@ -971,6 +1115,7 @@ if __name__ == "__main__":
     check_children_history()
     check_places()
     check_excise()
+    check_inspection()
     t = r["totals"]
     print("例1の収支(万円): " + "、".join(
         f"{name} 累計{t[k]['balance']['total']/1e4:,.0f} 直近{t[k]['balance']['latest']/1e4:,.0f}"

@@ -279,7 +279,9 @@
       for (const k of LEDGERS) byAge[a][k] = sides();
 
       // その年齢での年収(自営業は付加価値)
-      const base = scaled(kind === "self" ? input.valueAdded : (works ? input.income : input.lastIncome || 0), a);
+      // 数でない入力と負の入力は0として扱う(負のままだと、所得に比例させて配る受け取りが負になる)
+      const rawBase = scaled(kind === "self" ? input.valueAdded : (works ? input.income : input.lastIncome || 0), a);
+      const base = Number.isFinite(rawBase) && rawBase > 0 ? rawBase : 0;
       byAge[a].base = base;
       // 渡した額をその年の制度で計算する場合(13.9): その年の制度 R、名目にする係数 nf、現在の物価に直す係数 rf。
       // 選んでいない場合と直近の年は、R = P、nf = rf = 1 で、これまでと同じ計算になる。
@@ -392,9 +394,11 @@
       // 年金の受給権のうち、この年に増えた分(年額)。保険料を納めた年にだけ増える。
       let rightEarnings = 0, rightBasic = 0, pensionBaseNow = 0;
 
-      if (base > 0 && kind === "self") {
+      // 自営業は、事業をしている年(働き始めた年齢から現在まで)に、付加価値が0でも国民年金と国民健康保険の保険料を計上する
+      // (docs/method.md の 7.1)。付加価値が0の年には、付加価値、税、消費税は出てこない。
+      if (kind === "self" && a >= startAge && a <= lastWorkAge) {
         add("work", "paid", "付加価値", nominal * rf, a);
-        if (now) step("work", "paid", "付加価値", "売上 − 仕入 − 外部に支払った経費 − 減価償却費(入力値から計算)", base);
+        if (now && base > 0) step("work", "paid", "付加価値", "売上 − 仕入 − 外部に支払った経費 − 減価償却費(入力値から計算)", base);
         cash += nominal;
         totalIncome = nominal;
         if (input.filed) {
@@ -613,7 +617,8 @@
     // childrenShare(0、0.5、1)の割合だけ、本人の受け取りに入れる。0でも、別の表に表示するために計算する。
     // 「その年の制度で計算する」を選んだ場合は、児童手当だけを各年の制度(NC_HISTORY.child_allowance)で計算する(docs/method.md の 13.7)。
     const CH = P.children;
-    const kids = (input.children || []).filter((y) => Number.isFinite(y) && y > input.birthYear && y <= D.year).sort((x, y) => x - y);
+    // 生まれ年は整数だけを受け付ける(小数だと、年齢ごとの表にない位置を読んで例外になる)
+    const kids = (Array.isArray(input.children) ? input.children : []).filter((y) => Number.isInteger(y) && y > input.birthYear && y <= D.year).sort((x, y) => x - y);
     const childItems = {}, childCost = { total: 0, latest: 0 };
     const HA = opt.history ? root.NC_HISTORY.child_allowance : null;
     const lost = { total: 0, latest: 0 }, currentRule = { total: 0 };
@@ -635,7 +640,8 @@
       if (opt.childrenShare) add(ledger, "received", `子どもの分: ${label}`, amount * opt.childrenShare, pa);
     }
     const sumValues = (o) => Object.values(o).reduce((t, v) => t + v, 0);
-    for (const by of kids) {
+    for (let ki = 0; ki < kids.length; ki++) {
+      const by = kids[ki];
       // 子どもの場所は、その年の本人の場所。本人の期間の一覧を、子どもの年齢に合わせてずらして渡す。
       const born = by - input.birthYear; // 子どもが生まれた年の本人の年齢
       const childPlaces = periods.slice(periods.indexOf(periodAt(born)))
@@ -650,7 +656,8 @@
         addChild("local", "自治体から子どもへの支出(学校を含む)", sumValues(r.local.received), pa);
         addChild("social", "子どもの医療の給付", sumValues(r.social.received), pa);
         // その年に、上から何番目の子か。年上のきょうだいは一定の年齢まで数に入れる。
-        const rank = kids.filter((o) => o <= by && by + r.age - o <= CH.allowance.count_siblings_until_age).length;
+        // 同じ年に生まれた子(双子など)は、並びの前の子を年上として数える。互いを年上に数えると、2人とも下の順位になる。
+        const rank = kids.filter((o, j) => j <= ki && by + r.age - o <= CH.allowance.count_siblings_until_age).length;
         const m = CH.allowance.monthly_yen;
         // 現在の制度の額
         const current = r.age <= CH.allowance.max_age
