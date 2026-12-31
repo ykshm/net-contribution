@@ -81,6 +81,8 @@ e-Stat API が必要なのは、労働分配率、年齢別の年収、年齢別
 | `scripts/fetch_sna_extra.py` | 内閣府「一般政府の機能別支出(COFOG)」(2005〜2024年度)と「所得の発生勘定」(1994〜2025年度) | `data/raw/sna_cofog.json`、`data/raw/sna_income.json` |
 | `scripts/fetch_municipal.py` | 統計ダッシュボード API。全市区町村の歳出(目的別12系列)と住民基本台帳人口、都道府県の歳出(2022年度) | `data/raw/dashboard_municipal.json` |
 | `scripts/build_municipal.py` | 上から計算した市区町村ごとの指数と目的別の1人当たり歳出 | `data/municipal.json`、`site/muni.js` |
+| `scripts/fetch_school_municipal.py` | 統計ダッシュボード API。市区町村と都道府県の小学校費と中学校費、児童生徒数、教員数(2018〜2022年度) | `data/raw/dashboard_school_municipal.json` |
+| `scripts/build_school_municipal.py` | 上から計算した、市区町村ごとの公立小中学校の1人当たり経費 | `data/school_municipal.json`、`site/school.js` |
 | `scripts/build_allocation.py` | 上の表と、GFS の利子、国民医療費、人口から計算 | `data/allocation.json` |
 
 `data/public.json` の主な値:

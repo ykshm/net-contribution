@@ -288,6 +288,9 @@
     L.push(res.prefGrownName
       ? `自治体の個人に切り分けられない支出は、${res.grownUntil}歳までは${res.prefGrownName}、その後は${res.prefName}の1人当たりの額を使った。`
       : `自治体の個人に切り分けられない支出は、全期間に${res.prefName}の1人当たりの額を使った。`);
+    if (root.NC_SCHOOL && (input.muni || input.muniGrown)) {
+      L.push(`公立の小学校と中学校の経費は、その年に住んでいた市区町村の児童生徒1人当たりの額(${root.NC_SCHOOL.year}年度)を使った。市区町村を選んでいない期間は全国平均を使った。`);
+    }
     if (!input.filed) L.push("所得を申告していないので、所得税、住民税、個人事業税、社会保険料を0とした。");
     if (res.kind === "self") L.push("付加価値の全額を事業の所得として、税と保険料を計算した。国民健康保険は横浜市の料率を使った。");
     L.push(`医療の給付は、各年齢の1人当たりの平均額(${D.medical.year}年度)。本人が実際に使った額ではない。`);

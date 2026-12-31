@@ -16,6 +16,8 @@ python3 scripts/fetch_sna_extra.py   # 内閣府 国民経済計算(機能別支
 python3 scripts/fetch_municipal.py   # 統計ダッシュボード API(全市区町村の歳出と人口)
 python3 scripts/build_public.py      # data/raw/ から data/public.json を作る
 python3 scripts/build_municipal.py   # 市区町村ごとの指数を data/municipal.json と site/muni.js に作る
+python3 scripts/fetch_school_municipal.py  # 統計ダッシュボード API(市区町村の学校費、児童生徒数、教員数)
+python3 scripts/build_school_municipal.py  # 市区町村ごとの学校の1人当たり経費を site/school.js に作る
 python3 scripts/build_estat.py       # data/raw/estat/ から労働分配率、年齢別年収、医療費のファイルを作る
 python3 scripts/build_place.py      # 道路統計年報から道路の単価を data/place.json に作る
 python3 scripts/build_mesh.py       # 500m区画の人口(2020年国勢調査)を site/mesh/ に作る

@@ -189,7 +189,7 @@
       const perCapita = {};
       root.NC_MUNI.keys.forEach((k, i) => { perCapita[k] = row[4 + i]; });
       return { name: (pr ? pr.name : "") + row[1], index: row[2], common: Math.round(D.public.local_common_per_capita_national * row[2]),
-        muni: { name: row[1], population: row[3], perCapita } };
+        muni: { code: row[0], name: row[1], population: row[3], perCapita } };
     }
     const pref = place(input.pref, input.muni);
     const localCommon = pref ? pref.common : D.public.local_common_per_capita_national;
@@ -285,13 +285,17 @@
       if (stage) {
         const type = input.school[stage];
         let amount;
-        if (type === "public") amount = D.public.school[stage];
+        // 公立の小学校と中学校は、その年に住んでいた市区町村の1人当たりの経費を使う(市区町村を選んだ場合)
+        const local = stage !== "high" && pf && pf.muni && root.NC_SCHOOL && root.NC_SCHOOL.muni[pf.muni.code];
+        const publicCost = local ? local[stage === "elementary" ? 0 : 1] : D.public.school[stage];
+        if (type === "public") amount = publicCost;
         else if (stage === "high") amount = E.private_high_school_subsidy_per_student_yen + E.high_school_tuition_support_cap_yen;
         else amount = E.private_junior_high_subsidy_per_student_yen;
         const name = { elementary: "小学校", junior_high: "中学校", high: "高校" }[stage];
         add("local", "received", `${type === "public" ? "公立" : "私立"}${name}`, amount, a);
         if (now) step("local", "received", `${type === "public" ? "公立" : "私立"}${name}`,
-          type === "public" ? "在学者1人当たりの学校教育費" : "生徒1人当たりの補助の単価(高校は就学支援金の上限額を加える)", amount);
+          type === "public" ? (local ? `${pf.muni.name}の児童生徒1人当たりの経費(全国平均は${yen(D.public.school[stage])})` : "在学者1人当たりの学校教育費(全国平均)")
+            : "生徒1人当たりの補助の単価(高校は就学支援金の上限額を加える)", amount);
       }
       if (inRange(a, edu.univ) && input.university !== "public") {
         const label = input.university === "national" ? "国立大学への支出" : "私立大学への補助";

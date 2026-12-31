@@ -1,6 +1,7 @@
 // 入力(JSON)を標準入力から読み、計算結果を JSON で出す。検算用。
 require("../site/data.js");
 require("../site/muni.js");
+require("../site/school.js");
 require("../site/calc.js");
 let text = "";
 process.stdin.on("data", (c) => (text += c));

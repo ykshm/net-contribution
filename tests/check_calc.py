@@ -291,6 +291,13 @@ def check_options():
     close("道路: 範囲を広げない場合は変わらない",
           run(dict(base, pref="36000", muni="36208", road=dict(metersPerPerson=673.0, prefectural=80.7, national=203.4)))["publicBalance"]["total"],
           remote["publicBalance"]["total"])
+    # 学校: 市区町村を選ぶと、その市区町村の1人当たりの経費を使う
+    sm = json.loads((ROOT / "data/school_municipal.json").read_text())["regions"]["36208"]
+    sch = run(dict(base, pref="13000", muni="13112", prefGrown="36000", muniGrown="36208"))
+    close("学校: 小学校(育った市区町村の額 × 6年)", sch["books"]["local"]["received"]["公立小学校"]["total"],
+          6 * sm["elementary"]["per_pupil_yen"], tol=6)
+    close("学校: 中学校(育った市区町村の額 × 3年)", sch["books"]["local"]["received"]["公立中学校"]["total"],
+          3 * sm["junior_high"]["per_pupil_yen"], tol=3)
     # すでに年金を受けている人には受給権を計上しない
     res = run(dict(birthYear=1950, education="高校", school=base["school"], university="private", work="none", stopAge=65,
                    lastIncome=5000000, pension=dict(annual=1800000, startAge=65), pref="13000", filed=True,
