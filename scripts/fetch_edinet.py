@@ -419,6 +419,8 @@ def index_past(job, meta, index, budget, until, max_calls, changed):
                 meta["next_date"] = day.isoformat()
                 return days, f"書類一覧 API が失敗した({day.isoformat()}): {err}"
             days += 1
+            if err:
+                meta["not_found_days"] = meta.get("not_found_days", 0) + 1  # 閲覧できる期間を過ぎた日付など
             if not err:
                 year = day.isoformat()[:4]
                 have = {r[0] for r in index.get(year, [])}
