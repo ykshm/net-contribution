@@ -1,6 +1,6 @@
 name: EDINET からデータを取得する
 
-# 毎日 午前3時(日本時間)に、まだ取っていない会社の書類を、10秒の間隔で250件まで取る。
+# 毎日 午前3時(日本時間)に、まだ取っていない会社の書類を、10秒の間隔で取る。API を呼ぶ回数は1回の実行で1,000回まで(約3時間半)。
 # 429(大量のリクエスト)が返ったら、その回は止める。決まりは scripts/fetch_edinet.py の初めに書いてある。
 on:
   workflow_dispatch:
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - name: 取得する
@@ -31,7 +31,7 @@ jobs:
           EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
           EDINET_WAIT: "10"
           # スクリプトを変えたときの実行は、動きを確かめるための10件だけにする
-          EDINET_LIMIT: ${{ github.event_name == 'push' && '10' || '250' }}
+          EDINET_LIMIT: ${{ github.event_name == 'push' && '10' || '1000' }}
         run: python3 scripts/fetch_edinet.py
       - name: 会社ごとの値を作る
         if: always()

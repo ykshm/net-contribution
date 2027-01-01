@@ -19,7 +19,7 @@ APIキーは URL に付けて送るので、URL とエラーの文面を、そ�
                                     証券コードの先頭の1文字ごとにファイルを分ける)
 
 負荷を抑えるための決まり:
-  呼び出しの間隔は10秒(環境変数 EDINET_WAIT)。1回の実行で取る書類は250件まで(環境変数 EDINET_LIMIT)。
+  呼び出しの間隔は10秒(環境変数 EDINET_WAIT)。1回の実行で API を呼ぶ回数は1,000回まで(環境変数 EDINET_LIMIT)。
   429(大量のリクエスト)が返ったら、再試行せずに、その回の実行を止める。
   上限の件数は、書類一覧と書類取得を合わせた、API を呼ぶ回数で数える(初めの認証の確認の1回を除く)。
   一度取った書類は、二度と取らない。取るのは CSV(type=5)だけ。
@@ -46,7 +46,7 @@ OUT = ROOT / "data" / "raw" / "edinet"
 JOBS = ROOT / "scripts" / "edinet_jobs.json"
 NOW = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 WAIT = float(os.environ.get("EDINET_WAIT", "10"))  # 呼び出しの間隔(秒)
-LIMIT = int(os.environ.get("EDINET_LIMIT", "250"))  # 1回の実行で取る書類の数の上限
+LIMIT = int(os.environ.get("EDINET_LIMIT", "1000"))  # 1回の実行で API を呼ぶ回数の上限
 KEY = os.environ.get("EDINET_API_KEY", "").strip()
 
 # 有価証券報告書: 府令コード 010(企業内容等の開示に関する内閣府令)、書類種別コード 120
