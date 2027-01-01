@@ -6,7 +6,7 @@
   "terms": "公共データ利用規約(第1.0版)に準拠",
   "url": "https://disclosure2.edinet-fsa.go.jp/"
  },
- "updated": "2027-01-01T10:33:45Z",
+ "updated": "2027-01-01T12:07:37Z",
  "updated_note": "元データ(data/raw/edinet/companies.json)を更新した日時。",
  "formula": {
   "personnel_per_employee": "1人当たりの人件費 = 平均年間給与 + その給与に対する会社負担の社会保険料(平均年齢の小数点以下を切り捨てた年齢の人として計算する)",

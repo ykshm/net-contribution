@@ -1,5 +1,5 @@
 {
- "run_at": "2027-01-01T10:33:45Z",
+ "run_at": "2027-01-01T12:07:37Z",
  "ok": true,
  "steps": [
   {
@@ -24,12 +24,12 @@
    "index_days": 10,
    "got": 0,
    "failed": 0,
-   "next_date": "2017-01-14",
-   "index_rows": 0,
-   "targets_so_far": 0,
+   "next_date": "2017-01-28",
+   "index_rows": 25,
+   "targets_so_far": 25,
    "done": 0,
    "errors": 0,
-   "remaining_so_far": 0
+   "remaining_so_far": 25
   }
  ]
 }
