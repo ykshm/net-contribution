@@ -11,6 +11,9 @@ APIキーは URL に付けて送るので、URL とエラーの文面を、そ�
   data/raw/edinet/history.json  日付ごとの、書類一覧の件数、有価証券報告書の件数、CSV がある件数
   data/raw/edinet/probe.json    会社ごとの、有価証券報告書の CSV の中の、人件費や利益に関係する項目(調べるときだけ作る)
   data/raw/edinet/index_*.json  期間を指定して作った、有価証券報告書の一覧
+  data/raw/edinet/past.json            過去の年度の取得の説明、どの日付まで一覧を取ったか、失敗した書類の記録
+  data/raw/edinet/past_index_*.json    過去の年度の、提出の年ごとの、有価証券報告書の一覧
+  data/raw/edinet/past_<年>_<文字>.json  過去の年度の、会社ごとの項目(決算期の年と、証券コードの先頭の1文字ごと)
   data/raw/edinet/companies.json    extract の段階の説明、件数、失敗した書類の記録
   data/raw/edinet/companies_*.json  会社ごとの、従業員数、平均年間給与、利益などの項目(extract の段階が、少しずつ足す。
                                     証券コードの先頭の1文字ごとにファイルを分ける)
@@ -18,6 +21,7 @@ APIキーは URL に付けて送るので、URL とエラーの文面を、そ�
 負荷を抑えるための決まり:
   呼び出しの間隔は10秒(環境変数 EDINET_WAIT)。1回の実行で取る書類は250件まで(環境変数 EDINET_LIMIT)。
   429(大量のリクエスト)が返ったら、再試行せずに、その回の実行を止める。
+  上限の件数は、書類一覧と書類取得を合わせた、API を呼ぶ回数で数える(初めの認証の確認の1回を除く)。
   一度取った書類は、二度と取らない。取るのは CSV(type=5)だけ。
 
 書類のファイル(ZIP)は保存しない。
@@ -301,41 +305,225 @@ def write_companies(data, companies, changed=None):
     write("companies.json", data)
 
 
-def extract(jobs, status):
-    """一覧にある会社の書類を、まだ取っていないものから、上限の件数まで取る。"""
-    job = jobs["extract"]
-    index = json.loads((OUT / job["index"]).read_text(encoding="utf-8"))
-    data, companies = read_companies(job)
-    targets = latest_reports(index)
-    done = {c["docID"] for c in companies.values()} | set(data["errors"])
-    todo = [t for t in targets if t["docID"] not in done]
+STOP_429 = "429(大量のリクエスト)が返ったので、この回の実行を止めた"
+STOP_FAIL = "失敗が5件続いたので、この回の実行を止めた"
+
+
+class Budget:
+    """1回の実行で API を呼ぶ回数の上限(書類一覧と書類取得を合わせて数える)。"""
+
+    def __init__(self, n):
+        self.left = n
+
+    def take(self):
+        if self.left <= 0:
+            return False
+        self.left -= 1
+        return True
+
+
+def fetch_documents(targets, budget, save, errors):
+    """targets の書類を順に取る。返り値は (取れた件数, 失敗の件数, 止めた理由か None)。"""
     got = failed = streak = 0
-    stopped = None
-    for t in todo[:LIMIT]:
+    for t in targets:
+        if not budget.take():
+            break
         result, err, too_many = extract_document(t["docID"])
         if too_many:
-            stopped = "429(大量のリクエスト)が返ったので、この回の実行を止めた"
-            break
+            return got, failed, STOP_429
         if err:
-            data["errors"][t["docID"]] = {"secCode": t["secCode"], "filerName": t["filerName"], "error": err, "at": NOW}
+            errors[t["docID"]] = {"secCode": t.get("secCode"), "periodEnd": t.get("periodEnd"), "error": err, "at": NOW}
             failed += 1
             streak += 1
             if streak >= 5:
-                stopped = "失敗が5件続いたので、この回の実行を止めた"
-                break
+                return got, failed, STOP_FAIL
             continue
         streak = 0
-        companies[t["secCode"][:4]] = {**t, **result}
+        save(t, result)
         got += 1
+    return got, failed, None
+
+
+def jst_today():
+    return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).date()
+
+
+def first_available(today):
+    """書類が閲覧できる最も古い提出日。提出から10年で閲覧できなくなるので、10年前の翌日とする。"""
+    try:
+        d = today.replace(year=today.year - 10)
+    except ValueError:  # 2月29日
+        d = today.replace(year=today.year - 10, day=28)
+    return d + datetime.timedelta(days=1)
+
+
+# ---- 過去の年度(直近の年度より前の、閲覧できる約10年分) ----
+PAST_FIELDS = ["docID", "edinetCode", "secCode", "periodEnd", "submitDate"]
+
+
+def read_past(job):
+    """過去の年度の、一覧と会社ごとの項目を読む。"""
+    path = OUT / "past.json"
+    meta = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"next_date": job["from"], "errors": {}}
+    meta["description"] = job["note"]
+    meta["files"] = ("past_index_<提出の年>.json は、その年に提出された有価証券報告書の一覧(列は fields)。"
+                     "past_<決算期の年>_<証券コードの先頭の1文字>.json は、会社ごとの項目。キーは「EDINETコード_決算期の末日」。")
+    index = {}
+    for p in sorted(OUT.glob("past_index_*.json")):
+        index[p.stem.rsplit("_", 1)[-1]] = json.loads(p.read_text(encoding="utf-8"))["rows"]
+    store = {}
+    for p in sorted(OUT.glob("past_[0-9][0-9][0-9][0-9]_*.json")):
+        store[p.stem[len("past_"):]] = json.loads(p.read_text(encoding="utf-8"))["companies"]
+    return meta, index, store
+
+
+def write_past(meta, index, store, changed_index, changed_store):
+    OUT.mkdir(parents=True, exist_ok=True)
+    for year in changed_index:
+        rows = index[year]
+        lines = ["{", ' "fields": ' + json.dumps(PAST_FIELDS) + ",", ' "rows": [']
+        lines += ["  " + json.dumps(r, ensure_ascii=False, separators=(",", ":")) + ("," if i < len(rows) - 1 else "") for i, r in enumerate(rows)]
+        lines += [" ]", "}"]
+        (OUT / f"past_index_{year}.json").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    for key in changed_store:
+        comp = store[key]
+        codes = sorted(comp)
+        lines = ["{", ' "companies": {']
+        lines += [f"  {json.dumps(c)}: " + json.dumps(comp[c], ensure_ascii=False, separators=(",", ":")) + ("," if i < len(codes) - 1 else "") for i, c in enumerate(codes)]
+        lines += [" }", "}"]
+        (OUT / f"past_{key}.json").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    meta["index_rows"] = sum(len(r) for r in index.values())
+    meta["count"] = sum(len(c) for c in store.values())
+    meta["updated"] = NOW
+    write("past.json", meta)
+
+
+def index_past(job, meta, index, budget, until, max_calls, changed):
+    """過去の日付の書類一覧を、古い日付から順に取る。until の日付まで、max_calls 回まで。
+    返り値は (取った日数, 止めた理由か None)。"""
+    day = datetime.date.fromisoformat(meta["next_date"])
+    first = first_available(jst_today())
+    if day < first:  # 閲覧できる期間を過ぎた日付は飛ばす
+        day = first
+    end = min(until, datetime.date.fromisoformat(job["to"]))
+    days = 0
+    while day <= end and days < max_calls:
+        if day.weekday() < 5:
+            if not budget.take():
+                break
+            j, err = documents(day.isoformat(), kind=2)
+            if err and re.search(r"\b429\b", err):
+                meta["next_date"] = day.isoformat()
+                return days, STOP_429
+            if err and not re.search(r"\b404\b", err):
+                meta["next_date"] = day.isoformat()
+                return days, f"書類一覧 API が失敗した({day.isoformat()}): {err}"
+            days += 1
+            if not err:
+                year = day.isoformat()[:4]
+                have = {r[0] for r in index.get(year, [])}
+                for d in j.get("results") or []:
+                    sec = d.get("secCode")
+                    if (is_report(d) and sec and sec != "00000" and d.get("csvFlag") == "1" and d.get("formCode") == "030000"
+                            and str(d.get("legalStatus")) in ("1", "2") and d.get("docID") not in have):
+                        index.setdefault(year, []).append([d.get("docID"), d.get("edinetCode"), sec, d.get("periodEnd"), (d.get("submitDateTime") or day.isoformat())[:10]])
+                        changed.add(year)
+        day += datetime.timedelta(days=1)
+    meta["next_date"] = day.isoformat()
+    return days, None
+
+
+def past_targets(index, store, errors, first):
+    """過去の年度の一覧から、まだ取っていない書類を、提出日の古い順に並べる。会社と決算期ごとに、提出が最も新しい1件。"""
+    best = {}
+    for rows in index.values():
+        for doc, edinet, sec, period, submit in rows:
+            key = (edinet, period)
+            if key not in best or submit > best[key]["submitDate"]:
+                best[key] = {"docID": doc, "edinetCode": edinet, "secCode": sec, "periodEnd": period, "submitDate": submit}
+    done = {c["docID"] for comp in store.values() for c in comp.values()} | set(errors)
+    todo = [t for t in best.values() if t["docID"] not in done and t["submitDate"] >= first.isoformat() and t["periodEnd"]]
+    return sorted(todo, key=lambda t: (t["submitDate"], t["secCode"])), len(best)
+
+
+def extract(jobs, status):
+    """会社の書類を、まだ取っていないものから取る。1回の実行で API を呼ぶ回数は LIMIT まで。順は次のとおり。
+    1. 過去の年度のうち、閲覧できる期間(提出から10年)がもうすぐ終わる書類
+    2. 直近の年度の書類
+    3. 過去の年度の書類(提出日の古い順)
+    """
+    budget = Budget(LIMIT)
+    stopped = None
+    today = jst_today()
+    first = first_available(today)
+
+    # 直近の年度
+    job = jobs["extract"]
+    data, companies = read_companies(job)
+    targets = latest_reports(json.loads((OUT / job["index"]).read_text(encoding="utf-8")))
+    done = {c["docID"] for c in companies.values()} | set(data["errors"])
+    todo = [t for t in targets if t["docID"] not in done]
+
+    # 過去の年度
+    pjob = jobs.get("past") if "past" in jobs.get("run", []) else None
+    past_step = None
+    if pjob:
+        meta, index, store = read_past(pjob)
+        changed_index, changed_store = set(), set()
+        urgent_until = first + datetime.timedelta(days=pjob["urgent_days"])
+        past_step = {"step": "過去の年度", "first_available": first.isoformat(), "index_days": 0, "got": 0, "failed": 0}
+
+        def save_past(t, result):
+            key = f"{t['periodEnd'][:4]}_{group_of(t['secCode'])}"
+            store.setdefault(key, {})[f"{t['edinetCode']}_{t['periodEnd']}"] = {**t, **result}
+            changed_store.add(key)
+
+        def run_past(limit_date=None):
+            nonlocal stopped
+            ptodo, _ = past_targets(index, store, meta["errors"], first)
+            if limit_date is not None:
+                ptodo = [t for t in ptodo if t["submitDate"] <= limit_date.isoformat()]
+            g, f, stop = fetch_documents(ptodo, budget, save_past, meta["errors"])
+            past_step["got"] += g
+            past_step["failed"] += f
+            stopped = stopped or stop
+
+        # 1. もうすぐ閲覧できなくなる日付の一覧と書類
+        n, stop = index_past(pjob, meta, index, budget, urgent_until, LIMIT, changed_index)
+        past_step["index_days"] += n
+        stopped = stopped or stop
+        if not stopped:
+            run_past(urgent_until)
+
+    # 2. 直近の年度
+    got = failed = 0
+    if not stopped:
+        def save_latest(t, result):
+            companies[t["secCode"][:4]] = {**t, **result}
+        got, failed, stopped = fetch_documents(todo, budget, save_latest, data["errors"])
     data["updated"] = NOW
     write_companies(data, companies)
     step = {"step": "会社の項目を取る", "targets": len(targets), "got": got, "failed": failed,
             "done": len(companies), "errors": len(data["errors"]),
             "remaining": len(targets) - len({c["docID"] for c in companies.values()} | set(data["errors"])),
             "wait_seconds": WAIT, "limit": LIMIT}
-    if stopped:
-        step["stopped"] = stopped
     status["steps"].append(step)
+
+    # 3. 過去の年度の残り(直近の年度が終わってから)
+    if pjob:
+        if not stopped and step["remaining"] == 0:
+            n, stop = index_past(pjob, meta, index, budget, datetime.date.fromisoformat(pjob["to"]), pjob["index_per_run"], changed_index)
+            past_step["index_days"] += n
+            stopped = stopped or stop
+            if not stopped:
+                run_past()
+        ptodo, total = past_targets(index, store, meta["errors"], first)
+        write_past(meta, index, store, changed_index, changed_store)
+        past_step.update({"next_date": meta["next_date"], "index_rows": meta["index_rows"], "targets_so_far": total,
+                          "done": meta["count"], "errors": len(meta["errors"]), "remaining_so_far": len(ptodo)})
+        status["steps"].append(past_step)
+    if stopped:
+        status["steps"][-1]["stopped"] = stopped
     return stopped
 
 
