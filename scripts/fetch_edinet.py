@@ -11,6 +11,12 @@ APIキーは URL に付けて送るので、URL とエラーの文面を、そ�
   data/raw/edinet/history.json  日付ごとの、書類一覧の件数、有価証券報告書の件数、CSV がある件数
   data/raw/edinet/probe.json    会社ごとの、有価証券報告書の CSV の中の、人件費や利益に関係する項目
   data/raw/edinet/index_*.json  期間を指定して作った、有価証券報告書の一覧
+  data/raw/edinet/companies.json  会社ごとの、従業員数、平均年間給与、利益などの項目(extract の段階が、少しずつ足す)
+
+負荷を抑えるための決まり:
+  呼び出しの間隔は10秒(環境変数 EDINET_WAIT)。1回の実行で取る書類は250件まで(環境変数 EDINET_LIMIT)。
+  429(大量のリクエスト)が返ったら、再試行せずに、その回の実行を止める。
+  一度取った書類は、二度と取らない。取るのは CSV(type=5)だけ。
 
 書類のファイル(ZIP)は保存しない。
 """
@@ -33,7 +39,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "raw" / "edinet"
 JOBS = ROOT / "scripts" / "edinet_jobs.json"
 NOW = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-WAIT = 2.0  # 呼び出しの間隔(秒)
+WAIT = float(os.environ.get("EDINET_WAIT", "10"))  # 呼び出しの間隔(秒)
+LIMIT = int(os.environ.get("EDINET_LIMIT", "250"))  # 1回の実行で取る書類の数の上限
 KEY = os.environ.get("EDINET_API_KEY", "").strip()
 
 # 有価証券報告書: 府令コード 010(企業内容等の開示に関する内閣府令)、書類種別コード 120
@@ -68,7 +75,7 @@ def get(path, params):
             reason = clean(e.read()[:300].decode("utf-8", "replace"))
             time.sleep(WAIT * (attempt + 2))
             last = (e.code, reason, b"")
-            if e.code in (400, 401, 403, 404):
+            if e.code in (400, 401, 403, 404, 429):  # 429(大量のリクエスト)は再試行しない
                 return last
         except Exception as e:  # 接続の失敗など。URL を含む文面は残さない
             time.sleep(WAIT * (attempt + 2))
@@ -145,6 +152,171 @@ def probe_document(doc_id):
     out["contexts"] = dict(sorted(out["contexts"].items(), key=lambda kv: -kv[1])[:40])
     out["items"] = out["items"][:1500]
     return out
+
+
+# extract の段階で残す項目。キーは保存するときの短い名前、値は要素ID(接頭辞を除く)
+SHORT = {
+    "NumberOfEmployees": "employees",
+    "AverageAnnualSalaryInformationAboutReportingCompanyInformationAboutEmployees": "avg_salary",
+    "AverageAgeYearsInformationAboutReportingCompanyInformationAboutEmployees": "avg_age",
+    "AverageLengthOfServiceYearsInformationAboutReportingCompanyInformationAboutEmployees": "avg_tenure",
+}
+# 利益と売上(会計基準によって要素の名前が違うので、名前の形で拾う)
+PROFIT = re.compile(
+    r"^(OperatingIncome|OrdinaryIncome|IncomeBeforeIncomeTaxes|ProfitLoss|NetSales|OperatingRevenue\d?|GrossProfit|Revenue\d?)$"
+    r"|^(OperatingProfitLoss|ProfitLossBeforeTax|Revenue|NetSales|ProfitLoss)IFRS$"
+    r"|(OperatingIncomeLoss|BeforeIncomeTaxes|BeforeTax|Revenues?|NetSales|OrdinaryIncomeLoss)\w*(USGAAP|IFRS)?SummaryOfBusinessResults$")
+# 人件費に当たる項目(載せている会社だけ)
+LABOR = re.compile(r"Salar|PersonnelExpenses|EmployeeBenefitsExpense|LaborCost|RetirementBenefitExpenses|WelfareExpenses|BonusesSGA|ProvisionForBonusesSGA")
+LABOR_SKIP = re.compile(r"Differences|Ratio|Remuneration|Director|Officer|TextBlock|Payable|Accrued|IncreaseDecrease|OpeCF")
+DEI = ("AccountingStandardsDEI", "WhetherConsolidatedFinancialStatementsArePreparedDEI", "CurrentFiscalYearEndDateDEI", "TypeOfCurrentPeriodDEI")
+# 連結と提出会社の、当期の値だけを残す(セグメントごとの値は残さない)
+CONTEXTS = {
+    "CurrentYearDuration": "D", "CurrentYearInstant": "I",
+    "CurrentYearDuration_NonConsolidatedMember": "DN", "CurrentYearInstant_NonConsolidatedMember": "IN",
+}
+
+
+def number(v):
+    try:
+        f = float(v)
+        return int(f) if f == int(f) else f
+    except Exception:
+        return v
+
+
+def extract_document(doc_id):
+    """書類取得 API(type=5、CSV)。返り値は (項目の辞書か None, 失敗の理由か None, 429 かどうか)。"""
+    status, ctype, body = get(f"documents/{doc_id}", {"type": 5})
+    if status == 429:
+        return None, "429", True
+    if not body:
+        return None, f"HTTP {status}: {ctype}"[:200], False
+    if not body.startswith(b"PK"):
+        try:
+            j = json.loads(body.decode("utf-8"))
+            code = str(j.get("StatusCode") or j.get("statusCode") or (j.get("metadata") or {}).get("status") or "")
+            return None, f"状態 {code}: {clean(j.get('message') or (j.get('metadata') or {}).get('message') or '')[:120]}", code == "429"
+        except Exception:
+            return None, "ZIP でも JSON でもない応答", False
+    try:
+        z = zipfile.ZipFile(io.BytesIO(body))
+    except Exception:
+        return None, "ZIP として読めない", False
+    out, dei, rows_read = {}, {}, 0
+    for name in z.namelist():
+        base = name.rsplit("/", 1)[-1]
+        if not (base.lower().endswith(".csv") and base.startswith("jpcrp")):
+            continue
+        raw = z.read(name)
+        text = None
+        for enc in ("utf-16", "utf-8-sig", "cp932"):
+            try:
+                text = raw.decode(enc)
+                break
+            except Exception:
+                pass
+        if text is None:
+            continue
+        for r in csv.reader(io.StringIO(text), delimiter="\t"):
+            if len(r) < 9 or r[0] == "要素ID":
+                continue
+            rows_read += 1
+            element, _label, context, _year, _cons, _period, _unit_id, _unit, value = r[:9]
+            prefix, _, local = element.partition(":")
+            if prefix == "jpdei_cor" and local in DEI:
+                dei[local] = value
+                continue
+            ctx = CONTEXTS.get(context)
+            if ctx is None or len(value) > 30:
+                continue
+            if local in SHORT:
+                key = SHORT[local]
+            elif PROFIT.search(local) or (LABOR.search(local) and not LABOR_SKIP.search(local) and ctx in ("D", "DN")):
+                key = local
+            else:
+                continue
+            out.setdefault(key, {}).setdefault(ctx, number(value))
+    if not rows_read:
+        return None, "有価証券報告書の本体の CSV に行がない", False
+    return {"dei": dei, "items": out, "rows": rows_read}, None, False
+
+
+def latest_reports(index):
+    """一覧から、上場している会社ごとに、決算期が最も新しい有価証券報告書を1件選ぶ。証券コードの順に並べる。"""
+    ix = {k: i for i, k in enumerate(index["fields"])}
+    best = {}
+    for r in index["rows"]:
+        sec = r[ix["secCode"]]
+        if not sec or sec == "00000" or r[ix["csvFlag"]] != "1" or r[ix["formCode"]] != "030000":
+            continue
+        if str(r[ix["legalStatus"]]) not in ("1", "2"):
+            continue
+        key = r[ix["edinetCode"]]
+        rank = (r[ix["periodEnd"]] or "", r[ix["submitDateTime"]] or "")
+        if key not in best or rank > best[key][0]:
+            best[key] = (rank, {k: r[ix[k]] for k in ("docID", "edinetCode", "secCode", "filerName", "periodStart", "periodEnd", "submitDateTime")})
+    return sorted((v[1] for v in best.values()), key=lambda d: d["secCode"])
+
+
+def write_companies(data):
+    """会社ごとに1行で書く(差分が小さくなるように)。"""
+    OUT.mkdir(parents=True, exist_ok=True)
+    head = {k: v for k, v in data.items() if k not in ("companies", "errors")}
+    lines = ["{"]
+    for k, v in head.items():
+        lines.append(f" {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)},")
+    lines.append(' "errors": ' + json.dumps(data["errors"], ensure_ascii=False) + ",")
+    lines.append(' "companies": {')
+    codes = sorted(data["companies"])
+    for i, c in enumerate(codes):
+        lines.append(f"  {json.dumps(c)}: " + json.dumps(data["companies"][c], ensure_ascii=False, separators=(",", ":")) + ("," if i < len(codes) - 1 else ""))
+    lines += [" }", "}"]
+    (OUT / "companies.json").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def extract(jobs, status):
+    """一覧にある会社の書類を、まだ取っていないものから、上限の件数まで取る。"""
+    job = jobs["extract"]
+    index = json.loads((OUT / job["index"]).read_text(encoding="utf-8"))
+    path = OUT / "companies.json"
+    if path.exists():
+        data = json.loads(path.read_text(encoding="utf-8"))
+    else:
+        data = {"description": job["note"], "index": job["index"],
+                "contexts": {"D": "当期、連結(連結財務諸表を作っていない会社は、その会社)", "I": "当期末、連結(同)", "DN": "当期、提出会社", "IN": "当期末、提出会社"},
+                "updated": NOW, "errors": {}, "companies": {}}
+    targets = latest_reports(index)
+    done = {c["docID"] for c in data["companies"].values()} | set(data["errors"])
+    todo = [t for t in targets if t["docID"] not in done]
+    got = failed = streak = 0
+    stopped = None
+    for t in todo[:LIMIT]:
+        result, err, too_many = extract_document(t["docID"])
+        if too_many:
+            stopped = "429(大量のリクエスト)が返ったので、この回の実行を止めた"
+            break
+        if err:
+            data["errors"][t["docID"]] = {"secCode": t["secCode"], "filerName": t["filerName"], "error": err, "at": NOW}
+            failed += 1
+            streak += 1
+            if streak >= 5:
+                stopped = "失敗が5件続いたので、この回の実行を止めた"
+                break
+            continue
+        streak = 0
+        data["companies"][t["secCode"][:4]] = {**t, **result}
+        got += 1
+    data["updated"] = NOW
+    write_companies(data)
+    step = {"step": "会社の項目を取る", "targets": len(targets), "got": got, "failed": failed,
+            "done": len(data["companies"]), "errors": len(data["errors"]),
+            "remaining": len(targets) - len({c["docID"] for c in data["companies"].values()} | set(data["errors"])),
+            "wait_seconds": WAIT, "limit": LIMIT}
+    if stopped:
+        step["stopped"] = stopped
+    status["steps"].append(step)
+    return stopped
 
 
 def write(name, obj):
@@ -262,7 +434,13 @@ def main():
                             "fields": fields, "count": len(rows), "errors": errors, "rows": rows})
         status["steps"].append({"step": "一覧を作る", "days": days, "reports": len(rows), "errors": len(errors)})
 
-    status["ok"] = True
+    stopped = None
+    if "extract" in run:
+        stopped = extract(jobs, status)
+
+    status["ok"] = stopped is None
+    if stopped:
+        status["reason"] = stopped
     write("status.json", status)
     bad = check_no_key()
     if bad:

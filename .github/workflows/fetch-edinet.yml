@@ -1,8 +1,13 @@
 name: EDINET からデータを取得する
 
+# 毎日 午前3時(日本時間)に、まだ取っていない会社の書類を、10秒の間隔で250件まで取る。
+# 429(大量のリクエスト)が返ったら、その回は止める。決まりは scripts/fetch_edinet.py の初めに書いてある。
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 18 * * *"
   push:
+    branches: [main]
     paths:
       - scripts/fetch_edinet.py
       - scripts/edinet_jobs.json
@@ -12,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: fetch-edinet-${{ github.ref }}
+  group: fetch-edinet
   cancel-in-progress: false
 
 jobs:
@@ -24,6 +29,9 @@ jobs:
       - name: 取得する
         env:
           EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+          EDINET_WAIT: "10"
+          # スクリプトを変えたときの実行は、動きを確かめるための10件だけにする
+          EDINET_LIMIT: ${{ github.event_name == 'push' && '10' || '250' }}
         run: python3 scripts/fetch_edinet.py
       - name: 取得した結果を保存する
         if: always()
