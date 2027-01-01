@@ -1,5 +1,5 @@
 {
- "run_at": "2027-01-01T01:46:55Z",
+ "run_at": "2027-01-01T03:08:11Z",
  "ok": true,
  "steps": [
   {
@@ -8,10 +8,15 @@
    "count": 909
   },
   {
-   "step": "一覧を作る",
-   "days": 393,
-   "reports": 4986,
-   "errors": 0
+   "step": "会社の項目を取る",
+   "targets": 3852,
+   "got": 10,
+   "failed": 0,
+   "done": 10,
+   "errors": 0,
+   "remaining": 3842,
+   "wait_seconds": 10.0,
+   "limit": 10
   }
  ]
 }
