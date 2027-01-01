@@ -10,6 +10,7 @@ APIキーは URL に付けて送るので、URL とエラーの文面を、そ�
   data/raw/edinet/status.json   実行の結果(成功したか、失敗の理由)
   data/raw/edinet/history.json  日付ごとの、書類一覧の件数、有価証券報告書の件数、CSV がある件数
   data/raw/edinet/probe.json    会社ごとの、有価証券報告書の CSV の中の、人件費や利益に関係する項目
+  data/raw/edinet/index_*.json  期間を指定して作った、有価証券報告書の一覧
 
 書類のファイル(ZIP)は保存しない。
 """
@@ -180,64 +181,86 @@ def main():
         return 1
     status["steps"].append({"step": "認証", "date": first, "count": (j.get("metadata") or {}).get("resultset", {}).get("count")})
 
-    # 2. 何年度まで遡れるか
-    history = {"description": jobs["history_dates"]["note"], "fetched": NOW, "dates": []}
-    for date in jobs["history_dates"]["dates"]:
-        j, err = documents(date, kind=2)
-        if err:
-            history["dates"].append({"date": date, "error": err})
-            continue
-        res = j.get("results") or []
-        reports = [d for d in res if is_report(d)]
-        history["dates"].append({
-            "date": date,
-            "count": (j.get("metadata") or {}).get("resultset", {}).get("count"),
-            "reports": len(reports),
-            "reports_with_csv": sum(1 for d in reports if d.get("csvFlag") == "1"),
-            "reports_with_xbrl": sum(1 for d in reports if d.get("xbrlFlag") == "1"),
-            "reports_with_pdf": sum(1 for d in reports if d.get("pdfFlag") == "1"),
-            "legal_status": sorted({str(d.get("legalStatus")) for d in reports}),
-            "keys": sorted(res[0].keys()) if res else [],
-        })
-    write("history.json", history)
-    status["steps"].append({"step": "遡れる範囲", "dates": len(history["dates"])})
-
-    # 3. 会社の有価証券報告書を探す
-    want = set(jobs["sec_codes"]["codes"])
-    start = datetime.date.fromisoformat(jobs["list_dates"]["from"])
-    end = datetime.date.fromisoformat(jobs["list_dates"]["to"])
-    found, errors = {}, []
-    day = start
-    while day <= end:
-        if day.weekday() < 5:
-            j, err = documents(day.isoformat(), kind=2)
+    run = jobs.get("run", [])
+    if "history" in run:
+        # 何年度まで遡れるか
+        history = {"description": jobs["history_dates"]["note"], "fetched": NOW, "dates": []}
+        for date in jobs["history_dates"]["dates"]:
+            j, err = documents(date, kind=2)
             if err:
-                errors.append({"date": day.isoformat(), "error": err})
-            else:
-                for d in j.get("results") or []:
-                    code = (d.get("secCode") or "")[:4]
-                    if code in want and is_report(d) and code not in found:
-                        found[code] = {k: d.get(k) for k in (
-                            "docID", "edinetCode", "secCode", "filerName", "docDescription", "periodStart", "periodEnd",
-                            "submitDateTime", "formCode", "csvFlag", "xbrlFlag", "pdfFlag", "legalStatus")}
-        day += datetime.timedelta(days=1)
-    status["steps"].append({"step": "会社の書類を探す", "found": len(found), "wanted": len(want), "errors": errors})
+                history["dates"].append({"date": date, "error": err})
+                continue
+            res = j.get("results") or []
+            reports = [d for d in res if is_report(d)]
+            history["dates"].append({
+                "date": date,
+                "count": (j.get("metadata") or {}).get("resultset", {}).get("count"),
+                "reports": len(reports),
+                "reports_with_csv": sum(1 for d in reports if d.get("csvFlag") == "1"),
+                "reports_with_xbrl": sum(1 for d in reports if d.get("xbrlFlag") == "1"),
+                "reports_with_pdf": sum(1 for d in reports if d.get("pdfFlag") == "1"),
+                "legal_status": sorted({str(d.get("legalStatus")) for d in reports}),
+                "keys": sorted(res[0].keys()) if res else [],
+            })
+        write("history.json", history)
+        status["steps"].append({"step": "遡れる範囲", "dates": len(history["dates"])})
 
-    # 4. CSV の中の項目を確かめる
-    probe = {"description": "会社ごとの、有価証券報告書の CSV(書類取得 API の type=5)の中の、人件費や利益に関係する当期の項目。"
-                            "items の列は、要素ID、項目名、コンテキストID、相対年度、連結・個別、期間・時点、単位、値。",
-             "fetched": NOW, "not_found": sorted(want - set(found)), "companies": {}}
-    for code in sorted(found):
-        meta = found[code]
-        entry = {"document": meta}
-        if meta.get("csvFlag") == "1":
-            entry["csv"] = probe_document(meta["docID"])
-        else:
-            entry["csv"] = {"error": "CSV がない書類"}
-        probe["companies"][code] = entry
-    write("probe.json", probe)
-    status["steps"].append({"step": "項目を確かめる", "companies": len(probe["companies"]),
-                            "with_items": sum(1 for c in probe["companies"].values() if c["csv"].get("items"))})
+    if "probe" in run:
+        # 会社の有価証券報告書を探す
+        want = set(jobs["sec_codes"]["codes"])
+        start = datetime.date.fromisoformat(jobs["list_dates"]["from"])
+        end = datetime.date.fromisoformat(jobs["list_dates"]["to"])
+        found, errors = {}, []
+        day = start
+        while day <= end:
+            if day.weekday() < 5:
+                j, err = documents(day.isoformat(), kind=2)
+                if err:
+                    errors.append({"date": day.isoformat(), "error": err})
+                else:
+                    for d in j.get("results") or []:
+                        code = (d.get("secCode") or "")[:4]
+                        if code in want and is_report(d) and code not in found:
+                            found[code] = {k: d.get(k) for k in (
+                                "docID", "edinetCode", "secCode", "filerName", "docDescription", "periodStart", "periodEnd",
+                                "submitDateTime", "formCode", "csvFlag", "xbrlFlag", "pdfFlag", "legalStatus")}
+            day += datetime.timedelta(days=1)
+        status["steps"].append({"step": "会社の書類を探す", "found": len(found), "wanted": len(want), "errors": errors})
+
+        # CSV の中の項目を確かめる
+        probe = {"description": "会社ごとの、有価証券報告書の CSV(書類取得 API の type=5)の中の、人件費や利益に関係する当期の項目。"
+                                "items の列は、要素ID、項目名、コンテキストID、相対年度、連結・個別、期間・時点、単位、値。",
+                 "fetched": NOW, "not_found": sorted(want - set(found)), "companies": {}}
+        for code in sorted(found):
+            meta = found[code]
+            entry = {"document": meta}
+            if meta.get("csvFlag") == "1":
+                entry["csv"] = probe_document(meta["docID"])
+            else:
+                entry["csv"] = {"error": "CSV がない書類"}
+            probe["companies"][code] = entry
+        write("probe.json", probe)
+        status["steps"].append({"step": "項目を確かめる", "companies": len(probe["companies"]),
+                                "with_items": sum(1 for c in probe["companies"].values() if c["csv"].get("items"))})
+
+    if "index" in run:
+        # 有価証券報告書の一覧を作る(書類一覧 API だけを使う。書類のファイルは取らない)
+        job = jobs["index"]
+        fields = ["docID", "edinetCode", "secCode", "filerName", "periodStart", "periodEnd", "submitDateTime", "formCode", "csvFlag", "legalStatus"]
+        rows, errors, days = [], [], 0
+        day, end = datetime.date.fromisoformat(job["from"]), datetime.date.fromisoformat(job["to"])
+        while day <= end:
+            if day.weekday() < 5:
+                j, err = documents(day.isoformat(), kind=2)
+                days += 1
+                if err:
+                    errors.append({"date": day.isoformat(), "error": err})
+                else:
+                    rows += [[d.get(k) for k in fields] for d in (j.get("results") or []) if is_report(d)]
+            day += datetime.timedelta(days=1)
+        write(job["file"], {"description": job["note"], "fetched": NOW, "from": job["from"], "to": job["to"],
+                            "fields": fields, "count": len(rows), "errors": errors, "rows": rows})
+        status["steps"].append({"step": "一覧を作る", "days": days, "reports": len(rows), "errors": len(errors)})
 
     status["ok"] = True
     write("status.json", status)
