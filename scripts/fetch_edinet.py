@@ -9,9 +9,11 @@ APIキーは URL に付けて送るので、URL とエラーの文面を、そ�
 取得する内容は scripts/edinet_jobs.json に書く。保存するファイル:
   data/raw/edinet/status.json   実行の結果(成功したか、失敗の理由)
   data/raw/edinet/history.json  日付ごとの、書類一覧の件数、有価証券報告書の件数、CSV がある件数
-  data/raw/edinet/probe.json    会社ごとの、有価証券報告書の CSV の中の、人件費や利益に関係する項目
+  data/raw/edinet/probe.json    会社ごとの、有価証券報告書の CSV の中の、人件費や利益に関係する項目(調べるときだけ作る)
   data/raw/edinet/index_*.json  期間を指定して作った、有価証券報告書の一覧
-  data/raw/edinet/companies.json  会社ごとの、従業員数、平均年間給与、利益などの項目(extract の段階が、少しずつ足す)
+  data/raw/edinet/companies.json    extract の段階の説明、件数、失敗した書類の記録
+  data/raw/edinet/companies_*.json  会社ごとの、従業員数、平均年間給与、利益などの項目(extract の段階が、少しずつ足す。
+                                    証券コードの先頭の1文字ごとにファイルを分ける)
 
 負荷を抑えるための決まり:
   呼び出しの間隔は10秒(環境変数 EDINET_WAIT)。1回の実行で取る書類は250件まで(環境変数 EDINET_LIMIT)。
@@ -259,35 +261,53 @@ def latest_reports(index):
     return sorted((v[1] for v in best.values()), key=lambda d: d["secCode"])
 
 
-def write_companies(data):
-    """会社ごとに1行で書く(差分が小さくなるように)。"""
+def group_of(code):
+    """会社のデータを分けて保存するときの、ファイルの区分(証券コードの先頭の1文字)。"""
+    return code[:1]
+
+
+def read_companies(job):
+    """保存してある会社のデータを読む。companies.json は説明と失敗の記録、companies_<区分>.json が会社ごとの項目。"""
+    path = OUT / "companies.json"
+    if path.exists():
+        data = json.loads(path.read_text(encoding="utf-8"))
+    else:
+        data = {"errors": {}}
+    data["description"] = job["note"]
+    data["index"] = job["index"]
+    data["files"] = "会社ごとの項目は、証券コードの先頭の1文字ごとに companies_<先頭の1文字>.json に分けて保存する。"
+    data["contexts"] = {"D": "当期、連結(連結財務諸表を作っていない会社は、値がない)", "I": "当期末、連結(同)", "DN": "当期、提出会社", "IN": "当期末、提出会社"}
+    companies = dict(data.pop("companies", {}))  # 分ける前の形で保存したものがあれば引き継ぐ
+    for p in sorted(OUT.glob("companies_*.json")):
+        companies.update(json.loads(p.read_text(encoding="utf-8"))["companies"])
+    return data, companies
+
+
+def write_companies(data, companies, changed=None):
+    """会社ごとに1行で書く(差分が小さくなるように)。changed に区分を渡すと、その区分のファイルだけを書く。"""
     OUT.mkdir(parents=True, exist_ok=True)
-    head = {k: v for k, v in data.items() if k not in ("companies", "errors")}
-    lines = ["{"]
-    for k, v in head.items():
-        lines.append(f" {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)},")
-    lines.append(' "errors": ' + json.dumps(data["errors"], ensure_ascii=False) + ",")
-    lines.append(' "companies": {')
-    codes = sorted(data["companies"])
-    for i, c in enumerate(codes):
-        lines.append(f"  {json.dumps(c)}: " + json.dumps(data["companies"][c], ensure_ascii=False, separators=(",", ":")) + ("," if i < len(codes) - 1 else ""))
-    lines += [" }", "}"]
-    (OUT / "companies.json").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    groups = {}
+    for code in sorted(companies):
+        groups.setdefault(group_of(code), []).append(code)
+    for g, codes in groups.items():
+        if changed is not None and g not in changed:
+            continue
+        lines = ['{', ' "companies": {']
+        for i, c in enumerate(codes):
+            lines.append(f"  {json.dumps(c)}: " + json.dumps(companies[c], ensure_ascii=False, separators=(",", ":")) + ("," if i < len(codes) - 1 else ""))
+        lines += [" }", "}"]
+        (OUT / f"companies_{g}.json").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    data["count"] = len(companies)
+    write("companies.json", data)
 
 
 def extract(jobs, status):
     """一覧にある会社の書類を、まだ取っていないものから、上限の件数まで取る。"""
     job = jobs["extract"]
     index = json.loads((OUT / job["index"]).read_text(encoding="utf-8"))
-    path = OUT / "companies.json"
-    if path.exists():
-        data = json.loads(path.read_text(encoding="utf-8"))
-    else:
-        data = {"description": job["note"], "index": job["index"],
-                "contexts": {"D": "当期、連結(連結財務諸表を作っていない会社は、その会社)", "I": "当期末、連結(同)", "DN": "当期、提出会社", "IN": "当期末、提出会社"},
-                "updated": NOW, "errors": {}, "companies": {}}
+    data, companies = read_companies(job)
     targets = latest_reports(index)
-    done = {c["docID"] for c in data["companies"].values()} | set(data["errors"])
+    done = {c["docID"] for c in companies.values()} | set(data["errors"])
     todo = [t for t in targets if t["docID"] not in done]
     got = failed = streak = 0
     stopped = None
@@ -305,13 +325,13 @@ def extract(jobs, status):
                 break
             continue
         streak = 0
-        data["companies"][t["secCode"][:4]] = {**t, **result}
+        companies[t["secCode"][:4]] = {**t, **result}
         got += 1
     data["updated"] = NOW
-    write_companies(data)
+    write_companies(data, companies)
     step = {"step": "会社の項目を取る", "targets": len(targets), "got": got, "failed": failed,
-            "done": len(data["companies"]), "errors": len(data["errors"]),
-            "remaining": len(targets) - len({c["docID"] for c in data["companies"].values()} | set(data["errors"])),
+            "done": len(companies), "errors": len(data["errors"]),
+            "remaining": len(targets) - len({c["docID"] for c in companies.values()} | set(data["errors"])),
             "wait_seconds": WAIT, "limit": LIMIT}
     if stopped:
         step["stopped"] = stopped
