@@ -1,0 +1,26 @@
+{
+ "run_at": "2027-01-01T01:42:52Z",
+ "ok": true,
+ "steps": [
+  {
+   "step": "認証",
+   "date": "2026-06-30",
+   "count": 909
+  },
+  {
+   "step": "遡れる範囲",
+   "dates": 11
+  },
+  {
+   "step": "会社の書類を探す",
+   "found": 20,
+   "wanted": 20,
+   "errors": []
+  },
+  {
+   "step": "項目を確かめる",
+   "companies": 20,
+   "with_items": 20
+  }
+ ]
+}
