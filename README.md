@@ -26,6 +26,7 @@ python3 scripts/build_history.py     # 過去の年の制度の値(税、社会�
 python3 scripts/build_care.py        # 年齢階級別の、人口1人当たりの介護の給付額を data/care.json に作る(data/raw/elderly_research.json から)
 python3 scripts/build_lifetime.py    # 年齢ごとの生存数と平均余命を data/lifetime.json と site/lifetime.js に作る(data/raw/life_table.json から)
 python3 scripts/build_consumption.py # 年収の階級ごとの消費の割合を data/consumption.json と site/consumption.js に作る(data/raw/kakei_income_class.json から)
+python3 scripts/build_company.py     # 上場している会社ごとの、1人当たりの人件費と労働分配率を data/company.json と site/company.json に作る(data/raw/edinet/ から。外部のライブラリは要らない)
 ```
 
 サイトが読むデータ、説明のページ、検算:
@@ -37,3 +38,5 @@ python3 tests/check_calc.py          # 計算ツールの結果を、別に書�
 ```
 
 e-Stat API からの取得(`scripts/fetch_estat.py`)は GitHub Actions で走る。アプリケーションIDはリポジトリのシークレット `ESTAT_APP_ID` に登録してある。
+
+EDINET API からの取得(`scripts/fetch_edinet.py`)も GitHub Actions で走り、`data/raw/edinet/` に、有価証券報告書の項目を1日に250社ずつ足す。APIキーはリポジトリのシークレット `EDINET_API_KEY` に登録してある。元データが増えたら、`scripts/build_company.py` で `data/company.json` と `site/company.json` を作り直す。検算(`tests/check_calc.py`)は、固定した元データ(`tests/fixtures/company_sample.json`)を使うので、元データが増えても結果は変わらない。

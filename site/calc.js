@@ -292,6 +292,40 @@
     return D.labor.industries["104"].by_size[size];   // 全産業の同じ規模
   }
 
+  // --- 会社ごとの値(docs/method.md の 4.5) ---
+  // site/company.json の1行(配列)を、項目の名前がある形にする。header は、そのファイルの rows のほかの部分(keys、standards、profitKinds)。
+  // 返す値: { code, name, periodEnd(決算期の年と月), standard(会計基準の名前), prepared(連結財務諸表を作っているか), holding(持株会社の印),
+  //   salary(平均年間給与), personnel(1人当たりの人件費), consolidated と parent: { employees(従業員数), profit(利益), profitItem(利益の種類) } }。
+  // 連結財務諸表を作っていない会社の consolidated は null。金額は円。
+  function companyRow(header, row) {
+    if (!header || !Array.isArray(header.keys) || !Array.isArray(row)) return null;
+    const v = {};
+    header.keys.forEach((k, i) => { v[k] = row[i]; });
+    const kind = (i) => (i != null && header.profitKinds ? header.profitKinds[i] || null : null);
+    const flags = Number(v.flags) || 0, prepared = !!(flags & 1);
+    return { code: v.code, name: v.name, periodEnd: v.period, standard: (header.standards && header.standards[v.standard]) || v.standard || "",
+      prepared, holding: !!(flags & 2), salary: v.salary, personnel: v.personnel,
+      consolidated: prepared ? { employees: v.employees, profit: v.profit, profitItem: kind(v.profitKind) } : null,
+      parent: { employees: v.parentEmployees, profit: v.parentProfit, profitItem: kind(v.parentProfitKind) } };
+  }
+
+  // 1つの方法(連結か提出会社)の、人件費、付加価値、労働分配率。per は1人当たりの人件費、b は { employees, profit, profitItem }。
+  // 人件費 = 1人当たりの人件費 × 従業員数。付加価値 = 人件費 + 利益。労働分配率 = 人件費 ÷ 付加価値。
+  // 値が足りない場合と、付加価値が0以下の場合は、laborShare が null(計算できない)。
+  function companyBasis(per, b) {
+    const ok = (v) => typeof v === "number" && Number.isFinite(v);
+    const out = { employees: null, profit: null, profitItem: null, personnel: null, valueAdded: null, laborShare: null, perEmployee: null };
+    if (!b) return out;
+    if (ok(b.employees) && b.employees > 0) out.employees = b.employees;
+    if (ok(b.profit)) { out.profit = b.profit; out.profitItem = b.profitItem || null; }
+    if (!ok(per) || !(per > 0) || out.employees == null || out.profit == null) return out;
+    out.personnel = per * out.employees;
+    out.valueAdded = out.personnel + out.profit;
+    out.perEmployee = { personnel: per, profit: out.profit / out.employees, valueAdded: out.valueAdded / out.employees };
+    if (out.valueAdded > 0) out.laborShare = out.personnel / out.valueAdded;
+    return out;
+  }
+
   const LEDGERS = ["work", "national", "local", "social"];
   const PUBLIC_LEDGERS = ["national", "local", "social"]; // 公的部門の3つ
   const sides = () => ({ received: {}, paid: {} });
@@ -466,6 +500,36 @@
     const industry = works && input.work === "employee" ? input.industry : "104";
     const size = works && input.work === "employee" ? input.size : "26";
     const share = kind === "employee" ? laborShare(industry, size) : null;
+
+    // --- 会社ごとの労働分配率(docs/method.md の 4.5) ---
+    // input.company = { code(証券コードの4文字), fromAge(その会社で働き始めた年齢。指定がなければ、働き始めた年齢) }。
+    // 会社の値は、internal.company か input.companyData で受け取る(companyRow が返す形)。この関数の中では、ファイルを読み込まない。
+    // input.options.companyBasis は、会社の値の出し方: "default"(連結財務諸表を作っている会社は連結、作っていない会社は提出会社)、
+    // "consolidated"(連結の方法)、"parent"(提出会社の方法)。ほかの値と、指定がない場合は "default"。
+    // 会社員で、選んだ方法の労働分配率が計算できる場合に、fromAge 歳以後の年の寄与を、業種と規模の平均の代わりに、会社の労働分配率で計算する。
+    // 公務員、自営業、働いていない人では、会社の指定を使わない(company は null)。
+    const companyIn = input.work === "employee" && input.company && typeof input.company === "object" && input.company.code != null ? input.company : null;
+    const companyData = companyIn ? internal.company || input.companyData || null : null;
+    let company = null;
+    if (companyData && typeof companyData === "object" && String(companyData.code) === String(companyIn.code)) {
+      const requested = opt.companyBasis === "consolidated" || opt.companyBasis === "parent" ? opt.companyBasis : "default";
+      const basis = requested === "default" ? (companyData.prepared ? "consolidated" : "parent") : requested;
+      const consolidated = companyBasis(companyData.personnel, companyData.prepared ? companyData.consolidated : null);
+      const parent = companyBasis(companyData.personnel, companyData.parent);
+      const chosen = basis === "consolidated" ? consolidated : parent;
+      const from = ageOr(companyIn.fromAge);
+      // used: 会社の労働分配率を計算に使ったか(選んだ方法で計算できたか)。years: 現在までの年のうち、会社の労働分配率を使った年の数。
+      // industryShare: 業種と規模の平均の労働分配率(fromAge より前の年と、計算できない場合に使う値)。
+      // perEmployee: 選んだ方法の、1人当たりの人件費、利益、付加価値。salary は平均年間給与。
+      company = { code: String(companyData.code), name: companyData.name, periodEnd: companyData.periodEnd, standard: companyData.standard,
+        prepared: !!companyData.prepared, requestedBasis: requested, basis, laborShare: chosen.laborShare, used: chosen.laborShare != null,
+        consolidated, parent, profitItem: chosen.profitItem, holding: !!companyData.holding, industryShare: share,
+        salary: Number.isFinite(companyData.salary) ? companyData.salary : null,
+        personnelPerEmployee: Number.isFinite(companyData.personnel) ? companyData.personnel : null,
+        perEmployee: chosen.perEmployee, fromAge: from != null ? Math.max(0, from) : startAge, fromAgeGiven: from != null, years: 0 };
+    }
+    // その年齢の年に、会社の労働分配率を使うか
+    const byCompany = (a) => !!company && company.used && a >= company.fromAge;
 
     // --- 過去の年収の入力(docs/method.md の 3.3) ---
     // input.incomeHistory の各要素は { age, income }。income は、その年齢の年の、当時の額面の年収(自営業は付加価値)。
@@ -716,7 +780,10 @@
         // 人件費は額面の給与だけになり、社会保険の欄にも勤め先の欄にも保険料は出ない。
         const employer = input.filed ? si.employer : 0;
         const personnel = nominal + employer;
-        const contribution = kind === "public" ? personnel : personnel / share;
+        // 労働分配率。会社を指定した年(その会社で働き始めた年齢以後)は会社の値、ほかの年は業種と規模の平均(docs/method.md の 4.5)
+        const yearShare = byCompany(a) ? company.laborShare : share;
+        if (byCompany(a)) company.years++;
+        const contribution = kind === "public" ? personnel : personnel / yearShare;
         add("work", "received", "給与(額面)", nominal * rf, a);
         add("work", "received", "会社負担の社会保険料", employer * rf, a);
         add("work", "paid", "寄与(付加価値)", contribution * rf, a);
@@ -726,7 +793,8 @@
           step("work", "received", "給与(額面)", "入力値", base);
           if (input.filed) step("work", "received", "会社負担の社会保険料", "社会保険の欄の「会社分」の合計", employer);
           const cost = input.filed ? `人件費${yen(personnel)}` : `額面の給与${yen(personnel)}(申告していないので、会社負担の社会保険料は0)`;
-          step("work", "paid", "寄与(付加価値)", kind === "public" ? `${cost}と同額(公務員)` : `${cost} ÷ 労働分配率${pc(share)}`, contribution);
+          step("work", "paid", "寄与(付加価値)", kind === "public" ? `${cost}と同額(公務員)`
+            : `${cost} ÷ 労働分配率${pc(yearShare)}${byCompany(a) ? `(${company.name}の値)` : ""}`, contribution);
         }
         if (input.filed) {
           insurance = si.employee;
@@ -1305,6 +1373,12 @@
         // 働いていない人は、これからも働かない。働くのをやめた年齢が現在の年齢より後の入力は、現在の年齢の次の年にやめたとして渡す
         // (そのまま渡すと、やめた年齢の前の年まで、これからの年にも年収が出る)。
         else Object.assign(fin, { work: "none", stopAge: input.stopAge != null ? Math.min(input.stopAge, age + 1) : input.stopAge, lastIncome: input.lastIncome, premiums: input.premiums });
+        // 会社を指定している場合は、これからの年も、同じ会社の値が続く(docs/method.md の 4.5)
+        if (working && company) {
+          fin.company = { code: company.code, fromAge: company.fromAge };
+          fin.companyData = companyData;
+          fin.options.companyBasis = company.requestedBasis;
+        }
         const sub = compute(fin, { noLifetime: true, latestOnly: true, spousePension: spouse && a >= spouseStart ? SB : 0 });
         const r = sub.byAge[a];
         const row = { age: a, year: D.year + shift, survival, base: r.base, pension: pension && a >= pension.startAge ? pension.annual : 0,
@@ -1434,6 +1508,10 @@
         pension: { months: spouse.pensionMonths, annual: accrual.spouseBasic } } : null,
       // これからの年の見込みと、生涯の収支(docs/method.md の 3.9)。生命表がない環境では null
       lifetime,
+      // 会社ごとの労働分配率(docs/method.md の 4.5)。会社員が会社を指定し、会社の値を受け取った場合のほかは null。
+      // basis は使った方法("consolidated" か "parent")、laborShare はその方法の労働分配率(計算できなければ null)、used は計算に使ったか。
+      // consolidated と parent は、それぞれの方法の従業員数、利益、利益の種類、人件費、付加価値、労働分配率、1人当たりの額。
+      company,
     };
   }
 
@@ -1458,5 +1536,5 @@
   }
 
   root.NC = { compute, peerInput, averageIncome, employeeInsurance, selfInsurance, incomeTaxes, employmentIncome, spouseDeduction,
-    pensionIncome, carePremium, lateElderlyPremium, careBenefit, consumptionTax, consumptionRule, interpolate, laborShare, EDUCATION, LEDGERS };
+    pensionIncome, carePremium, lateElderlyPremium, careBenefit, consumptionTax, consumptionRule, interpolate, laborShare, companyRow, companyBasis, EDUCATION, LEDGERS };
 })(typeof window !== "undefined" ? window : globalThis);

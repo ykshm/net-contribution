@@ -9,6 +9,8 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 D = ROOT / "data"
+# 年収を月給と賞与に分けるときの、賞与の月数(社会保険料の上限の計算に使う)。scripts/build_company.py も、この値を読む。
+BONUS_MONTHS = 2.6
 
 
 def load(name):
@@ -29,7 +31,7 @@ def main():
         "year": 2026,
         "params": params,
         "assumptions": {
-            "bonus_months": 2.6,
+            "bonus_months": BONUS_MONTHS,
             "bonus_months_basis": "賃金構造基本統計調査(2023年、学歴計、年齢計)の年間賞与 ÷ きまって支給する現金給与額。賞与は年2回に等分して払われるとする",
         },
         "public": {

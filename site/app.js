@@ -62,7 +62,7 @@
     [/^平均の.*\(差し引き\)$/, "個人に切り分けられない支出に入っている、平均の道路の費用。住所から割り出した費用と入れ替えるために引く。"],
     [/^給与\(額面\)$/, "税と社会保険料が引かれる前の給与。過去の年は、現在の年収に、賃金統計の年齢別の平均年収の比をかけて推計した。過去の年収を入力した場合は、入力した額から出した。"],
     [/^会社負担の社会保険料$/, "勤め先が、本人を雇うために払う社会保険料。人件費に入れている。同じ額が、社会保険に渡した額の「会社分」にも出てくる。"],
-    [/^寄与\(付加価値\)$/, "本人の仕事が生んだ付加価値として計算した額。会社員は「人件費 ÷ 労働分配率」、公務員は人件費と同額とする。"],
+    [/^寄与\(付加価値\)$/, "本人の仕事が生んだ付加価値として計算した額。会社員は「人件費 ÷ 労働分配率」、公務員は人件費と同額とする。労働分配率は、業種と規模の平均の値を使う。勤め先の会社を選んだ年は、その会社の値を使う。"],
     [/^付加価値$/, "売上から、仕入、外部に支払った経費、減価償却費を引いた額。"],
     [/^所得税$/, "復興特別所得税を含む。年金を受けている年は、受給額から公的年金等控除(年金の受給額から引ける額)を引いた額を、所得に入れる。配偶者控除は、配偶者を扶養していた期間を入力した場合に、その年の所得から引く。扶養控除などの、ほかの所得控除は入れていない。"],
     [/^森林環境税$/, "年1,000円の国税。住民税と一緒に集められる。"],
@@ -561,6 +561,74 @@
     </article>`;
   }
 
+  // ---------- 勤め先の会社(docs/method.md の 4.5) ----------
+  const BASIS_NAMES = { consolidated: "連結の方法", parent: "提出会社の方法" };
+  const COMPANY_CREDIT = "EDINET閲覧(提出)サイトをもとに作成";
+  // 決算期の表示("2026-03" を「2026年3月期」にする)
+  const periodName = (ym) => { const m = /^(\d{4})-(\d{2})/.exec(ym || ""); return m ? `${m[1]}年${Number(m[2])}月期` : "不明"; };
+  // 万円、小数1桁(1人当たりの額)
+  const manOneSigned = (yen) => (yen < 0 ? "−" : "") + (Math.abs(yen) / 10000).toLocaleString("ja-JP", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "万円";
+  // 選んだ方法の労働分配率を計算できない理由
+  function companyReason(c) {
+    const b = c[c.basis];
+    if (c.basis === "consolidated" && !c.prepared) return "連結財務諸表を作っていない";
+    if (c.personnelPerEmployee == null) return "平均年間給与か平均年齢の値を使えない";
+    if (b.employees == null) return "従業員数の値がない";
+    if (b.profit == null) return "利益の項目がない";
+    return "付加価値が0以下";
+  }
+  // 会社の名前や証券コードの文字を、探すときの形にそろえる(全角の英数字を半角に、大文字を小文字にして、空白を除く)
+  const searchKey = (text) => String(text == null ? "" : text).normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+  // 会社を探す。rows は site/company.json の rows(先頭が証券コード、次が会社名)。証券コードの先頭が合う会社、会社名に文字が含まれる会社の順に、limit 件まで返す。
+  // 返す値: { items(行の配列), total(当てはまる会社の数) }
+  function companySearch(rows, query, limit) {
+    const q = searchKey(query);
+    if (!q) return { items: [], total: 0 };
+    const byCode = [], byName = [];
+    for (const r of rows) {
+      if (searchKey(r[0]).startsWith(q)) byCode.push(r);
+      else if (searchKey(r[1]).includes(q)) byName.push(r);
+    }
+    const all = byCode.concat(byName);
+    return { items: all.slice(0, limit), total: all.length };
+  }
+  // 勤め先のカードに出す、会社の値の一覧。会社を指定していなければ、空の文字
+  function companyBlock(res) {
+    const c = res.company;
+    if (!c) return "";
+    const row = (name, value, cls) => `<div${cls ? ` class="${cls}"` : ""}><dt>${name}</dt><dd>${value}</dd></div>`;
+    const shareOf = (key) => {
+      const b = c[key];
+      if (key === "consolidated" && !c.prepared) return "連結財務諸表なし";
+      return b.laborShare != null ? pct(b.laborShare) : "計算できない";
+    };
+    const mark = (key) => (c.used && c.basis === key ? "。計算に使った値" : "");
+    const people = (n) => (n != null ? n.toLocaleString("ja-JP") + "人" : "値がない");
+    const pe = c.perEmployee, b = c[c.basis];
+    const rows = [
+      row("決算期", periodName(c.periodEnd)),
+      row("会計基準", esc(c.standard || "不明")),
+      row("平均年間給与(提出会社)", c.salary != null ? manOneSigned(c.salary) : "値を使えない"),
+      row(`1人当たりの${term("jinkenhi", "人件費")}(平均年間給与 + 会社負担の社会保険料)`, c.personnelPerEmployee != null ? manOneSigned(c.personnelPerEmployee) : "計算できない"),
+      row(`1人当たりの利益(${esc(c.profitItem || "利益")}。${BASIS_NAMES[c.basis]})`, pe ? manOneSigned(pe.profit) : "計算できない"),
+      row(`1人当たりの${term("fukakachi", "付加価値")}(人件費 + 利益)`, pe ? manOneSigned(pe.valueAdded) : "計算できない"),
+      row(`${term("bunpairitsu", "労働分配率")}(連結の方法${mark("consolidated")})`, shareOf("consolidated"), c.used && c.basis === "consolidated" ? "current" : ""),
+      row(`労働分配率(提出会社の方法${mark("parent")})`, shareOf("parent"), c.used && c.basis === "parent" ? "current" : ""),
+      row("業種と規模の平均の労働分配率", pct(c.industryShare)),
+      row("使った利益の項目", esc(b.profitItem || "なし")),
+      row("従業員数(連結)", people(c.consolidated.employees)),
+      row("従業員数(提出会社)", people(c.parent.employees)),
+      row("会社の値を使った年", c.used ? `${c.fromAge}歳の年から` : "なし"),
+    ];
+    const notes = [];
+    if (!c.used) notes.push(`${BASIS_NAMES[c.basis]}の労働分配率を計算できない(${companyReason(c)})。勤め先の寄与は、業種と規模の平均の労働分配率 ${pct(c.industryShare)} で計算した。`);
+    if (c.holding) notes.push(`提出会社の従業員数(${c.parent.employees.toLocaleString("ja-JP")}人)が、連結の従業員数(${c.consolidated.employees.toLocaleString("ja-JP")}人)の1割未満である。平均年間給与は提出会社だけの値で、連結の方法では、グループ全体の平均給与の代わりに使う。`);
+    return `<h4>会社の値: ${esc(c.name)}(証券コード ${esc(c.code)})</h4>
+      <dl class="company">${rows.join("")}</dl>
+      ${notes.map((n) => `<p class="note">${n}</p>`).join("")}
+      <p class="caption">直近の決算期の有価証券報告書の値。その会社で働いた全期間と、これからの年に、同じ値を当てている。出典: ${COMPANY_CREDIT}。式は<a href="method.html#sec-4-5">計算方法の4.5</a>にある。</p>`;
+  }
+
   function workCard(res, peer, used) {
     const t = res.totals.work;
     const apart = `<p class="note">勤め先の数字は、公的部門の合計に足せない。勤め先から受け取った給与の一部が税と保険料になるので、同じ金が両方に出てくる。</p>`;
@@ -578,8 +646,14 @@
         notes.push("公務員の寄与は、統計の約束により人件費と同額とする。収支が0になるのは測り方によるもので、働きの大きさを表していない。");
       } else {
         if (res.kind === "none") notes.push("過去に勤めていた期間は、全産業・全規模の会社員として計算した。");
-        notes.push(`${term("bunpairitsu", "労働分配率")} ${pct(res.share)} を使った。寄与 = 人件費 ÷ 労働分配率。業種と規模の平均による値で、本人の働きぶりは反映していない。`);
-        if (res.share >= 1) notes.push("この業種と規模の会社は、平均すると人件費より少ない付加価値しか生んでいない。そのため収支が赤字になる。");
+        const c = res.company && res.company.used ? res.company : null;
+        if (c) {
+          notes.push(`${c.fromAge}歳の年からは、会社の${term("bunpairitsu", "労働分配率")} ${pct(c.laborShare)} を使った。${c.fromAge > res.startAge ? `それより前の年は、業種と規模の平均 ${pct(res.share)} を使った。` : ""}寄与 = 人件費 ÷ 労働分配率。会社全体の値で、本人の働きぶりは反映していない。`);
+          if (c.laborShare >= 1) notes.push("会社の労働分配率が100%以上なので、その年の寄与は人件費以下になる。");
+        } else {
+          notes.push(`${term("bunpairitsu", "労働分配率")} ${pct(res.share)} を使った。寄与 = 人件費 ÷ 労働分配率。業種と規模の平均による値で、本人の働きぶりは反映していない。`);
+          if (res.share >= 1) notes.push("この業種と規模の会社は、平均すると人件費より少ない付加価値しか生んでいない。そのため収支が赤字になる。");
+        }
       }
       body = `<p class="big">${man(t.paid.total)}</p>
         <p class="caption">${term("kiyo", "寄与")}(本人の仕事が生んだ${term("fukakachi", "付加価値")}、累計)</p>
@@ -589,7 +663,8 @@
           <div><dt>同(直近1年)</dt><dd class="${tone(t.balance.latest)}">${man(t.balance.latest, true)}</dd></div>
           ${peerRow(peer, "work")}
         </dl>
-        ${notes.map((n) => `<p class="note">${n}</p>`).join("")}`;
+        ${notes.map((n) => `<p class="note">${n}</p>`).join("")}
+        ${companyBlock(res)}`;
     }
     const history = res.everWorked && incomeHistorySentence(res) ? `<p class="note">${incomeHistorySentence(res)}</p>` : "";
     return `<article class="card"><h3>勤め先</h3>${body}${history}${apart}${breakdown(res, "work", used)}</article>`;
@@ -667,8 +742,9 @@
     } else {
       work = `<dl>${fact(`${term("jinkenhi", "人件費")}(給与と会社負担の社会保険料。累計)`, man(w.received.total))}
         ${fact(`生んだ${term("fukakachi", "付加価値")}(累計)`, man(w.paid.total))}
-        ${fact(tone(w.balance.total) === "neg" ? "付加価値が人件費より少ない額" : "付加価値のうち会社に残った分", man(Math.abs(w.balance.total)))}</dl>
-        <p class="caption">付加価値は、業種と規模の平均の${term("bunpairitsu", "労働分配率")}から出した額で、本人の働きぶりは反映していない。</p>`;
+        ${fact(tone(w.balance.total) === "neg" ? "付加価値が人件費より少ない額" : "付加価値のうち会社に残った分", man(Math.abs(w.balance.total)))}
+        ${res.company && res.company.used ? fact(`使った${term("bunpairitsu", "労働分配率")}(${esc(res.company.name)}の値。${res.company.fromAge}歳の年から)`, pct(res.company.laborShare)) : ""}</dl>
+        <p class="caption">付加価値は、${res.company && res.company.used ? "選んだ会社の" : "業種と規模の平均の"}${term("bunpairitsu", "労働分配率")}から出した額で、本人の働きぶりは反映していない。</p>`;
     }
     const rights = res.options.pensionRights ? (res.rightsSkipped ? "入れない(年金を受給中のため)" : "受け取りに入れる") : "受け取りに入れない";
     return `<article class="card total summary" id="sec-summary">
@@ -1122,6 +1198,12 @@
     } else {
       L.push(`過去の年収は、現在の額に賃金統計(${D.wage.year}年)の年齢別平均年収の比をかけて推計した。${startText}`);
     }
+    if (res.company) {
+      const c = res.company, id = `${esc(c.name)}(証券コード ${esc(c.code)}、${periodName(c.periodEnd)})`;
+      L.push(c.used
+        ? `勤め先の寄与は、${c.fromAge}歳の年から、${id}の労働分配率 ${pct(c.laborShare)}(${BASIS_NAMES[c.basis]})で計算した。${c.fromAge > res.startAge ? `それより前の年は、業種と規模の平均 ${pct(res.share)} で計算した。` : ""}直近の決算期の値を、その会社で働いた全期間と、これからの年に当てた。出典: ${COMPANY_CREDIT}(<a href="method.html#sec-4-5">計算方法の4.5</a>)。`
+        : `${id}は、${BASIS_NAMES[c.basis]}の労働分配率を計算できない(${companyReason(c)})。勤め先の寄与は、業種と規模の平均 ${pct(res.share)} で計算した。`);
+    }
     if (res.incomeHistory && res.incomeHistory.ignored.length) {
       L.push(`過去の年収の入力のうち、${res.incomeHistory.ignored.length}点は計算に使っていない(${res.incomeHistory.ignored.map((p) => `${p.age != null ? `${p.age}歳の行` : "年齢がない行"}: ${incomeIgnoredText(p.reason, res).replace(/。$/, "")}`).join("。")})。`);
     }
@@ -1323,7 +1405,7 @@
   };
 
   root.NCApp = { render, man, amount, parseChildren, medicalRatioOf, startAgeOf, incomePointOf, peerOf, MAX_MAN_YEN, MAX_QUANTITY, figureBars, figureAges, figureFunding, fundingByYear,
-    lifetimeCard, spouseCard, lifeGroupSums };
+    lifetimeCard, spouseCard, lifeGroupSums, companySearch, companyBlock, companyReason, periodName };
   if (typeof document === "undefined") return;
 
   // ---------- ここから画面 ----------
@@ -1402,6 +1484,70 @@
   let incomeList = []; // 直近の readInput で計算に渡した行(input.incomeHistory と同じ並び)。各要素は { row, point }
 
   let placeList = []; // 直近の readInput で計算に渡した期間の一覧(input.places と同じ並び)
+
+  // ---------- 勤め先の会社 ----------
+  // 会社の一覧(site/company.json)は、会社を探す欄に初めて触れたときに読み込む。ページを開いたときには読み込まない。
+  let companyStore = null;    // 読み込んだ一覧。読み込む前と、読み込めなかった場合は null
+  let companyState = "idle";  // "idle"(読み込んでいない)、"loading"(読み込んでいる)、"ready"(読み込んだ)、"error"(読み込めなかった)
+  function loadCompanies() {
+    if (companyState === "loading" || companyState === "ready") return;
+    companyState = "loading";
+    fetch("company.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error("読み込めなかった"))))
+      .then((j) => {
+        if (!j || !Array.isArray(j.keys) || !Array.isArray(j.rows)) throw new Error("形が違う");
+        companyStore = j;
+        companyState = "ready";
+      })
+      .catch(() => { companyStore = null; companyState = "error"; })
+      .then(() => { showCompanyList(); update(); });
+  }
+  // 元データを更新した日(日本時間)
+  const dateName = (iso) => {
+    const t = Date.parse(iso);
+    if (!Number.isFinite(t)) return "不明";
+    const d = new Date(t + 9 * 3600 * 1000);
+    return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
+  };
+  // 候補の一覧(20件まで)。文字を入れていない間と、一覧を読み込んでいない間は出さない
+  const COMPANY_LIMIT = 20;
+  function showCompanyList() {
+    const box = $("companyList"), more = $("companyMore"), q = $("companyQuery").value;
+    const found = companyState === "ready" ? companySearch(companyStore.rows, q, COMPANY_LIMIT) : { items: [], total: 0 };
+    box.innerHTML = found.items.map((r) => `<li><button type="button" class="quiet" data-code="${esc(r[0])}">${esc(r[0])} ${esc(r[1])}</button></li>`).join("");
+    box.hidden = !found.items.length;
+    more.textContent = companyState !== "ready" || !searchKey(q) ? ""
+      : !found.total ? "当てはまる会社がない。収録していない会社は選べない。"
+      : found.total > found.items.length ? `当てはまる会社は${found.total}社。初めの${found.items.length}社を出している。文字を足すと、候補が減る。` : "";
+  }
+  // 会社を決める。code が空の文字なら、取り消す。証券コードは、画面に出さない欄(#companyCode)に入れる
+  function chooseCompany(code) {
+    const el = $("companyCode");
+    el.value = code;
+    $("companyQuery").value = "";
+    showCompanyList();
+    touched = true;
+    el.dispatchEvent(new Event("input", { bubbles: true })); // 入力の欄が変わったときと同じ処理(計算と表示)をする
+    (code ? $("companyClear") : $("companyQuery")).focus();
+  }
+  // 会社の欄の説明と、選んでいる会社の表示
+  function showCompany(res) {
+    const code = $("companyCode").value, c = res.company;
+    const set = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+    set($("companyInfo"), companyState === "ready" ? `収録している会社は${companyStore.count}社。元データの更新日は${dateName(companyStore.updated)}。`
+      : companyState === "loading" ? "会社の一覧を読み込んでいる。"
+      : companyState === "error" ? "会社の一覧を読み込めなかったので、勤め先の寄与は、業種と規模の平均で計算している。"
+      : "この欄に触れると、会社の一覧を読み込む。");
+    $("companyChosen").hidden = !code;
+    const row = code && companyStore ? companyStore.rows.find((r) => r[0] === code) : null;
+    set($("companyName"), !code ? "" : row ? `${row[0]} ${row[1]}(${periodName(row[2])})` : `証券コード ${code}`);
+    set($("companyStatus"), !code ? ""
+      : res.kind !== "employee" ? "働き方が会社員でないので、会社の値は使わない。"
+      : c && c.used ? `${BASIS_NAMES[c.basis]}の労働分配率 ${pct(c.laborShare)} を、${c.fromAge}歳の年から使っている。業種と規模の平均は ${pct(c.industryShare)}。`
+      : c ? `${BASIS_NAMES[c.basis]}の労働分配率を計算できない(${companyReason(c)})。業種と規模の平均で計算している。`
+      : companyState === "ready" ? "この証券コードは、収録している会社にない。業種と規模の平均で計算している。"
+      : companyState === "error" ? "会社の一覧を読み込めなかったので、業種と規模の平均で計算している。"
+      : "会社の一覧を読み込んでいる。");
+  }
   function readInput() {
     const work = $("work").value;
     const input = {
@@ -1416,7 +1562,8 @@
       medicalRatio: medicalRatioOf($("medicalPercent").value),
       options: { commonAlloc: $("commonAlloc").value, pensionRights: $("pensionRights").value === "yes",
         childrenShare: parseFloat($("childrenShare").value) || 0, roadScope: $("roadScope").value,
-        history: $("history").value === "yes", spouseShare: parseFloat($("spouseShare").value) || 0, consumption: $("consumption").value },
+        history: $("history").value === "yes", spouseShare: parseFloat($("spouseShare").value) || 0, consumption: $("consumption").value,
+        companyBasis: $("companyBasis").value },
     };
     // たばこ、酒、ガソリン、自動車。量は空欄を0、始めた年齢は空欄を20歳、やめた年齢は空欄を「現在も続けている」として扱う
     const blank = (id) => ($(id).value.trim() === "" || !Number.isFinite(parseFloat($(id).value)) ? null : parseFloat($(id).value));
@@ -1434,6 +1581,16 @@
     input.places = placeList.map((x) => ({ fromAge: x.fromAge, pref: x.pref, muni: x.muni, road: x.road }));
     if (work === "employee" || work === "public") input.income = yen("income");
     if (work === "employee") { input.industry = $("industry").value; input.size = $("size").value; }
+    // 勤め先の会社(会社員だけ)。選んだ会社の証券コードと、その会社で働き始めた年齢(空欄なら渡さない)を渡す。
+    // 会社の値は、読み込んだ一覧(site/company.json)から選んで渡す。読み込めていない間は渡さない(業種と規模の平均で計算する)。
+    const companyCode = $("companyCode").value;
+    if (work === "employee" && companyCode) {
+      input.company = { code: companyCode };
+      const from = blank("companyFrom");
+      if (from != null) input.company.fromAge = Math.round(from);
+      const row = companyStore && companyStore.rows.find((r) => r[0] === companyCode);
+      if (row) input.companyData = NC.companyRow(companyStore, row);
+    }
     if (work === "self") input.valueAdded = Math.max(0, yen("sales") - yen("purchases") - yen("expenses") - yen("depreciation"));
     if (work === "none") {
       if ($("stopAge").value !== "") input.stopAge = Math.round(num("stopAge"));
@@ -1597,6 +1754,12 @@
       : "年収の階級ごとの値を読み込んでいないので、どちらを選んでも、全員に同じ値を使う。";
     $("fx-spouseShare").innerHTML = res.spouse ? list("spouseShare", "spouseShare", (v) => parseFloat(v) || 0)
       : "配偶者を入力していないので、どれを選んでも結果は変わらない。";
+    // 会社の値の出し方は、勤め先の寄与だけを変える。公的部門の収支は変わらない
+    $("fx-companyBasis").innerHTML = !res.company ? "勤め先の会社を選んでいないので、どれを選んでも結果は変わらない。"
+      : "今の入力での、勤め先の寄与(累計)。公的部門の収支は変わらない" + Array.from($("companyBasis").options).map((o) => {
+        const x = withOption("companyBasis", o.value), c = x.company;
+        return `<br>「${esc(o.textContent)}」の場合: ${manText(x.totals.work.paid.total)}(${c.used ? `${BASIS_NAMES[c.basis]}の労働分配率 ${pct(c.laborShare)}` : `${BASIS_NAMES[c.basis]}では計算できないので、業種と規模の平均 ${pct(c.industryShare)}`})${$("companyBasis").value === o.value ? "(選択中)" : ""}`;
+      }).join("");
   }
 
   // くわしい入力の折りたたみの見出しに、初めの値から変えた欄があるかどうかを出す
@@ -1626,6 +1789,9 @@
     const res = NC.compute(input), peer = peerOf(input, res);
     showPlaces(res);
     showIncomeRows(res);
+    showCompany(res);
+    // 会社を選んだ状態で、一覧をまだ読み込んでいない場合(入力を元に戻したときなど)は、読み込む
+    if ($("companyCode").value && companyState === "idle") loadCompanies();
     current = { res };
     // 結果が前と同じなら、描き直さない(欄から出るときの change で描き直すと、そのとき押した行や折りたたみが反応しなくなる)
     const key = JSON.stringify([input, placeList.map((x) => (x.found ? [x.found.code, x.found.title] : null))]);
@@ -1719,6 +1885,15 @@
       if (button.dataset.part === "remove") removePlace(row);
     });
     $("addIncome").addEventListener("click", addIncome);
+    // 勤め先の会社: 欄に初めて触れたときに、一覧を読み込む。文字を入れると候補を出し、候補を押すと決まる
+    // 読み込めなかった場合は、欄にもう一度入ったときに、読み込み直す
+    $("companyQuery").addEventListener("focus", () => { if (companyState === "idle" || companyState === "error") loadCompanies(); showCompanyList(); });
+    $("companyQuery").addEventListener("input", () => { if (companyState === "idle") loadCompanies(); showCompanyList(); });
+    $("companyList").addEventListener("click", (e) => {
+      const button = e.target.closest("button[data-code]");
+      if (button) chooseCompany(button.dataset.code);
+    });
+    $("companyClear").addEventListener("click", () => chooseCompany(""));
     $("incomeRows").addEventListener("click", (e) => {
       const button = e.target.closest('button[data-part="remove"]');
       if (button) removeIncome(button.closest(".incomerow"));

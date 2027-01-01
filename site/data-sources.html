@@ -82,6 +82,7 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <li><a href="#sec-19">19. 生命表と、年金の受け取り方の規則、配偶者控除(2027-01-01)</a></li>
 <li><a href="#sec-20">20. 過去の制度の表と、高齢の年の保険料の値の、出典での確認(2026-12-31)</a></li>
 <li><a href="#sec-21">21. 年収の階級ごとの消費の割合(2027-01-01)</a></li>
+<li><a href="#sec-22">22. 有価証券報告書(EDINET)(2027-01-01)</a></li>
 </ul>
 </div>
 </nav>
@@ -182,6 +183,10 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 <tr>
 <td>21. 年収の階級ごとの消費の割合(2027-01-01)</td>
 <td>家計調査の、世帯主の定期収入階級別と年間収入階級別の表。消費の割合と、消費額のうち標準税率、軽減税率の対象の割合の作り方</td>
+</tr>
+<tr>
+<td>22. 有価証券報告書(EDINET)(2027-01-01)</td>
+<td>上場している会社ごとの、平均年間給与、従業員数、利益の取り方。取得の間隔と件数。会社ごとの労働分配率のファイルの作り方。出典の記載</td>
 </tr>
 </tbody>
 </table></div>
@@ -1648,6 +1653,126 @@ thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--ink);w
 </tr>
 </tbody>
 </table></div>
+<h2 id="sec-22">22. 有価証券報告書(EDINET)(2027-01-01)</h2>
+<p>計算方法の 4.5(会社ごとの労働分配率)で使う。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>内容</th>
+<th>作り方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/raw/edinet/index_latest.json</code></td>
+<td>2025年7月1日から2026年12月31日までに提出された有価証券報告書(訂正を除く)の一覧。4,986件</td>
+<td><code>scripts/fetch_edinet.py</code>(書類一覧 API)</td>
+</tr>
+<tr>
+<td><code>data/raw/edinet/companies.json</code></td>
+<td>取得の説明、文脈の意味、取得した会社の数、元データを更新した日時、取得に失敗した書類の記録</td>
+<td><code>scripts/fetch_edinet.py</code></td>
+</tr>
+<tr>
+<td><code>data/raw/edinet/companies_*.json</code></td>
+<td>会社ごとの項目。証券コードの先頭の1文字ごとのファイル</td>
+<td><code>scripts/fetch_edinet.py</code>(書類取得 API。CSV)</td>
+</tr>
+<tr>
+<td><code>data/raw/edinet/history.json</code></td>
+<td>何年前の書類まで取れるかを確かめた記録</td>
+<td><code>scripts/fetch_edinet.py</code></td>
+</tr>
+<tr>
+<td><code>data/company.json</code></td>
+<td>会社ごとの、1人当たりの人件費、連結の方法と提出会社の方法の労働分配率、使った利益の項目、計算できない理由、件数</td>
+<td><code>scripts/build_company.py</code></td>
+</tr>
+<tr>
+<td><code>site/company.json</code></td>
+<td>画面が、会社を探すときに読み込む形。1社が1行の配列で、値の並びを先頭の <code>keys</code> に書く</td>
+<td><code>scripts/build_company.py</code></td>
+</tr>
+<tr>
+<td><code>tests/fixtures/company_sample.json</code></td>
+<td>検算に使う、7社の元データの写し(2027-01-01 の値)。元データが増えても変えない</td>
+<td><code>data/raw/edinet/companies_1.json</code> から写した</td>
+</tr>
+</tbody>
+</table></div>
+<p>取得:</p>
+<ul>
+<li>経路は、EDINET API(Version 2)である。APIキーが要る。キーは、リポジトリのシークレット <code>EDINET_API_KEY</code> に登録してあり、ファイルには保存しない。</li>
+<li>対象は、有価証券報告書(府令コード 010、書類種別コード 120、様式コード 030000)のうち、証券コードがあり、CSV がある書類である。会社ごとに、決算期が最も新しい1件を選ぶ。対象の会社は3,852社である。</li>
+<li>取るのは、書類の CSV だけである。書類のファイルは保存しない。</li>
+<li>負荷を抑えるために、呼び出しの間隔を10秒とし、1回の実行で取る書類を250件までとする。429(大量のリクエスト)が返ったら、その回の実行を止める。一度取った書類は、もう一度取らない。</li>
+<li>GitHub Actions が、毎日午前3時(日本時間)に実行する。2027-01-01 の時点で取得した会社は20社で、残りは3,832社である。</li>
+<li>書類一覧 API で取れたのは、2017年6月28日の分までである。2016年6月28日以前の日付は、404 が返った(<code>data/raw/edinet/history.json</code>)。</li>
+</ul>
+<p>会社ごとに残す項目(<code>companies_*.json</code> の <code>items</code>):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+<th>文脈</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>employees</code></td>
+<td>従業員数</td>
+<td><code>I</code>(当期末、連結)、<code>IN</code>(当期末、提出会社)</td>
+</tr>
+<tr>
+<td><code>avg_salary</code>、<code>avg_age</code>、<code>avg_tenure</code></td>
+<td>平均年間給与(円)、平均年齢、平均勤続年数</td>
+<td><code>IN</code>(提出会社だけ)</td>
+</tr>
+<tr>
+<td><code>OperatingIncome</code>、<code>OrdinaryIncome</code>、<code>IncomeBeforeIncomeTaxes</code></td>
+<td>日本基準の営業利益、経常利益、税引前利益</td>
+<td><code>D</code>(当期、連結)、<code>DN</code>(当期、提出会社)</td>
+</tr>
+<tr>
+<td><code>OperatingProfitLossIFRS</code>、<code>ProfitLossBeforeTaxIFRS</code></td>
+<td>IFRS の営業利益、税引前利益</td>
+<td><code>D</code></td>
+</tr>
+<tr>
+<td>名前が <code>SummaryOfBusinessResults</code> で終わる項目</td>
+<td>経営指標の表の値(売上、経常利益、税引前利益など)</td>
+<td><code>D</code>、<code>DN</code></td>
+</tr>
+<tr>
+<td>人件費に当たる項目(<code>SalariesAndAllowancesSGA</code> など)</td>
+<td>載せている会社だけにある。計算には使っていない</td>
+<td><code>D</code>、<code>DN</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>連結財務諸表を作っていない会社には、<code>D</code> と <code>I</code> の値がない。連結財務諸表を作っているかどうかは、<code>dei</code> の <code>WhetherConsolidatedFinancialStatementsArePreparedDEI</code> で分かる。</li>
+<li>会計基準は、<code>dei</code> の <code>AccountingStandardsDEI</code>(<code>Japan GAAP</code>、<code>IFRS</code>、<code>US GAAP</code>)で分かる。</li>
+</ul>
+<p><code>scripts/build_company.py</code> の計算:</p>
+<ul>
+<li>式、利益に使う項目の順、計算できない場合の規則は、計算方法の 4.5 にある。</li>
+<li>会社負担の社会保険料の率は、<code>data/params/2026.json</code> から読む。賞与の月数(2.6)は、<code>scripts/build_site.py</code> と同じ値を使う。</li>
+<li>会社名は、全角の英数字と空白を半角に直して保存する。</li>
+<li>2027-01-01 の20社では、連結の方法の労働分配率を計算できた会社が13社(39.8%〜109.4%)、提出会社の方法で計算できた会社が18社(1.9%〜139.6%)である。連結財務諸表を作っていない会社が6社、付加価値が0以下の会社が1社、平均年間給与が1億円以上の値だった会社が1社ある。</li>
+<li><code>site/company.json</code> は、1社が108バイト程度である。3,852社では、約0.4MBになる。</li>
+<li><code>site/company.json</code> に入れる値は、会社名、決算期、会計基準、平均年間給与、1人当たりの人件費、従業員数、利益である。労働分配率は、計算ツール(<code>site/calc.js</code>)が、これらの値から出す。</li>
+<li><code>data/company.json</code> と <code>site/company.json</code> には、作った日時の代わりに、元データを更新した日時を書く。同じ元データからは、同じファイルができる。</li>
+<li><code>tests/check_calc.py</code>(check_company)は、固定した7社の元データから、<code>scripts/build_company.py</code> の式と、計算ツールの結果を、別に計算して確かめる。</li>
+</ul>
+<p>出典と利用の条件:</p>
+<ul>
+<li>出典は、金融庁の EDINET(電子開示システム)である。出典の記載は「EDINET閲覧(提出)サイトをもとに作成」とする。</li>
+<li>EDINET の利用規約は、公共データ利用規約(第1.0版)に準拠している。</li>
+<li>値は、各社が提出した有価証券報告書のデータのままである。平均年間給与が100万円未満か1億円以上の値は使わない。そのほかの値の誤りは確かめていない(計算方法の15章の159番)。</li>
+</ul>
 <p class="foot">このページは、リポジトリの docs/data-sources.md から scripts/build_docs.py で作った。</p>
 </article>
 </div>

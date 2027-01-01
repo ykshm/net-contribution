@@ -116,6 +116,14 @@ form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none
 .incomerow label{align-content:end}
 .incomerow button{padding:8px 10px}
 .incomerow .status{grid-column:1/-1}
+/* 勤め先の会社: 探す欄の下に、候補を縦に並べる。候補は、会社名が長くても枠の中で折り返す。 */
+.company-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-width:30rem;max-height:21em;overflow-y:auto}
+.company-list button{width:100%;text-align:left;justify-self:stretch;white-space:normal;overflow-wrap:anywhere;padding:8px 10px}
+.company-chosen{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:.95rem;font-weight:500}
+.company-chosen span{min-width:0;overflow-wrap:anywhere}
+.company-chosen button{padding:4px 12px;font-size:.85rem}
+#companyStatus:empty,#companyMore:empty{display:none}
+[data-group="company"] .inner>label{max-width:30rem}
 </style>
 <form autocomplete="off" id="inputForm">
   <p class="flag" id="exampleFlag">入力例(1985年生まれ、東京都、大学卒、会社員、年収600万円)を表示している。自分の値に書き換えると、下の結果が変わる。</p>
@@ -219,6 +227,20 @@ form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none
     </div>
   </details>
 
+  <details class="more" data-group="company" data-work="employee">
+    <summary><span class="s-title">勤め先の会社(上場している会社)</span><span class="s-desc">上場している会社に勤めている場合に選ぶ。勤め先の寄与を、業種と規模の平均の代わりに、その会社の労働分配率で計算する。</span></summary>
+    <div class="inner">
+      <label>会社名か証券コード<input id="companyQuery" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="会社名の一部か、証券コード" aria-controls="companyList"><span class="hint">有価証券報告書に書かれた会社名の一部か、証券コード(4文字)を入れると、候補が20件まで出る。候補を押すと、その会社に決まる。<span id="companyInfo"></span></span></label>
+      <ul class="company-list" id="companyList" aria-label="会社の候補" hidden></ul>
+      <p class="hint" id="companyMore" role="status"></p>
+      <div class="company-chosen" id="companyChosen" hidden><span>選んでいる会社: <span id="companyName"></span></span><button type="button" class="quiet" id="companyClear">取り消す</button></div>
+      <p class="hint" id="companyStatus" role="status"></p>
+      <input type="hidden" id="companyCode" value="">
+      <label>その会社で働き始めた年齢(空欄なら、働き始めた年齢)<input id="companyFrom" type="number" inputmode="numeric" min="15" max="100"><span class="hint">この年齢からの年に、会社の労働分配率を使う。それより前の年は、業種と規模の平均を使う。</span></label>
+      <p class="hint">会社の労働分配率は、直近の決算期の有価証券報告書の、平均年間給与、従業員数、利益から出す。会社全体の値で、本人の働きぶりは反映しない。出典: EDINET閲覧(提出)サイトをもとに作成。式は<a href="method.html#sec-4-5">計算方法の4.5</a>にある。</p>
+    </div>
+  </details>
+
   <details class="more" data-group="children">
     <summary><span class="s-title">子ども</span><span class="s-desc">生まれ年を入れると、公的部門が子どもに使った額(学校、医療、児童手当など)を、結果に出す。</span></summary>
     <fieldset>
@@ -282,7 +304,7 @@ form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none
   </details>
 
   <details class="more" data-group="assume">
-    <summary><span class="s-title">選べる仮定</span><span class="s-desc">決め手がない計算の規則を、7つ切り替えられる。選択肢ごとの結果を、それぞれの欄の下に出す。</span></summary>
+    <summary><span class="s-title">選べる仮定</span><span class="s-desc">決め手がない計算の規則を、8つ切り替えられる。選択肢ごとの結果を、それぞれの欄の下に出す。</span></summary>
     <fieldset class="assume">
       <div class="opt">
         <label>個人に切り分けられない支出の配り方<select id="commonAlloc"><option value="equal">人口で均等に割る</option><option value="mixed">全員のための支出だけ所得に比例させる</option><option value="income">すべて仕事の所得に比例させる</option></select></label>
@@ -318,6 +340,11 @@ form:not(.multi) #place0 .place-head,form:not(.multi) #place0 .from{display:none
         <label>消費税の計算に使う、消費の割合<select id="consumption"><option value="income">年収の階級ごとの値を使う</option><option value="average">全員に同じ値を使う</option></select></label>
         <p class="hint">消費税は、手取り(収入から税と保険料を引いた額)に<a class="term" href="#t-shohiwariai">消費の割合</a>をかけた額から計算する。「年収の階級ごとの値を使う」は、家計調査(<span id="consumptionYear"></span>年)の、世帯主の収入の階級ごとの値を、本人の年収の位置に当てる。年収が高い階級ほど、消費の割合は低い。働いていて年金も受け取っている年は、年収と年金の合計の位置に当てる。給与がなく年金を受け取っている年は、世帯主が65歳以上の無職世帯の値(<span id="consumptionRetired"></span>)を使う。「全員に同じ値を使う」は、二人以上の世帯のうち勤労者世帯の平均(<span id="consumptionBase"></span>)を、全員に使う。国と自治体に渡した額のうち、消費税が変わる。</p>
         <p class="hint fx" id="fx-consumption"></p>
+      </div>
+      <div class="opt">
+        <label>勤め先の会社の値の出し方<select id="companyBasis"><option value="default">連結財務諸表がある会社は連結、ない会社は提出会社</option><option value="consolidated">連結の方法</option><option value="parent">提出会社の方法</option></select></label>
+        <p class="hint">「勤め先の会社」で会社を選んだ場合に、その会社の<a class="term" href="#t-bunpairitsu">労働分配率</a>を、どの範囲の数字から出すかを決める。「連結の方法」は、子会社を含むグループ全体の従業員数と利益を使う。「提出会社の方法」は、有価証券報告書を出した会社だけの従業員数と利益を使う。平均年間給与は、どちらの方法でも、提出会社の値を使う。選んだ方法で計算できない会社は、業種と規模の平均で計算する。</p>
+        <p class="hint fx" id="fx-companyBasis"></p>
       </div>
     </fieldset>
   </details>
@@ -358,6 +385,8 @@ tfoot th{text-align:left}
 .sub+.caption{margin-top:-10px}
 .card h4{font:600 .95rem var(--body);margin:12px 0 0}
 .current th,.current td{font-weight:600;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+/* 勤め先のカードの、会社の値の一覧。計算に使った労働分配率の行を太くする */
+dl.company .current dt,dl.company .current dd{font-weight:600;color:var(--ink)}
 .plain{margin:8px 0 0;padding-left:1.2em;display:grid;gap:6px;font-size:.92rem;max-width:46em}
 /* 結果の中の移動 */
 .toc{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:.88rem}
@@ -498,7 +527,7 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
       <li>国と自治体の支出のうち、防衛、警察、道路など個人に切り分けられない分は、配り方を3つから選べる(人口で均等に割る、全員のための支出だけ仕事の所得に比例させる、すべて仕事の所得に比例させる)。結果の欄に、それぞれの場合の収支を並べている。</li>
       <li>年金の受給権(将来受け取る年金)を、受け取りに入れるかどうかを選べる。入れない場合、年金の保険料は渡した額にだけ出てくる。</li>
       <li>渡した額の行き先は、公的部門全体の支出の構成比で分けている。税と保険料の種類ごとの使い道は区別していない。</li>
-      <li>会社員の寄与は、業種と資本金の区分ごとの労働分配率から出している。同じ区分なら、寄与は人件費に比例する。</li>
+      <li>会社員の寄与は、業種と資本金の区分ごとの労働分配率から出している。同じ区分なら、寄与は人件費に比例する。上場している会社を選んだ場合は、その会社の直近の決算期の値から出した労働分配率を、その会社で働いた全期間に使う。</li>
       <li>消費税は、手取りに消費の割合をかけた額から計算している。消費の割合は、家計調査の、世帯主の収入の階級ごとの値を、本人の年収の位置に当てている。世帯の値を、本人1人の手取りに当てている。給与がなく年金を受け取っている年は、世帯主が65歳以上の無職世帯の値を使う。「選べる仮定」で、全員に同じ値を使う計算に変えられる。</li>
       <li>金融所得と固定資産税は、直近1年にだけ計上している。</li>
       <li>たばこ、酒、ガソリン、自動車にかかる税は、入力した現在の使い方が、始めた年齢から続いていたとして、2026年の税額で計算している。自動車重量税は、排気量の区分ごとに車両重量を仮定している。同い年の平均的な会社員と、子どもの分には入れていない。</li>
@@ -538,8 +567,8 @@ tr.detail td{white-space:normal;text-align:left;background:color-mix(in srgb,var
     <div id="t-gakumen"><dt>額面</dt><dd>税と社会保険料が引かれる前の給与の額。源泉徴収票の「支払金額」に当たる。</dd></div>
     <div id="t-jinkenhi"><dt>人件費</dt><dd>勤め先が本人を雇うために払う額。額面の年収と、会社負担の社会保険料の合計。(<a href="method.html#sec-4-1">4.1</a>)</dd></div>
     <div id="t-fukakachi"><dt>付加価値</dt><dd>事業が新しく生んだ価値の額。売上から、他の事業者から買った物とサービスの代金(仕入、外部に支払った経費)と減価償却費を引いた額である。人件費、利息、税、利益は、付加価値から支払われる。(<a href="method.html#sec-4-1">4.1</a>、<a href="method.html#sec-4-3">4.3</a>)</dd></div>
-    <div id="t-bunpairitsu"><dt>労働分配率</dt><dd>付加価値のうち、人件費として支払われた割合(人件費 ÷ 付加価値)。業種と資本金の区分ごとの統計の値(法人企業統計調査、直近5年度分の合算)を使う。(<a href="method.html#sec-4-1">4.1</a>)</dd></div>
-    <div id="t-kiyo"><dt>寄与</dt><dd>本人の仕事が生んだ付加価値として計算した額。会社員は「人件費 ÷ 労働分配率」で出す。業種と資本金の区分の平均から出す値で、本人の働きぶりの差は反映されない。公務員は、統計の約束により人件費と同額とする。(<a href="method.html#sec-4-1">4.1</a>、<a href="method.html#sec-4-2">4.2</a>)</dd></div>
+    <div id="t-bunpairitsu"><dt>労働分配率</dt><dd>付加価値のうち、人件費として支払われた割合(人件費 ÷ 付加価値)。業種と資本金の区分ごとの統計の値(法人企業統計調査、直近5年度分の合算)を使う。上場している会社を選んだ場合は、その会社の有価証券報告書の値から出した値を使う。(<a href="method.html#sec-4-1">4.1</a>、<a href="method.html#sec-4-5">4.5</a>)</dd></div>
+    <div id="t-kiyo"><dt>寄与</dt><dd>本人の仕事が生んだ付加価値として計算した額。会社員は「人件費 ÷ 労働分配率」で出す。業種と資本金の区分の平均(会社を選んだ場合は、その会社全体の値)から出す値で、本人の働きぶりの差は反映されない。公務員は、統計の約束により人件費と同額とする。(<a href="method.html#sec-4-1">4.1</a>、<a href="method.html#sec-4-2">4.2</a>)</dd></div>
     <div id="t-kyotsu"><dt>個人に切り分けられない支出</dt><dd>防衛、外交、警察、消防、道路、一般行政、国債の利払いなど、特定の個人に帰属させられない国と自治体の支出。初めの設定では、人口で均等に割って、全員に同じ額を受け取りとして計上する。配り方は「選べる仮定」で変えられる。(<a href="method.html#sec-3-6">3.6</a>)</dd></div>
     <div id="t-saigo"><dt>最後に支払った主体</dt><dd>公的な支出を、国、自治体、社会保険のどの受け取りに入れるかを決める規則。国から自治体への交付金のような、主体の間の移転は数えず、最後に支払った主体の受け取りに入れる。この規則のため、国の収支は黒字(+)に、自治体の収支は赤字(−)に寄る。(<a href="method.html#sec-3-5">3.5</a>)</dd></div>
     <div id="t-jukyuken"><dt>年金の受給権</dt><dd>保険料を納めたことで、将来受け取ることになる年金。受け取りに入れる設定にすると、保険料を納めた年ごとに、その年に増えた年金額(年額)に、受け取る年数をかけた額を計上する。(<a href="method.html#sec-7-3">7.3</a>)</dd></div>

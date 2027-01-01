@@ -32,6 +32,8 @@ data/params/2026.json の表と突き合わせてから、所得税と住民税�
 check_consumption では、消費の割合(5.3)を確かめる。年収の階級ごとの値は、data/consumption.json から、site/consumption.js を通さずに読み、
 点の上、点の間、端の外の値と、会社員、年金を受けている人、その年の制度、これからの年、配偶者の年金の消費税を、別に計算する。
 check_doc_examples では、docs/method.md の例(3.3、3.9、3.10、8.7、12章、付録Aの A.5 から A.14)に書いた数字が、計算ツールの結果と同じであることを確かめる。
+check_company では、会社ごとの労働分配率(4.5)を確かめる。元データは、固定した写し(tests/fixtures/company_sample.json)だけを使い、
+毎日変わる data/raw/edinet/ と site/company.json は読まない。scripts/build_company.py の式と、計算ツールの各年の寄与を、別に計算する。
 check_invariants では、乱数の種を固定して作った400件の入力で、結果のどの値も有限で、合計の関係(収支、年齢ごとの和、財源の和、
 生涯 = 現在まで + これから)が成り立つことと、境界の入力、単調性、画面の欄の並びを確かめる。
 """
@@ -3569,6 +3571,400 @@ def check_consumption():
 
 
 # ---------- docs/method.md の例の数字 ----------
+def check_company():
+    """会社ごとの労働分配率(docs/method.md の 4.5)。固定した元データ(tests/fixtures/company_sample.json)だけを使い、
+    毎日変わる data/raw/edinet/ と site/company.json は読まない。"""
+    print("例21: 会社ごとの労働分配率(4.5)")
+    import copy
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import build_company as BC
+    FX = json.loads((ROOT / "tests/fixtures/company_sample.json").read_text())
+    raw = FX["companies"]
+    data, site = BC.build(raw, FX["updated"], P)
+    recs = data["companies"]
+    header = {k: v for k, v in site.items() if k != "rows"}
+    rows = {r[0]: r for r in site["rows"]}
+
+    def near(name, got, want, tol=1e-6):
+        ok = got is not None and want is not None and abs(got - want) <= tol
+        print(f"  {'一致' if ok else '不一致'} {name}: 計算ツール {got if got is None else format(got, '.6f')} / 検算 {want if want is None else format(want, '.6f')}")
+        if not ok:
+            failures.append(name)
+
+    # --- (a) scripts/build_company.py の式。使う項目(元データのキーと文脈)は、検算の側で会社ごとに書く ---
+    EXPECT = {
+        "1301": dict(prepared=True, cons=("OperatingIncome", "D"), parent=("OperatingIncome", "DN"), holding=False, standard="Japan GAAP"),
+        "130A": dict(prepared=False, cons=None, parent=("OperatingIncome", "DN"), holding=False, standard="Japan GAAP"),
+        "135A": dict(prepared=False, cons=None, parent=("OperatingIncome", "DN"), holding=False, standard="Japan GAAP"),
+        "1375": dict(prepared=True, cons=("OperatingProfitLossIFRS", "D"), parent=("OperatingIncome", "DN"), holding=False, standard="IFRS"),
+        "1382": dict(prepared=True, cons=("OperatingIncome", "D"), parent=("OperatingIncome", "DN"), holding=False, standard="Japan GAAP"),
+        "1414": dict(prepared=True, cons=("OperatingIncome", "D"), parent=("OperatingIncome", "DN"), holding=True, standard="Japan GAAP"),
+    }
+
+    def own(code):
+        """元データから別に計算した、1人当たりの人件費と、方法ごとの人件費、利益、付加価値、労働分配率"""
+        it, e = raw[code]["items"], EXPECT[code]
+        salary = it["avg_salary"]["IN"]
+        per = round(salary + employee_expected(salary, math.floor(it["avg_age"]["IN"]), 1)["employer"])
+        out = dict(per=per, salary=salary)
+        for name, key, ctx in (("consolidated", e["cons"], "I"), ("parent", e["parent"], "IN")):
+            if key is None:
+                out[name] = None
+                continue
+            employees, profit = it["employees"][ctx], it[key[0]][key[1]]
+            personnel = per * employees
+            out[name] = dict(employees=employees, profit=profit, personnel=personnel, va=personnel + profit,
+                             share=personnel / (personnel + profit) if personnel + profit > 0 else None)
+        return out
+
+    OWN = {code: own(code) for code in EXPECT}
+    for code, e in EXPECT.items():
+        r, o = recs[code], OWN[code]
+        same_value(f"{code}: 会計基準、連結財務諸表を作っているか、初めの設定の方法、持株会社の印",
+                   [r["standard"], r["consolidated_prepared"], r["default_basis"], r["holding"]],
+                   [e["standard"], e["prepared"], "consolidated" if e["prepared"] else "parent", e["holding"]])
+        close(f"{code}: 1人当たりの人件費(平均年間給与 + 会社負担の社会保険料)", r["personnel_per_employee_yen"], o["per"], tol=0)
+        for name, key in (("consolidated", e["cons"]), ("parent", e["parent"])):
+            b, w = r[name], o[name]
+            if w is None:
+                same_value(f"{code}: 連結財務諸表を作っていない会社は、連結の方法の値がない", b, None)
+                continue
+            same_value(f"{code}({name}): 使った利益の項目と種類", [b["profit_item"], b["profit_kind"]], [key[0], "営業利益"])
+            close(f"{code}({name}): 人件費", b["personnel_yen"], w["personnel"], tol=0)
+            close(f"{code}({name}): 付加価値", b["value_added_yen"], w["va"], tol=0)
+            if w["share"] is None:
+                same_value(f"{code}({name}): 付加価値が0以下なので、労働分配率は計算できない", [b["labor_share"], b.get("reason")], [None, "value_added_not_positive"])
+            else:
+                near(f"{code}({name}): 労働分配率", b["labor_share"], w["share"])
+    same_value("130A: 提出会社の方法の付加価値は負", OWN["130A"]["parent"]["va"] < 0, True)
+    same_value("1382: 労働分配率が1を超える(連結、提出会社)", [recs["1382"]["consolidated"]["labor_share"] > 1, recs["1382"]["parent"]["labor_share"] > 1], [True, True])
+    r = recs["1407"]
+    same_value("1407: 平均年間給与が1億円以上なので、1人当たりの人件費と労働分配率を計算しない",
+               [r.get("reason"), r["personnel_per_employee_yen"], r["consolidated"]["labor_share"], r["parent"]["labor_share"], r["holding"], rows["1407"][5], rows["1407"][6]],
+               ["salary_out_of_range", None, None, None, True, None, None])
+    same_value("件数(会社、連結の方法で計算できた会社、提出会社の方法、初めの設定の方法、持株会社の印、1人当たりの人件費がない会社)",
+               [data["counts"][k] for k in ("companies", "labor_share_consolidated", "labor_share_parent", "labor_share_default", "holding", "no_personnel_per_employee")],
+               [7, 4, 5, 5, 2, 1])
+    same_value("元データを更新した日時を、そのまま書く", [data["updated"], site["updated"]], [FX["updated"], FX["updated"]])
+
+    # 値を作った例: 利益の項目の順、平均年齢がない会社、付加価値がちょうど0の会社、平均年間給与の範囲、持株会社の印の境目
+    def variant(code, drop=(), items=None, dei=None):
+        c = copy.deepcopy(raw[code])
+        for k in drop:
+            c["items"].pop(k, None)
+        c["items"].update(items or {})
+        c["dei"].update(dei or {})
+        return BC.company_values(c, P)
+    picked = lambda v: [v["consolidated"] and v["consolidated"]["profit_item"], v["consolidated"] and v["consolidated"]["profit_kind"],
+                        v["parent"]["profit_item"], v["parent"]["profit_kind"]]
+    v = variant("1301", drop=["OperatingIncome"])
+    same_value("値を作った例: 営業利益がない会社は、連結は税引前利益、提出会社は経常利益", picked(v),
+               ["IncomeBeforeIncomeTaxes", "税引前利益", "OrdinaryIncome", "経常利益"])
+    close("同: 連結の利益の額", v["consolidated"]["profit_yen"], raw["1301"]["items"]["IncomeBeforeIncomeTaxes"]["D"], tol=0)
+    near("同: 連結の方法の労働分配率", v["consolidated"]["labor_share"],
+         OWN["1301"]["consolidated"]["personnel"] / (OWN["1301"]["consolidated"]["personnel"] + raw["1301"]["items"]["IncomeBeforeIncomeTaxes"]["D"]))
+    v = variant("1301", drop=["OperatingIncome", "IncomeBeforeIncomeTaxes", "OrdinaryIncome"])
+    same_value("値を作った例: 営業利益、税引前利益、経常利益の項目がない会社は、経営指標の表の経常利益", picked(v),
+               ["OrdinaryIncomeLossSummaryOfBusinessResults", "経常利益", "OrdinaryIncomeLossSummaryOfBusinessResults", "経常利益"])
+    v = variant("1301", drop=["OperatingIncome", "IncomeBeforeIncomeTaxes"])
+    same_value("値を作った例: 営業利益と税引前利益がない会社は、連結は経常利益", picked(v)[:2], ["OrdinaryIncome", "経常利益"])
+    v = variant("1301", drop=["OperatingIncome", "IncomeBeforeIncomeTaxes", "OrdinaryIncome"], dei={"AccountingStandardsDEI": "US GAAP"},
+                items={"ProfitLossBeforeTaxUSGAAPSummaryOfBusinessResults": {"D": 5000000000}})
+    same_value("値を作った例: 米国基準の会社は、経営指標の表の税引前利益", picked(v)[:2] + [v["consolidated"]["profit_yen"]],
+               ["ProfitLossBeforeTaxUSGAAPSummaryOfBusinessResults", "税引前利益", 5000000000])
+    v = variant("1375", items={"OperatingIncome": {"D": 1, "DN": raw["1375"]["items"]["OperatingIncome"]["DN"]}})
+    same_value("値を作った例: IFRS の会社は、OperatingProfitLossIFRS を先に使う", picked(v)[0], "OperatingProfitLossIFRS")
+    v = variant("1301", items={"OperatingProfitLossIFRS": {"D": 1}})
+    same_value("値を作った例: 日本基準の会社は、OperatingIncome を先に使う", picked(v)[0], "OperatingIncome")
+    v = variant("1301", drop=["OperatingIncome", "IncomeBeforeIncomeTaxes", "OrdinaryIncome", "OrdinaryIncomeLossSummaryOfBusinessResults"])
+    same_value("値を作った例: 利益の項目がない会社は計算できない", [v["consolidated"]["labor_share"], v["consolidated"]["reason"], v["parent"]["reason"]], [None, "no_profit", "no_profit"])
+    v = variant("1301", drop=["employees"])
+    same_value("値を作った例: 従業員数がない会社は計算できない", [v["consolidated"]["reason"], v["parent"]["reason"]], ["no_employees", "no_employees"])
+    v = variant("1301", drop=["avg_age"])
+    same_value("値を作った例: 平均年齢がない会社は、1人当たりの人件費を計算しない", [v.get("reason"), v["personnel_per_employee_yen"], v["parent"]["labor_share"]], ["no_age", None, None])
+    per135, emp135 = OWN["135A"]["per"], raw["135A"]["items"]["employees"]["IN"]
+    v = variant("135A", items={"OperatingIncome": {"DN": -per135 * emp135}})
+    same_value("値を作った例: 付加価値がちょうど0の会社は計算できない", [v["parent"]["value_added_yen"], v["parent"]["labor_share"], v["parent"]["reason"]], [0, None, "value_added_not_positive"])
+    v = variant("135A", items={"OperatingIncome": {"DN": -per135 * emp135 // 2}})
+    near("値を作った例: 赤字が人件費の半分の会社の労働分配率は2", v["parent"]["labor_share"], 2.0)
+    for salary, ok in ((999999, False), (1000000, True), (99999999, True), (100000000, False)):
+        v = variant("135A", items={"avg_salary": {"IN": salary}})
+        same_value(f"値を作った例: 平均年間給与が{salary:,}円の会社は、1人当たりの人件費を計算{'する' if ok else 'しない'}", v["personnel_per_employee_yen"] is not None, ok)
+    for parent_emp, mark in ((100, False), (99, True)):
+        v = variant("1301", items={"employees": {"I": 1000, "IN": parent_emp}})
+        same_value(f"値を作った例: 提出会社が{parent_emp}人、連結が1,000人の会社の、持株会社の印", v["holding"], mark)
+    c = copy.deepcopy(raw["135A"])
+    del c["dei"]["WhetherConsolidatedFinancialStatementsArePreparedDEI"]
+    same_value("値を作った例: 連結財務諸表を作っているかの項目がなく、連結の従業員数もない会社は、提出会社の方法", BC.company_values(c, P)["default_basis"], "parent")
+
+    # site/company.json の形
+    same_value("site/company.json の値の並び", header["keys"],
+               ["code", "name", "period", "standard", "flags", "salary", "personnel", "employees", "profit", "profitKind", "parentEmployees", "parentProfit", "parentProfitKind"])
+    o = OWN["1301"]
+    same_value("site/company.json の1行(1301)", rows["1301"],
+               ["1301", "株式会社 極洋", "2026-03", "J", 1, o["salary"], o["per"], o["consolidated"]["employees"], o["consolidated"]["profit"], 0,
+                o["parent"]["employees"], o["parent"]["profit"], 0])
+    same_value("site/company.json の1行(1414。持株会社の印)と、(135A。連結財務諸表を作っていない)", [rows["1414"][4], rows["135A"][4], rows["135A"][7:10]], [3, 0, [None, None, None]])
+    longest = max(len(json.dumps(r, ensure_ascii=False, separators=(",", ":")).encode()) for r in site["rows"])
+    same_value("site/company.json の1行が150バイト以下", longest <= 150, True)
+
+    # --- (b) NC.compute ---
+    base = dict(birthYear=1985, education="大学", school=SCHOOL_PUBLIC, university="private", work="employee", income=6000000,
+                industry="104", size="26", filed=True, places=[dict(fromAge=0, pref="13000", muni=None)])
+    age = 2026 - 1985
+    ind = LAB["industries"]["104"]["by_size"]["26"]["share"]
+    site_of = lambda code: dict(header=header, row=rows[code])
+
+    def person(code, from_age=None, basis=None, **more):
+        inp = dict(base, company=dict(code=code), companySite=site_of(code), **more)
+        if from_age is not None:
+            inp["company"]["fromAge"] = from_age
+        if basis:
+            inp["options"] = dict(inp.get("options") or {}, companyBasis=basis)
+        return inp
+    without = lambda res: {k: v for k, v in res.items() if k != "company"}
+    plain = run(base)
+    same_value("会社を指定しない場合は、company が null", plain["company"], None)
+    same_value("会社の値だけを渡し、会社を指定しない場合は、結果のすべての項目が同じ", run(dict(base, companySite=site_of("1301"))), plain)
+    same_value("会社を指定し、会社の値を渡さない場合は、結果のすべての項目が同じ", run(dict(base, company=dict(code="1301"))), plain)
+    same_value("証券コードが違う会社の値を渡した場合は、結果のすべての項目が同じ", run(dict(base, company=dict(code="1301"), companySite=site_of("1375"))), plain)
+    same_value("選べる仮定だけを変えた場合は、options のほかの項目が同じ",
+               {k: v for k, v in run(dict(base, options=dict(companyBasis="parent"))).items() if k != "options"}, {k: v for k, v in plain.items() if k != "options"})
+    for name, more in (("公務員", dict(work="public")), ("自営業", dict(work="self", valueAdded=5000000)), ("働いていない人", dict(work="none", stopAge=40, lastIncome=5000000))):
+        same_value(f"{name}が会社を指定した場合は、結果のすべての項目が、指定しない場合と同じ", run(person("1301", **more)), run(dict(base, **more)))
+
+    def check_years(tag, res, company_share, from_age):
+        """現在までの各年と、これからの各年の寄与が「その年の人件費 ÷ 労働分配率」と一致する"""
+        worst, total, used = 0, 0, 0
+        for row in res["byAge"]:
+            personnel = sum(row["work"]["received"].values())
+            by_company = company_share is not None and row["age"] >= from_age
+            want = personnel / (company_share if by_company else ind)
+            worst = max(worst, abs(sum(row["work"]["paid"].values()) - want))
+            total += want
+            used += 1 if by_company and personnel > 0 else 0
+        close(f"{tag}: 現在までの各年の寄与と「人件費 ÷ 労働分配率」の差の最大", worst, 0, tol=0.01)
+        close(f"{tag}: 寄与の累計", res["totals"]["work"]["paid"]["total"], total)
+        worst, future = 0, 0
+        for row in res["lifetime"]["byAge"]:
+            personnel = sum(row["work"]["received"].values())
+            want = personnel / (company_share if company_share is not None and row["age"] >= from_age else ind)
+            worst = max(worst, abs(sum(row["work"]["paid"].values()) - want))
+            future += want * row["survival"]
+        close(f"{tag}: これからの各年の寄与と「人件費 ÷ 労働分配率」の差の最大", worst, 0, tol=0.01)
+        close(f"{tag}: これからの年の寄与(生存の割合をかけた額)", res["lifetime"]["workplace"]["paid"], future)
+        same_value(f"{tag}: 国、自治体、社会保険の数字は、会社を指定しない場合と同じ",
+                   [res["books"][k] for k in ("national", "local", "social")] + [res["publicBalance"], res["lifetime"]["total"]],
+                   [plain["books"][k] for k in ("national", "local", "social")] + [plain["publicBalance"], plain["lifetime"]["total"]])
+        same_value(f"{tag}: 人件費は、会社を指定しない場合と同じ", res["books"]["work"]["received"], plain["books"]["work"]["received"])
+        return used
+
+    sc, sp = OWN["1301"]["consolidated"]["share"], OWN["1301"]["parent"]["share"]
+    res = run(person("1301"))
+    c = res["company"]
+    same_value("1301: 会社の名前、決算期、会計基準、使った方法、利益の項目、持株会社の印、その会社で働き始めた年齢、計算に使ったか",
+               [c["code"], c["name"], c["periodEnd"], c["standard"], c["basis"], c["profitItem"], c["holding"], c["fromAge"], c["used"]],
+               ["1301", "株式会社 極洋", "2026-03", "日本基準", "consolidated", "営業利益", False, 22, True])
+    near("1301: 使った労働分配率(連結の方法)", c["laborShare"], sc, tol=1e-12)
+    near("1301: 連結の方法の労働分配率", c["consolidated"]["laborShare"], sc, tol=1e-12)
+    near("1301: 提出会社の方法の労働分配率", c["parent"]["laborShare"], sp, tol=1e-12)
+    near("1301: 業種と規模の平均の労働分配率", c["industryShare"], ind, tol=0)
+    o = OWN["1301"]["consolidated"]
+    close("1301: 1人当たりの人件費", c["perEmployee"]["personnel"], OWN["1301"]["per"], tol=0)
+    close("1301: 1人当たりの利益", c["perEmployee"]["profit"], o["profit"] / o["employees"], tol=0.001)
+    close("1301: 1人当たりの付加価値", c["perEmployee"]["valueAdded"], o["va"] / o["employees"], tol=0.001)
+    same_value("1301: 会社の値を使った年の数", c["years"], check_years("1301(年齢の入力なし)", res, sc, 22))
+    same_value("1301: 会社の値を使った年の数は20年(22〜41歳)", c["years"], age - 22 + 1)
+    e = employee_expected(6000000, age, sc)
+    close("1301: 直近1年の寄与", latest(res, "work", "paid", "寄与(付加価値)"), e["contribution"])
+    close("1301: 直近1年の勤め先の収支", res["totals"]["work"]["balance"]["latest"], e["contribution"] - e["personnel"])
+    step = next(x for x in res["steps"] if x["label"] == "寄与(付加価値)")
+    same_value("1301: 寄与の計算式に、会社の労働分配率と会社名がある", "÷ 労働分配率71.924%(株式会社 極洋の値)" in step["formula"], True)
+    close("1301: 計算式の寄与", step["amount"], e["contribution"])
+    same_value("会社の値を、NC.compute の2つ目の引数で渡しても、結果のすべての項目が同じ", run(person("1301", companyInternal=True)), res)
+    # その会社で働き始めた年齢
+    for from_age, years in ((30, 12), (10, 20), (50, 0)):
+        r2 = run(person("1301", from_age=from_age))
+        used = check_years(f"1301({from_age}歳から)", r2, sc, from_age)
+        same_value(f"1301({from_age}歳から): 会社の値を使った年の数、その会社で働き始めた年齢", [r2["company"]["years"], used, r2["company"]["fromAge"]], [years, years, from_age])
+    r30 = run(person("1301", from_age=30))
+    close("1301(30歳から): 29歳の年の寄与は、業種と規模の平均で計算した額", sum(r30["byAge"][29]["work"]["paid"].values()), sum(plain["byAge"][29]["work"]["paid"].values()), tol=0)
+    close("1301(30歳から): 30歳の年の寄与は、会社の労働分配率で計算した額", sum(r30["byAge"][30]["work"]["paid"].values()), sum(plain["byAge"][30]["work"]["received"].values()) / sc, tol=0.01)
+    r50 = run(person("1301", from_age=50))
+    same_value("1301(50歳から): 現在までの勤め先の数字は、会社を指定しない場合と同じ", [r50["books"]["work"], r50["totals"]["work"]], [plain["books"]["work"], plain["totals"]["work"]])
+    same_value("1301(50歳から): これからの年の寄与は、会社を指定しない場合より多い", r50["lifetime"]["workplace"]["paid"] > plain["lifetime"]["workplace"]["paid"], True)
+    # 方法の3通り
+    for basis, share, name in (("default", sc, "consolidated"), ("consolidated", sc, "consolidated"), ("parent", sp, "parent")):
+        r2 = run(person("1301", basis=basis))
+        same_value(f"1301(方法 {basis}): 使った方法", [r2["company"]["requestedBasis"], r2["company"]["basis"], r2["company"]["used"]], [basis, name, True])
+        near(f"1301(方法 {basis}): 使った労働分配率", r2["company"]["laborShare"], share, tol=1e-12)
+        check_years(f"1301(方法 {basis})", r2, share, 22)
+    s135 = OWN["135A"]["parent"]["share"]
+    for basis, share, name in (("default", s135, "parent"), ("parent", s135, "parent"), ("consolidated", None, "consolidated")):
+        r2 = run(person("135A", basis=basis))
+        same_value(f"135A(連結財務諸表を作っていない。方法 {basis}): 使った方法、計算に使ったか", [r2["company"]["basis"], r2["company"]["used"], r2["company"]["laborShare"] is None], [name, share is not None, share is None])
+        if share is None:
+            same_value("135A(方法 consolidated): 計算できないので、company と options のほかの項目が、会社を指定しない場合と同じ",
+                       {k: v for k, v in without(r2).items() if k != "options"}, {k: v for k, v in without(plain).items() if k != "options"})
+        else:
+            near(f"135A(方法 {basis}): 使った労働分配率", r2["company"]["laborShare"], share, tol=1e-12)
+            check_years(f"135A(方法 {basis})", r2, share, 22)
+    # IFRS の会社、労働分配率が1を超える会社、付加価値が0以下の会社、平均年間給与を使えない会社、持株会社の印
+    r2 = run(person("1375"))
+    same_value("1375: 会計基準と利益の項目", [r2["company"]["standard"], r2["company"]["profitItem"]], ["IFRS", "営業利益"])
+    check_years("1375(IFRS)", r2, OWN["1375"]["consolidated"]["share"], 22)
+    r2 = run(person("1382"))
+    s1382 = OWN["1382"]["consolidated"]["share"]
+    near("1382: 使った労働分配率(1を超える)", r2["company"]["laborShare"], s1382, tol=1e-12)
+    check_years("1382(労働分配率が1を超える)", r2, s1382, 22)
+    same_value("1382: 勤め先の収支(累計、直近1年)が負", [r2["totals"]["work"]["balance"]["total"] < 0, r2["totals"]["work"]["balance"]["latest"] < 0], [True, True])
+    for code, why in (("130A", "付加価値が0以下"), ("1407", "平均年間給与を使えない")):
+        r2 = run(person(code))
+        same_value(f"{code}({why}): 労働分配率は計算できない", [r2["company"]["used"], r2["company"]["laborShare"], r2["company"]["years"]], [False, None, 0])
+        same_value(f"{code}({why}): company のほかの項目が、会社を指定しない場合と同じ", without(r2), without(plain))
+    close("130A: 提出会社の方法の付加価値(負)", run(person("130A"))["company"]["parent"]["valueAdded"], OWN["130A"]["parent"]["va"], tol=0)
+    same_value("1414: 持株会社の印", run(person("1414"))["company"]["holding"], True)
+    # 値を作った例: 付加価値がちょうど0の会社と、赤字が人件費の半分の会社(労働分配率2)
+    made = list(rows["135A"])
+    made[11] = -per135 * emp135
+    r2 = run(dict(base, company=dict(code="135A"), companySite=dict(header=header, row=made)))
+    same_value("値を作った例(付加価値が0): company のほかの項目が、会社を指定しない場合と同じ", [r2["company"]["used"], without(r2) == without(plain)], [False, True])
+    made[11] = -per135 * emp135 // 2
+    r2 = run(dict(base, company=dict(code="135A"), companySite=dict(header=header, row=made)))
+    near("値を作った例(赤字が人件費の半分): 使った労働分配率は2", r2["company"]["laborShare"], 2.0, tol=1e-12)
+    check_years("値を作った例(労働分配率2)", r2, 2.0, 22)
+    close("値を作った例(労働分配率2): 勤め先の収支(累計)は、人件費の半分の赤字", r2["totals"]["work"]["balance"]["total"], -plain["totals"]["work"]["received"]["total"] / 2)
+    # その年の制度で計算する場合
+    hist = run(person("1301", from_age=30, options=dict(history=True)))
+    worst = 0
+    for row in hist["byAge"]:
+        personnel = sum(row["work"]["received"].values())
+        worst = max(worst, abs(sum(row["work"]["paid"].values()) - personnel / (sc if row["age"] >= 30 else ind)))
+    close("1301(30歳から、その年の制度で計算する): 各年の寄与と「人件費 ÷ 労働分配率」の差の最大", worst, 0, tol=0.01)
+
+    # 年齢、年収、その会社で働き始めた年齢、方法の組み合わせ(1,120件)で、例外が出ず、結果に有限でない値がなく、収支 = 渡した額 − 受け取り が成り立つ
+    script = r"""
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "lifetime", "calc"]) require(process.argv[1] + "/site/" + f + ".js");
+      const NC = globalThis.NC, D = globalThis.NC_DATA, arg = JSON.parse(require("fs").readFileSync(0, "utf8"));
+      const finite = (o) => (o === null || typeof o === "string" || typeof o === "boolean" ? true : typeof o === "number" ? Number.isFinite(o)
+        : Array.isArray(o) ? o.every(finite) : typeof o === "object" ? Object.values(o).every(finite) : false);
+      let count = 0; const bad = [];
+      for (const code of ["1301", "1382", "130A", "1407"]) for (const age of [0, 17, 41, 64, 65, 104, 126]) for (const income of [0, 1, 6000000, 1e16])
+        for (const fromAge of [undefined, -5, 0, 200, "abc"]) for (const basis of ["default", "parent"]) {
+          const input = Object.assign({}, arg.base, { birthYear: D.year - age, income, company: { code, fromAge }, companyData: NC.companyRow(arg.header, arg.rows[code]),
+            options: { companyBasis: basis, history: count % 2 === 0 } });
+          count++;
+          try {
+            const r = NC.compute(input), w = r.totals.work, L = r.lifetime;
+            const ok = finite(r) && Math.abs(w.balance.total - (w.paid.total - w.received.total)) <= 1e-6 * Math.max(1, Math.abs(w.paid.total))
+              && Math.abs(L.workplace.balance - (L.workplace.paid - L.workplace.received)) <= 1e-6 * Math.max(1, Math.abs(L.workplace.paid))
+              && r.company && r.company.code === code && (r.company.used || r.company.years === 0);
+            if (!ok) bad.push([code, age, income, fromAge, basis]);
+          } catch (e) { bad.push([code, age, income, fromAge, basis, String(e)]); }
+        }
+      console.log(JSON.stringify({ count, bad: bad.slice(0, 5), badCount: bad.length }));
+    """
+    out = json.loads(subprocess.run(["node", "-e", script, str(ROOT)], input=json.dumps(dict(base=base, header=header, rows=rows)),
+                                    capture_output=True, text=True, check=True).stdout)
+    same_value("年齢、年収、その会社で働き始めた年齢、方法の組み合わせ: 件数と、例外や有限でない値が出た件数", [out["count"], out["badCount"], out["bad"]], [1120, 0, []])
+
+    # --- (c) 画面 ---
+    script = r"""
+      for (const f of ["data", "consumption", "muni", "school", "history", "receipts_history", "lifetime", "calc", "app"]) require(process.argv[1] + "/site/" + f + ".js");
+      const A = globalThis.NCApp, NC = globalThis.NC, arg = JSON.parse(require("fs").readFileSync(0, "utf8"));
+      const show = (code, more) => {
+        const input = Object.assign({}, arg.base, code ? { company: { code }, companyData: NC.companyRow(arg.header, arg.rows[code]) } : {}, more || {});
+        const res = NC.compute(input);
+        return A.render(res, A.peerOf(input, res), input, []);
+      };
+      const list = arg.list, many = [];
+      for (let i = 0; i < 50; i++) many.push([String(2000 + i), "株式会社見本" + i]);
+      const codes = (q, rows) => { const r = A.companySearch(rows || list, q, 20); return [r.items.map((x) => x[0]), r.total]; };
+      console.log(JSON.stringify({
+        plain: show(null), c1301: show("1301"), c1301from: show("1301", { company: { code: "1301", fromAge: 30 } }), c1414: show("1414"), c130A: show("130A"), c135A: show("135A"),
+        byCode: codes("13"), byFullCode: codes("130a"), byName: codes("極洋"), byWide: codes("\uFF36\uFF45\uFF52\uFF49\uFF54\uFF41\uFF53"), bySpace: codes("veritas in"),
+        blank: codes(""), none: codes("見つからない名前"), limit: codes("見本", many), codeFirst: codes("20", many.concat([["9999", "株式会社20"]])),
+        period: A.periodName("2026-03"),
+      }));
+    """
+    out = json.loads(subprocess.run(["node", "-e", script, str(ROOT)], input=json.dumps(dict(base=base, header=header, rows=rows, list=site["rows"])),
+                                    capture_output=True, text=True, check=True).stdout)
+    pct = lambda x: f"{x * 100:.1f}%"
+    man1 = lambda v: f"{v / 1e4:,.1f}万円"
+    o = OWN["1301"]
+    card = out["c1301"]
+    for name, token in (("会社名と証券コード", "会社の値: 株式会社 極洋(証券コード 1301)"), ("決算期", "2026年3月期"), ("会計基準", "日本基準"),
+                        ("平均年間給与", man1(o["salary"])), ("1人当たりの人件費", man1(o["per"])),
+                        ("1人当たりの利益", man1(o["consolidated"]["profit"] / o["consolidated"]["employees"])),
+                        ("1人当たりの付加価値", man1(o["consolidated"]["va"] / o["consolidated"]["employees"])),
+                        ("連結の方法の労働分配率(計算に使った値)", f"連結の方法。計算に使った値)</dt><dd>{pct(sc)}</dd>"),
+                        ("提出会社の方法の労働分配率", f"労働分配率(提出会社の方法)</dt><dd>{pct(sp)}</dd>"),
+                        ("業種と規模の平均の労働分配率", f"業種と規模の平均の労働分配率</dt><dd>{pct(ind)}</dd>"),
+                        ("使った利益の項目", "使った利益の項目</dt><dd>営業利益</dd>"), ("会社の値を使った年", "<dd>22歳の年から</dd>"),
+                        ("出典", "出典: EDINET閲覧(提出)サイトをもとに作成"),
+                        ("要約の行", f"の値。22歳の年から)</dt><dd>{pct(sc)}</dd>"), ("計算の前提の文", f"の労働分配率 {pct(sc)}(連結の方法)で計算した。")):
+        same_value(f"画面(1301): {name}が出る", token in card, True)
+    same_value("画面(1301、30歳から): それより前の年に業種と規模の平均を使ったことが出る", f"それより前の年は、業種と規模の平均 {pct(ind)} を使った。" in out["c1301from"], True)
+    same_value("画面(1414): 持株会社の注意が出る", "提出会社の従業員数(23人)が、連結の従業員数(1,068人)の1割未満である。" in out["c1414"], True)
+    same_value("画面(1301): 持株会社の注意が出ない", "1割未満である" in card, False)
+    same_value("画面(130A): 計算できないことと、業種と規模の平均で計算したことが出る",
+               ["提出会社の方法の労働分配率を計算できない(付加価値が0以下)" in out["c130A"], "連結財務諸表なし" in out["c130A"]], [True, True])
+    same_value("画面(135A): 提出会社の方法を使ったことが出る", f"提出会社の方法。計算に使った値)</dt><dd>{pct(s135)}</dd>" in out["c135A"], True)
+    same_value("画面(会社を指定しない): 会社の値の一覧と、要約の行が出ない", ["会社の値:" in out["plain"], "年から)</dt>" in out["plain"]], [False, False])
+    for key in ("plain", "c1301", "c1301from", "c1414", "c130A", "c135A"):
+        same_value(f"画面({key}): NaN、undefined、null が出ない", [w for w in ("NaN", "undefined", "null", "Infinity") if w in out[key]], [])
+    same_value("会社を探す: 証券コードの先頭(13)", out["byCode"], [["1301", "130A", "135A", "1375", "1382"], 5])
+    same_value("会社を探す: 証券コードの英字は、大文字と小文字を区別しない(130a)", out["byFullCode"], [["130A"], 1])
+    same_value("会社を探す: 会社名の一部(極洋)", out["byName"], [["1301"], 1])
+    same_value("会社を探す: 全角の英字(Ｖｅｒｉｔａｓ)", out["byWide"], [["130A"], 1])
+    same_value("会社を探す: 空白を入れた文字(veritas in)", out["bySpace"], [["130A"], 1])
+    same_value("会社を探す: 空欄と、当てはまる会社がない文字", [out["blank"], out["none"]], [[[], 0], [[], 0]])
+    same_value("会社を探す: 50社が当てはまる場合は、20社までを返し、当てはまる数を返す", [len(out["limit"][0]), out["limit"][1]], [20, 50])
+    same_value("会社を探す: 証券コードの先頭が合う会社を、会社名が合う会社より先に並べる", [out["codeFirst"][0][:2], out["codeFirst"][0][-1], out["codeFirst"][1]], [["2000", "2001"], "2019", 51])
+    same_value("決算期の表示", out["period"], "2026年3月期")
+    app, page = (ROOT / "site/app.js").read_text(), (ROOT / "site/index.html").read_text()
+    same_value("画面: 会社の一覧は、探す欄に触れたときに fetch で読み込み、ページを開いたときに読み込むファイルに入っていない",
+               ['fetch("company.json")' in app, "company.json" in page, "company.json" in (ROOT / "site/data.js").read_text()], [True, False, False])
+    for el in ('id="companyQuery"', 'id="companyList"', 'id="companyCode"', 'id="companyFrom"', 'id="companyClear"', 'id="companyInfo"',
+               '<select id="companyBasis"><option value="default">', '<option value="consolidated">', '<option value="parent">', 'id="fx-companyBasis"'):
+        same_value(f"画面: 入力の欄 {el} がある", el in page, True)
+    same_value("画面: 会社の証券コード、働き始めた年齢、値の出し方を読んで、計算に渡す",
+               ['input.company = { code: companyCode };' in app, 'input.companyData = NC.companyRow(companyStore, row);' in app, 'companyBasis: $("companyBasis").value' in app], [True, True, True])
+
+    # --- (d) docs/method.md の 4.5 の例の数字 ---
+    text = (ROOT / "docs/method.md").read_text()
+    i = text.index("### 4.5 ")
+    sec = text[i:text.index("## 5. 国", i)]
+    yen = lambda v: f"{round(v):,}"
+    p2 = lambda x: f"{x * 100:.2f}%"
+    tokens = [f"{yen(o['per'] - o['salary'])}円(平均年間給与 {yen(o['salary'])}円", f"= {yen(o['salary'])} + {yen(o['per'] - o['salary'])} = {yen(o['per'])}円"]
+    for b in (o["consolidated"], o["parent"]):
+        tokens += [f"= {yen(o['per'])} × {yen(b['employees'])} = {yen(b['personnel'])}円", f"= {yen(b['personnel'])} + {yen(b['profit'])} = {yen(b['va'])}円",
+                   f"= {yen(b['personnel'])} ÷ {yen(b['va'])} = {p2(b['share'])}"]
+    for code in EXPECT:
+        w = OWN[code]
+        cells = [("連結財務諸表を作っていない" if w[k] is None else f"計算できない(付加価値が −{yen(-w[k]['va'])}円)" if w[k]["share"] is None else p2(w[k]["share"])) for k in ("consolidated", "parent")]
+        tokens.append(f"| {code} | {recs[code]['name']} | {A_period(recs[code]['period_end'])}、{header['standards'][rows[code][3]]} | {yen(w['salary'])}円 | {yen(w['per'])}円 | {cells[0]} | {cells[1]} |")
+    tokens.append(f"元データの値は {yen(raw['1407']['items']['avg_salary']['IN'])}円")
+    tokens.append(f"1414 は{raw['1414']['items']['employees']['IN']}人と{yen(raw['1414']['items']['employees']['I'])}人")
+    e = employee_expected(6000000, age, sc)
+    tokens += [f"寄与   = {yen(e['personnel'])} ÷ {p2(sc)} = {yen(e['contribution'])}円", f"= {yen(e['contribution'])} − {yen(e['personnel'])} = +{yen(e['contribution'] - e['personnel'])}円"]
+    man = lambda v: f"{abs(round(v / 1e4)):,}万円"
+    sman = lambda v: ("−" if round(v / 1e4) < 0 else "+") + man(v)
+    line = lambda x: f"| {man(x['totals']['work']['received']['total'])} | {man(x['totals']['work']['paid']['total'])} | {sman(x['totals']['work']['balance']['total'])} | {man(x['lifetime']['workplace']['paid'])} |"
+    tokens += ["| 会社を指定しない " + line(plain), "連結の方法) " + line(res), "30歳とした場合) " + line(r30), "極洋(提出会社の方法) " + line(run(person("1301", basis="parent"))),
+               f"公的部門の収支(累計 {sman(plain['publicBalance']['total'])})", f"全産業・全規模の労働分配率 {p2(ind)}"]
+    missing = [x for x in tokens if x not in sec]
+    print(f"  {'一致' if not missing else '不一致'} 4.5 の例の数字: {len(tokens)}個" + (f"。文書にない数字: {missing[:6]}" if missing else ""))
+    if missing:
+        failures.append("4.5 の例の数字")
+
+
+def A_period(ymd):
+    """決算期の表示(2026-03-31 を「2026年3月期」にする)"""
+    return f"{int(ymd[:4])}年{int(ymd[5:7])}月期"
+
+
 def check_doc_examples():
     """docs/method.md の例(3.9、3.10、8.7、12章、付録A)に書いた数字が、計算ツールの結果と同じであることを確かめる。"""
     print("例20: docs/method.md の例の数字")
@@ -3729,6 +4125,7 @@ if __name__ == "__main__":
     check_spouse()
     check_invariants()
     check_consumption()
+    check_company()
     check_doc_examples()
     t = r["totals"]
     print("例1の収支(万円): " + "、".join(
