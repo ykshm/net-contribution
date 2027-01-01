@@ -1,5 +1,5 @@
 {
- "run_at": "2027-01-01T01:42:52Z",
+ "run_at": "2027-01-01T01:46:55Z",
  "ok": true,
  "steps": [
   {
@@ -8,19 +8,10 @@
    "count": 909
   },
   {
-   "step": "遡れる範囲",
-   "dates": 11
-  },
-  {
-   "step": "会社の書類を探す",
-   "found": 20,
-   "wanted": 20,
-   "errors": []
-  },
-  {
-   "step": "項目を確かめる",
-   "companies": 20,
-   "with_items": 20
+   "step": "一覧を作る",
+   "days": 393,
+   "reports": 4986,
+   "errors": 0
   }
  ]
 }
