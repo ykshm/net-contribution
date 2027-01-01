@@ -1,4 +1,4 @@
-{"note":"scripts/build_company.py が作る。手で編集しない。rows は1社が1行で、値の並びは keys のとおり。金額は円。","source":"EDINET閲覧(提出)サイトをもとに作成","updated":"2027-01-01T04:06:08Z","count":30,"keys":["code","name","period","standard","flags","salary","personnel","employees","profit","profitKind","parentEmployees","parentProfit","parentProfitKind"],"standards":{"J":"日本基準","I":"IFRS","U":"米国基準"},"profitKinds":["営業利益","税引前利益","経常利益"],"flags":{"1":"連結財務諸表を作っている","2":"提出会社の従業員数が、連結の従業員数の1割未満"},
+{"note":"scripts/build_company.py が作る。手で編集しない。rows は1社が1行で、値の並びは keys のとおり。金額は円。","source":"EDINET閲覧(提出)サイトをもとに作成","updated":"2027-01-01T10:33:45Z","count":30,"keys":["code","name","period","standard","flags","salary","personnel","employees","profit","profitKind","parentEmployees","parentProfit","parentProfitKind"],"standards":{"J":"日本基準","I":"IFRS","U":"米国基準"},"profitKinds":["営業利益","税引前利益","経常利益"],"flags":{"1":"連結財務諸表を作っている","2":"提出会社の従業員数が、連結の従業員数の1割未満"},
 "rows":[
 ["1301","株式会社 極洋","2026-03","J",1,9268717,10814276,2542,10731000000,0,769,9871000000,0],
 ["130A","株式会社Veritas In Silico","2025-12","J",0,8374000,9770364,null,null,null,19,-396748000,0],
