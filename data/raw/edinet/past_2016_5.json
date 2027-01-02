@@ -1,0 +1,5 @@
+{
+ "companies": {
+  "E01170_2016-10-31": {"docID":"S1009HAE","edinetCode":"E01170","secCode":"52180","periodEnd":"2016-10-31","submitDate":"2017-01-26","dei":{"AccountingStandardsDEI":"Japan GAAP","WhetherConsolidatedFinancialStatementsArePreparedDEI":"true","TypeOfCurrentPeriodDEI":"FY","CurrentFiscalYearEndDateDEI":"2016-10-31"},"items":{"NetSalesSummaryOfBusinessResults":{"D":21329498000,"DN":11398645000},"OrdinaryIncomeLossSummaryOfBusinessResults":{"D":-84371000,"DN":-368778000},"employees":{"I":1670,"IN":408},"NetSales":{"D":21329498000,"DN":11398645000},"GrossProfit":{"D":5091599000,"DN":1408729000},"OperatingIncome":{"D":143818000,"DN":-1436007000},"OrdinaryIncome":{"D":-84371000,"DN":-368778000},"IncomeBeforeIncomeTaxes":{"D":-84371000,"DN":-229982000},"ProfitLoss":{"D":-372407000,"DN":-343158000},"SalariesAndAllowancesSGA":{"D":1105737000,"DN":573406000},"ProvisionForBonusesSGA":{"D":255915000,"DN":126847000},"RetirementBenefitExpensesSGA":{"D":114591000,"DN":59829000},"RetirementBenefitExpensesResearchAndDevelopmentExpenses":{"D":24222000}},"rows":1407}
+ }
+}

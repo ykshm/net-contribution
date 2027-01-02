@@ -1,5 +1,5 @@
 {
- "run_at": "2027-01-01T12:07:37Z",
+ "run_at": "2027-01-01T23:23:40Z",
  "ok": true,
  "steps": [
   {
@@ -10,26 +10,26 @@
   {
    "step": "会社の項目を取る",
    "targets": 3852,
-   "got": 0,
+   "got": 944,
    "failed": 0,
-   "done": 30,
+   "done": 974,
    "errors": 0,
-   "remaining": 3822,
+   "remaining": 2878,
    "wait_seconds": 10.0,
-   "limit": 10
+   "limit": 1000
   },
   {
    "step": "過去の年度",
-   "first_available": "2017-01-02",
-   "index_days": 10,
-   "got": 0,
+   "first_available": "2017-01-03",
+   "index_days": 15,
+   "got": 41,
    "failed": 0,
-   "next_date": "2017-01-28",
-   "index_rows": 25,
-   "targets_so_far": 25,
-   "done": 0,
+   "next_date": "2017-02-18",
+   "index_rows": 41,
+   "targets_so_far": 41,
+   "done": 41,
    "errors": 0,
-   "remaining_so_far": 25
+   "remaining_so_far": 0
   }
  ]
 }
